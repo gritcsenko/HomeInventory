@@ -28,7 +28,7 @@
     <PackageVersion Include="LanguageExt.Core" Version="5.0.0-beta-78" />
     <PackageVersion Include="LanguageExt.Rx" Version="5.0.0-beta-78" />
     <PackageVersion Include="LanguageExt.Sys" Version="5.0.0-beta-78" />
-    <PackageVersion Include="Microsoft.Build.Tasks.Core" Version="18.12.2" />
+    <PackageVersion Include="Microsoft.Build.Tasks.Core" Version="18.13.1" />
     <PackageVersion Include="Riok.Mapperly" Version="4.3.1" />
     <PackageVersion Include="Scalar.Aspire" Version="1.6.0" />
     <PackageVersion Include="Scalar.AspNetCore" Version="3.5.0" />
