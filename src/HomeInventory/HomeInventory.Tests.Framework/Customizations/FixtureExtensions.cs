@@ -67,7 +67,7 @@ public static class FixtureExtensions
         private readonly DateTimeOffset _timeStamp = timeStamp;
         private readonly Random _random = random;
 
-        public static DateTimeOffset TimeStamp { get; } = DateTimeOffset.MinValue;
+        public static DateTimeOffset TimeStamp { get; } = DateTimeOffset.UnixEpoch;
 
         public static IIdSupplier<Ulid> Instance { get; } = new PredictableUlidSupplier(TimeStamp, new());
 
