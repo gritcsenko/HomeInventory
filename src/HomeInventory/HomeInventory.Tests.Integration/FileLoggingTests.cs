@@ -11,14 +11,9 @@ namespace HomeInventory.Tests.Integration;
 [SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "Test")]
 public sealed class FileLoggingTests : BaseTest
 {
+    private const string SerilogRequestLogging = "Serilog.AspNetCore.RequestLoggingMiddleware";
+    private const string HostLoggerFactory = "HomeInventory.Web.Middleware.CorrelationIdMiddleware";
     private static readonly string _settingsFile = Path.Combine(AppContext.BaseDirectory, "appsettings.FileLogging.json");
-
-    private static readonly string[] _requestEventSources =
-    [
-        "Serilog.AspNetCore.RequestLoggingMiddleware",
-        "HomeInventory.Web.Middleware.CorrelationIdMiddleware",
-    ];
-
     private readonly WebApplicationFactory<Api.AppBuilder> _appFactory = new();
     private readonly DirectoryInfo _directory = Directory.CreateDirectory("file-logging");
 
@@ -35,7 +30,8 @@ public sealed class FileLoggingTests : BaseTest
 
         sut.StartServer();
 
-        var events = await ReadEventsAsync(sut);
+        await StopAndFlushAsync(sut);
+        var events = await ReadEventsAsync();
         events.Select(static e => e.GetProperty("MachineName").GetString()).Should().NotBeEmpty()
             .And.AllBe(Environment.MachineName);
     }
@@ -52,8 +48,10 @@ public sealed class FileLoggingTests : BaseTest
 
         using var response = await client.GetAsync(ownRequest, Cancellation.Token);
 
-        var events = await ReadEventsAsync(sut);
-        GetSources(events, ownRequest).Should().Contain(_requestEventSources);
+        await StopAndFlushAsync(sut);
+        var events = await ReadEventsAsync();
+        GetSources(events, ownRequest).Should().Contain(SerilogRequestLogging)
+            .And.Contain(HostLoggerFactory);
         GetSources(events, otherRequest).Should().BeEmpty();
     }
 
@@ -61,9 +59,10 @@ public sealed class FileLoggingTests : BaseTest
         _appFactory.WithWebHostBuilder(static builder =>
             builder.ConfigureAppConfiguration(static configuration => configuration.AddJsonFile(_settingsFile)));
 
-    private async Task<IReadOnlyCollection<JsonElement>> ReadEventsAsync(WebApplicationFactory<Api.AppBuilder> sut)
+    private static async Task StopAndFlushAsync(WebApplicationFactory<Api.AppBuilder> sut) => await sut.DisposeAsync();
+
+    private async Task<IReadOnlyCollection<JsonElement>> ReadEventsAsync()
     {
-        await sut.DisposeAsync();
         var file = _directory.GetFiles("log-*.json").Should().ContainSingle().Subject;
         var lines = await File.ReadAllLinesAsync(file.FullName, Cancellation.Token);
         return [.. lines.Select(static line => JsonSerializer.Deserialize<JsonElement>(line))];
