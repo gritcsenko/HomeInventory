@@ -62,8 +62,7 @@ public class AuthenticationModuleTests() : BaseApiModuleTests<AuthenticationModu
         then
             .Result(authenticateResultVar, static (actual, expected) =>
                 actual.Result.Should().BeOfType<Ok<LoginResponse>>()
-                    .Which.Value.Should().BeOfType<LoginResponse>()
-                    .Which.Id.Should().Be(expected.Id.ToString()));
+                    .Which.Should().HaveValue(new(expected.Id.ToString(), expected.Token)));
     }
 
     [Fact]

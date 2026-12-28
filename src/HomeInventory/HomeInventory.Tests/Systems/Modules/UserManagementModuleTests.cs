@@ -66,8 +66,7 @@ public class UserManagementModuleTests() : BaseApiModuleTests<UserManagementModu
         then
             .Result(userIdResultVar, static (actual, expected) =>
                 actual.Result.Should().BeOfType<Ok<RegisterResponse>>()
-                    .Which.Value.Should().BeOfType<RegisterResponse>()
-                    .Which.UserId.Should().Be(expected.UserId.ToString()));
+                    .Which.Should().HaveValue(new(expected.UserId.ToString())));
     }
 
     [Fact]
