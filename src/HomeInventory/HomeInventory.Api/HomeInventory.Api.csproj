@@ -30,6 +30,8 @@
     <ContainerPort Include="80" Type="tcp" />
     <ContainerLabel Include="certification" Value="certified-by-me" />
     <ContainerEnvironmentVariable Include="ASPNETCORE_HTTP_PORTS" Value="80" />
+    <!-- The collector cannot call the wildcard address that the app listens on. -->
+    <ContainerEnvironmentVariable Include="HealthChecksUI__HealthChecks__SampleCheck__Uri" Value="http://localhost/health" />
     <ContainerEnvironmentVariable Include="LOGGER_VERBOSITY" Value="Trace" />
   </ItemGroup>
 
