@@ -6,8 +6,6 @@
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
     <PublishProfile>DefaultContainer</PublishProfile>
     <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:11.0</ContainerBaseImage>
-    <!-- The "app" user of the base image. Setting it makes that user the owner of /app, so the API can create the logs folder. -->
-    <ContainerUser>1654</ContainerUser>
     <!--<ContainerRegistry>registry.mycorp.com:1234</ContainerRegistry>-->
     <ContainerImageTag>0.0.1-alpha1</ContainerImageTag>
     <ContainerImageTags>0.0.1-alpha1;latest</ContainerImageTags>
@@ -33,6 +31,8 @@
     <ContainerPort Include="80" Type="tcp" />
     <ContainerLabel Include="certification" Value="certified-by-me" />
     <ContainerEnvironmentVariable Include="LOGGER_VERBOSITY" Value="Trace" />
+    <!-- The container user cannot write to /app. The path belongs to the File sink inside the Async sink in appsettings.json. -->
+    <ContainerEnvironmentVariable Include="Serilog__WriteTo__1__Args__configure__0__Args__path" Value="/home/app/logs/log-.json" />
   </ItemGroup>
 
   <ItemGroup Label="Entrypoint Assignment">
