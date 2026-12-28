@@ -1,26 +1,51 @@
-# release-drafter automatically creates a draft release for you each time you complete a PR in the main branch.
-# It uses GitHub labels to categorize changes (See categories) and draft the release.
-# release-drafter also generates a version for your release based on GitHub labels. You can add a label of 'major',
-# 'minor' or 'patch' to determine which number in the version to increment.
-# You may need to add these labels yourself.
+# release-drafter updates the draft release each time a PR is merged to the main branch.
+# It uses GitHub labels to categorize changes (see categories) and to choose the next version (see version-resolver).
+# The labels "major", "minor", "patch" and "security" are added by hand, the others by the autolabeler rules below.
 # See https://github.com/release-drafter/release-drafter
 name-template: "$RESOLVED_VERSION"
 tag-template: "$RESOLVED_VERSION"
 change-template: "- $CHANGE_TITLE by @$CHANGE_AUTHOR ($CHANGE_REFERENCE)"
 no-changes-template: "- No changes"
+# Each change is listed once, under the first category that matches.
 categories:
-  - title: "📚 Documentation"
+  - title: "💥 Breaking Changes"
+    exclusive: true
     when:
-      label: "documentation"
+      label: "major"
+  - title: "🔒 Security"
+    exclusive: true
+    when:
+      label: "security"
   - title: "🚀 New Features"
+    exclusive: true
     when:
       label: "enhancement"
   - title: "🐛 Bug Fixes"
+    exclusive: true
     when:
       label: "bug"
+  - title: "🔥 Removed and Simplified"
+    exclusive: true
+    when:
+      label: "reduction"
+  - title: "⬆️ Dependencies"
+    exclusive: true
+    collapse-after: 5
+    when:
+      label: "dependencies"
+  - title: "📚 Documentation"
+    exclusive: true
+    when:
+      label: "documentation"
+  - title: "👷 CI/CD"
+    exclusive: true
+    when:
+      label: "area | CI/CD"
   - title: "🧰 Maintenance"
+    exclusive: true
     when:
       label: "maintenance"
+  # The highest matching increment sets the version.
   - type: "version-resolver"
     semver-increment: "major"
     when:
@@ -28,7 +53,9 @@ categories:
   - type: "version-resolver"
     semver-increment: "minor"
     when:
-      label: "minor"
+      labels:
+        - "minor"
+        - "enhancement"
   - type: "version-resolver"
     semver-increment: "patch"
     when:
