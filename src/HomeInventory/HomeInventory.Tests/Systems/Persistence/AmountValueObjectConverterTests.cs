@@ -10,9 +10,13 @@ public class AmountValueObjectConverterTests : IAsyncLifetime
 {
     private readonly InternalAmountValueObjectConverterTests _test = new();
 
-    public Task DisposeAsync() => _test.DisposeAsync();
+    public async ValueTask DisposeAsync()
+    {
+        await _test.DisposeAsync();
+        GC.SuppressFinalize(this);
+    }
 
-    public Task InitializeAsync() => _test.InitializeAsync();
+    public ValueTask InitializeAsync() => _test.InitializeAsync();
 
     [Fact]
     public void TryConvert() => _test.TryConvert();

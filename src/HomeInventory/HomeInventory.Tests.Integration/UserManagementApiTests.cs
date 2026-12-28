@@ -7,10 +7,10 @@ using HomeInventory.Domain.UserManagement.Errors;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Xunit.Abstractions;
 
 namespace HomeInventory.Tests.Integration;
 
+[SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "Disposed by BaseTest via AddDisposable")]
 public sealed class UserManagementApiTests : BaseIntegrationTest
 {
     private static readonly string _registerRoute = "/".AppendPathSegments("api", "users", "manage", "register");

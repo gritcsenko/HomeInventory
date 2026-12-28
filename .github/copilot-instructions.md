@@ -4932,7 +4932,7 @@ When a transitive dependency is explicitly listed, Central Package Management ov
 **Common Dependency Groups (HomeInventory):**
 
 1. **Reqnroll ecosystem:**
-   - `Reqnroll.xUnit`
+   - `Reqnroll.xunit.v3`
    - `Expressium.LivingDoc.ReqnrollPlugin`
    - Both share transitive dependency on `Reqnroll` core
 
@@ -4951,7 +4951,7 @@ When a transitive dependency is explicitly listed, Central Package Management ov
 
 4. **TngTech ArchUnit:**
    - `TngTech.ArchUnitNET`
-   - `TngTech.ArchUnitNET.xUnit`
+   - `TngTech.ArchUnitNET.xUnitV3`
    - xUnit extension requires matching core version
 
 **Troubleshooting Commands:**

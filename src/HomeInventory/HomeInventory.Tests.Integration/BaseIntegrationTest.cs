@@ -2,12 +2,11 @@ using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit.Abstractions;
 
 namespace HomeInventory.Tests.Integration;
 
 [IntegrationTest]
-[SuppressMessage("Design", "CA1001:Types that own disposable fields should be disposable", Justification = "See InitializeDisposables")]
+[SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "Disposed by BaseTest via AddDisposable and AddAsyncDisposable")]
 public abstract class BaseIntegrationTest : BaseTest
 {
     private readonly WebApplicationFactory<Api.AppBuilder> _appFactory = new();

@@ -4,7 +4,7 @@ using HomeInventory.Tests.Framework.Attributes;
 namespace HomeInventory.Tests.Framework;
 
 [InvariantCulture]
-[TestCaseOrderer("HomeInventory.Tests.Framework.PriorityTestOrderer", "HomeInventory.Tests.Framework")]
+[TestCaseOrderer(typeof(PriorityTestOrderer))]
 public abstract class BaseTest : IAsyncLifetime
 {
     private readonly List<IAsyncDisposable> _asyncDisposables = [];
@@ -17,18 +17,20 @@ public abstract class BaseTest : IAsyncLifetime
 
     protected internal IFixture Fixture => _lazyFixture.Value;
 
-    protected internal ICancellation Cancellation => _lazyCancellation.Value;
+    protected ICancellation Cancellation => _lazyCancellation.Value;
 
     protected TimeProvider DateTime => _lazyDateTime.Value;
 
-    public virtual Task InitializeAsync() => Task.CompletedTask;
+    public virtual ValueTask InitializeAsync() => ValueTask.CompletedTask;
 
-    public virtual async Task DisposeAsync()
+    public virtual async ValueTask DisposeAsync()
     {
         foreach (var disposable in _asyncDisposables)
         {
             await disposable.DisposeAsync();
         }
+
+        GC.SuppressFinalize(this);
     }
 
     protected void AddDisposable(IDisposable disposable) => AddAsyncDisposable(disposable.ToAsyncDisposable());
