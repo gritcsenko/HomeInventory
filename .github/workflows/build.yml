@@ -52,7 +52,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-nuget-
       - name: Restore dependencies
-        run: dotnet restore -v minimal
+        run: dotnet restore --locked-mode -v minimal
         working-directory: ./src/HomeInventory
       - name: Build Release
         run: dotnet build -c Release -v minimal --nologo --no-incremental --no-restore
