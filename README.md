@@ -42,6 +42,13 @@ If you like or are using this project please give it a star. Thanks!
 | :---            | :---                  | :---   | :---   | :---    |
 | GitHub Actions  | Ubuntu                | [main](https://github.com/gritcsenko/HomeInventory/commits/main) | [![GitHub Actions Status](https://github.com/gritcsenko/HomeInventory/workflows/Build/badge.svg?branch=main)](https://github.com/gritcsenko/HomeInventory/actions) | [![GitHub Actions Build History](https://buildstats.info/github/chart/gritcsenko/HomeInventory?branch=main&includeBuildsFromPullRequest=false)](https://github.com/gritcsenko/HomeInventory/actions) |
 
+## Reports
+
+Reports from the latest build of `main`:
+
+- [Acceptance tests](https://gritcsenko.github.io/HomeInventory/reports/acceptance/)
+- [Code coverage](https://gritcsenko.github.io/HomeInventory/reports/coverage/)
+
 # How do I build this?
 
 Install Visual Studio 2026 18.0+, Visual Studio Code, or JetBrains Rider. You will also need to have .NET 10.0 SDK installed. Check [global.json](src/HomeInventory/global.json) for the current minimum required version.
