@@ -112,9 +112,6 @@ autolabeler:
       - "src/HomeInventory/HomeInventory.*/**"
       - "!src/HomeInventory/HomeInventory.Tests*/**"
       - "!src/HomeInventory/HomeInventory.UI*/**"
-  - label: "reduction"
-    title:
-      - "/\\b(remove|simplify)\\b/i"
   - label: "maintenance"
     files:
       - "/*"
@@ -126,13 +123,17 @@ autolabeler:
       - "docs/**/*"
       - "src/HomeInventory/.config/**/*"
       - "src/HomeInventory/HomeInventory.Tests*/**/*"
-  # Fixes stop here, so they are not listed as new features.
+  # Fixes and removals stop here, so they do not count as new features.
   - label: "bug"
     stop-on-match: true
     branch:
       - "/^(bug)?fix\\//"
     title:
       - "/^fix\\b/i"
+  - label: "reduction"
+    stop-on-match: true
+    title:
+      - "/^(\\d+: )?(remove|simplify)\\b/i"
   - label: "enhancement"
     files:
       - "src/HomeInventory/**/*.cs"
