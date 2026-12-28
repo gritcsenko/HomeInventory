@@ -259,6 +259,7 @@ jobs:
           files: |
             ./src/HomeInventory/coverage/**/*.trx
       - name: Collect Coverage
+        if: success() || failure()
         run: cp coverage/**/coverage.cobertura.xml coverage.cobertura.xml
         working-directory: ./src/HomeInventory
       - name: Code Coverage Summary Report
@@ -286,7 +287,7 @@ jobs:
         run: cat code-coverage-results.md >> "$GITHUB_STEP_SUMMARY"
       - name: Create code coverage report
         uses: danielpalme/ReportGenerator-GitHub-Action@9535cb1281eb2ecd399e00e357c7edeaab0403a7 # v5.6.4
-        if: ${{ success() || steps.report.conclusion == 'failure' }}
+        if: success() || failure()
         with:
           reports: "./src/HomeInventory/coverage.cobertura.xml" # REQUIRED # The coverage reports that should be parsed (separated by semicolon). Globbing is supported.
           targetdir: "coveragereport" # REQUIRED # The directory where the generated report should be saved.
@@ -315,7 +316,7 @@ jobs:
         run: cat coveragereport/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
       - name: Upload coverage report artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ success() || steps.report.conclusion == 'failure' }}
+        if: success() || failure()
         with:
           name: CoverageReport # Artifact name
           path: coveragereport # A file, directory or wildcard pattern that describes what to upload
@@ -417,3 +418,53 @@ jobs:
           path: ./src/HomeInventory/HomeInventory.Tests.Acceptance/bin/Release/*/LivingDoc.html
           if-no-files-found: error
           retention-days: 90
+
+  build-site:
+    name: "Build report site"
+    needs: [build, unit-test, acceptance-test]
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download acceptance test report
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: "Reqnroll Test Results"
+          path: ${{ runner.temp }}/acceptance
+      - name: Add acceptance test report
+        run: |
+          mkdir -p reports/acceptance
+          cp "$RUNNER_TEMP"/acceptance/*/LivingDoc.html reports/acceptance/index.html
+      - name: Add coverage report
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: CoverageReport
+          path: reports/coverage
+      - name: Build site
+        uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
+      - name: Upload site
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+
+  deploy-site:
+    name: "Deploy report site"
+    needs: build-site
+    if: ${{ !cancelled() && needs.build-site.result == 'success' && github.ref == 'refs/heads/main' }}
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
