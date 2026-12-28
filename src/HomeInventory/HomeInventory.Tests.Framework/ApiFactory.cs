@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace HomeInventory.Tests.Framework;
 
@@ -23,5 +24,13 @@ public class ApiFactory<TEntryPoint> : WebApplicationFactory<TEntryPoint>
                 .ConfigureDbContext<HealthChecksDb>(options => options.UseInMemoryDatabase(healthChecksDatabaseName))
                 .AddHttpClient("health-checks")
                 .ConfigurePrimaryHttpMessageHandler(static sp => ((TestServer)sp.GetRequiredService<IServer>()).CreateHandler()));
+    }
+
+    public override async ValueTask DisposeAsync()
+    {
+        var host = Services.GetRequiredService<IHost>();
+        await host.StopAsync();
+        await base.DisposeAsync();
+        GC.SuppressFinalize(this);
     }
 }
