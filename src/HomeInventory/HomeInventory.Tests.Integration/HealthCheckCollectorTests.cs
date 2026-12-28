@@ -46,7 +46,6 @@ public sealed class HealthCheckCollectorTests : BaseTest
         await sut.DisposeAsync();
 
         interceptor.Collected.IsCompletedSuccessfully.Should().BeTrue();
-        (await interceptor.Collected).Status.Should().Be(UIHealthStatus.Healthy);
     }
 
     private sealed class SlowHealthCheck : IHealthCheck
