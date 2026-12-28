@@ -3,7 +3,6 @@ using HomeInventory.Application.Framework.Messaging;
 using HomeInventory.Application.UserManagement.Interfaces;
 using HomeInventory.Application.UserManagement.Interfaces.Queries;
 using HomeInventory.Contracts;
-using HomeInventory.Core;
 using HomeInventory.Domain.Primitives;
 using HomeInventory.Domain.Errors;
 using HomeInventory.Domain.UserManagement.Persistence;
@@ -13,7 +12,6 @@ using HomeInventory.Web.Modules;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing.Patterns;
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace HomeInventory.Tests.Systems.Modules;
 
