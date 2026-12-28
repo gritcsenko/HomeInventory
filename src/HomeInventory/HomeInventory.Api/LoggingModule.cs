@@ -19,16 +19,23 @@ public sealed class LoggingModule : BaseModule
     {
         await base.AddServicesAsync(context, cancellationToken);
 
-        context.Services.AddSerilog((provider, loggerConfiguration) =>
-            loggerConfiguration
-                .ReadFrom.Configuration(context.Configuration)
-                .ReadFrom.Services(provider));
+        context.Services.AddSerilog(
+            (provider, loggerConfiguration) =>
+                loggerConfiguration
+                    .ReadFrom.Configuration(context.Configuration)
+                    .ReadFrom.Services(provider),
+            preserveStaticLogger: true);
     }
 
     public override async Task BuildAppAsync(IModuleBuildContext context, CancellationToken cancellationToken = default)
     {
         await base.BuildAppAsync(context, cancellationToken);
 
-        context.ApplicationBuilder.UseSerilogRequestLogging(static options => options.IncludeQueryInRequestPath = true);
+        var logger = context.ApplicationBuilder.ApplicationServices.GetRequiredService<Serilog.ILogger>();
+        context.ApplicationBuilder.UseSerilogRequestLogging(options =>
+        {
+            options.IncludeQueryInRequestPath = true;
+            options.Logger = logger;
+        });
     }
 }
