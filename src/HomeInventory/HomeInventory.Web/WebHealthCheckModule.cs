@@ -3,6 +3,8 @@ using HealthChecks.UI.Client;
 using HealthChecks.UI.Core.HostedService;
 using HomeInventory.Application;
 using HomeInventory.Modules.Interfaces;
+using HomeInventory.Web.Configuration;
+using HomeInventory.Web.Framework;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -56,6 +58,7 @@ public sealed class WebHealthCheckModule : BaseModule
     {
         var libraryService = typeof(IHealthCheckReportCollector).Assembly.GetType("HealthChecks.UI.Core.HostedService.HealthCheckCollectorHostedService", throwOnError: true);
         services.Remove(services.Single(d => d.ServiceType == typeof(IHostedService) && d.ImplementationType == libraryService));
+        services.AddOptionsWithValidator<HealthChecksUIOptions>();
         services.AddHostedService<HealthReportCollectionService>();
     }
 }

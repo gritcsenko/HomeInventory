@@ -1,8 +1,9 @@
 using HealthChecks.UI.Core.HostedService;
-using Microsoft.Extensions.Configuration;
+using HomeInventory.Web.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace HomeInventory.Web;
 
@@ -10,12 +11,12 @@ namespace HomeInventory.Web;
 /// Collects reports for the health checks UI. The host waits for a running collection before it stops,
 /// which the collector service of AspNetCore.HealthChecks.UI does not support.
 /// </summary>
-internal sealed class HealthReportCollectionService(IServiceScopeFactory scopeFactory, IConfiguration configuration, IHostApplicationLifetime lifetime, ILogger<HealthReportCollectionService> logger) : BackgroundService
+internal sealed class HealthReportCollectionService(IServiceScopeFactory scopeFactory, IOptions<HealthChecksUIOptions> optionsAccessor, IHostApplicationLifetime lifetime, ILogger<HealthReportCollectionService> logger) : BackgroundService
 {
     private readonly IServiceScopeFactory _scopeFactory = scopeFactory;
     private readonly IHostApplicationLifetime _lifetime = lifetime;
     private readonly ILogger _logger = logger;
-    private readonly TimeSpan _interval = TimeSpan.FromSeconds(configuration.GetRequiredSection("HealthChecksUI:EvaluationTimeInSeconds").Get<int>());
+    private readonly TimeSpan _interval = optionsAccessor.Value.EvaluationInterval;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
