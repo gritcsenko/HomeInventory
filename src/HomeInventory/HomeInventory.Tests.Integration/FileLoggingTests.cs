@@ -13,7 +13,6 @@ public sealed class FileLoggingTests : BaseTest
 {
     private static readonly string _settingsFile = Path.Combine(AppContext.BaseDirectory, "appsettings.FileLogging.json");
 
-    // Serilog writes the first one itself. The second one comes through the logger factory of the host.
     private static readonly string[] _requestEventSources =
     [
         "Serilog.AspNetCore.RequestLoggingMiddleware",
