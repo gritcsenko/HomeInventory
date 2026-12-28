@@ -281,7 +281,7 @@ When adding a new package that has transitive dependencies shared with existing 
 
 ### Lock Files
 
-Each project has a `packages.lock.json` with the exact version and content hash of every package, including transitive ones. CI restores with `--locked-mode` and fails if a lock file does not match the project or a package does not match its hash.
+Each project has a `packages.lock.json` with the exact version and content hash of every package, including transitive ones. CI and the Docker build restore with `--locked-mode` and fail if a lock file does not match the project or a package does not match its hash.
 
 After changing a package or a project reference, update the lock files and commit them:
 
