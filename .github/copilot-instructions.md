@@ -2147,7 +2147,7 @@ When a terminal command fails, document it using this template:
 
 ## Project Overview
 
-HomeInventory is a home inventory management system built with .NET 10.0, following Clean Architecture principles with a modular design pattern. The application uses ASP.NET Core for the API layer and implements Domain-Driven Design (DDD) patterns.
+HomeInventory is a home inventory management system built with .NET 11.0, following Clean Architecture principles with a modular design pattern. The application uses ASP.NET Core for the API layer and implements Domain-Driven Design (DDD) patterns.
 
 ## Architecture & Structure
 
@@ -2210,7 +2210,7 @@ HomeInventory.Tests.Acceptance
 ```toon
 @stack
   core:
-    runtime: ".NET 10.0 (see global.json)"
+    runtime: ".NET 11.0 (see global.json)"
     api: "ASP.NET Core"
     endpoints: "Carter (minimal APIs)"
     data_access: "Entity Framework Core"
