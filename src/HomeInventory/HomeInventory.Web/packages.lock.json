@@ -47,6 +47,12 @@
           "Microsoft.EntityFrameworkCore.InMemory": "8.0.11"
         }
       },
+      "IdentityModel": {
+        "type": "Direct",
+        "requested": "[5.2.0, )",
+        "resolved": "5.2.0",
+        "contentHash": "nuhkbaDH9l5QzNJp2MtP3qio57MPtiRneUN8Ocr7od0JvSYaIe3gBj/vxllr11S/Qvu1AG4GZXoyv5469ewYDA=="
+      },
       "KubernetesClient": {
         "type": "Direct",
         "requested": "[21.0.41, )",

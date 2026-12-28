@@ -873,9 +873,11 @@
           "Serilog": "[4.4.2, )",
           "Serilog.AspNetCore": "[11.0.1, )",
           "Serilog.Enrichers.Demystifier": "[1.0.3, )",
+          "Serilog.Enrichers.Environment": "[3.0.1, )",
           "Serilog.Enrichers.Thread": "[4.0.0, )",
           "Serilog.Formatting.Compact": "[3.1.0, )",
           "Serilog.Settings.Configuration": "[11.0.1, )",
+          "Serilog.Sinks.Async": "[2.2.0, )",
           "Serilog.Sinks.Console": "[6.1.2, )",
           "Serilog.Sinks.File": "[8.0.0, )"
         }
@@ -1055,6 +1057,7 @@
           "HomeInventory.Application": "[1.0.0, )",
           "HomeInventory.Contracts": "[1.0.0, )",
           "HomeInventory.Web.Framework": "[1.0.0, )",
+          "IdentityModel": "[5.2.0, )",
           "KubernetesClient": "[21.0.41, )",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "[11.0.1, )",
           "Microsoft.AspNetCore.OpenApi": "[11.0.1, )",
@@ -1208,6 +1211,12 @@
         "requested": "[4.0.0, )",
         "resolved": "4.0.0",
         "contentHash": "rpts69yYgvJqg6PPgqShBQEZ4aNzWQqWpWppcT0oDWxDCIsBqiod4pj6LQZdhk+1OozLFagemldMRACdHF3CsA=="
+      },
+      "IdentityModel": {
+        "type": "CentralTransitive",
+        "requested": "[5.2.0, )",
+        "resolved": "5.2.0",
+        "contentHash": "nuhkbaDH9l5QzNJp2MtP3qio57MPtiRneUN8Ocr7od0JvSYaIe3gBj/vxllr11S/Qvu1AG4GZXoyv5469ewYDA=="
       },
       "KubernetesClient": {
         "type": "CentralTransitive",
@@ -1560,6 +1569,15 @@
           "Serilog": "2.11.0"
         }
       },
+      "Serilog.Enrichers.Environment": {
+        "type": "CentralTransitive",
+        "requested": "[3.0.1, )",
+        "resolved": "3.0.1",
+        "contentHash": "9BqCE4C9FF+/rJb/CsQwe7oVf44xqkOvMwX//CUxvUR25lFL4tSS6iuxE5eW07quby1BAyAEP+vM6TWsnT3iqw==",
+        "dependencies": {
+          "Serilog": "4.0.0"
+        }
+      },
       "Serilog.Enrichers.Thread": {
         "type": "CentralTransitive",
         "requested": "[4.0.0, )",
@@ -1586,6 +1604,15 @@
         "dependencies": {
           "Microsoft.Extensions.Configuration.Binder": "11.0.0",
           "Microsoft.Extensions.DependencyModel": "11.0.0",
+          "Serilog": "4.4.2"
+        }
+      },
+      "Serilog.Sinks.Async": {
+        "type": "CentralTransitive",
+        "requested": "[2.2.0, )",
+        "resolved": "2.2.0",
+        "contentHash": "UrpqD3EA/+o958hGde85V5Nxc9O6d7RGwIPkq8Cemd2RNN9I4kB8ZJ9JnyjfLhwenPeA3I4fpCnZIOpaMkSakA==",
+        "dependencies": {
           "Serilog": "4.4.2"
         }
       },
