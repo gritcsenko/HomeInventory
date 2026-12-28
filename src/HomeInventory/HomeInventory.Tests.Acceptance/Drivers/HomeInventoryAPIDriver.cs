@@ -1,14 +1,13 @@
 using System.Diagnostics.CodeAnalysis;
 using HomeInventory.Infrastructure.Persistence;
 using HomeInventory.Tests.Framework;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
 namespace HomeInventory.Tests.Acceptance.Drivers;
 
 [SuppressMessage("ReSharper", "ClassNeverInstantiated.Global")]
-internal sealed class HomeInventoryApiDriver : WebApplicationFactory<Api.AppBuilder>, IHomeInventoryApiDriver
+internal sealed class HomeInventoryApiDriver : ApiFactory<Api.AppBuilder>, IHomeInventoryApiDriver
 {
     private static readonly TimeOnly _noon = new(12, 0, 0);
 

@@ -1,5 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -9,7 +8,7 @@ namespace HomeInventory.Tests.Integration;
 [SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "Disposed by BaseTest via AddDisposable and AddAsyncDisposable")]
 public abstract class BaseIntegrationTest : BaseTest
 {
-    private readonly WebApplicationFactory<Api.AppBuilder> _appFactory = new();
+    private readonly ApiFactory<Api.AppBuilder> _appFactory = new();
     private readonly HttpClient _client;
     private readonly ITestOutputHelper _testOutputHelper;
 
