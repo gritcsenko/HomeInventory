@@ -9,38 +9,102 @@ public class UlidAssertionsTests : BaseTest
     private readonly Ulid _other = Ulid.NewUlid();
 
     [Fact]
-    public void BeEmpty_ShouldPass_WhenEmpty() => ShouldPass(static () => Ulid.Empty.Should().BeEmpty());
+    public void BeEmpty_ShouldPass_WhenEmpty()
+    {
+        var sut = Ulid.Empty.Should();
+
+        Action action = () => sut.BeEmpty();
+
+        action.Should().NotThrow();
+    }
 
     [Fact]
-    public void BeEmpty_ShouldFail_WhenNotEmpty() => ShouldFail(() => _value.Should().BeEmpty());
+    public void BeEmpty_ShouldFail_WhenNotEmpty()
+    {
+        var sut = _value.Should();
+
+        Action action = () => sut.BeEmpty();
+
+        action.Should().Throw<XunitException>();
+    }
 
     [Fact]
-    public void NotBeEmpty_ShouldPass_WhenNotEmpty() => ShouldPass(() => _value.Should().NotBeEmpty());
+    public void NotBeEmpty_ShouldPass_WhenNotEmpty()
+    {
+        var sut = _value.Should();
+
+        Action action = () => sut.NotBeEmpty();
+
+        action.Should().NotThrow();
+    }
 
     [Fact]
-    public void NotBeEmpty_ShouldFail_WhenEmpty() => ShouldFail(static () => Ulid.Empty.Should().NotBeEmpty());
+    public void NotBeEmpty_ShouldFail_WhenEmpty()
+    {
+        var sut = Ulid.Empty.Should();
+
+        Action action = () => sut.NotBeEmpty();
+
+        action.Should().Throw<XunitException>();
+    }
 
     [Fact]
-    public void Be_ShouldPass_WhenSame() => ShouldPass(() => _value.Should().Be(_value.ToString()));
+    public void Be_ShouldPass_WhenSame()
+    {
+        var sut = _value.Should();
+
+        Action action = () => sut.Be(_value.ToString());
+
+        action.Should().NotThrow();
+    }
 
     [Fact]
-    public void Be_ShouldFail_WhenDifferent() => ShouldFail(() => _value.Should().Be(_other.ToString()));
+    public void Be_ShouldFail_WhenDifferent()
+    {
+        var sut = _value.Should();
+
+        Action action = () => sut.Be(_other.ToString());
+
+        action.Should().Throw<XunitException>();
+    }
 
     [Fact]
-    public void Be_ShouldThrow_WhenNotUlid() => ShouldRejectText(() => _value.Should().Be("text"));
+    public void Be_ShouldThrow_WhenNotUlid()
+    {
+        var sut = _value.Should();
+
+        Action action = () => sut.Be("text");
+
+        action.Should().Throw<ArgumentException>().WithMessage("*\"text\"*");
+    }
 
     [Fact]
-    public void NotBe_ShouldPass_WhenDifferent() => ShouldPass(() => _value.Should().NotBe(_other.ToString()));
+    public void NotBe_ShouldPass_WhenDifferent()
+    {
+        var sut = _value.Should();
+
+        Action action = () => sut.NotBe(_other.ToString());
+
+        action.Should().NotThrow();
+    }
 
     [Fact]
-    public void NotBe_ShouldFail_WhenSame() => ShouldFail(() => _value.Should().NotBe(_value.ToString()));
+    public void NotBe_ShouldFail_WhenSame()
+    {
+        var sut = _value.Should();
+
+        Action action = () => sut.NotBe(_value.ToString());
+
+        action.Should().Throw<XunitException>();
+    }
 
     [Fact]
-    public void NotBe_ShouldThrow_WhenNotUlid() => ShouldRejectText(() => _value.Should().NotBe("text"));
+    public void NotBe_ShouldThrow_WhenNotUlid()
+    {
+        var sut = _value.Should();
 
-    private static void ShouldPass(Action action) => action.Should().NotThrow();
+        Action action = () => sut.NotBe("text");
 
-    private static void ShouldFail(Action action) => action.Should().Throw<XunitException>();
-
-    private static void ShouldRejectText(Action action) => action.Should().Throw<ArgumentException>().WithMessage("*\"text\"*");
+        action.Should().Throw<ArgumentException>().WithMessage("*\"text\"*");
+    }
 }

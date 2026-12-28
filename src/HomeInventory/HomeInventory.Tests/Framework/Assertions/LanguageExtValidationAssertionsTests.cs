@@ -14,7 +14,9 @@ public class LanguageExtValidationAssertionsTests : BaseTest
     [Fact]
     public void Be_ShouldPass_WhenSameValue()
     {
-        Action action = () => _success.Should().Be(_value);
+        var sut = _success.Should();
+
+        Action action = () => sut.Be(_value);
 
         action.Should().NotThrow();
     }
@@ -22,7 +24,9 @@ public class LanguageExtValidationAssertionsTests : BaseTest
     [Fact]
     public void Be_ShouldReportExpectedAndActual_WhenDifferentValue()
     {
-        Action action = () => _success.Should().Be("other");
+        var sut = _success.Should();
+
+        Action action = () => sut.Be("other");
 
         action.Should().Throw<XunitException>().WithMessage($"*to be Success \"other\", but found to be *{_value}*");
     }
@@ -30,7 +34,9 @@ public class LanguageExtValidationAssertionsTests : BaseTest
     [Fact]
     public void Be_ShouldReportExpectedAndActual_WhenFail()
     {
-        Action action = () => _fail.Should().Be(_value);
+        var sut = _fail.Should();
+
+        Action action = () => sut.Be(_value);
 
         action.Should().Throw<XunitException>().WithMessage($"*to be Success \"{_value}\", but found to be *{_errorMessage}*");
     }
@@ -38,7 +44,9 @@ public class LanguageExtValidationAssertionsTests : BaseTest
     [Fact]
     public void BeSuccess_ShouldReportActual_WhenFail()
     {
-        Action action = () => _fail.Should().BeSuccess();
+        var sut = _fail.Should();
+
+        Action action = () => sut.BeSuccess();
 
         action.Should().Throw<XunitException>().WithMessage($"*to be Success, but found to be *{_errorMessage}*");
     }
@@ -46,7 +54,9 @@ public class LanguageExtValidationAssertionsTests : BaseTest
     [Fact]
     public void BeFail_ShouldReportActual_WhenSuccess()
     {
-        Action action = () => _success.Should().BeFail();
+        var sut = _success.Should();
+
+        Action action = () => sut.BeFail();
 
         action.Should().Throw<XunitException>().WithMessage($"*to be Fail, but found to be *{_value}*");
     }
@@ -54,7 +64,9 @@ public class LanguageExtValidationAssertionsTests : BaseTest
     [Fact]
     public void BeNull_ShouldFail_WhenNotNull()
     {
-        Action action = () => _success.Should().BeNull();
+        var sut = _success.Should();
+
+        Action action = () => sut.BeNull();
 
         action.Should().Throw<XunitException>();
     }
