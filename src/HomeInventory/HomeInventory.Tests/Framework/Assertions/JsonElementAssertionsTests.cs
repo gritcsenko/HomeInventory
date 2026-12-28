@@ -171,9 +171,9 @@ public class JsonElementAssertionsTests : BaseTest
         using var document = JsonDocument.Parse($$"""{"{{_rootProperty}}":"value"}""");
         var sut = document.RootElement.Should();
 
-        var actual = sut.HaveProperty(_rootProperty).Which.GetString();
+        var actual = sut.HaveProperty(_rootProperty);
 
-        actual.Should().Be("value");
+        actual.Which.GetString().Should().Be("value");
     }
 
     private static JsonElementAssertions CreateSut(JsonDocument document, string rootProperty) => document.RootElement.GetProperty(rootProperty).Should();
