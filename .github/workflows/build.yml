@@ -426,6 +426,8 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
+    outputs:
+      is-latest-main: ${{ steps.latest.outputs.is-latest-main }}
     steps:
       - name: "Checkout"
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -449,11 +451,24 @@ jobs:
         uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
       - name: Upload site
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+      - name: Check for a newer commit on main
+        id: latest
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest_sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [ "$latest_sha" = "$GITHUB_SHA" ]; then
+            echo "is-latest-main=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "is-latest-main=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::The site is not deployed, because main has a newer commit: $latest_sha"
+          fi
 
   deploy-site:
     name: "Deploy report site"
     needs: build-site
-    if: ${{ !cancelled() && needs.build-site.result == 'success' && github.ref == 'refs/heads/main' }}
+    if: ${{ !cancelled() && needs.build-site.outputs.is-latest-main == 'true' }}
     permissions:
       pages: write
       id-token: write
