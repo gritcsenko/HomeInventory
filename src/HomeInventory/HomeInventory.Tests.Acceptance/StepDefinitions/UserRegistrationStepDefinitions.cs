@@ -38,6 +38,6 @@ internal sealed class UserRegistrationStepDefinitions(ScenarioContext context, I
         userId.Should().NotBeEmpty();
     }
 
-    private async ValueTask<RegisterResponse> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken = default) =>
-        await _apiDriver.UserManagement.RegisterAsync(request, cancellationToken);
+    private async ValueTask<RegisterResponse> RegisterAsync(RegisterRequest request) =>
+        await _apiDriver.UserManagement.RegisterAsync(request);
 }
