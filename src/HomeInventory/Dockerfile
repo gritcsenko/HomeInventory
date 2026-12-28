@@ -24,7 +24,8 @@ WORKDIR "/src/HomeInventory.Api"
 RUN dotnet build "HomeInventory.Api.csproj" -c Release -o /app/build
 
 FROM build AS publish
-RUN dotnet publish "HomeInventory.Api.csproj" -c Release -o /app/publish /p:UseAppHost=false
+# The project publishes a container image by default. Here only the files are needed.
+RUN dotnet publish "HomeInventory.Api.csproj" -c Release -o /app/publish -p:UseAppHost=false -p:PublishProfile=
 
 FROM base AS final
 WORKDIR /app
