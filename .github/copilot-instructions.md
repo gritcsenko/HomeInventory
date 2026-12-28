@@ -2083,21 +2083,24 @@ git --no-pager log --oneline --graph origin/main..HEAD | Select-Object -Skip 5 -
 
 ---
 
-**❌ FAILURE: Complex Filter Expressions** (Verified: November 2024)
+**❌ FAILURE: Mixing Test Filter Types** (Verified: December 2026)
 
 ```powershell
-# ❌ VSTest filter syntax is not supported by Microsoft.Testing.Platform:
-dotnet test --filter "FullyQualifiedName~Test1|FullyQualifiedName~Test2"
+# ❌ A VSTest filter cannot be combined with --filter-trait, --filter-class or --filter-method:
+dotnet test --project HomeInventory.Tests --filter "FullyQualifiedName~Test1" --filter-trait "Category=Unit"
 ```
 
-**✅ SOLUTION: Use xUnit.net v3 filter options**
+**✅ SOLUTION: Use one filter type per command**
 
 ```powershell
-# ✅ Use category filters:
-dotnet test --project HomeInventory.Tests --filter-trait "Category=Unit"
+# ✅ Different simple filters are combined with AND:
+dotnet test --project HomeInventory.Tests --filter-class "*TestClassName" --filter-trait "Category=Unit"
 
-# ✅ Or several method filters (combined with OR):
+# ✅ Repeating the same simple filter means OR:
 dotnet test --project HomeInventory.Tests --filter-method "*Test1" --filter-method "*Test2"
+
+# ✅ A single VSTest filter also works:
+dotnet test --project HomeInventory.Tests --filter "FullyQualifiedName~Test1|FullyQualifiedName~Test2"
 ```
 
 ---
