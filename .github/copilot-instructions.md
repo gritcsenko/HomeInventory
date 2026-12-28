@@ -5106,6 +5106,25 @@ public sealed class [Module]Module : IModule
 
 **Last Updated:** November 2025
 
+### Test Results
+
+Before a review starts, `.github/workflows/copilot-setup-steps.yml` builds the pull request in the Release configuration and runs all test suites. Read the results instead of reporting that tests could not be run:
+
+| Suite                 | Output                                          |
+|-----------------------|-------------------------------------------------|
+| Unit and architecture | `src/HomeInventory/TestResults/unit.txt`        |
+| Integration           | `src/HomeInventory/TestResults/integration.txt` |
+| Acceptance            | `src/HomeInventory/TestResults/acceptance.txt`  |
+
+The acceptance report is `src/HomeInventory/HomeInventory.Tests.Acceptance/bin/Release/net11.0/LivingDoc.html`.
+
+A missing file means that an earlier step failed. To run a suite again, use its project folder:
+
+```bash
+cd src/HomeInventory/HomeInventory.Tests
+dotnet test -c Release --no-build
+```
+
 When reviewing code or providing feedback on pull requests, check for these critical aspects:
 
 ### Architecture & Design Review

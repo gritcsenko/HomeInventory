@@ -32,3 +32,14 @@ jobs:
       - name: "Build solution"
         run: dotnet build -c Release --no-restore
         working-directory: ./src/HomeInventory
+      - name: "Run unit and architecture tests"
+        run: |
+          mkdir -p ../TestResults
+          dotnet test -c Release --no-build > ../TestResults/unit.txt
+        working-directory: ./src/HomeInventory/HomeInventory.Tests
+      - name: "Run integration tests"
+        run: dotnet test -c Release --no-build > ../TestResults/integration.txt
+        working-directory: ./src/HomeInventory/HomeInventory.Tests.Integration
+      - name: "Run acceptance tests"
+        run: dotnet test -c Release --no-build > ../TestResults/acceptance.txt
+        working-directory: ./src/HomeInventory/HomeInventory.Tests.Acceptance
