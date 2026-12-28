@@ -41,5 +41,17 @@ public class JsonElementAssertionsTests : BaseTest
         action.Should().NotThrow();
     }
 
+    [Fact]
+    public void HaveValue_ShouldReportExpectedAndActual_WhenDifferent()
+    {
+        using var document = JsonDocument.Parse($$"""{"{{_rootProperty}}":"actual"}""");
+        var sut = CreateSut(document, _rootProperty);
+
+        Action action = () => sut.HaveValue("expected");
+
+        action.Should().Throw<Exception>()
+            .Which.Message.Should().Match("*to contain \"expected\" value, but found \"actual\".*");
+    }
+
     private static JsonElementAssertions CreateSut(JsonDocument document, string rootProperty) => document.RootElement.GetProperty(rootProperty).Should();
 }

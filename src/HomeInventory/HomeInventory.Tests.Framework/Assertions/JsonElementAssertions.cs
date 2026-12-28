@@ -63,7 +63,7 @@ public class JsonElementAssertions(JsonElement value, AssertionChain assertionCh
         CurrentAssertionChain
             .ForCondition(sameValue)
             .BecauseOf(because, becauseArgs)
-            .FailWith("Expected {context} to contain {0} value{reason}, but found {1}.", Subject.GetString());
+            .FailWith("Expected {context} to contain {0} value{reason}, but found {1}.", value, Subject.GetString());
 
         return new(this, value);
     }
