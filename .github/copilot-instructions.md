@@ -5118,7 +5118,7 @@ Before a review starts, `.github/workflows/copilot-setup-steps.yml` builds the p
 
 The acceptance report is `src/HomeInventory/HomeInventory.Tests.Acceptance/bin/Release/net11.0/LivingDoc.html`.
 
-A missing file means that an earlier step failed. To run a suite again, use its project folder:
+A failing suite does not stop the others. If all files are missing, the setup failed before the tests. To run a suite again, use its project folder:
 
 ```bash
 cd src/HomeInventory/HomeInventory.Tests

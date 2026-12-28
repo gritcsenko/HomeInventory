@@ -33,13 +33,17 @@ jobs:
         run: dotnet build -c Release --no-restore
         working-directory: ./src/HomeInventory
       - name: "Run unit and architecture tests"
+        id: unit
         run: |
           mkdir -p ../TestResults
           dotnet test -c Release --no-build > ../TestResults/unit.txt
         working-directory: ./src/HomeInventory/HomeInventory.Tests
       - name: "Run integration tests"
+        id: integration
+        if: ${{ success() || steps.unit.conclusion == 'failure' }}
         run: dotnet test -c Release --no-build > ../TestResults/integration.txt
         working-directory: ./src/HomeInventory/HomeInventory.Tests.Integration
       - name: "Run acceptance tests"
+        if: ${{ success() || steps.unit.conclusion == 'failure' || steps.integration.conclusion == 'failure' }}
         run: dotnet test -c Release --no-build > ../TestResults/acceptance.txt
         working-directory: ./src/HomeInventory/HomeInventory.Tests.Acceptance
