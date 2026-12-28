@@ -11,12 +11,12 @@ namespace HomeInventory.Web;
 /// Collects reports for the health checks UI. The host waits for a running collection before it stops,
 /// which the collector service of AspNetCore.HealthChecks.UI does not support.
 /// </summary>
-internal sealed class HealthReportCollectionService(IServiceScopeFactory scopeFactory, IOptions<HealthChecksUIOptions> optionsAccessor, IHostApplicationLifetime lifetime, ILogger<HealthReportCollectionService> logger) : BackgroundService
+internal sealed class HealthReportCollectionService(IServiceScopeFactory scopeFactory, IOptions<HealthReportOptions> optionsAccessor, IHostApplicationLifetime lifetime, ILogger<HealthReportCollectionService> logger) : BackgroundService
 {
     private readonly IServiceScopeFactory _scopeFactory = scopeFactory;
     private readonly IHostApplicationLifetime _lifetime = lifetime;
     private readonly ILogger _logger = logger;
-    private readonly TimeSpan _interval = optionsAccessor.Value.EvaluationInterval;
+    private readonly TimeSpan _interval = optionsAccessor.Value.Interval;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {

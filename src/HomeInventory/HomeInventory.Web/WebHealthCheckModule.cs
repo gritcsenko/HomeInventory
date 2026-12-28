@@ -58,7 +58,7 @@ public sealed class WebHealthCheckModule : BaseModule
     {
         var libraryService = typeof(IHealthCheckReportCollector).Assembly.GetType("HealthChecks.UI.Core.HostedService.HealthCheckCollectorHostedService", throwOnError: true);
         services.Remove(services.Single(d => d.ServiceType == typeof(IHostedService) && d.ImplementationType == libraryService));
-        services.AddOptionsWithValidator<HealthChecksUIOptions>();
+        services.AddOptionsWithValidator<HealthReportOptions>();
         services.AddHostedService<HealthReportCollectionService>();
     }
 }

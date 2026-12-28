@@ -62,7 +62,7 @@ public class WebDependencyInjectionTests : BaseDependencyInjectionTest
         using var scope = new AssertionScope();
         Services.Should().ContainConfigureOptions<JwtOptions>();
         Services.Should().ContainConfigureOptions<JwtBearerOptions>();
-        Services.Should().ContainConfigureOptions<HealthChecksUIOptions>();
+        Services.Should().ContainConfigureOptions<HealthReportOptions>();
         Services.Should().ContainSingleSingleton<IJwtIdentityGenerator>();
         Services.Should().ContainSingleScoped<IAuthenticationTokenGenerator>();
         Services.Should().ContainSingleSingleton<HealthCheckService>();
