@@ -44,7 +44,8 @@ autolabeler:
       - "**/*.md"
   - label: "enhancement"
     files:
-      - "src/HomeInventory/**/*"
+      - "src/HomeInventory/**/*.cs"
+      - "!src/HomeInventory/HomeInventory.Tests*/**"
   - label: "maintenance"
     files:
       - "*"
