@@ -57,7 +57,7 @@ public sealed class UserManagementApiTests : BaseIntegrationTest
         var response = await PostAsync(_registerRoute, _content);
         // ReSharper disable once UnusedVariable
 #pragma warning disable S1481
-        var text = await response.Content.ReadAsStringAsync();
+        var text = await response.Content.ReadAsStringAsync(Cancellation.Token);
 #pragma warning restore S1481
         var body = (await response.Content.ReadFromJsonAsync<ProblemDetails>(options: null, Cancellation.Token))!;
 
