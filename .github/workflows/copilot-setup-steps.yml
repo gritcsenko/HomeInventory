@@ -9,6 +9,9 @@ on:
       - ".github/actions/setup-dotnet/**"
       - ".github/workflows/copilot-setup-steps.yml"
 
+permissions:
+  contents: read
+
 jobs:
   # Copilot looks for this job name.
   copilot-setup-steps:
