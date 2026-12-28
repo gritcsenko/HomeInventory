@@ -2147,7 +2147,7 @@ When a terminal command fails, document it using this template:
 
 ## Project Overview
 
-HomeInventory is a home inventory management system built with .NET 10.0, following Clean Architecture principles with a modular design pattern. The application uses ASP.NET Core for the API layer and implements Domain-Driven Design (DDD) patterns.
+HomeInventory is a home inventory management system built with .NET 11.0, following Clean Architecture principles with a modular design pattern. The application uses ASP.NET Core for the API layer and implements Domain-Driven Design (DDD) patterns.
 
 ## Architecture & Structure
 
@@ -2210,7 +2210,7 @@ HomeInventory.Tests.Acceptance
 ```toon
 @stack
   core:
-    runtime: ".NET 10.0 (see global.json)"
+    runtime: ".NET 11.0 (see global.json)"
     api: "ASP.NET Core"
     endpoints: "Carter (minimal APIs)"
     data_access: "Entity Framework Core"
@@ -3124,7 +3124,7 @@ public sealed class [Feature]CarterModule(
 
 ### Persistence & Data Access
 
-1. **Entity Framework Core**: Use EF Core 10.0 for data access
+1. **Entity Framework Core**: Use EF Core 11.0 for data access
 2. **Repository Pattern**: Use Ardalis.Specification for repository pattern
    - Define specifications in `HomeInventory.Infrastructure.[Module]`
    - Inherit from `IRepository<TEntity>` or `IReadOnlyRepository<TEntity>`

@@ -11,7 +11,7 @@ Inventory management for home
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/gritcsenko/HomeInventory/badge)](https://scorecard.dev/viewer/?uri=github.com/gritcsenko/HomeInventory)
 [![Scorecard findings](https://img.shields.io/badge/Scorecard-open_findings-informational?logo=github)](https://github.com/gritcsenko/HomeInventory/security/code-scanning?query=is%3Aopen+branch%3Amain+tool%3AScorecard)
 
-![.NET 10.0](https://img.shields.io/badge/Version-10.0-informational?logo=dotnet)
+![.NET 11.0](https://img.shields.io/badge/Version-11.0-informational?logo=dotnet)
 ![Built With Docker](https://img.shields.io/badge/Built_With-Docker-informational?logo=docker)
 [![Release strategy](https://img.shields.io/badge/Release%20strategy-GitHub_flow-informational.svg)](https://githubflow.github.io/)
 [![GitHub Release Date](https://img.shields.io/github/release-date/gritcsenko/HomeInventory?label=released)](https://github.com/gritcsenko/HomeInventory/releases)
@@ -51,7 +51,7 @@ Reports from the latest build of `main`:
 
 # How do I build this?
 
-Install Visual Studio 2026 18.0+, Visual Studio Code, or JetBrains Rider. You will also need to have .NET 10.0 SDK installed. Check [global.json](src/HomeInventory/global.json) for the current minimum required version.
+Install Visual Studio 2026 18.13+, Visual Studio Code, or JetBrains Rider. You will also need to have .NET 11.0 SDK installed. Check [global.json](src/HomeInventory/global.json) for the current minimum required version.
 
 ## Contributions and Thanks
 
