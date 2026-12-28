@@ -12,7 +12,6 @@ using Xunit.Abstractions;
 
 namespace HomeInventory.Tests.Integration;
 
-[SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "Test")]
 public sealed class UserManagementApiTests : BaseIntegrationTest
 {
     private static readonly string _registerRoute = "/".AppendPathSegments("api", "users", "manage", "register");

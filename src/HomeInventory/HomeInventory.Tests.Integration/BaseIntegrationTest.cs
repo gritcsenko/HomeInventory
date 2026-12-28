@@ -9,7 +9,6 @@ namespace HomeInventory.Tests.Integration;
 
 [IntegrationTest]
 [SuppressMessage("Design", "CA1001:Types that own disposable fields should be disposable", Justification = "See InitializeDisposables")]
-[SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "Test")]
 public abstract class BaseIntegrationTest : BaseTest
 {
     private readonly WebApplicationFactory<Api.AppBuilder> _appFactory = new();
