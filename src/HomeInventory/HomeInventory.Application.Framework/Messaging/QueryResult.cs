@@ -28,7 +28,7 @@ public sealed class QueryResult<TResponse>(Validation<Error, TResponse> validati
 
     object IQueryResult.Success => Success;
 
-    public bool Equals(TResponse other) => _validation == other;
+    public bool Equals(TResponse other) => _validation.Equals(other);
 
     public Unit IfSuccess(Action<TResponse> onSuccess) => _validation.Success(onSuccess).Left(static _ => { });
 
