@@ -4989,7 +4989,7 @@ The project uses multiple analyzers to enforce code quality:
 
 **Key EditorConfig Rules:**
 - File-scoped namespaces required
-- UTF-8 encoding with CRLF line endings
+- UTF-8 encoding with LF line endings
 - Expression-bodied members preferred
 - Pattern matching preferred over traditional checks
 - Static local functions/anonymous functions preferred when possible
@@ -5010,7 +5010,7 @@ The project uses multiple analyzers to enforce code quality:
 
 **Key EditorConfig Rules:**
 - File-scoped namespaces required
-- UTF-8 encoding with CRLF line endings
+- UTF-8 encoding with LF line endings
 - Expression-bodied members preferred
 - Pattern matching preferred over traditional checks
 - Static local functions/anonymous functions preferred when possible
