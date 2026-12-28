@@ -124,7 +124,7 @@ jobs:
   scorecard:
     name: "OpenSSF Scorecard"
     needs: build
-    if: ${{ success() }}
+    if: ${{ success() && github.event_name != 'pull_request' }}
     permissions:
       security-events: write
       contents: read
