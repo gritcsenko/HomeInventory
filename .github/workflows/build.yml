@@ -409,20 +409,11 @@ jobs:
       - name: Run Acceptance Tests
         run: dotnet test HomeInventory.Tests.Acceptance -c Release -v minimal --logger:"trx;verbosity=normal;LogFileName=./Acceptance/AcceptanceTestResults.trx"
         working-directory: ./src/HomeInventory
-      - name: Copy Living Documentation
-        run: |
-          mkdir -p ./Acceptance
-          if [ -f HomeInventory.Tests.Acceptance/bin/Release/net9/LivingDoc.html ]; then
-            cp "HomeInventory.Tests.Acceptance/bin/Release/net9/LivingDoc.html" "./Acceptance/AcceptanceTestResults.html"
-          else
-            echo 'LivingDoc.html not found' >&2
-          fi
-        working-directory: ./src/HomeInventory
       - name: Publish Reqnroll Test Results
         if: success() || failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: "Reqnroll Test Results"
-          path: ./src/HomeInventory/Acceptance/AcceptanceTestResults.html
-          if-no-files-found: warn
+          path: ./src/HomeInventory/HomeInventory.Tests.Acceptance/bin/Release/*/LivingDoc.html
+          if-no-files-found: error
           retention-days: 90
