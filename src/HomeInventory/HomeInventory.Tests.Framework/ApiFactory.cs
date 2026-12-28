@@ -14,13 +14,14 @@ namespace HomeInventory.Tests.Framework;
 public class ApiFactory<TEntryPoint> : WebApplicationFactory<TEntryPoint>
     where TEntryPoint : class
 {
-    private readonly string _healthChecksDatabaseName = Guid.NewGuid().ToString();
-
-    protected override void ConfigureWebHost(IWebHostBuilder builder) =>
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        var healthChecksDatabaseName = Guid.NewGuid().ToString();
         builder
             .UseSetting("HealthChecksUI:HealthChecks:SampleCheck:Uri", "http://localhost/health")
             .ConfigureServices(services => services
-                .ConfigureDbContext<HealthChecksDb>(options => options.UseInMemoryDatabase(_healthChecksDatabaseName))
+                .ConfigureDbContext<HealthChecksDb>(options => options.UseInMemoryDatabase(healthChecksDatabaseName))
                 .AddHttpClient("health-checks")
                 .ConfigurePrimaryHttpMessageHandler(static sp => ((TestServer)sp.GetRequiredService<IServer>()).CreateHandler()));
+    }
 }
