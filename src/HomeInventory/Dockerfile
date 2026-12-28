@@ -3,6 +3,7 @@
 
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS base
 WORKDIR /app
+ENV ASPNETCORE_HTTP_PORTS=80
 EXPOSE 80
 EXPOSE 443
 
