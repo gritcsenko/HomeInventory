@@ -2,7 +2,6 @@ using System.Diagnostics.CodeAnalysis;
 using HealthChecks.UI.Core;
 using HealthChecks.UI.Core.HostedService;
 using HealthChecks.UI.Data;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -13,7 +12,7 @@ namespace HomeInventory.Tests.Integration;
 public sealed class HealthCheckCollectorTests : BaseTest
 {
     private static readonly TimeSpan _collectionTimeout = TimeSpan.FromSeconds(30);
-    private readonly WebApplicationFactory<Api.AppBuilder> _appFactory = new();
+    private readonly ApiFactory<Api.AppBuilder> _appFactory = new();
 
     public HealthCheckCollectorTests() => AddAsyncDisposable(_appFactory);
 

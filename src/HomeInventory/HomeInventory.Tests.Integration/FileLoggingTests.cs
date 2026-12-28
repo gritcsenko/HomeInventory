@@ -13,7 +13,7 @@ public sealed class FileLoggingTests : BaseTest
     private const string SerilogRequestLogging = "Serilog.AspNetCore.RequestLoggingMiddleware";
     private const string HostLoggerFactory = "HomeInventory.Web.Middleware.CorrelationIdMiddleware";
     private static readonly string _settingsFile = Path.Combine(AppContext.BaseDirectory, "appsettings.FileLogging.json");
-    private readonly WebApplicationFactory<Api.AppBuilder> _appFactory = new();
+    private readonly ApiFactory<Api.AppBuilder> _appFactory = new();
     private readonly DirectoryInfo _directory = Directory.CreateDirectory("file-logging");
 
     public FileLoggingTests()
