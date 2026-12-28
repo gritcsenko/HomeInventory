@@ -18,7 +18,7 @@ public class ApiFactory<TEntryPoint> : WebApplicationFactory<TEntryPoint>
 
     protected override void ConfigureWebHost(IWebHostBuilder builder) =>
         builder
-            .UseSetting("HealthChecksUI:HealthChecks:0:Uri", "http://localhost/health")
+            .UseSetting("HealthChecksUI:HealthChecks:SampleCheck:Uri", "http://localhost/health")
             .ConfigureServices(services => services
                 .ConfigureDbContext<HealthChecksDb>(options => options.UseInMemoryDatabase(_healthChecksDatabaseName))
                 .AddHttpClient("health-checks")

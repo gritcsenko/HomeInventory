@@ -2,6 +2,7 @@
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
   <ItemGroup Label="Security-patched transitive packages">
     <PackageVersion Include="MessagePack" Version="4.1.2" />
@@ -24,7 +25,6 @@
     <PackageVersion Include="FastExpressionCompiler" Version="6.0.0" />
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
     <PackageVersion Include="Flurl" Version="4.0.0" />
-    <!-- Used by AspNetCore.HealthChecks.UI 9.0.0 at run time but not declared by it; KubernetesClient 16+ no longer brings it in -->
     <PackageVersion Include="IdentityModel" Version="5.2.0" />
     <PackageVersion Include="KubernetesClient" Version="21.0.41" />
     <PackageVersion Include="LanguageExt.CodeGen" Version="4.4.8" />
@@ -40,9 +40,11 @@
     <PackageVersion Include="Serilog" Version="4.4.2" />
     <PackageVersion Include="Serilog.AspNetCore" Version="11.0.1" />
     <PackageVersion Include="Serilog.Enrichers.Demystifier" Version="1.0.3" />
+    <PackageVersion Include="Serilog.Enrichers.Environment" Version="3.0.1" />
     <PackageVersion Include="Serilog.Enrichers.Thread" Version="4.0.0" />
     <PackageVersion Include="Serilog.Formatting.Compact" Version="3.1.0" />
     <PackageVersion Include="Serilog.Settings.Configuration" Version="11.0.1" />
+    <PackageVersion Include="Serilog.Sinks.Async" Version="2.2.0" />
     <PackageVersion Include="Serilog.Sinks.Console" Version="6.1.2" />
     <PackageVersion Include="Serilog.Sinks.File" Version="8.0.0" />
     <PackageVersion Include="Ulid" Version="2.0.1" />

@@ -48,14 +48,14 @@ jobs:
         with:
           path: ~/.nuget/packages
           # Look to see if there is a cache hit for the corresponding requirements file
-          key: ${{ runner.os }}-nuget-${{github.ref}}
+          key: ${{ runner.os }}-nuget-${{ hashFiles('src/HomeInventory/**/packages.lock.json') }}
           restore-keys: |
-            ${{ runner.os }}-nuget-refs/heads/main
+            ${{ runner.os }}-nuget-
       - name: Restore dependencies
-        run: dotnet restore -v minimal
+        run: dotnet restore --locked-mode -v minimal
         working-directory: ./src/HomeInventory
       - name: Build Release
-        run: dotnet build -m:1 -c Release -v minimal --nologo --no-incremental --no-restore --no-self-contained
+        run: dotnet build -c Release -v minimal --nologo --no-incremental --no-restore
         working-directory: ./src/HomeInventory
       - name: Cache build results
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -95,9 +95,9 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{github.ref}}
+          key: ${{ runner.os }}-nuget-${{ hashFiles('src/HomeInventory/**/packages.lock.json') }}
           restore-keys: |
-            ${{ runner.os }}-nuget-refs/heads/main
+            ${{ runner.os }}-nuget-
       - name: Check for vulnerable packages
         run: dotnet list package --vulnerable --include-transitive 2>&1 | tee vulnerable-packages.txt
         working-directory: ./src/HomeInventory
@@ -124,7 +124,7 @@ jobs:
   scorecard:
     name: "OpenSSF Scorecard"
     needs: build
-    if: ${{ success() }}
+    if: ${{ success() && github.event_name != 'pull_request' }}
     permissions:
       security-events: write
       contents: read
@@ -178,9 +178,9 @@ jobs:
         with:
           path: ~/.nuget/packages
           # Look to see if there is a cache hit for the corresponding requirements file
-          key: ${{ runner.os }}-nuget-${{github.ref}}
+          key: ${{ runner.os }}-nuget-${{ hashFiles('src/HomeInventory/**/packages.lock.json') }}
           restore-keys: |
-            ${{ runner.os }}-nuget-refs/heads/main
+            ${{ runner.os }}-nuget-
       - name: Check formatting
         run: dotnet format --verify-no-changes --severity error --verbosity diag || (echo "Run 'dotnet format' to fix issues" && exit 1)
         working-directory: ./src/HomeInventory
@@ -222,9 +222,9 @@ jobs:
         with:
           path: ~/.nuget/packages
           # Look to see if there is a cache hit for the corresponding requirements file
-          key: ${{ runner.os }}-nuget-${{github.ref}}
+          key: ${{ runner.os }}-nuget-${{ hashFiles('src/HomeInventory/**/packages.lock.json') }}
           restore-keys: |
-            ${{ runner.os }}-nuget-refs/heads/main
+            ${{ runner.os }}-nuget-
       - name: Run Architecture Tests
         run: dotnet test --project HomeInventory.Tests --filter-trait "Category=Architecture" -c Release -v minimal
         working-directory: ./src/HomeInventory
@@ -254,6 +254,7 @@ jobs:
           files: |
             ./src/HomeInventory/coverage/**/*.trx
       - name: Collect Coverage
+        if: success() || failure()
         run: cp coverage/coverage.cobertura.*.xml coverage.cobertura.xml
         working-directory: ./src/HomeInventory
       - name: Code Coverage Summary Report
@@ -281,7 +282,7 @@ jobs:
         run: cat code-coverage-results.md >> "$GITHUB_STEP_SUMMARY"
       - name: Create code coverage report
         uses: danielpalme/ReportGenerator-GitHub-Action@9535cb1281eb2ecd399e00e357c7edeaab0403a7 # v5.6.4
-        if: ${{ success() || steps.report.conclusion == 'failure' }}
+        if: success() || failure()
         with:
           reports: "./src/HomeInventory/coverage.cobertura.xml" # REQUIRED # The coverage reports that should be parsed (separated by semicolon). Globbing is supported.
           targetdir: "coveragereport" # REQUIRED # The directory where the generated report should be saved.
@@ -310,7 +311,7 @@ jobs:
         run: cat coveragereport/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
       - name: Upload coverage report artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ success() || steps.report.conclusion == 'failure' }}
+        if: success() || failure()
         with:
           name: CoverageReport # Artifact name
           path: coveragereport # A file, directory or wildcard pattern that describes what to upload
@@ -354,9 +355,9 @@ jobs:
         with:
           path: ~/.nuget/packages
           # Look to see if there is a cache hit for the corresponding requirements file
-          key: ${{ runner.os }}-nuget-${{github.ref}}
+          key: ${{ runner.os }}-nuget-${{ hashFiles('src/HomeInventory/**/packages.lock.json') }}
           restore-keys: |
-            ${{ runner.os }}-nuget-refs/heads/main
+            ${{ runner.os }}-nuget-
       - name: Run Integration Tests
         run: dotnet test --project HomeInventory.Tests.Integration --filter-trait "Category=Integration" -c Release -v minimal
         working-directory: ./src/HomeInventory
@@ -398,23 +399,82 @@ jobs:
         with:
           path: ~/.nuget/packages
           # Look to see if there is a cache hit for the corresponding requirements file
-          key: ${{ runner.os }}-nuget-${{github.ref}}
+          key: ${{ runner.os }}-nuget-${{ hashFiles('src/HomeInventory/**/packages.lock.json') }}
           restore-keys: |
-            ${{ runner.os }}-nuget-refs/heads/main
+            ${{ runner.os }}-nuget-
       - name: Run Acceptance Tests
         run: dotnet test --project HomeInventory.Tests.Acceptance -c Release -v minimal --report-xunit-trx --report-xunit-trx-filename AcceptanceTestResults.trx --results-directory ./Acceptance
-        working-directory: ./src/HomeInventory
-      - name: Copy Living Documentation
-        if: success() || failure()
-        run: |
-          mkdir -p ./Acceptance
-          cp HomeInventory.Tests.Acceptance/bin/Release/net*/LivingDoc.html ./Acceptance/AcceptanceTestResults.html
         working-directory: ./src/HomeInventory
       - name: Publish Reqnroll Test Results
         if: success() || failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: "Reqnroll Test Results"
-          path: ./src/HomeInventory/Acceptance/AcceptanceTestResults.html
-          if-no-files-found: warn
+          path: ./src/HomeInventory/HomeInventory.Tests.Acceptance/bin/Release/*/LivingDoc.html
+          if-no-files-found: error
           retention-days: 90
+
+  build-site:
+    name: "Build report site"
+    needs: [build, unit-test, acceptance-test]
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    outputs:
+      is-latest-main: ${{ steps.latest.outputs.is-latest-main }}
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download acceptance test report
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: "Reqnroll Test Results"
+          path: ${{ runner.temp }}/acceptance
+      - name: Add acceptance test report
+        run: |
+          mkdir -p reports/acceptance
+          cp "$RUNNER_TEMP"/acceptance/*/LivingDoc.html reports/acceptance/index.html
+      - name: Add coverage report
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: CoverageReport
+          path: reports/coverage
+      - name: Build site
+        uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
+      - name: Upload site
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+      - name: Check for a newer commit on main
+        id: latest
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest_sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [ "$latest_sha" = "$GITHUB_SHA" ]; then
+            echo "is-latest-main=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "is-latest-main=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::The site is not deployed, because main has a newer commit: $latest_sha"
+          fi
+
+  deploy-site:
+    name: "Deploy report site"
+    needs: build-site
+    if: ${{ !cancelled() && needs.build-site.outputs.is-latest-main == 'true' }}
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
