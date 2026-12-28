@@ -1,0 +1,31 @@
+# Prepares the environment for Copilot code review and the Copilot agent, so they can build and test the solution.
+# Copilot uses this file from the main branch.
+name: Copilot Setup Steps
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/actions/setup-dotnet/**"
+      - ".github/workflows/copilot-setup-steps.yml"
+
+jobs:
+  # Copilot looks for this job name.
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: "Install .NET SDK"
+        uses: ./.github/actions/setup-dotnet
+      - name: "Restore dependencies"
+        run: dotnet restore
+        working-directory: ./src/HomeInventory
+      - name: "Build solution"
+        run: dotnet build -c Release --no-restore
+        working-directory: ./src/HomeInventory
