@@ -12,31 +12,66 @@ namespace HomeInventory.Tests.Integration;
 public sealed class FileLoggingTests : BaseTest
 {
     private static readonly string _settingsFile = Path.Combine(AppContext.BaseDirectory, "appsettings.FileLogging.json");
-    private readonly WebApplicationFactory<Api.AppBuilder> _appFactory = new();
 
-    public FileLoggingTests() => AddAsyncDisposable(_appFactory);
+    // Serilog writes the first one itself. The second one comes through the logger factory of the host.
+    private static readonly string[] _requestEventSources =
+    [
+        "Serilog.AspNetCore.RequestLoggingMiddleware",
+        "HomeInventory.Web.Middleware.CorrelationIdMiddleware",
+    ];
+
+    private readonly WebApplicationFactory<Api.AppBuilder> _appFactory = new();
+    private readonly DirectoryInfo _directory = Directory.CreateDirectory("file-logging");
+
+    public FileLoggingTests()
+    {
+        _directory.Delete(true);
+        AddAsyncDisposable(_appFactory);
+    }
 
     [Fact]
     public async Task Api_WritesEventsWithMachineName_ToLogFile()
     {
-        var directory = Directory.CreateDirectory("file-logging");
-        directory.Delete(true);
-        await using var sut = _appFactory.WithWebHostBuilder(static builder =>
-            builder.ConfigureAppConfiguration(static configuration => configuration.AddJsonFile(_settingsFile)));
+        await using var sut = CreateSut();
 
         sut.StartServer();
 
-        // The Async sink writes its remaining events when the host is disposed.
-        await sut.DisposeAsync();
-        var file = directory.GetFiles("log-*.json").Should().ContainSingle().Subject;
-        var lines = await File.ReadAllLinesAsync(file.FullName, Cancellation.Token);
-        lines.Select(ReadMachineName).Should().NotBeEmpty()
+        var events = await ReadEventsAsync(sut);
+        events.Select(static e => e.GetProperty("MachineName").GetString()).Should().NotBeEmpty()
             .And.AllBe(Environment.MachineName);
     }
 
-    private static string? ReadMachineName(string line)
+    [Fact]
+    public async Task Api_WritesOnlyItsOwnRequests_WhenAnotherHostRuns()
     {
-        using var logEvent = JsonDocument.Parse(line);
-        return logEvent.RootElement.GetProperty("MachineName").GetString();
+        var ownRequest = new Uri("/own-request", UriKind.Relative);
+        var otherRequest = new Uri("/other-request", UriKind.Relative);
+        await using var sut = CreateSut();
+        using var client = sut.CreateClient();
+        using var otherClient = _appFactory.CreateClient();
+        using var otherResponse = await otherClient.GetAsync(otherRequest, Cancellation.Token);
+
+        using var response = await client.GetAsync(ownRequest, Cancellation.Token);
+
+        var events = await ReadEventsAsync(sut);
+        GetSources(events, ownRequest).Should().Contain(_requestEventSources);
+        GetSources(events, otherRequest).Should().BeEmpty();
     }
+
+    private WebApplicationFactory<Api.AppBuilder> CreateSut() =>
+        _appFactory.WithWebHostBuilder(static builder =>
+            builder.ConfigureAppConfiguration(static configuration => configuration.AddJsonFile(_settingsFile)));
+
+    private async Task<IReadOnlyCollection<JsonElement>> ReadEventsAsync(WebApplicationFactory<Api.AppBuilder> sut)
+    {
+        await sut.DisposeAsync();
+        var file = _directory.GetFiles("log-*.json").Should().ContainSingle().Subject;
+        var lines = await File.ReadAllLinesAsync(file.FullName, Cancellation.Token);
+        return [.. lines.Select(static line => JsonSerializer.Deserialize<JsonElement>(line))];
+    }
+
+    private static IEnumerable<string?> GetSources(IEnumerable<JsonElement> events, Uri request) =>
+        events
+            .Where(e => e.TryGetProperty("RequestPath", out var path) && path.GetString() == request.OriginalString)
+            .Select(static e => e.GetProperty("SourceContext").GetString());
 }
