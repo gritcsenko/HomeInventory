@@ -30,11 +30,13 @@ public sealed class HealthCheckCollectorTests : BaseTest
         report.Should().NotBeNull();
     }
 
-    [Fact]
-    public async Task Collector_FinishesRunningCollection_WhenApiStops()
+    [Theory]
+    [InlineData(300)]
+    [InlineData(Timeout.Infinite)]
+    public async Task Collector_FinishesRunningCollection_WhenApiStops(int checkMilliseconds)
     {
         var interceptor = new ReportInterceptor();
-        var slowCheck = new SlowHealthCheck();
+        var slowCheck = new SlowHealthCheck(TimeSpan.FromMilliseconds(checkMilliseconds));
         await using var sut = _appFactory.WithWebHostBuilder(builder =>
             builder.ConfigureTestServices(services => services
                 .AddSingleton<IHealthCheckCollectorInterceptor>(interceptor)
@@ -48,9 +50,9 @@ public sealed class HealthCheckCollectorTests : BaseTest
         interceptor.Collected.IsCompletedSuccessfully.Should().BeTrue();
     }
 
-    private sealed class SlowHealthCheck : IHealthCheck
+    private sealed class SlowHealthCheck(TimeSpan duration) : IHealthCheck
     {
-        private static readonly TimeSpan _duration = TimeSpan.FromMilliseconds(300);
+        private readonly TimeSpan _duration = duration;
         private readonly TaskCompletionSource _started = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         public Task Started => _started.Task;

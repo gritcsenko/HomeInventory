@@ -23,7 +23,8 @@ public sealed class WebHealthCheckModule : BaseModule
             .AddHealthChecks()
             .AddApplicationStatus();
         context.Services
-            .AddHealthChecksUI()
+            .AddHealthChecksUI(static settings => settings
+                .ConfigureApiEndpointHttpclient(static (_, client) => client.Timeout = TimeSpan.FromMilliseconds(500)))
             .AddInMemoryStorage();
         ReplaceCollectorService(context.Services);
     }
