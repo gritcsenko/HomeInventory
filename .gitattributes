@@ -3,4 +3,6 @@
 
 # Declare files that will always have CRLF line endings on checkout.
 *.sln text eol=crlf
-*.cs text eol=crlf
+
+# Declare files that will always have LF line endings on checkout.
+*.cs text eol=lf
