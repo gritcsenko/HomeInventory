@@ -2,7 +2,6 @@ using HomeInventory.Application.UserManagement.Interfaces;
 using HomeInventory.Modules;
 using HomeInventory.Web;
 using HomeInventory.Web.Authorization.Dynamic;
-using HomeInventory.Web.Configuration;
 using HomeInventory.Web.ErrorHandling;
 using HomeInventory.Web.Framework;
 using HomeInventory.Web.Framework.Infrastructure;
@@ -62,7 +61,6 @@ public class WebDependencyInjectionTests : BaseDependencyInjectionTest
         using var scope = new AssertionScope();
         Services.Should().ContainConfigureOptions<JwtOptions>();
         Services.Should().ContainConfigureOptions<JwtBearerOptions>();
-        Services.Should().ContainConfigureOptions<HealthReportOptions>();
         Services.Should().ContainSingleSingleton<IJwtIdentityGenerator>();
         Services.Should().ContainSingleScoped<IAuthenticationTokenGenerator>();
         Services.Should().ContainSingleSingleton<HealthCheckService>();

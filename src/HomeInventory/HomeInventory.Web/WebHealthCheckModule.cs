@@ -1,13 +1,9 @@
 using HealthChecks.ApplicationStatus.DependencyInjection;
 using HealthChecks.UI.Client;
-using HealthChecks.UI.Core.HostedService;
 using HomeInventory.Application;
 using HomeInventory.Modules.Interfaces;
-using HomeInventory.Web.Configuration;
-using HomeInventory.Web.Framework;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 
 namespace HomeInventory.Web;
 
@@ -26,7 +22,6 @@ public sealed class WebHealthCheckModule : BaseModule
             .AddHealthChecksUI(static settings => settings
                 .ConfigureApiEndpointHttpclient(static (_, client) => client.Timeout = TimeSpan.FromMilliseconds(500)))
             .AddInMemoryStorage();
-        ReplaceCollectorService(context.Services);
     }
 
     public override async Task BuildAppAsync(IModuleBuildContext context, CancellationToken cancellationToken = default)
@@ -53,13 +48,5 @@ public sealed class WebHealthCheckModule : BaseModule
             });
         context.ApplicationBuilder
             .UseHealthChecksUI();
-    }
-
-    private static void ReplaceCollectorService(IServiceCollection services)
-    {
-        var libraryService = typeof(IHealthCheckReportCollector).Assembly.GetType("HealthChecks.UI.Core.HostedService.HealthCheckCollectorHostedService", throwOnError: true);
-        services.Remove(services.Single(d => d.ServiceType == typeof(IHostedService) && d.ImplementationType == libraryService));
-        services.AddOptionsWithValidator<HealthReportOptions>();
-        services.AddHostedService<HealthReportCollectionService>();
     }
 }
