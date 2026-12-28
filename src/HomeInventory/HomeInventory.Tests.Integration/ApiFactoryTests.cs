@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
 namespace HomeInventory.Tests.Integration;
@@ -28,6 +29,17 @@ public sealed class ApiFactoryTests : BaseTest
         var act = async () => await _sut.DisposeAsync();
 
         await act.Should().NotThrowAsync();
+    }
+
+    [Fact]
+    public async Task DisposeAsync_WaitsForHealthReport_WhenApiIsStarted()
+    {
+        _sut.StartServer();
+        var collected = _sut.Services.GetRequiredService<ReportInterceptor>().Collected;
+
+        await _sut.DisposeAsync();
+
+        collected.IsCompletedSuccessfully.Should().BeTrue();
     }
 
     private sealed class CountingApiFactory : ApiFactory<Api.AppBuilder>

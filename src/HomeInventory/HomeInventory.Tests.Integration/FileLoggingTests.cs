@@ -1,7 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 
 namespace HomeInventory.Tests.Integration;
@@ -25,7 +24,7 @@ public sealed class FileLoggingTests : BaseTest
     [Fact]
     public async Task Api_WritesEventsWithMachineName_ToLogFile()
     {
-        await using var sut = CreateSut();
+        await using var sut = new FileLoggingApiFactory();
 
         sut.StartServer();
 
@@ -40,7 +39,7 @@ public sealed class FileLoggingTests : BaseTest
     {
         var ownRequest = new Uri("/own-request", UriKind.Relative);
         var otherRequest = new Uri("/other-request", UriKind.Relative);
-        await using var sut = CreateSut();
+        await using var sut = new FileLoggingApiFactory();
         using var client = sut.CreateClient();
         using var otherClient = _appFactory.CreateClient();
         using var otherResponse = await otherClient.GetAsync(otherRequest, Cancellation.Token);
@@ -54,11 +53,7 @@ public sealed class FileLoggingTests : BaseTest
         GetSources(events, otherRequest).Should().BeEmpty();
     }
 
-    private WebApplicationFactory<Api.AppBuilder> CreateSut() =>
-        _appFactory.WithWebHostBuilder(static builder =>
-            builder.ConfigureAppConfiguration(static configuration => configuration.AddJsonFile(_settingsFile)));
-
-    private static async Task StopAndFlushAsync(WebApplicationFactory<Api.AppBuilder> sut) => await sut.DisposeAsync();
+    private static async Task StopAndFlushAsync(FileLoggingApiFactory sut) => await sut.DisposeAsync();
 
     private async Task<IReadOnlyCollection<JsonElement>> ReadEventsAsync()
     {
@@ -71,4 +66,13 @@ public sealed class FileLoggingTests : BaseTest
         events
             .Where(e => e.TryGetProperty("RequestPath", out var path) && path.GetString() == request.OriginalString)
             .Select(static e => e.GetProperty("SourceContext").GetString());
+
+    private sealed class FileLoggingApiFactory : ApiFactory<Api.AppBuilder>
+    {
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            base.ConfigureWebHost(builder);
+            builder.ConfigureAppConfiguration(static configuration => configuration.AddJsonFile(_settingsFile));
+        }
+    }
 }
