@@ -279,6 +279,19 @@ When adding a new package that has transitive dependencies shared with existing 
 
 3. **Document the group** in this file if it represents a new ecosystem
 
+### Lock Files
+
+Each project has a `packages.lock.json` with the exact version and content hash of every package, including transitive ones. CI restores with `--locked-mode` and fails if a lock file does not match the project or a package does not match its hash.
+
+After changing a package or a project reference, update the lock files and commit them:
+
+```bash
+cd src/HomeInventory
+dotnet restore
+```
+
+If lock files conflict during a merge, resolve the `.props` and `.csproj` files first, then run `dotnet restore --force-evaluate`.
+
 ### Reviewing Renovate PRs
 
 Before merging a grouped package update PR:
