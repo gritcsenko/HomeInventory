@@ -48,7 +48,7 @@ jobs:
         with:
           path: ~/.nuget/packages
           # Look to see if there is a cache hit for the corresponding requirements file
-          key: ${{ runner.os }}-nuget-${{ hashFiles('src/HomeInventory/Directory.Packages.props') }}
+          key: ${{ runner.os }}-nuget-${{ hashFiles('src/HomeInventory/**/packages.lock.json') }}
           restore-keys: |
             ${{ runner.os }}-nuget-
       - name: Restore dependencies
@@ -95,7 +95,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{ hashFiles('src/HomeInventory/Directory.Packages.props') }}
+          key: ${{ runner.os }}-nuget-${{ hashFiles('src/HomeInventory/**/packages.lock.json') }}
           restore-keys: |
             ${{ runner.os }}-nuget-
       - name: Check for vulnerable packages
@@ -178,7 +178,7 @@ jobs:
         with:
           path: ~/.nuget/packages
           # Look to see if there is a cache hit for the corresponding requirements file
-          key: ${{ runner.os }}-nuget-${{ hashFiles('src/HomeInventory/Directory.Packages.props') }}
+          key: ${{ runner.os }}-nuget-${{ hashFiles('src/HomeInventory/**/packages.lock.json') }}
           restore-keys: |
             ${{ runner.os }}-nuget-
       - name: Check formatting
@@ -222,7 +222,7 @@ jobs:
         with:
           path: ~/.nuget/packages
           # Look to see if there is a cache hit for the corresponding requirements file
-          key: ${{ runner.os }}-nuget-${{ hashFiles('src/HomeInventory/Directory.Packages.props') }}
+          key: ${{ runner.os }}-nuget-${{ hashFiles('src/HomeInventory/**/packages.lock.json') }}
           restore-keys: |
             ${{ runner.os }}-nuget-
       - name: Run Architecture Tests
@@ -359,7 +359,7 @@ jobs:
         with:
           path: ~/.nuget/packages
           # Look to see if there is a cache hit for the corresponding requirements file
-          key: ${{ runner.os }}-nuget-${{ hashFiles('src/HomeInventory/Directory.Packages.props') }}
+          key: ${{ runner.os }}-nuget-${{ hashFiles('src/HomeInventory/**/packages.lock.json') }}
           restore-keys: |
             ${{ runner.os }}-nuget-
       - name: Run Integration Tests
@@ -403,7 +403,7 @@ jobs:
         with:
           path: ~/.nuget/packages
           # Look to see if there is a cache hit for the corresponding requirements file
-          key: ${{ runner.os }}-nuget-${{ hashFiles('src/HomeInventory/Directory.Packages.props') }}
+          key: ${{ runner.os }}-nuget-${{ hashFiles('src/HomeInventory/**/packages.lock.json') }}
           restore-keys: |
             ${{ runner.os }}-nuget-
       - name: Run Acceptance Tests
