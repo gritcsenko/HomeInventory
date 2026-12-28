@@ -176,10 +176,8 @@ These package groups must be updated together because they share transitive depe
 **Reason:** Part of ASP.NET Core framework, coordinated releases.
 
 ### 5. xUnit
-- `xunit.v3.mtp-off`
+- `xunit.v3`
 - `xunit.v3.extensibility.core`
-- `xunit.runner.visualstudio`
-- `Microsoft.NET.Test.Sdk`
 
 **Reason:** Test framework components must be compatible.
 
