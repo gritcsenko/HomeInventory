@@ -5,6 +5,8 @@
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS base
 WORKDIR /app
 ENV ASPNETCORE_HTTP_PORTS=80
+# The collector cannot call the wildcard address that the app listens on.
+ENV HealthChecksUI__HealthChecks__SampleCheck__Uri=http://localhost/health
 EXPOSE 80
 EXPOSE 443
 
