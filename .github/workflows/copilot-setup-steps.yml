@@ -27,7 +27,7 @@ jobs:
       - name: "Install .NET SDK"
         uses: ./.github/actions/setup-dotnet
       - name: "Restore dependencies"
-        run: dotnet restore
+        run: dotnet restore --locked-mode
         working-directory: ./src/HomeInventory
       - name: "Build solution"
         run: dotnet build -c Release --no-restore
