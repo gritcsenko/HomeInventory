@@ -410,13 +410,10 @@ jobs:
         run: dotnet test HomeInventory.Tests.Acceptance -c Release -v minimal --logger:"trx;verbosity=normal;LogFileName=./Acceptance/AcceptanceTestResults.trx"
         working-directory: ./src/HomeInventory
       - name: Copy Living Documentation
+        if: success() || failure()
         run: |
           mkdir -p ./Acceptance
-          if [ -f HomeInventory.Tests.Acceptance/bin/Release/net9/LivingDoc.html ]; then
-            cp "HomeInventory.Tests.Acceptance/bin/Release/net9/LivingDoc.html" "./Acceptance/AcceptanceTestResults.html"
-          else
-            echo 'LivingDoc.html not found' >&2
-          fi
+          cp HomeInventory.Tests.Acceptance/bin/Release/net*/LivingDoc.html ./Acceptance/AcceptanceTestResults.html
         working-directory: ./src/HomeInventory
       - name: Publish Reqnroll Test Results
         if: success() || failure()
