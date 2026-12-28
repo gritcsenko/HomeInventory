@@ -3124,7 +3124,7 @@ public sealed class [Feature]CarterModule(
 
 ### Persistence & Data Access
 
-1. **Entity Framework Core**: Use EF Core 10.0 for data access
+1. **Entity Framework Core**: Use EF Core 11.0 for data access
 2. **Repository Pattern**: Use Ardalis.Specification for repository pattern
    - Define specifications in `HomeInventory.Infrastructure.[Module]`
    - Inherit from `IRepository<TEntity>` or `IReadOnlyRepository<TEntity>`
