@@ -8,6 +8,8 @@ Inventory management for home
 
 [![CI Build](https://github.com/gritcsenko/HomeInventory/actions/workflows/build.yml/badge.svg)](https://github.com/gritcsenko/HomeInventory/actions/workflows/build.yml?query=branch%3Amain)
 [![CodeQL](https://github.com/gritcsenko/HomeInventory/workflows/CodeQL/badge.svg)](https://github.com/gritcsenko/HomeInventory/actions?query=workflow%3ACodeQL)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/gritcsenko/HomeInventory/badge)](https://scorecard.dev/viewer/?uri=github.com/gritcsenko/HomeInventory)
+[![Scorecard findings](https://img.shields.io/badge/Scorecard-open_findings-informational?logo=github)](https://github.com/gritcsenko/HomeInventory/security/code-scanning?query=is%3Aopen+branch%3Amain+tool%3AScorecard)
 
 ![.NET 10.0](https://img.shields.io/badge/Version-10.0-informational?logo=dotnet)
 ![Built With Docker](https://img.shields.io/badge/Built_With-Docker-informational?logo=docker)
