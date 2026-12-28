@@ -6,8 +6,8 @@ namespace HomeInventory.Tests.Acceptance.Drivers;
 
 internal sealed class UserManagementApiDriver(TestServer server) : ApiDriver(server, string.Empty.AppendPathSegments("api", "users", "manage")), IUserManagementApiDriver
 {
-    public async ValueTask<RegisterResponse> RegisterAsync(RegisterRequest requestBody) =>
+    public async ValueTask<RegisterResponse> RegisterAsync(RegisterRequest requestBody, CancellationToken cancellationToken = default) =>
         await CreatePostRequest("register")
             .WithJsonBody(requestBody)
-            .SendAsync<RegisterResponse>();
+            .SendAsync<RegisterResponse>(cancellationToken: cancellationToken);
 }
