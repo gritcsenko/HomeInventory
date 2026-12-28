@@ -15,6 +15,8 @@ namespace HomeInventory.Tests.Framework;
 public class ApiFactory<TEntryPoint> : WebApplicationFactory<TEntryPoint>
     where TEntryPoint : class
 {
+    private readonly List<IHost> _hosts = [];
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         var healthChecksDatabaseName = Guid.NewGuid().ToString();
@@ -26,10 +28,21 @@ public class ApiFactory<TEntryPoint> : WebApplicationFactory<TEntryPoint>
                 .ConfigurePrimaryHttpMessageHandler(static sp => ((TestServer)sp.GetRequiredService<IServer>()).CreateHandler()));
     }
 
+    protected override IHost CreateHost(IHostBuilder builder)
+    {
+        var host = base.CreateHost(builder);
+        _hosts.Add(host);
+        return host;
+    }
+
     public override async ValueTask DisposeAsync()
     {
-        var host = Services.GetRequiredService<IHost>();
-        await host.StopAsync();
+        foreach (var host in _hosts)
+        {
+            await host.StopAsync();
+        }
+
+        _hosts.Clear();
         await base.DisposeAsync();
         GC.SuppressFinalize(this);
     }
