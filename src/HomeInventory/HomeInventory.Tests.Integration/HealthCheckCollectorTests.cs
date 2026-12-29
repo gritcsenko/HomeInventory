@@ -23,6 +23,7 @@ public sealed class HealthCheckCollectorTests : BaseTest
     {
         var interceptor = new ReportInterceptor();
         await using var sut = _appFactory.WithWebHostBuilder(builder => builder
+            .UseRandomJwtSecret()
             .UseSetting("HealthChecksUI:HealthChecks:SampleCheck:Uri", "http://localhost/health")
             .ConfigureTestServices(services => services
                 .AddSingleton<IHealthCheckCollectorInterceptor>(interceptor)
