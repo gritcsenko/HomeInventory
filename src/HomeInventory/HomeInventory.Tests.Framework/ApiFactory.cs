@@ -18,8 +18,8 @@ namespace HomeInventory.Tests.Framework;
 public class ApiFactory<TEntryPoint> : WebApplicationFactory<TEntryPoint>
     where TEntryPoint : class
 {
-    private static readonly TimeSpan _collectionTimeout = TimeSpan.FromSeconds(30);
     private readonly List<Task<UIHealthReport>> _collections = [];
+    private readonly TimeSpan _collectionTimeout = TimeSpan.FromSeconds(30);
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
