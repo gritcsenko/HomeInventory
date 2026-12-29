@@ -28,9 +28,10 @@ public sealed class ActivityPanelTests
             .And.Contain("""<text x="12" y="30" font-size="14" fill="#e5399b" text-anchor="start">6 Contributions in the Last 30 Days</text>""");
     }
 
-    private static readonly RepositoryActivity _nothing = new([], [], [], [], new Dictionary<string, string>());
+    private static readonly RepositoryActivity _nothing = new([], [], [], []);
 
-    private static string Draw(RepositoryActivity activity) => new ActivityPanel(_now).Draw(activity, Svg.Image(799, 120, "", [])).ToString();
+    private static string Draw(RepositoryActivity activity, params IEnumerable<(string Login, string Picture)> avatars) =>
+        ActivityPanel.Draw(ActivityStatistics.Calculate(activity, _now), avatars.ToDictionary(), Svg.Image(799, 120, "", [])).ToString();
 
     private static Issue Issue(Account user, int age) => new(user, DaysAgo(age), ClosedAt: null);
 
@@ -50,6 +51,18 @@ public sealed class ActivityPanelTests
         actual.Should()
             .Contain("""<rect x="530" y="20" width="8" height="8" rx="1" fill="#e5399b" fill-opacity="0.15" />""")
             .And.Contain("""<rect x="782" y="20" width="8" height="8" rx="1" fill="#e5399b" fill-opacity="0.675" />""")
+            .And.Contain("""<rect x="791" y="20" width="8" height="8" rx="1" fill="#e5399b" fill-opacity="1" />""");
+    }
+
+    [Fact]
+    public void Draw_Should_CountContributionAsToday_When_ClockOfGitHubIsAhead()
+    {
+        var activity = _nothing with { Issues = [new(_ann, _now.AddMinutes(1), ClosedAt: null)] };
+
+        var actual = Draw(activity);
+
+        actual.Should()
+            .Contain(">1 Contributions in the Last 30 Days</text>")
             .And.Contain("""<rect x="791" y="20" width="8" height="8" rx="1" fill="#e5399b" fill-opacity="1" />""");
     }
 
@@ -187,10 +200,9 @@ public sealed class ActivityPanelTests
         var activity = _nothing with
         {
             Commits = [Commit(1, "ann"), Commit(1, "claude", "ann"), Commit(1, "No Account"), Commit(1, "ann") with { Parents = new(2) }],
-            Avatars = new Dictionary<string, string> { ["claude"] = "data:image/png;base64,AA==" },
         };
 
-        var actual = Draw(activity);
+        var actual = Draw(activity, ("claude", "data:image/png;base64,AA=="));
 
         actual.Should()
             .Contain("""<text x="10.5" y="292" font-size="14" fill="#3f7d3a" text-anchor="start">Top Committers</text>""")
@@ -248,7 +260,7 @@ public sealed class ActivityPanelTests
     {
         var chart = Svg.Image(799, 120, "Lines 90%, branches 80%", []);
 
-        var actual = new ActivityPanel(_now).Draw(_nothing, chart);
+        var actual = ActivityPanel.Draw(ActivityStatistics.Calculate(_nothing, _now), new Dictionary<string, string>(), chart);
 
         var group = actual.Elements().Last();
         group.Attribute("transform")!.Value.Should().Be("translate(5 537)");

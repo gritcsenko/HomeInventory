@@ -14,22 +14,23 @@ var events = JsonSerializer.Deserialize(await File.ReadAllTextAsync(args[2]), Gi
 var commitPages = JsonSerializer.Deserialize(await File.ReadAllTextAsync(args[3]), GitHubGraphJson.Default.CommitsPageArray)!;
 var coverageChart = XElement.Parse(await File.ReadAllTextAsync(args[4]));
 
-Commit[] commits = [.. commitPages.SelectMany(static page => page.Commits)];
-var users = commits
-    .SelectMany(static commit => commit.Authors.Nodes)
-    .Select(static author => author.User)
-    .OfType<CommitUser>()
-    .DistinctBy(static user => user.Login);
+var activity = new RepositoryActivity(
+    [.. issues.SelectMany(static page => page)],
+    [.. openIssues.SelectMany(static page => page)],
+    [.. events.SelectMany(static page => page)],
+    [.. commitPages.SelectMany(static page => page.Commits)]);
+var statistics = ActivityStatistics.Calculate(activity, TimeProvider.System.GetUtcNow());
 
 // Images on GitHub cannot load other images, so the avatars have to be part of the panel.
 using var client = new HttpClient();
-var avatars = new Dictionary<string, string>();
-foreach (var user in users)
-{
-    using var response = await client.GetAsync(user.AvatarUrl);
-    response.EnsureSuccessStatusCode();
-    avatars[user.Login] = $"data:{response.Content.Headers.ContentType};base64,{Convert.ToBase64String(await response.Content.ReadAsByteArrayAsync())}";
-}
+var avatars = await Task.WhenAll(statistics.TopCommitters.SelectMany(committer =>
+    committer.AvatarUrl is { } url ? (IEnumerable<Task<(string Login, string Picture)>>)[DownloadAvatar(committer.Login, url)] : []));
 
-var activity = new RepositoryActivity([.. issues.SelectMany(static page => page)], [.. openIssues.SelectMany(static page => page)], [.. events.SelectMany(static page => page)], commits, avatars);
-await File.WriteAllTextAsync(args[5], new ActivityPanel(TimeProvider.System.GetUtcNow()).Draw(activity, coverageChart).ToString());
+await File.WriteAllTextAsync(args[5], ActivityPanel.Draw(statistics, avatars.ToDictionary(), coverageChart).ToString());
+
+async Task<(string Login, string Picture)> DownloadAvatar(string login, Uri url)
+{
+    using var response = await client.GetAsync(url);
+    response.EnsureSuccessStatusCode();
+    return (login, $"data:{response.Content.Headers.ContentType};base64,{Convert.ToBase64String(await response.Content.ReadAsByteArrayAsync())}");
+}

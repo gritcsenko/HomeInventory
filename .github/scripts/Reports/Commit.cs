@@ -14,6 +14,9 @@ public sealed record CommitAuthors(IReadOnlyCollection<CommitAuthor> Nodes);
 public sealed record CommitAuthor(string Name, CommitUser? User)
 {
     public string Login => User?.Login ?? Name;
+
+    /// <summary>GitHub returns coding agents as users, not as bots.</summary>
+    public bool IsCodingAgent => Login is "claude" or "Copilot";
 }
 
 public sealed record CommitUser(string Login, Uri AvatarUrl);

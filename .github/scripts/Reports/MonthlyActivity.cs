@@ -1,0 +1,39 @@
+namespace HomeInventory.Scripts.Reports;
+
+/// <summary>Counts of contributions for each of the last 30 days, oldest first, and the total of the 30 days before.</summary>
+public sealed class MonthlyActivity
+{
+    public const int Days = 30;
+
+    private readonly int[] _people = new int[Days];
+    private readonly int[] _bots = new int[Days];
+    private readonly int[] _all = new int[Days];
+
+    public MonthlyActivity(IEnumerable<Contribution> contributions, DateTimeOffset now)
+    {
+        foreach (var (user, time) in contributions)
+        {
+            var age = (now - time).Days;
+            if (age < Days)
+            {
+                var day = Days - 1 - age;
+                (user.IsBot ? _bots : _people)[day]++;
+                _all[day]++;
+            }
+            else if (age < 2 * Days)
+            {
+                TotalBefore++;
+            }
+        }
+    }
+
+    public IReadOnlyList<int> People => _people;
+
+    public IReadOnlyList<int> Bots => _bots;
+
+    public IReadOnlyList<int> All => _all;
+
+    public int Total => _all.Sum();
+
+    public int TotalBefore { get; }
+}

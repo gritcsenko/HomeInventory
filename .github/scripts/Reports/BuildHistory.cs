@@ -14,7 +14,7 @@ public static class BuildHistory
         var longest = latestFirst.Max(static run => run.Duration);
         return Svg.Image(250, ChartHeight + 20, summary, [],
             latestFirst.Reverse().Select((run, index) => DrawBar(run, index * 10, run.Duration / longest * ChartHeight)),
-            Svg.Element("text", [("x", 0), ("y", ChartHeight + 15), ("font-family", "sans-serif"), ("font-size", 11), ("fill", "#6e7781")], summary));
+            Svg.Element("text", [("x", 0), ("y", ChartHeight + 15), ("font-family", "sans-serif"), ("font-size", 11), ("fill", Palette.Text)], summary));
     }
 
     private static XElement DrawBar(WorkflowRun run, int x, double height) =>
@@ -24,9 +24,9 @@ public static class BuildHistory
     private static string Color(string conclusion) =>
         conclusion switch
         {
-            "success" => "#2da44e",
-            "failure" or "timed_out" or "startup_failure" => "#cf222e",
-            _ => "#8c959f",
+            "success" => Palette.Green,
+            "failure" or "timed_out" or "startup_failure" => Palette.Red,
+            _ => Palette.Gray,
         };
 
     private static string Format(TimeSpan duration) => $"{(int)duration.TotalMinutes}m {duration.Seconds}s";

@@ -8,8 +8,8 @@ public static class CoverageHistory
     private const int Left = 84;
     private const int MarkLabelX = 32;
     private const int TickLabelY = PercentScale.Bottom + 24;
-    private const string LinesColor = "#2da44e";
-    private const string BranchesColor = "#8250df";
+    private const string LinesColor = Palette.Green;
+    private const string BranchesColor = Palette.Purple;
 
     /// <summary>Draws up to 25 builds with equal steps between them.</summary>
     public static XElement DrawByBuild(IEnumerable<BuildCoverage> builds)
@@ -77,13 +77,13 @@ public static class CoverageHistory
 
     private static IEnumerable<XElement> DrawMark(double percent, double y, int right) =>
     [
-        Svg.Element("line", [("x1", Left), ("y1", y), ("x2", right), ("y2", y), ("stroke", "#8c959f"), ("stroke-opacity", 0.3)]),
+        Svg.Element("line", [("x1", Left), ("y1", y), ("x2", right), ("y2", y), ("stroke", Palette.Gray), ("stroke-opacity", 0.3)]),
         DrawText($"{percent}%", MarkLabelX, y + 4, "end"),
     ];
 
     private static IEnumerable<XElement> DrawTick(Tick tick)
     {
-        yield return Svg.Element("line", [("x1", tick.X), ("y1", PercentScale.Bottom), ("x2", tick.X), ("y2", PercentScale.Bottom + 4), ("stroke", "#8c959f")]);
+        yield return Svg.Element("line", [("x1", tick.X), ("y1", PercentScale.Bottom), ("x2", tick.X), ("y2", PercentScale.Bottom + 4), ("stroke", Palette.Gray)]);
         if (tick.Label is { } label)
         {
             yield return DrawText(label, tick.X, TickLabelY, "middle");
@@ -91,7 +91,7 @@ public static class CoverageHistory
     }
 
     private static XElement DrawText(string text, int x, double y, string anchor, int weight = 400) =>
-        Svg.Element("text", [("x", x), ("y", y), ("fill", "#6e7781"), ("text-anchor", anchor), ("font-weight", weight)], text);
+        Svg.Element("text", [("x", x), ("y", y), ("fill", Palette.Text), ("text-anchor", anchor), ("font-weight", weight)], text);
 
     private static IEnumerable<XElement> DrawLine(IEnumerable<(int X, double Y)> line, string color)
     {
