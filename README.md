@@ -32,7 +32,13 @@ Inventory management for home
 Used code coverage report generator from [@danielpalme](https://github.com/danielpalme) / [ReportGenerator](https://github.com/danielpalme/ReportGenerator)
 
 ## Give a Star! :star:
-[![Star history](https://api.star-history.com/svg?repos=gritcsenko/HomeInventory&type=Date)](https://star-history.com/#gritcsenko/HomeInventory&Date)
+<a href="https://www.star-history.com/?type=date&repos=gritcsenko%2FHomeInventory">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=gritcsenko/HomeInventory&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=gritcsenko/HomeInventory&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=gritcsenko/HomeInventory&type=date&legend=top-left" />
+ </picture>
+</a>
 
 If you like or are using this project please give it a star. Thanks!
 
@@ -40,7 +46,7 @@ If you like or are using this project please give it a star. Thanks!
 
 | Name            | Operating System      | Branch      | Status | History |
 | :---            | :---                  | :---   | :---   | :---    |
-| GitHub Actions  | Ubuntu                | [main](https://github.com/gritcsenko/HomeInventory/commits/main) | [![GitHub Actions Status](https://github.com/gritcsenko/HomeInventory/workflows/Build/badge.svg?branch=main)](https://github.com/gritcsenko/HomeInventory/actions) | [![GitHub Actions Build History](https://buildstats.info/github/chart/gritcsenko/HomeInventory?branch=main&includeBuildsFromPullRequest=false)](https://github.com/gritcsenko/HomeInventory/actions) |
+| GitHub Actions  | Ubuntu                | [main](https://github.com/gritcsenko/HomeInventory/commits/main) | [![GitHub Actions Status](https://github.com/gritcsenko/HomeInventory/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/gritcsenko/HomeInventory/actions/workflows/build.yml?query=branch%3Amain) | [![GitHub Actions Build History](https://gritcsenko.github.io/HomeInventory/reports/build-history.svg)](https://github.com/gritcsenko/HomeInventory/actions/workflows/build.yml?query=branch%3Amain) |
 
 ## Reports
 
