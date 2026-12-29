@@ -54,9 +54,9 @@ public sealed class AvatarDownloaderTests
     private static HttpResponseMessage Picture(string type, byte[] content) =>
         new(HttpStatusCode.OK) { Content = new ByteArrayContent(content) { Headers = { ContentType = new MediaTypeHeaderValue(type) } } };
 
-    private sealed class FakeHandler(Func<Uri, HttpResponseMessage> respond) : HttpMessageHandler
+    private sealed class FakeHandler(Func<Uri?, HttpResponseMessage> respond) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
-            Task.FromResult(respond(request.RequestUri!));
+            Task.FromResult(respond(request.RequestUri));
     }
 }

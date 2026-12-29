@@ -273,7 +273,7 @@ public sealed class ActivityPanelTests
         var actual = new ActivityPanel(ActivityStatistics.Calculate(_nothing, _now), new Dictionary<string, string>()).Draw(chart);
 
         var group = actual.Elements().Last();
-        group.Attribute("transform")!.Value.Should().Be("translate(5 537)");
+        group.Should().HaveAttributeWithValue("transform", "translate(5 537)");
         group.Elements().Should().ContainSingle().Which.Should().BeEquivalentTo(chart);
         actual.ToString().Should().Contain("""<text x="12" y="528" font-size="14" fill="#3f7d3a" text-anchor="start">Code Coverage in the Last 30 Days</text>""");
     }

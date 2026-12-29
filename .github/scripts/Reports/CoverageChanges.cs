@@ -12,13 +12,19 @@ public sealed class CoverageChanges(CoverageReport before, CoverageReport after)
         "| Assembly | Lines | Branches |",
         "|:---|---:|---:|",
         Row("**Total**", before.Summary.LineCoverage, after.Summary.LineCoverage, before.Summary.BranchCoverage, after.Summary.BranchCoverage),
-        .. before.Coverage.Assemblies
-            .FullJoin(after.Coverage.Assemblies, static a => a.Name, static a => a.Name, static (old, current) => (Old: old, Current: current))
-            .Where(static pair => pair.Old != pair.Current)
-            .Select(static pair => ((pair.Old ?? pair.Current)!.Name, pair.Old, pair.Current))
-            .OrderBy(static pair => pair.Name, StringComparer.Ordinal)
-            .Select(static pair => Row(pair.Name, pair.Old?.Coverage, pair.Current?.Coverage, pair.Old?.BranchCoverage, pair.Current?.BranchCoverage)),
+        .. DescribeAssemblies(),
     ];
+
+    private IEnumerable<string> DescribeAssemblies()
+    {
+        var old = before.Coverage.Assemblies.ToDictionary(static assembly => assembly.Name);
+        var current = after.Coverage.Assemblies.ToDictionary(static assembly => assembly.Name);
+        return
+            from name in old.Keys.Union(current.Keys).Order(StringComparer.Ordinal)
+            let assembly = (Old: old.GetValueOrDefault(name), Current: current.GetValueOrDefault(name))
+            where assembly.Old != assembly.Current
+            select Row(name, assembly.Old?.Coverage, assembly.Current?.Coverage, assembly.Old?.BranchCoverage, assembly.Current?.BranchCoverage);
+    }
 
     private static string Row(string name, double? linesBefore, double? linesAfter, double? branchesBefore, double? branchesAfter) =>
         $"| {name} | {Cell(linesBefore, linesAfter)} | {Cell(branchesBefore, branchesAfter)} |";

@@ -16,7 +16,7 @@ public sealed class GitHubJsonTests
 
         var actual = JsonSerializer.Deserialize(json, GitHubJson.Default.WorkflowRunsPage);
 
-        actual!.WorkflowRuns.Should().Equal(new WorkflowRun(7, "success", _time, _time.AddMinutes(1)));
+        actual.Should().BeOfType<WorkflowRunsPage>().Which.WorkflowRuns.Should().Equal(new WorkflowRun(7, "success", _time, _time.AddMinutes(1)));
     }
 
     [Fact]
@@ -26,7 +26,7 @@ public sealed class GitHubJsonTests
 
         var actual = JsonSerializer.Deserialize(json, GitHubJson.Default.ArtifactsPageArray);
 
-        actual!.Single().Artifacts.Should().Equal(new Artifact(1, Expired: false, _time, new("main", "abc", 10, 20)));
+        actual.Should().ContainSingle().Which.Artifacts.Should().Equal(new Artifact(1, Expired: false, _time, new("main", "abc", 10, 20)));
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public sealed class GitHubJsonTests
 
         var actual = JsonSerializer.Deserialize(json, GitHubJson.Default.IssueArrayArray);
 
-        actual!.Single().Should().Equal(
+        actual.Should().ContainSingle().Which.Should().Equal(
             new Issue(new("ann", "User"), _time, ClosedAt: null, new("Bug")),
             new Issue(new("ann", "User"), _time, _time, Type: null, new(_time)));
     }
@@ -51,7 +51,7 @@ public sealed class GitHubJsonTests
 
         var actual = JsonSerializer.Deserialize(json, GitHubJson.Default.RepositoryEventArrayArray);
 
-        actual!.Single().Should().Equal(new RepositoryEvent(new("ann", "User"), "push", _time));
+        actual.Should().ContainSingle().Which.Should().Equal(new RepositoryEvent(new("ann", "User"), "push", _time));
     }
 
     [Fact]
@@ -64,7 +64,7 @@ public sealed class GitHubJsonTests
 
         var actual = JsonSerializer.Deserialize(json, GitHubGraphJson.Default.CommitsPageArray);
 
-        actual!.Single().Commits.Should().BeEquivalentTo(
+        actual.Should().ContainSingle().Which.Commits.Should().BeEquivalentTo(
             [new Commit(_time, new(1), new([new("Ann", new("ann", new("https://example.com/ann"))), new("Bob", User: null)]))]);
     }
 }

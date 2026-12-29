@@ -8,7 +8,16 @@ public sealed record BuildCoverage(DateTimeOffset Time, double Lines, double Bra
     /// <param name="report">The root element of a Cobertura report.</param>
     public static BuildCoverage Parse(XElement report) =>
         new(
-            DateTimeOffset.FromUnixTimeSeconds((long)report.Attribute("timestamp")!),
-            ((double)report.Attribute("line-rate")!).ToPercent(),
-            ((double)report.Attribute("branch-rate")!).ToPercent());
+            DateTimeOffset.FromUnixTimeSeconds((long)report.GetAttribute("timestamp")),
+            ((double)report.GetAttribute("line-rate")).ToPercent(),
+            ((double)report.GetAttribute("branch-rate")).ToPercent());
+}
+
+file static class Extensions
+{
+    extension(XElement element)
+    {
+        public XAttribute GetAttribute(string name) =>
+            element.Attribute(name) ?? throw new InvalidDataException($"The element {element.Name} has no attribute {name}.");
+    }
 }
