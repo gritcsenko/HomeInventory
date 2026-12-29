@@ -20,7 +20,8 @@ public class AuthenticationModule : ApiCarterModule
     protected override void AddRoutes(RouteGroupBuilder group) =>
         group.MapPost("login", LoginAsync)
             .AllowAnonymous()
-            .WithValidationOf<LoginRequest>(static s => s.IncludeAllRuleSets());
+            .WithValidationOf<LoginRequest>(static s => s.IncludeAllRuleSets())
+            .ProducesProblem(StatusCodes.Status403Forbidden);
 
     public static async Task<Results<Ok<LoginResponse>, ProblemHttpResult>> LoginAsync([FromBody] LoginRequest body, [FromServices] IUserService userService, [FromServices] IUserRepository userRepository, [FromServices] IUnitOfWork unitOfWork, HttpContext context, [FromServices] IProblemDetailsFactory problemDetailsFactory, [FromServices] IScopeAccessor scopeAccessor, [FromServices] ContractsMapper mapper, CancellationToken cancellationToken = default)
     {

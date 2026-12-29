@@ -33,9 +33,17 @@ public sealed class WebErrorHandlingModule : BaseModule
         await base.BuildAppAsync(context, cancellationToken);
 
         context.ApplicationBuilder.UseMiddleware<CorrelationIdMiddleware>();
-        context.ApplicationBuilder.UseExceptionHandler(new ExceptionHandlerOptions { ExceptionHandlingPath = "/error" });
-        context.EndpointRouteBuilder.Map("/error", static (HttpContext ctx) => Results.Problem(detail: GetFeature<IExceptionHandlerPathFeature>(ctx)?.Error.Message));
+        context.ApplicationBuilder.UseExceptionHandler(new ExceptionHandlerOptions
+        {
+            ExceptionHandler = WriteProblemAsync,
+            StatusCodeSelector = static exception => exception is BadHttpRequestException badRequest ? badRequest.StatusCode : StatusCodes.Status500InternalServerError,
+        });
+        context.ApplicationBuilder.UseStatusCodePages(static statusCodeContext => WriteProblemAsync(statusCodeContext.HttpContext));
     }
+
+    private static Task WriteProblemAsync(HttpContext context) =>
+        Results.Problem(detail: GetFeature<IExceptionHandlerPathFeature>(context)?.Error.Message, statusCode: context.Response.StatusCode)
+            .ExecuteAsync(context);
 
     private static TFeature? GetFeature<TFeature>(HttpContext context) =>
       context.Features.Get<TFeature>();
