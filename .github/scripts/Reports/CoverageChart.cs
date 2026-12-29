@@ -86,7 +86,3 @@ public sealed class CoverageChart(IReadOnlyList<CoveragePoint> points, IReadOnly
     private static XElement DrawEnd((int X, double Y) point, string color) =>
         Svg.Element("circle", [("cx", point.X), ("cy", point.Y), ("r", 4), ("fill", color)]);
 }
-
-public readonly record struct CoveragePoint(int X, BuildCoverage Build);
-
-public readonly record struct CoverageTick(int X, string? Label);

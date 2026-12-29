@@ -4,5 +4,3 @@ public sealed record WorkflowRun(int RunNumber, string Conclusion, DateTimeOffse
 {
     public TimeSpan Duration => UpdatedAt - RunStartedAt;
 }
-
-public sealed record WorkflowRunsPage(IReadOnlyCollection<WorkflowRun> WorkflowRuns);

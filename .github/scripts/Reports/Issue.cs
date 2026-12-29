@@ -5,7 +5,3 @@ public sealed record Issue(Account User, DateTimeOffset CreatedAt, DateTimeOffse
 {
     public bool IsPullRequest => PullRequest is not null;
 }
-
-public sealed record IssueType(string Name);
-
-public sealed record PullRequest(DateTimeOffset? MergedAt);

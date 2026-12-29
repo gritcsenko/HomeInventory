@@ -84,32 +84,8 @@ public sealed record ActivityStatistics(
     }
 }
 
-/// <summary>An author with the number of their commits. An author that is unknown to GitHub has no avatar.</summary>
-public sealed record Committer(string Login, Uri? AvatarUrl, int Commits);
-
-public sealed record AccountActivity(string Login, IReadOnlyList<int> Days);
-
-public sealed record OpenedAndClosed(MonthlyActivity Opened, MonthlyActivity Closed)
-{
-    public double Ratio => Divide(Opened.Total, Closed.Total);
-
-    public double RatioBefore => Divide(Opened.TotalBefore, Closed.TotalBefore);
-
-    public static OpenedAndClosed Count(IEnumerable<Issue> items, DateTimeOffset now) => new(new(items.Opened(), now), new(items.Closed(), now));
-
-    private static double Divide(int opened, int closed) => closed == 0 ? 0 : ((double)opened / closed).RoundToHundredth();
-}
-
 file static class Extensions
 {
-    extension(IEnumerable<Issue> items)
-    {
-        public IEnumerable<Contribution> Opened() => items.Select(static item => new Contribution(item.User, item.CreatedAt));
-
-        public IEnumerable<Contribution> Closed() =>
-            items.Where(static item => item.ClosedAt is not null).Select(static item => new Contribution(item.User, item.ClosedAt!.Value));
-    }
-
     extension(IEnumerable<TimeSpan> times)
     {
         public TimeSpan? Median()

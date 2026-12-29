@@ -13,8 +13,3 @@ public sealed class CoverageArtifacts(IEnumerable<Artifact> artifacts)
         from report in _reports[commit].OrderBy(static artifact => artifact.CreatedAt).Take(1)
         select new CoverageArtifact(report.Id, commit, report.CreatedAt);
 }
-
-public sealed record CoverageArtifact(long Id, string Commit, DateTimeOffset CreatedAt)
-{
-    public override string ToString() => $"{Id} {Commit} {CreatedAt:yyyy-MM-ddTHH:mm:ssZ}";
-}
