@@ -1742,7 +1742,7 @@ Error: This request has been automatically failed because it uses a deprecated v
 | **Using assumed/guessed SHAs** | SHAs must be verified from source repository | Always run `git ls-remote --tags` before updating |
 | **Updating reactively** | Verify ALL actions systematically, not one at a time | Check all actions in workflow before any update |
 | **Using outdated SHAs** | GitHub deprecates old SHAs even for stable releases | Always use LATEST version in major series |
-| **env/run in Scorecard job** | OpenSSF Scorecard has strict workflow restrictions | Split into separate jobs for security tools |
+| **env/run in Scorecard job** | OpenSSF Scorecard has strict workflow restrictions | Keep Scorecard alone in `scorecard.yml` |
 | **PR passes but main fails** | Scorecard validation is lenient for PRs, strict for push | Test workflow changes on branches with push events |
 
 **Key Lesson:** If you're updating GitHub Actions, verify EVERY action's SHA with `git ls-remote` before making changes. This takes a few minutes but prevents hours of debugging workflow failures.
@@ -1751,16 +1751,17 @@ Error: This request has been automatically failed because it uses a deprecated v
 
 **OpenSSF Scorecard Restrictions (Quick Reference):**
 
-When `publish_results: true` is set, the Scorecard job has **FOUR restrictions**:
+When `publish_results: true` is set, the workflow has **FIVE restrictions**:
 
 1. **NO global `env` or `defaults` sections** in the workflow
 2. **NO `env` section in the Scorecard job**
 3. **NO disallowed actions** (e.g., `actions/setup-dotnet`, `actions/cache`)
 4. **NO `run` steps** - ONLY steps with `uses` are allowed
+5. **NO other job with `id-token: write`** in the same workflow (e.g., a GitHub Pages deployment)
 
-**Solution Pattern:** Split security scanning into TWO separate jobs:
-- `vulnerability-scan` job: Can use .NET setup, cache, env vars, shell scripts
-- `scorecard` job: ONLY checkout + Scorecard action + SARIF upload
+**Solution Pattern:** Split security scanning into TWO separate workflows:
+- `vulnerability-scan` job in `build.yml`: Can use .NET setup, cache, env vars, shell scripts
+- `scorecard` job in its own `scorecard.yml`: ONLY checkout + Scorecard action + SARIF upload
 
 > 📖 **Full Examples:** See [OpenSSF Scorecard Restrictions](./copilot-examples.md#openssf-scorecard-restrictions) for complete YAML examples.
 
@@ -1820,25 +1821,24 @@ Error: The workflow is not valid. .github/workflows/build.yml (Line 23): The wor
 
 **Security Scanning Best Practices:**
 
-The security-scan job implements two levels of security validation:
+Two workflows implement two levels of security validation:
 
 1. **Vulnerable Packages Check** (Blocking):
    - Fails workflow if any NuGet packages have known CVEs
    - Uses `dotnet list package --vulnerable`
    - Blocks merge until vulnerabilities are resolved
 
-2. **OpenSSF Scorecard Check** (Blocking on Critical Issues):
-   - Runs Scorecard to analyze supply chain security
-   - Publishes results to GitHub Security tab for visibility
-   - **Fails workflow if critical security issues detected** (error/warning level with security tags)
-   - Does NOT fail on low scores alone (scores are informational)
-   - Parses SARIF results to detect actionable security problems
+2. **OpenSSF Scorecard Check** (Informational, `scorecard.yml`):
+   - Runs Scorecard on `main` to analyze supply chain security
+   - Publishes results to the GitHub Security tab and to scorecard.dev
+   - Does NOT fail on findings or low scores
+   - **Fails when the Scorecard API rejects the results** (`fail_on_publish_error: true`)
 
 **Why This Approach:**
-- ✅ Blocks on **actionable security issues** (vulnerable packages, critical Scorecard findings)
+- ✅ Blocks on **actionable security issues** (vulnerable packages)
 - ✅ Provides **visibility** on security posture (Scorecard scores, SARIF uploads)
-- ✅ Allows **incremental improvements** (low scores don't block, but critical issues do)
-- ✅ Follows **OpenSSF best practices** (Scorecard for visibility + blocking on critical findings)
+- ✅ Allows **incremental improvements** (low scores don't block)
+- ✅ Follows **OpenSSF best practices** (Scorecard for visibility)
 
 ### Terminal Commands Reference
 
