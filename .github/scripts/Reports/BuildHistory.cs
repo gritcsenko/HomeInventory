@@ -22,11 +22,11 @@ public sealed class BuildHistory(IReadOnlyCollection<WorkflowRun> latestFirst)
     private XElement DrawBar(WorkflowRun run, int index)
     {
         var height = run.Duration / _longest * _chartHeight;
-        return Svg.Element("rect", [("x", index * 10), ("y", _chartHeight - height), ("width", 8), ("height", height), ("fill", Color(run.Conclusion))],
+        return Svg.Element("rect", [("x", index * 10), ("y", _chartHeight - height), ("width", 8), ("height", height), ("fill", ChooseColor(run.Conclusion))],
             Svg.Element("title", [], $"#{run.RunNumber}: {run.Conclusion}, {run.Duration.Format()}"));
     }
 
-    private static string Color(string conclusion) =>
+    private static Color ChooseColor(string conclusion) =>
         conclusion switch
         {
             "success" => Palette.Green,

@@ -11,12 +11,14 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
     private const double _middle = 274.5;
     private const double _right = 547.5;
 
-    private const string _issueColor = "#4078c0";
-    private const string _pullRequestColor = Palette.Purple;
-    private const string _pushColor = "#d1453b";
-    private const string _peopleColor = "#3f7d3a";
-    private const string _pink = "#e5399b";
-    private const string _orange = "#ff7b39";
+    private static readonly Color _issueColor = new("#4078c0");
+    private static readonly Color _openedIssueColor = new("#54aeff");
+    private static readonly Color _pullRequestColor = Palette.Purple;
+    private static readonly Color _openedPullRequestColor = new("#d65cff");
+    private static readonly Color _pushColor = new("#d1453b");
+    private static readonly Color _peopleColor = new("#3f7d3a");
+    private static readonly Color _pink = new("#e5399b");
+    private static readonly Color _orange = new("#ff7b39");
 
     private readonly ActivityStatistics _statistics = statistics;
     private readonly IReadOnlyDictionary<string, string> _avatars = avatars;
@@ -28,8 +30,8 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
             DrawComparison(_statistics.Issues.Ratio, _left, "Opened/Closed Issue Ratio", _issueColor),
             DrawComparison(_statistics.PullRequests.Opened.Comparison, _middle, "Pull Requests Opened", _pullRequestColor),
             DrawComparison(_statistics.Pushes.Comparison, _right, "Pushes", _pushColor),
-            DrawOpenedAndClosed(_left, "Issues", _statistics.Issues, "#54aeff", _issueColor),
-            DrawOpenedAndClosed(_middle, "Pull Requests", _statistics.PullRequests, "#d65cff", _pullRequestColor),
+            DrawOpenedAndClosed(_left, "Issues", _statistics.Issues, _openedIssueColor, _issueColor),
+            DrawOpenedAndClosed(_middle, "Pull Requests", _statistics.PullRequests, _openedPullRequestColor, _pullRequestColor),
             DrawPushes(),
             DrawCommitters(),
             DrawIssueTypes(),
@@ -45,7 +47,7 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
             card.DrawHeatmap(_statistics.Contributions.All, 529.5, 19.5, 9, _pink));
     }
 
-    private static IEnumerable<XElement> DrawComparison(Comparison comparison, double x, string title, string color)
+    private static IEnumerable<XElement> DrawComparison(Comparison comparison, double x, string title, Color color)
     {
         var (sign, arrow, trendColor) = comparison.Change switch
         {
@@ -60,7 +62,7 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
             card.DrawTextAtRight($"{arrow}vs previous 30 days", 55, 12, trendColor));
     }
 
-    private static IEnumerable<XElement> DrawOpenedAndClosed(double x, string title, OpenedAndClosed activity, string openedColor, string closedColor)
+    private static IEnumerable<XElement> DrawOpenedAndClosed(double x, string title, OpenedAndClosed activity, Color openedColor, Color closedColor)
     {
         var (opened, closed) = activity;
         var card = CreateDailyCard(x, Math.Max(opened.All.Max(), closed.All.Max()));
@@ -87,12 +89,12 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
         return new BarsCard(BottomCard(_right)).Draw("Median Time to Merge", _pullRequestColor,
             [.. TimeBar("People", _statistics.TimeToMerge.People, _pullRequestColor), .. TimeBar("Bots", _statistics.TimeToMerge.Bots, Palette.Bots)]);
 
-        static IEnumerable<HorizontalBar> TimeBar(string name, TimeSpan? time, string color) =>
+        static IEnumerable<HorizontalBar> TimeBar(string name, TimeSpan? time, Color color) =>
             time is { } value ? [new(name, value.TotalSeconds, value.Format(), color)] : [];
     }
 
     /// <summary>Draws the last 30 days of accounts in two rows of 15 days.</summary>
-    private static IEnumerable<XElement> DrawAccounts(IEnumerable<AccountActivity> accounts, double y, string title, string color, string heatmapColor)
+    private static IEnumerable<XElement> DrawAccounts(IEnumerable<AccountActivity> accounts, double y, string title, Color color, Color heatmapColor)
     {
         const int half = MonthlyActivity.Days / 2;
         const int accountWidth = 130;

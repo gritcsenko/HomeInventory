@@ -15,7 +15,7 @@ public sealed class DailyCard(Card card, int max)
     private readonly Card _card = card;
     private readonly int _max = max;
 
-    public IEnumerable<XElement> Draw(string title, string color, IEnumerable<(string Name, string Color)> legend, params IEnumerable<XElement> days) =>
+    public IEnumerable<XElement> Draw(string title, Color color, IEnumerable<(string Name, Color Color)> legend, params IEnumerable<XElement> days) =>
         _card.Draw(title, 24, color,
         [
             .. legend.Select((item, index) => _card.DrawTextAtRight($"● {item.Name}", 16 + (index * _legendLineHeight), 11, item.Color)),
@@ -23,7 +23,7 @@ public sealed class DailyCard(Card card, int max)
         ]);
 
     /// <summary>Draws a bar for each day, with bots stacked on top of people.</summary>
-    public IEnumerable<XElement> DrawDays(MonthlyActivity activity, int x, int barWidth, string color)
+    public IEnumerable<XElement> DrawDays(MonthlyActivity activity, int x, int barWidth, Color color)
     {
         foreach (var (day, (peopleCount, botsCount)) in activity.People.Zip(activity.Bots).Index())
         {

@@ -78,7 +78,7 @@ public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IRe
     private static XElement DrawText(string text, int x, double y, string anchor, int weight = 400) =>
         Svg.Element("text", [("x", x), ("y", y), ("fill", Palette.Text), ("text-anchor", anchor), ("font-weight", weight)], text);
 
-    private IEnumerable<XElement> DrawLine(Func<BuildCoverage, double> percent, string color)
+    private IEnumerable<XElement> DrawLine(Func<BuildCoverage, double> percent, Color color)
     {
         return
         [
@@ -90,6 +90,6 @@ public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IRe
         (int X, double Y) Position(CoveragePoint point) => (_left + point.X, _scale.Y(percent(point.Build)));
     }
 
-    private static XElement DrawEnd((int X, double Y) point, string color) =>
+    private static XElement DrawEnd((int X, double Y) point, Color color) =>
         Svg.Element("circle", [("cx", point.X), ("cy", point.Y), ("r", 4), ("fill", color)]);
 }

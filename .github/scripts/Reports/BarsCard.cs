@@ -16,7 +16,7 @@ public sealed class BarsCard(Card card, int nameX = 10, int barX = 74)
     private readonly int _barX = barX;
     private readonly int _barWidth = _barEnd - barX;
 
-    public IEnumerable<XElement> Draw(string title, string color, IEnumerable<HorizontalBar> bars)
+    public IEnumerable<XElement> Draw(string title, Color color, IEnumerable<HorizontalBar> bars)
     {
         var rows = bars.AsReadOnly();
         var max = rows.Select(static bar => bar.Value).DefaultIfEmpty().Max();
