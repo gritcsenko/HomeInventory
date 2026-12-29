@@ -47,6 +47,19 @@ def opened_and_closed($x; $title; $opened; $closed; $opened_color; $closed_color
     ($opened_days | bars($x + 13; 4; $max; $opened_color)),
     ($closed_days | bars($x + 17; 3; $max; $closed_color));
 
+def most_active($y; $title; $color; $heatmap_color):
+  (group_by(.user.login)
+    | sort_by(-length)[:4]
+    | map({login: .[0].user.login, days: (map(.age) | per_day)})) as $accounts
+  | box(0.5; $y; 813; 48),
+    ($title | text(12; $y + 29; 14; $color; "start")),
+    ($accounts
+      | to_entries[]
+      | (.key * 165 + 160) as $x
+      | (.value.login | text($x; $y + 18; 11; $color; "start")),
+        (.value.days | .[:15] | heatmap($x; $y + 24; 7; $heatmap_color)),
+        (.value.days | .[15:] | heatmap($x; $y + 31; 7; $heatmap_color)));
+
 def opened: map(.created_at | age);
 def closed: map(.closed_at | values | age);
 
@@ -56,12 +69,7 @@ def closed: map(.closed_at | values | age);
 | ($pushes | map(.timestamp | age)) as $push_ages
 | ($issues[0] | add | map({user, age: (.created_at | age)})) as $opened_items
 | ($opened_items + ($pushes | map({user: .actor, age: (.timestamp | age)})) | map(select(.age < 30))) as $contributions
-| ($contributions
-    | map(select(.user.type != "Bot"))
-    | group_by(.user.login)
-    | sort_by(-length)[:4]
-    | map({login: .[0].user.login, days: (map(.age) | per_day)})) as $top_contributors
-| "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"814\" height=\"317\" font-family=\"sans-serif\" font-weight=\"600\" role=\"img\">",
+| "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"814\" height=\"375\" font-family=\"sans-serif\" font-weight=\"600\" role=\"img\">",
   "<title>Repository activity in the last 30 days</title>",
   box(0.5; 0.5; 813; 48),
   ("\($contributions | length) Contributions in the Last 30 Days" | text(12; 30; 14; "#e5399b"; "start")),
@@ -76,12 +84,6 @@ def closed: map(.closed_at | values | age);
   box(547.5; 138; 266; 120),
   ("Pushes" | text(557.5; 162; 14; "#d1453b"; "start")),
   ($push_ages | per_day | max as $max | bars(560.5; 7; $max; "#ff7b39")),
-  box(0.5; 268; 813; 48),
-  ("Top Contributors" | text(12; 297; 14; "#3f7d3a"; "start")),
-  ($top_contributors
-    | to_entries[]
-    | (.key * 165 + 160) as $x
-    | (.value.login | text($x; 286; 11; "#3f7d3a"; "start")),
-      (.value.days | .[:15] | heatmap($x; 292; 7; "#2da44e")),
-      (.value.days | .[15:] | heatmap($x; 299; 7; "#2da44e"))),
+  ($contributions | map(select(.user.type != "Bot")) | most_active(268.5; "Top Contributors"; "#3f7d3a"; "#2da44e")),
+  ($contributions | map(select(.user.type == "Bot")) | most_active(326.5; "Bots"; "#6e7781"; "#8c959f")),
   "</svg>"
