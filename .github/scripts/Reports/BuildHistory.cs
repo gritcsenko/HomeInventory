@@ -18,14 +18,14 @@ public sealed class BuildHistory(IReadOnlyCollection<WorkflowRun> latestFirst)
         var summary = $"{_latestFirst.Count(static run => run.Conclusion == "success")} of {_latestFirst.Count} passed, average {average.Format()}";
         return Svg.Image(new(Math.Max(_latestFirst.Count * _runWidth, _summaryWidth), _chartHeight + 20), summary, [],
             _latestFirst.Reverse().Select(DrawBar),
-            Svg.Element("text", [.. new Position(0, _chartHeight + 15).ToAttributes(), ("font-family", "sans-serif"), ("font-size", 11), ("fill", Palette.Text)], summary));
+            Svg.Text(summary, new(0, _chartHeight + 15), [("font-family", "sans-serif"), ("font-size", 11), ("fill", Palette.Text)]));
     }
 
     private XElement DrawBar(WorkflowRun run, int index)
     {
         var height = run.Duration / _longest * _chartHeight;
-        return Svg.Element("rect", [.. new Position(index * _runWidth, _chartHeight - height).ToAttributes(), .. new Dimensions(_runWidth - 2, height).ToAttributes(), ("fill", ChooseColor(run.Conclusion))],
-            Svg.Element("title", [], $"#{run.RunNumber}: {run.Conclusion}, {run.Duration.Format()}"));
+        return Svg.Rectangle(new(index * _runWidth, _chartHeight - height), new(_runWidth - 2, height), [("fill", ChooseColor(run.Conclusion))],
+            Svg.Title($"#{run.RunNumber}: {run.Conclusion}, {run.Duration.Format()}"));
     }
 
     private static Color ChooseColor(string conclusion) =>

@@ -65,7 +65,7 @@ public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IRe
         var y = _scale.Y(percent);
         return
         [
-            Svg.Element("line", [("x1", _left), ("y1", y), ("x2", _left + _width), ("y2", y), ("stroke", Palette.Gray), ("stroke-opacity", 0.3)]),
+            Svg.Line(new(_left, y), new(_left + _width, y), [("stroke", Palette.Gray), ("stroke-opacity", 0.3)]),
             DrawText($"{percent}%", new(_markLabelX, y + _baselineShift), "end"),
         ];
     }
@@ -73,7 +73,7 @@ public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IRe
     private static IEnumerable<XElement> DrawTick(CoverageTick tick)
     {
         var x = _left + tick.X;
-        yield return Svg.Element("line", [("x1", x), ("y1", PercentScale.Bottom), ("x2", x), ("y2", PercentScale.Bottom + 4), ("stroke", Palette.Gray)]);
+        yield return Svg.Line(new(x, PercentScale.Bottom), new(x, PercentScale.Bottom + 4), [("stroke", Palette.Gray)]);
         if (tick.Label is { } label)
         {
             yield return DrawText(label, new(x, _tickLabelY), "middle");
@@ -81,13 +81,13 @@ public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IRe
     }
 
     private static XElement DrawText(string text, Position position, string anchor, int weight = 400) =>
-        Svg.Element("text", [.. position.ToAttributes(), ("fill", Palette.Text), ("text-anchor", anchor), ("font-weight", weight)], text);
+        Svg.Text(text, position, [("fill", Palette.Text), ("text-anchor", anchor), ("font-weight", weight)]);
 
     private IEnumerable<XElement> DrawLine(Func<BuildCoverage, double> percent, Color color)
     {
         return
         [
-            Svg.Element("polyline", [("points", string.Join(' ', _points.Select(Place).Select(static p => $"{p.X},{p.Y}"))), ("fill", "none"), ("stroke", color), ("stroke-width", 2), ("stroke-linejoin", "round")]),
+            Svg.Polyline(_points.Select(Place), [("fill", "none"), ("stroke", color), ("stroke-width", 2), ("stroke-linejoin", "round")]),
             DrawEnd(Place(_points.First()), color),
             DrawEnd(Place(_points.Last()), color),
         ];
@@ -96,5 +96,5 @@ public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IRe
     }
 
     private static XElement DrawEnd(Position position, Color color) =>
-        Svg.Element("circle", [("cx", position.X), ("cy", position.Y), ("r", 4), ("fill", color)]);
+        Svg.Circle(position, 4, [("fill", color)]);
 }
