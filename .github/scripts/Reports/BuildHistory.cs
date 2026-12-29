@@ -12,7 +12,7 @@ public sealed class BuildHistory(IReadOnlyCollection<WorkflowRun> latestFirst)
     public XElement Draw()
     {
         var average = TimeSpan.FromSeconds(Math.Round(latestFirst.Average(static run => run.Duration.TotalSeconds), MidpointRounding.AwayFromZero));
-        var summary = $"{latestFirst.Count(static run => run.Conclusion == "success")} of {latestFirst.Count} passed, average {Format(average)}";
+        var summary = $"{latestFirst.Count(static run => run.Conclusion == "success")} of {latestFirst.Count} passed, average {average.Format()}";
         return Svg.Image(250, ChartHeight + 20, summary, [],
             latestFirst.Reverse().Select(DrawBar),
             Svg.Element("text", [("x", 0), ("y", ChartHeight + 15), ("font-family", "sans-serif"), ("font-size", 11), ("fill", Palette.Text)], summary));
@@ -22,7 +22,7 @@ public sealed class BuildHistory(IReadOnlyCollection<WorkflowRun> latestFirst)
     {
         var height = run.Duration / _longest * ChartHeight;
         return Svg.Element("rect", [("x", index * 10), ("y", ChartHeight - height), ("width", 8), ("height", height), ("fill", Color(run.Conclusion))],
-            Svg.Element("title", [], $"#{run.RunNumber}: {run.Conclusion}, {Format(run.Duration)}"));
+            Svg.Element("title", [], $"#{run.RunNumber}: {run.Conclusion}, {run.Duration.Format()}"));
     }
 
     private static string Color(string conclusion) =>
@@ -32,6 +32,12 @@ public sealed class BuildHistory(IReadOnlyCollection<WorkflowRun> latestFirst)
             "failure" or "timed_out" or "startup_failure" => Palette.Red,
             _ => Palette.Gray,
         };
+}
 
-    private static string Format(TimeSpan duration) => $"{(int)duration.TotalMinutes}m {duration.Seconds}s";
+file static class Extensions
+{
+    extension(TimeSpan duration)
+    {
+        public string Format() => $"{(int)duration.TotalMinutes}m {duration.Seconds}s";
+    }
 }

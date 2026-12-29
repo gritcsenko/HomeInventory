@@ -74,9 +74,9 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
         var card = DailyCard(x);
         return
         [
-            .. DrawLegend(card, title, closedColor, ($"Opened {opened.Total}", openedColor), ($"Closed {closed.Total}", closedColor), ("Bots", BotColor)),
-            .. DrawDays(card, opened, 13, 4, max, openedColor),
-            .. DrawDays(card, closed, 17, 3, max, closedColor),
+            .. card.DrawLegend(title, closedColor, ($"Opened {opened.Total}", openedColor), ($"Closed {closed.Total}", closedColor), ("Bots", BotColor)),
+            .. card.DrawDays(opened, 13, 4, max, openedColor),
+            .. card.DrawDays(closed, 17, 3, max, closedColor),
         ];
     }
 
@@ -86,87 +86,25 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
         var card = DailyCard(Right);
         return
         [
-            .. DrawLegend(card, "Pushes", PushColor, ($"People {pushes.People.Sum()}", Orange), ($"Bots {pushes.Bots.Sum()}", BotColor)),
-            .. DrawDays(card, pushes, 13, 7, pushes.All.Max(), Orange),
+            .. card.DrawLegend("Pushes", PushColor, ($"People {pushes.People.Sum()}", Orange), ($"Bots {pushes.Bots.Sum()}", BotColor)),
+            .. card.DrawDays(pushes, 13, 7, pushes.All.Max(), Orange),
         ];
     }
 
-    private static IEnumerable<XElement> DrawLegend(Card card, string title, string color, params IEnumerable<(string Name, string Color)> legend) =>
-    [
-        card.DrawBorder(),
-        card.DrawTitle(title, 24, color),
-        .. legend.Select((item, index) => card.DrawTextAtRight($"● {item.Name}", 16 + (index * 14), 11, item.Color)),
-    ];
-
-    /// <summary>Draws a bar for each day, with bots stacked on top of people.</summary>
-    private static IEnumerable<XElement> DrawDays(Card card, MonthlyActivity activity, int x, int width, int max, string color)
-    {
-        const int bottom = 119;
-        const int maxHeight = 72;
-        const int step = 8;
-        for (var day = 0; day < MonthlyActivity.Days; day++, x += step)
-        {
-            var people = (double)activity.People[day] / max * maxHeight;
-            var bots = (double)activity.Bots[day] / max * maxHeight;
-            if (people > 0)
-            {
-                yield return card.DrawBar(x, bottom - people, width, people, color);
-            }
-
-            if (bots > 0)
-            {
-                yield return card.DrawBar(x, bottom - people - bots, width, bots, BotColor);
-            }
-        }
-    }
-
-    private IEnumerable<XElement> DrawCommitters()
-    {
-        var card = BarsCard(Left);
-        var committers = statistics.TopCommitters;
-        return
-        [
-            .. DrawBars(card, "Top Committers", PeopleColor, committers.Select(static committer => new HorizontalBar(committer.Login, committer.Commits, $"{committer.Commits}", Palette.Green)), nameX: 28, barX: 112),
-            .. from row in committers.Index()
-               where avatars.ContainsKey(row.Item.Login)
-               select card.DrawRoundPicture(avatars[row.Item.Login], 10, RowY(row.Index) - 11, 14),
-        ];
-    }
+    private IEnumerable<XElement> DrawCommitters() =>
+        BarsCard(Left).DrawBars("Top Committers", PeopleColor, statistics.TopCommitters.Select(committer => new HorizontalBar(committer.Login, committer.Commits, $"{committer.Commits}", Palette.Green, avatars.GetValueOrDefault(committer.Login))), nameX: 28, barX: 112);
 
     private IEnumerable<XElement> DrawIssueTypes() =>
-        DrawBars(BarsCard(Middle), "Open Issues by Type", IssueColor, statistics.TopIssueTypes.Select(static type => new HorizontalBar(type.Name, type.Count, $"{type.Count}", IssueColor)));
+        BarsCard(Middle).DrawBars("Open Issues by Type", IssueColor, statistics.TopIssueTypes.Select(static type => new HorizontalBar(type.Name, type.Count, $"{type.Count}", IssueColor)));
 
     private IEnumerable<XElement> DrawTimeToMerge()
     {
-        return DrawBars(BarsCard(Right), "Median Time to Merge", PullRequestColor,
+        return BarsCard(Right).DrawBars("Median Time to Merge", PullRequestColor,
             [.. TimeBar("People", statistics.TimeToMergeOfPeople, PullRequestColor), .. TimeBar("Bots", statistics.TimeToMergeOfBots, BotColor)]);
 
         static IEnumerable<HorizontalBar> TimeBar(string name, TimeSpan? time, string color) =>
-            time is { } value ? [new(name, value.TotalSeconds, Format(value), color)] : [];
+            time is { } value ? [new(name, value.TotalSeconds, value.Format(), color)] : [];
     }
-
-    private static IEnumerable<XElement> DrawBars(Card card, string title, string color, IEnumerable<HorizontalBar> bars, int nameX = 10, int barX = 74)
-    {
-        var width = 198 - barX;
-        HorizontalBar[] rows = [.. bars];
-        var max = rows.Select(static bar => bar.Value).DefaultIfEmpty().Max();
-        return
-        [
-            card.DrawBorder(),
-            card.DrawTitle(title, 23.5, color),
-            .. rows.SelectMany((bar, index) => DrawRow(bar, RowY(index))),
-        ];
-
-        IEnumerable<XElement> DrawRow(HorizontalBar bar, double y) =>
-        [
-            card.DrawText(bar.Name, nameX, y, 11, Palette.Text),
-            card.DrawBar(barX, y - 8, width, 8, bar.Color, 0.15),
-            card.DrawBar(barX, y - 8, bar.Value / max * width, 8, bar.Color),
-            card.DrawTextAtRight(bar.Label, y, 11, Palette.Text),
-        ];
-    }
-
-    private static double RowY(int index) => 43.5 + (index * 17);
 
     /// <summary>Draws the last 30 days of accounts in two rows of 15 days.</summary>
     private static IEnumerable<XElement> DrawAccounts(double y, string title, string color, string heatmapColor, IEnumerable<AccountActivity> accounts)
@@ -206,15 +144,21 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
     private static Card DailyCard(double x) => NarrowCard(x, 138, 120);
 
     private static Card BarsCard(double x) => NarrowCard(x, 268.5, 110);
+}
 
-    private static string Format(TimeSpan duration)
+file static class Extensions
+{
+    extension(TimeSpan duration)
     {
-        var rounded = TimeSpan.FromMinutes(Math.Round(duration.TotalMinutes, MidpointRounding.AwayFromZero));
-        return rounded switch
+        public string Format()
         {
-            { TotalHours: < 1 } => $"{rounded.Minutes}m",
-            { TotalDays: < 1 } => $"{rounded.Hours}h {rounded.Minutes}m",
-            _ => $"{rounded.Days}d {rounded.Hours}h",
-        };
+            var rounded = TimeSpan.FromMinutes(Math.Round(duration.TotalMinutes, MidpointRounding.AwayFromZero));
+            return rounded switch
+            {
+                { TotalHours: < 1 } => $"{rounded.Minutes}m",
+                { TotalDays: < 1 } => $"{rounded.Hours}h {rounded.Minutes}m",
+                _ => $"{rounded.Days}d {rounded.Hours}h",
+            };
+        }
     }
 }

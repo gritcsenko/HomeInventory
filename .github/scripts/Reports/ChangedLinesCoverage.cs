@@ -28,13 +28,19 @@ public sealed class ChangedLinesCoverage(Diff diff, LcovReport report)
                 .. uncovered
                     .GroupBy(static line => line.Path, static line => line.Number)
                     .OrderBy(static file => file.Key, StringComparer.Ordinal)
-                    .Select(static file => $"| {file.Key} | {string.Join(", ", Ranges(file))} |"),
+                    .Select(static file => $"| {file.Key} | {string.Join(", ", file.ToRanges())} |"),
             ];
     }
+}
 
-    private static IEnumerable<string> Ranges(IEnumerable<int> ascendingNumbers) =>
-        ascendingNumbers
-            .Index()
-            .GroupBy(static number => number.Item - number.Index, static number => number.Item)
-            .Select(static range => range.First() == range.Last() ? $"{range.First()}" : $"{range.First()}–{range.Last()}");
+file static class Extensions
+{
+    extension(IEnumerable<int> ascendingNumbers)
+    {
+        public IEnumerable<string> ToRanges() =>
+            ascendingNumbers
+                .Index()
+                .GroupBy(static number => number.Item - number.Index, static number => number.Item)
+                .Select(static range => range.First() == range.Last() ? $"{range.First()}" : $"{range.First()}–{range.Last()}");
+    }
 }

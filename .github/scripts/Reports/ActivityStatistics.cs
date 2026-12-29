@@ -22,15 +22,8 @@ public sealed record ActivityStatistics(
         var items = activity.Issues.ToLookup(static item => item.IsPullRequest);
         Contribution[] pushes = [.. activity.Events.Where(static e => e.IsPush).Select(static e => new Contribution(e.Actor, e.Timestamp))];
         Contribution[] contributions = [.. activity.Issues.Opened(), .. pushes];
-        AuthoredCommit[] commits =
-        [
-            .. from commit in activity.Commits
-               where !commit.IsMerge
-               from author in commit.Authors.Nodes
-               select new AuthoredCommit(author, commit.CommittedDate),
-        ];
         var active = contributions
-            .Concat(commits.Where(static commit => commit.Author.IsCodingAgent).Select(static commit => commit.ToContributionOfBot()))
+            .Concat(activity.FindCommitsOfCodingAgents())
             .Where(contribution => contribution.Time > monthAgo)
             .ToLookup(static contribution => contribution.User.IsBot);
         var timesToMerge = items[true]
@@ -39,53 +32,32 @@ public sealed record ActivityStatistics(
 
         return new(
             new(contributions, now),
-            OpenedAndClosed.Count(items[false], now),
-            OpenedAndClosed.Count(items[true], now),
+            new(items[false], now),
+            new(items[true], now),
             new(pushes, now),
-            FindTopCommitters(commits),
-            FindTopTypes(activity.OpenIssues),
+            activity.FindTopCommitters(TopNames),
+            activity.FindTopIssueTypes(TopNames),
             timesToMerge[false].Median(),
             timesToMerge[true].Median(),
-            FindMostActive(active[false], now),
-            FindMostActive(active[true], now));
-    }
-
-    private static Committer[] FindTopCommitters(IEnumerable<AuthoredCommit> commits) =>
-    [
-        .. commits
-            .GroupBy(static commit => commit.Author.Login, static commit => commit.Author.User)
-            .LargestFirst()
-            .Take(TopNames)
-            .Select(static users => new Committer(users.Key, users.OfType<CommitUser>().FirstOrDefault()?.AvatarUrl, users.Count())),
-    ];
-
-    private static (string Name, int Count)[] FindTopTypes(IEnumerable<Issue> openIssues) =>
-    [
-        .. openIssues
-            .Where(static item => !item.IsPullRequest)
-            .GroupBy(static item => item.Type?.Name ?? "No type")
-            .LargestFirst()
-            .Take(TopNames)
-            .Select(static issues => (issues.Key, issues.Count())),
-    ];
-
-    private static AccountActivity[] FindMostActive(IEnumerable<Contribution> contributions, DateTimeOffset now) =>
-    [
-        .. contributions
-            .GroupBy(static contribution => contribution.User.Login)
-            .LargestFirst()
-            .Take(TopAccounts)
-            .Select(group => new AccountActivity(group.Key, new MonthlyActivity(group, now).All)),
-    ];
-
-    private readonly record struct AuthoredCommit(CommitAuthor Author, DateTimeOffset Time)
-    {
-        public Contribution ToContributionOfBot() => new(new(Author.Login, Account.Bot), Time);
+            active[false].FindMostActive(TopAccounts, now),
+            active[true].FindMostActive(TopAccounts, now));
     }
 }
 
 file static class Extensions
 {
+    extension(IEnumerable<Contribution> contributions)
+    {
+        public AccountActivity[] FindMostActive(int count, DateTimeOffset now) =>
+        [
+            .. contributions
+                .GroupBy(static contribution => contribution.User.Login)
+                .LargestFirst()
+                .Take(count)
+                .Select(group => new AccountActivity(group.Key, new MonthlyActivity(group, now).All)),
+        ];
+    }
+
     extension(IEnumerable<TimeSpan> times)
     {
         public TimeSpan? Median()
