@@ -7,6 +7,7 @@ query ($owner: String!, $repo: String!, $since: GitTimestamp!, $endCursor: Strin
             pageInfo { hasNextPage endCursor }
             nodes {
               parents { totalCount }
+              committedDate
               authors(first: 20) {
                 nodes {
                   name
