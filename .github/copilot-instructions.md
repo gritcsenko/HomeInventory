@@ -27,7 +27,7 @@
 
 ### Technical Guidelines (Technology-Specific)
 - [Coding Standards & Conventions](#coding-standards--conventions)
-  - [Optional and Validated Patterns](#optional-and-validated-patterns)
+  - [Optional, Result and Error Patterns](#optional-result-and-error-patterns)
   - [CollectionsMarshal and Async Patterns](#collectionsmarshal-and-async-patterns)
   - [Endpoint Development (Carter)](#endpoint-development-carter)
   - [Domain Development](#domain-development)
@@ -340,10 +340,10 @@ Quick reference index of all patterns. Click pattern name to jump to detailed se
   functional:
     optional_t:
       description: Representing optional values
-      section: "#optional-and-validated-patterns"
-    validated_t_error:
+      section: "#optional-result-and-error-patterns"
+    result_t_error:
       description: Error handling without exceptions
-      section: "#optional-and-validated-patterns"
+      section: "#optional-result-and-error-patterns"
   
   api:
     carter_module:
@@ -445,7 +445,8 @@ Quick reference index of all patterns. Click pattern name to jump to detailed se
   
   functional:
     optional_t: "Union of a value or None. Replaces null."
-    validated_t_error: "Union of a success value or one error."
+    result_t_error: "Union of a success value or one error."
+    error: "Base record for typed errors. Has Message and Type."
     monad: "Design pattern for chaining operations. Supports Select, SelectMany, Match."
     pure_function: "No side effects. Same input → same output."
     immutability: "Once created, cannot change. Use records in C#."
@@ -620,13 +621,13 @@ What am I testing?
 
 ```
 Can the error be recovered from?
-├─ Yes → Return Optional<Error> or Validated<T, Error>
+├─ Yes → Return Optional<Error> or Result<T, Error>
 ├─ No → Is it expected in normal flow?
 │   ├─ Yes → Return None or domain error
 │   └─ No → Is it a programming error (bug)?
 │       ├─ Yes → Throw exception (fail fast)
 │       └─ No → External failure?
-│           └─ Yes → Use Try<T> or Validated<T, Error>
+│           └─ Yes → Return Result<T, Error>
 ```
 
 ### Backtracking and Self-Correction
@@ -2213,7 +2214,7 @@ HomeInventory.Tests.Acceptance
     logging: "Serilog (structured)"
   
   libraries:
-    functional: "HomeInventory.Core (Optional, Validated), LanguageExt (Error)"
+    functional: "HomeInventory.Core (Optional, Result, Error)"
     validation: "FluentValidation"
     mapping: "Riok.Mapperly (compile-time)"
     repository: "Ardalis.Specification"
@@ -2233,7 +2234,7 @@ HomeInventory.Tests.Acceptance
     mocking: "NSubstitute"
     test_data: "AutoFixture"
     assertions: "AwesomeAssertions"
-    functional_testing: "LanguageExt.UnitTesting"
+    functional_testing: "OptionalAssertions, ResultAssertions (HomeInventory.Tests.Framework)"
     architecture: "TngTech.ArchUnitNET, NetArchTest.Rules"
 ```
 
@@ -2795,7 +2796,7 @@ Brief description of the feature and its purpose.
 
 **2. Clean Architecture:**
 - Dependencies point inward toward domain
-- Domain has no external dependencies (except LanguageExt)
+- Domain does not depend on the application, infrastructure or web layers
 - Application layer orchestrates domain and infrastructure
 - Infrastructure implements interfaces defined in application
 - Web layer depends on application, not domain directly
@@ -2816,8 +2817,7 @@ Brief description of the feature and its purpose.
 
 **5. Functional Programming:**
 - Use `Optional<T>` instead of null
-- Use `Validated<T, Error>` for error handling
-- Use `Try<T>` for exception-prone operations
+- Use `Result<T, Error>` for error handling
 - Prefer immutable data structures (records)
 - Use pattern matching over if/else chains
 
@@ -2864,7 +2864,7 @@ Brief description of the feature and its purpose.
 - ✅ Implement Clean Architecture dependency rules
 - ✅ Use DDD patterns appropriately
 - ✅ Separate commands and queries (CQRS)
-- ✅ Use functional patterns (Optional, Validated, Try)
+- ✅ Use functional patterns (Optional, Result)
 - ✅ Secure sensitive operations
 - ✅ Optimize for performance
 - ✅ Write comprehensive tests
@@ -2904,19 +2904,20 @@ Interfaces: IUserRepository, IOrderService
 2. **Use primary constructors** where appropriate
 3. **Prefer `using` declarations** over `using` statements
 4. **Use implicit usings** - defined in `ImplicitUsings.cs` files
-5. **Functional programming**: Use `Optional` and `Validated` from `HomeInventory.Core`
+5. **Functional programming**: Use `Optional`, `Result` and `Error` from `HomeInventory.Core`
 6. **Immutability**: Prefer immutable data structures and records
 7. **Prefer `extension` keyword** for static helper methods
 8. **Expression-bodied members** for simple getters and methods
 9. **Pattern matching** over traditional type checks and casts
 10. **Static local functions** and **static anonymous functions** where possible
 
-### Optional and Validated Patterns
+### Optional, Result and Error Patterns
 
-**The project defines its own union types in `HomeInventory.Core`.** Use them instead of LanguageExt `Option`, `Either` and `Validation`. LanguageExt still provides the `Error` type.
+**The project defines its own functional types in `HomeInventory.Core`.** Use them instead of the LanguageExt types `Option`, `Either`, `Validation` and `Error`.
 
-- **`Optional<T>`**: holds a `T` or `None`
-- **`Validated<T, TError>`**: holds a success value or one error; it does not collect several errors
+- **`Optional<T>`**: a union of `T` and `None`
+- **`Result<T, TError>`**: a union of a success value and one error; `TError` must derive from `Error`
+- **`Error`**: the base record for typed errors
 
 **Creating Values:**
 
@@ -2940,7 +2941,7 @@ return nullableNumber.ToOptional();
 // ✅ CORRECT - .ToOptional() for the first item of a sequence
 return collection.Where(predicate).ToOptional();
 
-// ✅ CORRECT - Both cases of Validated convert implicitly
+// ✅ CORRECT - Both cases of Result convert implicitly
 return IsIdValid(id)
     ? id
     : new ValidationError("Id has wrong value", id);
@@ -2966,20 +2967,32 @@ if (optional.IsSome(out var some))
 }
 
 // Transform, then turn None into an error
-Validated<UserIdResult, Error> validated = optional
+Result<UserIdResult, Error> result = optional
     .Select(user => new UserIdResult(user.Id))
     .ErrorIfNone(new NotFoundError("User was not found"));
 
 // Read success or error
-if (!validated.IsSuccess(out var success, out var error))
+if (!result.IsSuccess(out var success, out var error))
 {
     return error;
 }
 ```
 
-- Use `Select` and `SelectMany` on `Optional`, not `Map` and `Bind`; `Validated` has `Select` only
+- Use `Select` and `SelectMany` on `Optional`, not `Map` and `Bind`; `Result` has `Select` only
 - Use `Match` to handle both cases, and `IfNone` to supply a fallback for `Optional`
 - Use `IfAsync`, `SelectAsync` and `MatchAsync` for asynchronous steps
+
+**Defining Errors:**
+
+```csharp
+[DataContract]
+public record NotFoundError(string Message) : Error(Message);
+```
+
+- Every error type needs `[DataContract]`; without it, writing the error response can throw
+- Mark a property with `[DataMember]` only if clients may see it; error responses contain only marked properties
+- `Message` and `Type` are always in the response; `Type` is the type name, so renaming an error type changes the API
+- `ToException()` returns an `ErrorException`; override it to throw a more specific exception
 
 ### CollectionsMarshal and Async Patterns
 
@@ -3046,7 +3059,7 @@ public TResult GetOrAdd<TResult>(TKey key, Func<TKey, TResult> createValueFunc)
 2. **Module registration**: Use `[Module]Module.cs` classes implementing module interfaces
 3. **Dependency injection**: Register services via module configuration
 4. **No circular dependencies** between modules
-5. **Domain layer has no external dependencies** (except LanguageExt)
+5. **Domain layer does not depend on the application, infrastructure or web layers**
 6. **Application layer depends only on Domain**
 7. **Infrastructure implements interfaces from Application**
 
@@ -3131,7 +3144,7 @@ public sealed class [Feature]CarterModule(
 ### Domain Development
 
 1. **Entities**: Inherit from base entity classes in `HomeInventory.Domain.Primitives`
-2. **Value Objects**: Use records or LanguageExt value types
+2. **Value Objects**: Use records or inherit from `ValueObject<TSelf>`
 3. **Domain Events**: Implement domain event notifications via `IDomainEventNotification`
 4. **Aggregates**: Define aggregate roots in `Aggregates/` folder
 5. **Domain Errors**: Define errors in `Errors/` folder
@@ -3262,10 +3275,10 @@ internal sealed class [Module]Service(
 - Service implementations in `HomeInventory.Application.[Module]`
 - Use `IScopeAccessor` to retrieve scoped dependencies (set in endpoints)
 - Commands return `Optional<Error>` - None for success, the error for failure
-- Queries return `IQueryResult<T>` wrapping `Validated<T, Error>`
+- Queries return `IQueryResult<T>` wrapping `Result<T, Error>`
 - Service methods named as `[OperationName]Async` with async suffix
 - Always include `CancellationToken` parameter with `default` value
-- Use functional patterns (`Optional`, `Validated`, `Select`, `Match`, etc.)
+- Use functional patterns (`Optional`, `Result`, `Select`, `Match`, etc.)
 
 ### Validation
 
@@ -3343,7 +3356,7 @@ public sealed class MyCarterModule : ApiCarterModule
 
 ### Error Handling
 
-1. **Use functional types**: `Validated<T, Error>`, `Optional<T>`, `Try<T>`
+1. **Use functional types**: `Result<T, Error>`, `Optional<T>`
 2. **Domain errors**: Define typed errors in domain layer
 3. **Exception handling**: Use `Execute.AndCatchAsync` for top-level handling
 4. **ProblemDetails**: Return RFC 7807 problem details for API errors
@@ -3351,7 +3364,7 @@ public sealed class MyCarterModule : ApiCarterModule
 ---
 
 **Related Topics:**
-- [Optional and Validated Patterns](#optional-and-validated-patterns) - Functional error handling
+- [Optional, Result and Error Patterns](#optional-result-and-error-patterns) - Functional error handling
 - [Endpoint Development](#endpoint-development-carter) - Returning ProblemDetails from endpoints
 - [Application Services Pattern](#application-services-pattern) - Service error handling patterns
 - [Industry Best Practices](#industry-best-practices) - Error handling principles
@@ -5158,7 +5171,7 @@ When reviewing code or providing feedback on pull requests, check for these crit
 - Domain layer has no infrastructure dependencies
 - Dependency injection used correctly (not service locator)
 - CQRS pattern followed (Commands vs Queries)
-- Functional patterns used (Optional, Validated)
+- Functional patterns used (Optional, Result)
 
 **❌ Red Flags:**
 - Business logic in controllers/endpoints
@@ -5250,7 +5263,7 @@ When reviewing code or providing feedback on pull requests, check for these crit
 ### Error Handling Review
 
 **✅ Check For:**
-- Functional types used (`Optional<T>`, `Validated<T, Error>`)
+- Functional types used (`Optional<T>`, `Result<T, Error>`)
 - Domain errors defined and used
 - ProblemDetails returned from APIs
 - Proper exception handling (no swallowed exceptions)
