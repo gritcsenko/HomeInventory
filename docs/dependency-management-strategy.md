@@ -73,13 +73,8 @@ Two separate PRs:
       "groupName": "Entity Framework Core",
       "matchPackagePatterns": ["^Microsoft\\.EntityFrameworkCore"],
       "description": "Group EF Core packages - must stay on same version"
-    },
-    {
-      "groupName": "LanguageExt",
-      "matchPackagePatterns": ["^LanguageExt\\.(Core|Rx|Sys|CodeGen|AutoFixture|UnitTesting)$"],
-      "description": "Group LanguageExt packages - must stay on same version"
     }
-    // + 5 more NuGet package groups (see renovate.json for complete list)
+    // + 6 more package groups (see renovate.json for complete list)
   ]
 }
 ```
@@ -159,46 +154,36 @@ These package groups must be updated together because they share transitive depe
 
 **Reason:** Must all be on the same version for API compatibility.
 
-### 3. LanguageExt
-- `LanguageExt.Core`
-- `LanguageExt.Rx`
-- `LanguageExt.Sys`
-- `LanguageExt.CodeGen`
-- `LanguageExt.AutoFixture`
-- `LanguageExt.UnitTesting`
-
-**Reason:** Tightly coupled functional programming library.
-
-### 4. Microsoft Extensions
+### 3. Microsoft Extensions
 - All `Microsoft.Extensions.*` packages
 - Grouped for major/minor updates only
 
 **Reason:** Part of ASP.NET Core framework, coordinated releases.
 
-### 5. xUnit
+### 4. xUnit
 - `xunit.v3`
 - `xunit.v3.extensibility.core`
 
 **Reason:** Test framework components must be compatible.
 
-### 6. TngTech ArchUnit
+### 5. TngTech ArchUnit
 - `TngTech.ArchUnitNET`
 - `TngTech.ArchUnitNET.xUnitV3`
 
 **Reason:** xUnit extension requires specific version of core package.
 
-### 7. Ardalis Specification
+### 6. Ardalis Specification
 - `Ardalis.Specification`
 - `Ardalis.Specification.EntityFrameworkCore`
 
 **Reason:** Tight coupling between core and EF Core implementation.
 
-### 8. Health Checks
+### 7. Health Checks
 - All `AspNetCore.HealthChecks.*` packages
 
 **Reason:** Related packages from same ecosystem.
 
-### 9. Serilog
+### 8. Serilog
 - All `Serilog*` packages (core, sinks, enrichers)
 
 **Reason:** Logging ecosystem with shared dependencies.

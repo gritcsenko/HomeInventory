@@ -14,47 +14,10 @@
         "resolved": "2.0.1",
         "contentHash": "pOIsBPg8uzB0KO0z0XcqjOaxlj4GGGX/iTPN1uKV+b8qsl7Rv2Gyc6RFR/QSRZdOOdVST74J/BGzNqbs0cKdrg=="
       },
-      "LanguageExt.Streaming": {
-        "type": "Transitive",
-        "resolved": "5.0.0-beta-78",
-        "contentHash": "32ZYTd+YP2jyauqxW709EFJ4wj/9RAQVpwH8OGwCQDQr4IBo2P7BoDTv6hcz+G8d/Vkbea/dEZtAPiZeESoaBg==",
-        "dependencies": {
-          "LanguageExt.Core": "5.0.0-beta-78"
-        }
-      },
       "homeinventory.core": {
         "type": "Project",
         "dependencies": {
-          "LanguageExt.Core": "[5.0.0-beta-78, )",
-          "LanguageExt.Rx": "[5.0.0-beta-78, )",
-          "LanguageExt.Sys": "[5.0.0-beta-78, )",
           "System.Reactive": "[7.0.0, )"
-        }
-      },
-      "LanguageExt.Core": {
-        "type": "CentralTransitive",
-        "requested": "[5.0.0-beta-78, )",
-        "resolved": "5.0.0-beta-78",
-        "contentHash": "amBmQqt8sHehM1IVPZQuM1W/uFhQh3cTHkHCAk3pZzZ1nBZ48fs8nyh1URHRj5d3eIwNr8htKg3BcFD26KA9xw=="
-      },
-      "LanguageExt.Rx": {
-        "type": "CentralTransitive",
-        "requested": "[5.0.0-beta-78, )",
-        "resolved": "5.0.0-beta-78",
-        "contentHash": "TNNF0DPYuwKXI6jcVMdMwbdgHRnT3q6uCyZ2eSvu3ih0y1ls1+D+oCsOTPXXk50X3mIQW+4Z3GhduuIUUU8coA==",
-        "dependencies": {
-          "LanguageExt.Core": "5.0.0-beta-78",
-          "System.Reactive": "5.0.0"
-        }
-      },
-      "LanguageExt.Sys": {
-        "type": "CentralTransitive",
-        "requested": "[5.0.0-beta-78, )",
-        "resolved": "5.0.0-beta-78",
-        "contentHash": "uK/CctGjW0UAIhA4Jwa3oaYwNhoyLZ6ny2deC69ob0lcl4gLtOYJu8Jpzu3r/aVuaZITyNqWeYmzf+zarR9c6g==",
-        "dependencies": {
-          "LanguageExt.Core": "5.0.0-beta-78",
-          "LanguageExt.Streaming": "5.0.0-beta-78"
         }
       },
       "System.Reactive": {

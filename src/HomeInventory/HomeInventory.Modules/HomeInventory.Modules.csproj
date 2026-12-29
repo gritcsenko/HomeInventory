@@ -5,8 +5,4 @@
     <ProjectReference Include="..\HomeInventory.Modules.Interfaces\HomeInventory.Modules.Interfaces.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="LanguageExt.Core" />
-  </ItemGroup>
-
 </Project>

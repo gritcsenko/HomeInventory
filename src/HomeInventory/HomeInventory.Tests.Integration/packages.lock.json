@@ -192,14 +192,6 @@
         "resolved": "2.14.1",
         "contentHash": "lQKvtaTDOXnoVJ20ibTuSIOf2i0uO0MPbDhd1jm238I+U/2ZnRENj0cktKZhtchBMtCUSRQ5v4xBCUbKNmyVMw=="
       },
-      "LanguageExt.Streaming": {
-        "type": "Transitive",
-        "resolved": "5.0.0-beta-78",
-        "contentHash": "32ZYTd+YP2jyauqxW709EFJ4wj/9RAQVpwH8OGwCQDQr4IBo2P7BoDTv6hcz+G8d/Vkbea/dEZtAPiZeESoaBg==",
-        "dependencies": {
-          "LanguageExt.Core": "5.0.0-beta-78"
-        }
-      },
       "Microsoft.ApplicationInsights": {
         "type": "Transitive",
         "resolved": "2.23.0",
@@ -985,9 +977,6 @@
       "homeinventory.core": {
         "type": "Project",
         "dependencies": {
-          "LanguageExt.Core": "[5.0.0-beta-78, )",
-          "LanguageExt.Rx": "[5.0.0-beta-78, )",
-          "LanguageExt.Sys": "[5.0.0-beta-78, )",
           "System.Reactive": "[7.0.0, )"
         }
       },
@@ -1056,8 +1045,7 @@
         "type": "Project",
         "dependencies": {
           "HomeInventory.Core": "[1.0.0, )",
-          "HomeInventory.Modules.Interfaces": "[1.0.0, )",
-          "LanguageExt.Core": "[5.0.0-beta-78, )"
+          "HomeInventory.Modules.Interfaces": "[1.0.0, )"
         }
       },
       "homeinventory.modules.interfaces": {
@@ -1080,8 +1068,6 @@
           "HomeInventory.Infrastructure": "[1.0.0, )",
           "HomeInventory.Infrastructure.Framework": "[1.0.0, )",
           "HomeInventory.Infrastructure.UserManagement": "[1.0.0, )",
-          "LanguageExt.AutoFixture": "[2.0.1, )",
-          "LanguageExt.UnitTesting": "[4.4.11, )",
           "Microsoft.AspNetCore.Mvc.Testing": "[11.0.1, )",
           "NSubstitute": "[6.2.0, )",
           "xunit.v3.extensibility.core": "[4.0.4, )"
@@ -1267,51 +1253,6 @@
         "dependencies": {
           "Fractions": "8.3.2",
           "YamlDotNet": "18.1.0"
-        }
-      },
-      "LanguageExt.AutoFixture": {
-        "type": "CentralTransitive",
-        "requested": "[2.0.1, )",
-        "resolved": "2.0.1",
-        "contentHash": "gxs99QljLYZGwk9DrEuQQS8Hwk2R36kWAxtCWp4i012kUQK0dk6sOHFZ2m9iKUetyRj/f6vQmWVRqBnOn1F1Lg==",
-        "dependencies": {
-          "AutoFixture": "4.5.0",
-          "LanguageExt.Core": "3.0.28"
-        }
-      },
-      "LanguageExt.Core": {
-        "type": "CentralTransitive",
-        "requested": "[5.0.0-beta-78, )",
-        "resolved": "5.0.0-beta-78",
-        "contentHash": "amBmQqt8sHehM1IVPZQuM1W/uFhQh3cTHkHCAk3pZzZ1nBZ48fs8nyh1URHRj5d3eIwNr8htKg3BcFD26KA9xw=="
-      },
-      "LanguageExt.Rx": {
-        "type": "CentralTransitive",
-        "requested": "[5.0.0-beta-78, )",
-        "resolved": "5.0.0-beta-78",
-        "contentHash": "TNNF0DPYuwKXI6jcVMdMwbdgHRnT3q6uCyZ2eSvu3ih0y1ls1+D+oCsOTPXXk50X3mIQW+4Z3GhduuIUUU8coA==",
-        "dependencies": {
-          "LanguageExt.Core": "5.0.0-beta-78",
-          "System.Reactive": "5.0.0"
-        }
-      },
-      "LanguageExt.Sys": {
-        "type": "CentralTransitive",
-        "requested": "[5.0.0-beta-78, )",
-        "resolved": "5.0.0-beta-78",
-        "contentHash": "uK/CctGjW0UAIhA4Jwa3oaYwNhoyLZ6ny2deC69ob0lcl4gLtOYJu8Jpzu3r/aVuaZITyNqWeYmzf+zarR9c6g==",
-        "dependencies": {
-          "LanguageExt.Core": "5.0.0-beta-78",
-          "LanguageExt.Streaming": "5.0.0-beta-78"
-        }
-      },
-      "LanguageExt.UnitTesting": {
-        "type": "CentralTransitive",
-        "requested": "[4.4.11, )",
-        "resolved": "4.4.11",
-        "contentHash": "RiL3EL2qZBdIkXPSJLDtLLC46M4tLDXJvOboXvN0uH06HApApCE6PWSDkBH/Nc7aID59M1uY20syayfsSlagIg==",
-        "dependencies": {
-          "LanguageExt.Core": "4.4.9"
         }
       },
       "MessagePack": {

@@ -2913,7 +2913,7 @@ Interfaces: IUserRepository, IOrderService
 
 ### Optional, Result and Error Patterns
 
-**The project defines its own functional types in `HomeInventory.Core`.** Use them instead of the LanguageExt types `Option`, `Either`, `Validation` and `Error`.
+**The project defines its own functional types in `HomeInventory.Core`.** Use them for optional values, results that can fail and typed errors.
 
 - **`Optional<T>`**: a union of `T` and `None`
 - **`Result<T, TError>`**: a union of a success value and one error; `TError` must derive from `Error`
@@ -4979,13 +4979,7 @@ When a transitive dependency is explicitly listed, Central Package Management ov
    - `Microsoft.EntityFrameworkCore.Tools`
    - All must stay on same version
 
-3. **LanguageExt:**
-   - `LanguageExt.Core`
-   - `LanguageExt.Rx`
-   - `LanguageExt.Sys`
-   - All must stay on same version
-
-4. **TngTech ArchUnit:**
+3. **TngTech ArchUnit:**
    - `TngTech.ArchUnitNET`
    - `TngTech.ArchUnitNET.xUnitV3`
    - xUnit extension requires matching core version
