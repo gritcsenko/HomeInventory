@@ -15,15 +15,18 @@ public sealed class MonthlyActivity
         foreach (var (user, time) in contributions)
         {
             var age = (now - time).Days;
-            if (age < Days)
+            switch (age)
             {
-                var day = Days - 1 - age;
-                (user.IsBot ? _bots : _people)[day]++;
-                _all[day]++;
-            }
-            else if (age < 2 * Days)
-            {
-                _totalBefore++;
+                case < Days:
+                {
+                    var day = Days - 1 - age;
+                    (user.IsBot ? _bots : _people)[day]++;
+                    _all[day]++;
+                    break;
+                }
+                case < 2 * Days:
+                    _totalBefore++;
+                    break;
             }
         }
     }
