@@ -8,7 +8,7 @@ public static class Svg
     private static readonly XNamespace _namespace = "http://www.w3.org/2000/svg";
 
     /// <summary>Creates an image with a text alternative.</summary>
-    public static XElement Image(Dimensions size, string title, IEnumerable<(string Name, object Value)> attributes, params IEnumerable<object> content) =>
+    public static XElement Create(Dimensions size, string title, IEnumerable<(string Name, object Value)> attributes, params IEnumerable<object> content) =>
         Element("svg", [("xmlns", _namespace), .. size.ToAttributes(), .. attributes, ("role", "img"), ("aria-label", title)], [Title(title), .. content]);
 
     /// <summary>Creates a text alternative, which browsers show as a tooltip.</summary>
@@ -35,7 +35,7 @@ public static class Svg
         Element("polyline", [("points", string.Join(' ', points.Select(static point => $"{point.X},{point.Y}"))), .. attributes]);
 
     /// <summary>Creates a picture from a link or a data URI.</summary>
-    public static XElement Picture(string source, Position corner, Dimensions size, IEnumerable<(string Name, object Value)> attributes) =>
+    public static XElement Image(string source, Position corner, Dimensions size, IEnumerable<(string Name, object Value)> attributes) =>
         Element("image", [.. corner.ToAttributes(), .. size.ToAttributes(), .. attributes, ("href", source)]);
 
     private static XElement Element(string name, IEnumerable<(string Name, object Value)> attributes, params IEnumerable<object> content) =>

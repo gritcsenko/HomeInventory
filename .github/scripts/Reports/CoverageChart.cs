@@ -25,7 +25,7 @@ public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IRe
     {
         var last = _points.Last();
         var latest = last.Build;
-        return Svg.Image(new(_width + LabelsWidth, Height), $"Lines {latest.Lines}%, branches {latest.Branches}%", [("font-family", "sans-serif"), ("font-size", 11)],
+        return Svg.Create(new(_width + LabelsWidth, Height), $"Lines {latest.Lines}%, branches {latest.Branches}%", [("font-family", "sans-serif"), ("font-size", 11)],
             _scale.Tens.SelectMany(DrawMark),
             _ticks.SelectMany(DrawTick),
             DrawText("UTC", new(_markLabelX, _tickLabelY), "end"),

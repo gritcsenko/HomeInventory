@@ -24,7 +24,7 @@ public sealed class Card(Position corner, Dimensions size)
     public XElement DrawTextAtRight(string text, Position position, int size, Color color) => DrawText(text, position with { X = _size.Width - position.X }, size, color, "end");
 
     public XElement DrawRoundPicture(string picture, Position position, int size) =>
-        Svg.Picture(picture, Place(position), new(size, size), [("style", "clip-path: circle(50%)")]);
+        Svg.Image(picture, Place(position), new(size, size), [("style", "clip-path: circle(50%)")]);
 
     /// <summary>Draws a square for each number. The largest number has the strongest color.</summary>
     public IEnumerable<XElement> DrawHeatmap(IEnumerable<int> numbers, Position position, int step, Color color)

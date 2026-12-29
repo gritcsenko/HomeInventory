@@ -16,7 +16,7 @@ public sealed class BuildHistory(IReadOnlyCollection<WorkflowRun> latestFirst)
     {
         var average = TimeSpan.FromSeconds(_latestFirst.Average(static run => run.Duration.TotalSeconds));
         var summary = $"{_latestFirst.Count(static run => run.Conclusion == "success")} of {_latestFirst.Count} passed, average {average.Format()}";
-        return Svg.Image(new(Math.Max(_latestFirst.Count * _runWidth, _summaryWidth), _chartHeight + 20), summary, [],
+        return Svg.Create(new(Math.Max(_latestFirst.Count * _runWidth, _summaryWidth), _chartHeight + 20), summary, [],
             _latestFirst.Reverse().Select(DrawBar),
             Svg.Text(summary, new(0, _chartHeight + 15), [("font-family", "sans-serif"), ("font-size", 11), ("fill", Palette.Text)]));
     }

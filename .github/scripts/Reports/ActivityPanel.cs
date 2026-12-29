@@ -55,7 +55,7 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
 
     /// <param name="coverageChart">The code coverage of the last 30 days.</param>
     public XElement Draw(XElement coverageChart) =>
-        Svg.Image(new(_left + _wideWidth + _border, _coverageTop + _coverageHeight + _border), "Repository activity in the last 30 days", [("font-family", "sans-serif"), ("font-weight", 600)],
+        Svg.Create(new(_left + _wideWidth + _border, _coverageTop + _coverageHeight + _border), "Repository activity in the last 30 days", [("font-family", "sans-serif"), ("font-weight", 600)],
             DrawContributions(),
             DrawComparison(_statistics.Issues.Ratio, _left, "Opened/Closed Issue Ratio", _issueColor),
             DrawComparison(_statistics.PullRequests.Opened.Comparison, _middle, "Pull Requests Opened", _pullRequestColor),

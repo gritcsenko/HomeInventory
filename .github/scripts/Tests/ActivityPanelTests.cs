@@ -252,7 +252,7 @@ public sealed class ActivityPanelTests
     [Fact]
     public void Draw_Should_IncludeCoverageChart()
     {
-        var chart = Svg.Image(new(799, 120), "Lines 90%, branches 80%", []);
+        var chart = Svg.Create(new(799, 120), "Lines 90%, branches 80%", []);
 
         var actual = new ActivityPanel(ActivityStatistics.Calculate(_nothing, _now), new Dictionary<string, string>()).Draw(chart);
 
@@ -263,7 +263,7 @@ public sealed class ActivityPanelTests
     }
 
     private static string Draw(RepositoryActivity activity, params IEnumerable<(string Login, string Picture)> avatars) =>
-        new ActivityPanel(ActivityStatistics.Calculate(activity, _now), avatars.ToDictionary()).Draw(Svg.Image(new(799, 120), "", [])).ToString();
+        new ActivityPanel(ActivityStatistics.Calculate(activity, _now), avatars.ToDictionary()).Draw(Svg.Create(new(799, 120), "", [])).ToString();
 
     private static Issue PullRequest(Account user, int age) => Issue(user, age) with { PullRequest = new(MergedAt: null) };
 
