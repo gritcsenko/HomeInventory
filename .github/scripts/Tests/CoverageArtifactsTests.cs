@@ -9,31 +9,31 @@ public sealed class CoverageArtifactsTests
     private static readonly DateTimeOffset _time = new(2026, 12, 29, 10, 0, 0, TimeSpan.Zero);
 
     [Fact]
-    public void Find_Should_ReturnReportOfCommit()
+    public async Task FindAsync_Should_ReturnReportOfCommit()
     {
         Artifact[] artifacts = [new(1, Expired: false, _time, new("main", "abc", 10, 10))];
 
-        var actual = new CoverageArtifacts(artifacts).Find(["abc"]);
+        var actual = await FindAsync(artifacts, "abc");
 
         actual.Should().Equal(new CoverageArtifact(1, "abc", _time));
     }
 
     [Fact]
-    public void Find_Should_ReturnReportsInOrderOfCommits()
+    public async Task FindAsync_Should_ReturnReportsInOrderOfCommits()
     {
         Artifact[] artifacts = [new(1, Expired: false, _time, new("main", "old", 10, 10)), new(2, Expired: false, _time, new("main", "new", 10, 10))];
 
-        var actual = new CoverageArtifacts(artifacts).Find(["new", "without report", "old"]);
+        var actual = await FindAsync(artifacts, "new", "without report", "old");
 
         actual.Select(static a => a.Id).Should().Equal(2, 1);
     }
 
     [Fact]
-    public void Find_Should_SkipExpiredReport()
+    public async Task FindAsync_Should_SkipExpiredReport()
     {
         Artifact[] artifacts = [new(1, Expired: true, _time, new("main", "abc", 10, 10))];
 
-        var actual = new CoverageArtifacts(artifacts).Find(["abc"]);
+        var actual = await FindAsync(artifacts, "abc");
 
         actual.Should().BeEmpty();
     }
@@ -41,17 +41,17 @@ public sealed class CoverageArtifactsTests
     [Theory]
     [InlineData("feature", 10)]
     [InlineData("main", 20)]
-    public void Find_Should_SkipReportOfOtherBranchOrFork(string branch, long headRepositoryId)
+    public async Task FindAsync_Should_SkipReportOfOtherBranchOrFork(string branch, long headRepositoryId)
     {
         Artifact[] artifacts = [new(1, Expired: false, _time, new(branch, "abc", 10, headRepositoryId))];
 
-        var actual = new CoverageArtifacts(artifacts).Find(["abc"]);
+        var actual = await FindAsync(artifacts, "abc");
 
         actual.Should().BeEmpty();
     }
 
     [Fact]
-    public void Find_Should_ReturnFirstReportOfCommit()
+    public async Task FindAsync_Should_ReturnFirstReportOfCommit()
     {
         Artifact[] artifacts =
         [
@@ -59,7 +59,7 @@ public sealed class CoverageArtifactsTests
             new(2, Expired: false, _time, new("main", "abc", 10, 10)),
         ];
 
-        var actual = new CoverageArtifacts(artifacts).Find(["abc"]);
+        var actual = await FindAsync(artifacts, "abc");
 
         actual.Select(static a => a.Id).Should().Equal(2);
     }
@@ -73,4 +73,7 @@ public sealed class CoverageArtifactsTests
 
         actual.Should().Be("1 abc 2026-12-29T10:00:00Z");
     }
+
+    private static async Task<IEnumerable<CoverageArtifact>> FindAsync(IEnumerable<Artifact> artifacts, params IEnumerable<string> commits) =>
+        await new CoverageArtifacts(artifacts).FindAsync(commits.ToAsyncEnumerable()).ToArrayAsync(TestContext.Current.CancellationToken);
 }

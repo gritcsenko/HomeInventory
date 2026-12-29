@@ -1,19 +1,20 @@
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 
 namespace HomeInventory.Scripts.Reports;
 
 /// <summary>The output of git diff --unified=0.</summary>
-public sealed partial class Diff(IEnumerable<string> lines)
+public sealed partial class Diff(IAsyncEnumerable<string> lines)
 {
-    private readonly IEnumerable<string> _lines = lines;
+    private readonly IAsyncEnumerable<string> _lines = lines;
 
     /// <summary>Finds the lines that are new or changed, in the order of the diff.</summary>
-    public IEnumerable<SourceLine> FindChangedLines()
+    public async IAsyncEnumerable<SourceLine> FindChangedLinesAsync([EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         const string file = "+++ b/";
         var path = "";
-        foreach (var line in _lines)
+        await foreach (var line in _lines.WithCancellation(cancellationToken))
         {
             if (line.StartsWith(file, StringComparison.Ordinal))
             {

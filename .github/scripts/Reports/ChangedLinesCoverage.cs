@@ -8,9 +8,9 @@ public sealed class ChangedLinesCoverage(Diff diff, LcovReport report)
     private readonly Diff _diff = diff;
     private readonly LcovReport _report = report;
 
-    public IEnumerable<string> Describe()
+    public async Task<IEnumerable<string>> DescribeAsync(CancellationToken cancellationToken = default)
     {
-        var measured = _diff.FindChangedLines().Where(_report.Measures).AsReadOnly();
+        var measured = (await _diff.FindChangedLinesAsync(cancellationToken).Where(_report.Measures).ToArrayAsync(cancellationToken)).AsReadOnly();
         if (measured.Count == 0)
         {
             return [_title, "", "No changed lines are measured by the unit tests."];
