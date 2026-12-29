@@ -4,6 +4,7 @@ namespace HomeInventory.Tests.Core;
 public sealed class ResultTests
 {
     private static readonly Guid _value = Guid.NewGuid();
+    private static readonly Guid _other = Guid.NewGuid();
     private static readonly Error _error = TestDummyError.Fail;
     private readonly Result<Guid, Error> _success = _value;
     private readonly Result<Guid, Error> _fail = _error;
@@ -84,7 +85,7 @@ public sealed class ResultTests
     [Fact]
     public void Equals_ShouldReturnFalse_WhenDifferentSuccess()
     {
-        Result<Guid, Error> different = Guid.NewGuid();
+        Result<Guid, Error> different = _other;
 
         using var scope = new AssertionScope();
         _success.Equals(different).Should().BeFalse();
@@ -122,17 +123,17 @@ public sealed class ResultTests
     [Fact]
     public void OperatorTrue_ShouldBeTrue_WhenSuccess()
     {
-        var actual = _success ? "success" : "fail";
+        var actual = _success ? _value : _other;
 
-        actual.Should().Be("success");
+        actual.Should().Be(_value);
     }
 
     [Fact]
     public void OperatorTrue_ShouldBeFalse_WhenFail()
     {
-        var actual = _fail ? "success" : "fail";
+        var actual = _fail ? _value : _other;
 
-        actual.Should().Be("fail");
+        actual.Should().Be(_other);
     }
 
     [Fact]

@@ -136,17 +136,17 @@ public sealed class OptionalTests
     [Fact]
     public void OperatorTrue_ShouldBeTrue_WhenHasValue()
     {
-        var actual = _some ? "some" : "none";
+        var actual = _some ? _value : _other;
 
-        actual.Should().Be("some");
+        actual.Should().Be(_value);
     }
 
     [Fact]
     public void OperatorTrue_ShouldBeFalse_WhenNone()
     {
-        var actual = _none ? "some" : "none";
+        var actual = _none ? _value : _other;
 
-        actual.Should().Be("none");
+        actual.Should().Be(_other);
     }
 
     [Fact]
@@ -154,9 +154,9 @@ public sealed class OptionalTests
     {
         Optional<Guid> sut = default;
 
-        var actual = sut ? "some" : "none";
+        var actual = sut ? _value : _other;
 
-        actual.Should().Be("none");
+        actual.Should().Be(_other);
     }
 
     [Fact]
