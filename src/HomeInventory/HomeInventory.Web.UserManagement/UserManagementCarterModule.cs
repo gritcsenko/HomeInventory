@@ -22,7 +22,8 @@ public class UserManagementCarterModule : ApiCarterModule
     protected override void AddRoutes(RouteGroupBuilder group) =>
         group.MapPost("register", RegisterAsync)
             .AllowAnonymous()
-            .WithValidationOf<RegisterRequest>();
+            .WithValidationOf<RegisterRequest>()
+            .ProducesProblem(StatusCodes.Status409Conflict);
 
     public static async Task<Results<Ok<RegisterResponse>, ProblemHttpResult>> RegisterAsync([FromBody] RegisterRequest body, [FromServices] IUserService userService, [FromServices] IUserRepository userRepository, [FromServices] IUnitOfWork unitOfWork, HttpContext context, [FromServices] IScopeAccessor scopeAccessor, [FromServices] IProblemDetailsFactory problemDetailsFactory, [FromServices] ContractsMapper mapper, CancellationToken cancellationToken = default)
     {
