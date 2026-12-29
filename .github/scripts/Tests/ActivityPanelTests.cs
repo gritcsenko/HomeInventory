@@ -25,7 +25,7 @@ public sealed class ActivityPanelTests
         var actual = Draw(activity);
 
         actual.Should()
-            .StartWith("""<svg xmlns="http://www.w3.org/2000/svg" width="815" height="665" font-family="sans-serif" font-weight="600" role="img" aria-label="Repository activity in the last 30 days">""")
+            .StartWith("""<svg xmlns="http://www.w3.org/2000/svg" width="815" height="665" role="img" aria-label="Repository activity in the last 30 days" font-family="sans-serif" font-weight="600">""")
             .And.Contain("<title>Repository activity in the last 30 days</title>")
             .And.Contain("""<text x="12" y="30" font-size="14" fill="#e5399b" text-anchor="start">6 Contributions in the Last 30 Days</text>""");
     }
@@ -207,7 +207,7 @@ public sealed class ActivityPanelTests
             .And.Contain("""<text x="256.5" y="312" font-size="11" fill="#6e7781" text-anchor="end">2</text>""")
             .And.Contain("""<rect x="112.5" y="321" width="43" height="8" rx="1" fill="#2da44e" fill-opacity="1" />""")
             .And.Contain("""y="329" font-size="11" fill="#6e7781" text-anchor="start">No Account</text>""")
-            .And.Contain("""<image x="10.5" y="335" width="14" height="14" style="clip-path: circle(50%)" href="data:image/png;base64,AA==" />""");
+            .And.Contain("""<image x="10.5" y="335" width="14" height="14" href="data:image/png;base64,AA==" style="clip-path: circle(50%)" />""");
     }
 
     [Fact]
@@ -252,7 +252,7 @@ public sealed class ActivityPanelTests
     [Fact]
     public void Draw_Should_IncludeCoverageChart()
     {
-        var chart = Svg.Create(new(799, 120), "Lines 90%, branches 80%", []);
+        var chart = Svg.Create(new(799, 120), "Lines 90%, branches 80%");
 
         var actual = new ActivityPanel(ActivityStatistics.Calculate(_nothing, _now), new Dictionary<string, string>()).Draw(chart);
 
@@ -263,7 +263,7 @@ public sealed class ActivityPanelTests
     }
 
     private static string Draw(RepositoryActivity activity, params IEnumerable<(string Login, string Picture)> avatars) =>
-        new ActivityPanel(ActivityStatistics.Calculate(activity, _now), avatars.ToDictionary()).Draw(Svg.Create(new(799, 120), "", [])).ToString();
+        new ActivityPanel(ActivityStatistics.Calculate(activity, _now), avatars.ToDictionary()).Draw(Svg.Create(new(799, 120), "")).ToString();
 
     private static Issue PullRequest(Account user, int age) => Issue(user, age) with { PullRequest = new(MergedAt: null) };
 
