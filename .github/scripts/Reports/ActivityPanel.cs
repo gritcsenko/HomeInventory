@@ -123,7 +123,7 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
             [.. TimeBar("People", _statistics.TimeToMerge.People, _pullRequestColor), .. TimeBar("Bots", _statistics.TimeToMerge.Bots, Palette.Bots)]);
 
         static IEnumerable<HorizontalBar> TimeBar(string name, TimeSpan? time, Color color) =>
-            time is { } value ? [new(name, value.TotalSeconds, value.Format(), color)] : [];
+            time is { } value ? [new(name, value.TotalSeconds, value.FormatMinutes(), color)] : [];
     }
 
     /// <summary>Draws the last 30 days of accounts in two rows of 15 days.</summary>
@@ -159,21 +159,4 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
     private static Card BottomCard(double x) => NarrowCard(new(x, _barsTop), _barsHeight);
 
     private static Card NarrowCard(Position corner, double height) => new(corner, new(_narrowWidth, height));
-}
-
-file static class Extensions
-{
-    extension(TimeSpan duration)
-    {
-        public string Format()
-        {
-            var rounded = TimeSpan.FromMinutes(Math.Round(duration.TotalMinutes, MidpointRounding.AwayFromZero));
-            return rounded switch
-            {
-                { TotalHours: < 1 } => $"{rounded.Minutes}m",
-                { TotalDays: < 1 } => $"{rounded.Hours}h {rounded.Minutes}m",
-                _ => $"{rounded.Days}d {rounded.Hours}h",
-            };
-        }
-    }
 }
