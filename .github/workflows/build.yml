@@ -219,6 +219,16 @@ jobs:
           --report-xunit-trx
           --results-directory ./coverage
         working-directory: ./src/HomeInventory
+      - name: Run Script Tests
+        if: success() || failure()
+        run: >
+          dotnet run --file .github/scripts/tests.cs --
+          --report-xunit-trx
+          --coverlet
+          --coverlet-output-format lcov
+          --coverlet-include-test-assembly
+          --coverlet-exclude-by-file "**/Tests/*.cs"
+          --results-directory ./src/HomeInventory/coverage
       - name: Test Report
         uses: dorny/test-reporter@14de1c42f731ff496d1e7aab59552145f4d84f13 # v3.3.3
         if: success() || failure()
@@ -287,24 +297,19 @@ jobs:
         run: |
           # GitHub tests a pull request as a merge commit. Its first parent is the commit of main.
           git rev-list --first-parent HEAD^1 > "$RUNNER_TEMP/main-commits.txt"
-          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/artifacts?name=CoverageReport&per_page=100" \
-            | jq --raw-output --argjson count 1 --rawfile commits "$RUNNER_TEMP/main-commits.txt" --from-file .github/coverage-artifacts.jq > "$RUNNER_TEMP/base.txt"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/artifacts?name=CoverageReport&per_page=100" > "$RUNNER_TEMP/artifacts.json"
+          dotnet run --file .github/scripts/coverage-artifacts.cs -- 1 "$RUNNER_TEMP/artifacts.json" "$RUNNER_TEMP/main-commits.txt" "$RUNNER_TEMP/base.txt"
           read -r artifact_id base_sha _ < "$RUNNER_TEMP/base.txt"
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id/zip" > "$RUNNER_TEMP/base-coverage.zip"
           unzip -p "$RUNNER_TEMP/base-coverage.zip" Summary.json > "$RUNNER_TEMP/base-coverage.json"
           git -c core.quotePath=false diff --unified=0 HEAD^1 HEAD -- '*.cs' > "$RUNNER_TEMP/changes.diff"
+          dotnet run --file .github/scripts/coverage-changes.cs -- "$RUNNER_TEMP/base-coverage.json" coveragereport/Summary.json "$base_sha" "$RUNNER_TEMP/coverage-changes.md"
+          cat src/HomeInventory/coverage/coverage.*.info > "$RUNNER_TEMP/lcov.info"
+          dotnet run --file .github/scripts/changed-lines-coverage.cs -- "$RUNNER_TEMP/changes.diff" "$RUNNER_TEMP/lcov.info" "$GITHUB_WORKSPACE/" "$RUNNER_TEMP/changed-lines.md"
           {
-            jq --null-input --raw-output \
-              --arg base_sha "$base_sha" \
-              --slurpfile before "$RUNNER_TEMP/base-coverage.json" \
-              --slurpfile after coveragereport/Summary.json \
-              --from-file .github/coverage-diff.jq
+            cat "$RUNNER_TEMP/coverage-changes.md"
             echo
-            jq --null-input --raw-output \
-              --arg root "$GITHUB_WORKSPACE/" \
-              --rawfile lcov src/HomeInventory/coverage/coverage.*.info \
-              --rawfile diff "$RUNNER_TEMP/changes.diff" \
-              --from-file .github/changed-lines-coverage.jq
+            cat "$RUNNER_TEMP/changed-lines.md"
             echo
           } > coverage-changes.md
           cat coverage-changes.md >> "$GITHUB_STEP_SUMMARY"
@@ -438,6 +443,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: "Install .NET SDK"
+        uses: ./.github/actions/setup-dotnet
       - name: Download acceptance test report
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -457,8 +464,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/runs?branch=main&event=push&status=completed&per_page=25" \
-            | jq --raw-output --from-file .github/build-history.jq > reports/build-history.svg
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/runs?branch=main&event=push&status=completed&per_page=25" > "$RUNNER_TEMP/runs.json"
+          dotnet run --file .github/scripts/build-history.cs -- "$RUNNER_TEMP/runs.json" reports/build-history.svg
       - name: Draw coverage charts
         shell: bash
         env:
@@ -466,17 +473,15 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/coverage-history"
           git rev-list --first-parent HEAD > "$RUNNER_TEMP/commits.txt"
-          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/artifacts?name=CoverageReport&per_page=100" \
-            | jq --raw-output --argjson count 1000 --rawfile commits "$RUNNER_TEMP/commits.txt" --from-file .github/coverage-artifacts.jq > "$RUNNER_TEMP/reports.txt"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/artifacts?name=CoverageReport&per_page=100" > "$RUNNER_TEMP/artifacts.json"
+          dotnet run --file .github/scripts/coverage-artifacts.cs -- 1000 "$RUNNER_TEMP/artifacts.json" "$RUNNER_TEMP/commits.txt" "$RUNNER_TEMP/reports.txt"
           head --lines=25 "$RUNNER_TEMP/reports.txt" | cut --delimiter=' ' --fields=1 > "$RUNNER_TEMP/build-reports.txt"
           awk -v since="$(date --utc --date="30 days ago" +%F)" '{ day = $3 >= since ? substr($3, 1, 10) : "before" } !seen[day]++ { print $1 }' "$RUNNER_TEMP/reports.txt" > "$RUNNER_TEMP/day-reports.txt"
           sort --unique "$RUNNER_TEMP/build-reports.txt" "$RUNNER_TEMP/day-reports.txt" \
-            | xargs --max-procs=8 -I{} sh -c "gh api 'repos/$GITHUB_REPOSITORY/actions/artifacts/{}/zip' > '$RUNNER_TEMP/coverage-history/{}.zip'"
+            | xargs --max-procs=8 -I{} sh -c "gh api 'repos/$GITHUB_REPOSITORY/actions/artifacts/{}/zip' > '$RUNNER_TEMP/coverage-history/{}.zip' && unzip -p '$RUNNER_TEMP/coverage-history/{}.zip' Cobertura.xml > '$RUNNER_TEMP/coverage-history/{}.xml'"
           for by in build day; do
-            while read -r id; do
-              unzip -p "$RUNNER_TEMP/coverage-history/$id.zip" Cobertura.xml | grep '<coverage '
-            done < "$RUNNER_TEMP/$by-reports.txt" \
-              | jq --null-input --raw-input --raw-output --arg by "$by" --from-file .github/coverage-history.jq > "$RUNNER_TEMP/coverage-by-$by.svg"
+            mapfile -t reports < <(sed "s|.*|$RUNNER_TEMP/coverage-history/&.xml|" "$RUNNER_TEMP/$by-reports.txt")
+            dotnet run --file .github/scripts/coverage-history.cs -- "$by" "$RUNNER_TEMP/coverage-by-$by.svg" "${reports[@]}"
           done
           cp "$RUNNER_TEMP/coverage-by-build.svg" reports/coverage-history.svg
       - name: Add activity panel
@@ -490,22 +495,13 @@ jobs:
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" > "$RUNNER_TEMP/open-issues.json"
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/activity?time_period=quarter&per_page=100" > "$RUNNER_TEMP/activity.json"
           gh api graphql --paginate --slurp -F query=@.github/commits.graphql -F owner='{owner}' -F repo='{repo}' -F since="$month_ago" > "$RUNNER_TEMP/commits.json"
-          # Images on GitHub cannot load other images, so the avatars have to be part of the panel.
-          jq --raw-output '[.[] | .. | .user? | values | "\(.login) \(.avatarUrl)"] | unique[]' "$RUNNER_TEMP/commits.json" \
-            | while read -r login url; do
-                curl --fail --silent --show-error --location --output "$RUNNER_TEMP/avatar" "$url"
-                jq --null-input --arg login "$login" --arg type "$(file --brief --mime-type "$RUNNER_TEMP/avatar")" --arg data "$(base64 < "$RUNNER_TEMP/avatar" | tr -d '\n')" \
-                  '{($login): "data:\($type);base64,\($data)"}'
-              done \
-            | jq --slurp add > "$RUNNER_TEMP/avatars.json"
-          jq --null-input --raw-output \
-            --slurpfile issues "$RUNNER_TEMP/issues.json" \
-            --slurpfile open_issues "$RUNNER_TEMP/open-issues.json" \
-            --slurpfile activity "$RUNNER_TEMP/activity.json" \
-            --rawfile coverage_chart "$RUNNER_TEMP/coverage-by-day.svg" \
-            --slurpfile commits "$RUNNER_TEMP/commits.json" \
-            --slurpfile avatars "$RUNNER_TEMP/avatars.json" \
-            --from-file .github/activity.jq > reports/activity.svg
+          dotnet run --file .github/scripts/activity.cs -- \
+            "$RUNNER_TEMP/issues.json" \
+            "$RUNNER_TEMP/open-issues.json" \
+            "$RUNNER_TEMP/activity.json" \
+            "$RUNNER_TEMP/commits.json" \
+            "$RUNNER_TEMP/coverage-by-day.svg" \
+            reports/activity.svg
       - name: Build site
         uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
       - name: Upload site

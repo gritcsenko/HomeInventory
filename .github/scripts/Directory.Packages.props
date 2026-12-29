@@ -1,0 +1,10 @@
+<Project>
+
+  <Import Project="../../src/HomeInventory/Directory.Packages.props" />
+
+  <PropertyGroup>
+    <!-- All scripts are in one directory and would overwrite the lock file of each other. -->
+    <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
+  </PropertyGroup>
+
+</Project>
