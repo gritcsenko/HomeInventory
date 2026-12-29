@@ -7,9 +7,7 @@ public sealed record OpenedAndClosed(MonthlyActivity Opened, MonthlyActivity Clo
     {
     }
 
-    public double Ratio => Divide(Opened.Total, Closed.Total);
+    public Comparison Ratio => new(Divide(Opened.Comparison.Current, Closed.Comparison.Current), Divide(Opened.Comparison.Before, Closed.Comparison.Before));
 
-    public double RatioBefore => Divide(Opened.TotalBefore, Closed.TotalBefore);
-
-    private static double Divide(int opened, int closed) => closed == 0 ? 0 : ((double)opened / closed).RoundTo(100);
+    private static double Divide(double opened, double closed) => closed == 0 ? 0 : (opened / closed).RoundTo(100);
 }
