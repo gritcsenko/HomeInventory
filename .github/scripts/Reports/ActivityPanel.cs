@@ -45,7 +45,7 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
 
     private static IEnumerable<XElement> DrawComparison(double x, string title, string color, double current, double before)
     {
-        var change = (current - before).RoundToHundredth();
+        var change = (current - before).RoundTo(100);
         var (sign, arrow, trendColor) = change switch
         {
             > 0 => ("+", "↑ ", Palette.Green),

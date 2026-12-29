@@ -29,6 +29,6 @@ public sealed class CoverageChanges(CoverageReport before, CoverageReport after)
             (null, null) => "–",
             (null, { } current) => $"{current}% (new)",
             ({ }, null) => "removed",
-            ({ } old, { } current) => $"{current}% ({(current - old).RoundToTenth():+0.#;-0.#;±0})",
+            ({ } old, { } current) => $"{current}% ({(current - old).RoundTo(10):+0.#;-0.#;±0})",
         };
 }

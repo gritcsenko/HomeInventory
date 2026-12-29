@@ -11,5 +11,5 @@ public sealed record OpenedAndClosed(MonthlyActivity Opened, MonthlyActivity Clo
 
     public double RatioBefore => Divide(Opened.TotalBefore, Closed.TotalBefore);
 
-    private static double Divide(int opened, int closed) => closed == 0 ? 0 : ((double)opened / closed).RoundToHundredth();
+    private static double Divide(int opened, int closed) => closed == 0 ? 0 : ((double)opened / closed).RoundTo(100);
 }

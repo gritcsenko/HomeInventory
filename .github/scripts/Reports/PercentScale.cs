@@ -28,5 +28,5 @@ public sealed class PercentScale
         }
     }
 
-    public double Y(double percent) => (_top + ((_highest - percent) / (_highest - _lowest) * (Bottom - _top))).RoundToTenth();
+    public double Y(double percent) => (_top + ((_highest - percent) / (_highest - _lowest) * (Bottom - _top))).RoundTo(10);
 }

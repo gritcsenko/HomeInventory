@@ -47,8 +47,8 @@ public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IRe
         }
 
         var middle = (lines + branches) / 2;
-        var upper = (middle - (labelHeight / 2)).RoundToTenth();
-        var lower = (middle + (labelHeight / 2)).RoundToTenth();
+        var upper = (middle - (labelHeight / 2)).RoundTo(10);
+        var lower = (middle + (labelHeight / 2)).RoundTo(10);
         return lines <= branches ? (upper, lower) : (lower, upper);
     }
 
