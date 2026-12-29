@@ -11,17 +11,20 @@ public sealed class CoverageHistory(IEnumerable<BuildCoverage> builds)
     public XElement DrawByBuild()
     {
         const int step = 20;
+        const int lastBuild = 24;
+        const int buildsPerLabel = 6;
         return new CoverageChart(
             [.. _oldestFirst.Select(static (build, index) => new CoveragePoint(index * step, build))],
-            [.. _oldestFirst.Select(static (build, index) => new CoverageTick(index * step, index % 6 == 0 ? $"{build.Time:MMM d, HH:mm}" : null))],
-            24 * step).Draw();
+            [.. _oldestFirst.Select(static (build, index) => new CoverageTick(index * step, index % buildsPerLabel == 0 ? $"{build.Time:MMM d, HH:mm}" : null))],
+            lastBuild * step).Draw();
     }
 
     /// <summary>Draws the last 30 days. A day without a build has the coverage of the last build before it.</summary>
     public XElement DrawByDay(DateTimeOffset now)
     {
         const int step = 21;
-        const int lastDay = 29;
+        const int lastDay = MonthlyActivity.Days - 1;
+        const int daysPerLabel = 7;
         var days = Enumerable.Range(0, lastDay + 1).AsReadOnly();
         return new CoverageChart(
             [
@@ -29,7 +32,7 @@ public sealed class CoverageHistory(IEnumerable<BuildCoverage> builds)
                    from build in _oldestFirst.Where(build => lastDay - Math.Floor((now - build.Time).TotalDays) <= day).TakeLast(1)
                    select new CoveragePoint(day * step, build),
             ],
-            [.. days.Select(day => new CoverageTick(day * step, (lastDay - day) % 7 == 0 ? $"{now.AddDays(day - lastDay):MMM d}" : null))],
+            [.. days.Select(day => new CoverageTick(day * step, (lastDay - day) % daysPerLabel == 0 ? $"{now.AddDays(day - lastDay):MMM d}" : null))],
             lastDay * step).Draw();
     }
 }

@@ -7,6 +7,8 @@ public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IRe
 {
     private const int _left = 84;
     private const int _markLabelX = 32;
+    private const int _baselineShift = 4;
+    private const int _bold = 600;
     private const int _tickLabelY = PercentScale.Bottom + 24;
 
     private readonly PercentScale _scale = new([.. points.SelectMany(static point => new[] { point.Build.Lines, point.Build.Branches })]);
@@ -28,11 +30,11 @@ public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IRe
     private IEnumerable<XElement> DrawLabels(CoveragePoint point, int offset, string anchor, Func<BuildCoverage, (string Lines, string Branches)> format)
     {
         var (lines, branches) = format(point.Build);
-        var (linesY, branchesY) = MoveApart(_scale.Y(point.Build.Lines) + 4, _scale.Y(point.Build.Branches) + 4);
+        var (linesY, branchesY) = MoveApart(_scale.Y(point.Build.Lines) + _baselineShift, _scale.Y(point.Build.Branches) + _baselineShift);
         return
         [
-            DrawText(lines, _left + point.X + offset, linesY, anchor, 600),
-            DrawText(branches, _left + point.X + offset, branchesY, anchor, 600),
+            DrawText(lines, _left + point.X + offset, linesY, anchor, _bold),
+            DrawText(branches, _left + point.X + offset, branchesY, anchor, _bold),
         ];
     }
 
@@ -56,7 +58,7 @@ public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IRe
         return
         [
             Svg.Element("line", [("x1", _left), ("y1", y), ("x2", _left + width), ("y2", y), ("stroke", Palette.Gray), ("stroke-opacity", 0.3)]),
-            DrawText($"{percent}%", _markLabelX, y + 4, "end"),
+            DrawText($"{percent}%", _markLabelX, y + _baselineShift, "end"),
         ];
     }
 

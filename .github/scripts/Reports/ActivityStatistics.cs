@@ -8,10 +8,8 @@ public sealed record ActivityStatistics(
     MonthlyActivity Pushes,
     IReadOnlyCollection<Committer> TopCommitters,
     IReadOnlyCollection<(string Name, int Count)> TopIssueTypes,
-    TimeSpan? TimeToMergeOfPeople,
-    TimeSpan? TimeToMergeOfBots,
-    IReadOnlyCollection<AccountActivity> TopPeople,
-    IReadOnlyCollection<AccountActivity> TopBots)
+    PeopleAndBots<TimeSpan?> TimeToMerge,
+    PeopleAndBots<IReadOnlyCollection<AccountActivity>> MostActive)
 {
     private const int _topNames = 4;
     private const int _topAccounts = 5;
@@ -28,20 +26,18 @@ public sealed record ActivityStatistics(
             .Where(contribution => contribution.Time > monthAgo)
             .ToLookup(static contribution => contribution.User.IsBot);
         var timesToMerge = pullRequests
-            .Where(item => item.PullRequest!.MergedAt > monthAgo)
-            .ToLookup(static item => item.User.IsBot, static item => item.PullRequest!.MergedAt!.Value - item.CreatedAt);
+            .Where(item => item.MergedAt > monthAgo)
+            .ToLookup(static item => item.User.IsBot, static item => item.TimeToMerge);
 
         return new(
-            new(contributions, now),
-            new(issues, now),
-            new(pullRequests, now),
-            new(pushes, now),
-            activity.FindTopCommitters(_topNames),
-            activity.FindTopIssueTypes(_topNames),
-            timesToMerge[false].Median(),
-            timesToMerge[true].Median(),
-            active[false].FindMostActive(_topAccounts, now),
-            active[true].FindMostActive(_topAccounts, now));
+            Contributions: new(contributions, now),
+            Issues: new(issues, now),
+            PullRequests: new(pullRequests, now),
+            Pushes: new(pushes, now),
+            TopCommitters: activity.FindTopCommitters(_topNames),
+            TopIssueTypes: activity.FindTopIssueTypes(_topNames),
+            TimeToMerge: new(People: timesToMerge[false].Median(), Bots: timesToMerge[true].Median()),
+            MostActive: new(People: active[false].FindMostActive(_topAccounts, now), Bots: active[true].FindMostActive(_topAccounts, now)));
     }
 }
 
@@ -59,9 +55,9 @@ file static class Extensions
         ];
     }
 
-    extension(IEnumerable<TimeSpan> times)
+    extension(IEnumerable<TimeSpan?> times)
     {
-        public TimeSpan? Median() => FindMiddle([.. times.Order()]);
+        public TimeSpan? Median() => FindMiddle([.. times.OfType<TimeSpan>().Order()]);
     }
 
     private static TimeSpan? FindMiddle(ReadOnlySpan<TimeSpan> ordered) =>

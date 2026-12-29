@@ -1,0 +1,41 @@
+using System.Xml.Linq;
+
+namespace HomeInventory.Scripts.Reports;
+
+/// <summary>Draws a legend and bars for each of the last 30 days on a card.</summary>
+/// <param name="card">The card to draw on.</param>
+/// <param name="max">The number of contributions that has the highest bar.</param>
+public sealed class DailyCard(Card card, int max)
+{
+    private const int _legendLineHeight = 14;
+    private const int _dayWidth = 8;
+    private const int _maxBarHeight = 72;
+    private const int _bottom = 119;
+
+    public IEnumerable<XElement> Draw(string title, string color, IEnumerable<(string Name, string Color)> legend, params IEnumerable<XElement> days) =>
+        card.Draw(title, 24, color,
+        [
+            .. legend.Select((item, index) => card.DrawTextAtRight($"● {item.Name}", 16 + (index * _legendLineHeight), 11, item.Color)),
+            .. days,
+        ]);
+
+    /// <summary>Draws a bar for each day, with bots stacked on top of people.</summary>
+    public IEnumerable<XElement> DrawDays(MonthlyActivity activity, int x, int barWidth, string color)
+    {
+        foreach (var (day, (peopleCount, botsCount)) in activity.People.Zip(activity.Bots).Index())
+        {
+            var barX = x + (day * _dayWidth);
+            var people = (double)peopleCount / max * _maxBarHeight;
+            var bots = (double)botsCount / max * _maxBarHeight;
+            if (people > 0)
+            {
+                yield return card.DrawBar(barX, _bottom - people, barWidth, people, color);
+            }
+
+            if (bots > 0)
+            {
+                yield return card.DrawBar(barX, _bottom - people - bots, barWidth, bots, Palette.Gray);
+            }
+        }
+    }
+}

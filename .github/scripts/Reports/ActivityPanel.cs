@@ -32,19 +32,15 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
             DrawCommitters(),
             DrawIssueTypes(),
             DrawTimeToMerge(),
-            DrawAccounts(388.5, "Top Contributors", _peopleColor, Palette.Green, statistics.TopPeople),
-            DrawAccounts(446.5, "Bots", Palette.Text, _botColor, statistics.TopBots),
+            DrawAccounts(388.5, "Top Contributors", _peopleColor, Palette.Green, statistics.MostActive.People),
+            DrawAccounts(446.5, "Bots", Palette.Text, _botColor, statistics.MostActive.Bots),
             DrawCoverage(coverageChart));
 
     private IEnumerable<XElement> DrawContributions()
     {
         var card = WideCard(0.5, 48);
-        return
-        [
-            card.DrawBorder(),
-            card.DrawTitle($"{statistics.Contributions.Total} Contributions in the Last 30 Days", 29.5, _pink),
-            .. card.DrawHeatmap(statistics.Contributions.All, 529.5, 19.5, 9, _pink),
-        ];
+        return card.Draw($"{statistics.Contributions.Total} Contributions in the Last 30 Days", 29.5, _pink,
+            card.DrawHeatmap(statistics.Contributions.All, 529.5, 19.5, 9, _pink));
     }
 
     private static IEnumerable<XElement> DrawComparison(double x, string title, string color, double current, double before)
@@ -58,49 +54,37 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
         };
         var percent = before == 0 ? "" : $" ({Math.Round(change / before * 100, MidpointRounding.AwayFromZero)}%)";
         var card = NarrowCard(x, 58, 70);
-        return
-        [
-            card.DrawBorder(),
-            card.DrawTitle($"{current} {title}", 24, color),
+        return card.Draw($"{current} {title}", 24, color,
             card.DrawText($"{sign}{change}{percent}", 10, 55, 12, Palette.Text),
-            card.DrawTextAtRight($"{arrow}vs previous 30 days", 55, 12, trendColor),
-        ];
+            card.DrawTextAtRight($"{arrow}vs previous 30 days", 55, 12, trendColor));
     }
 
     private static IEnumerable<XElement> DrawOpenedAndClosed(double x, string title, OpenedAndClosed activity, string openedColor, string closedColor)
     {
         var (opened, closed) = activity;
-        var max = Math.Max(opened.All.Max(), closed.All.Max());
-        var card = DailyCard(x);
-        return
-        [
-            .. card.DrawLegend(title, closedColor, ($"Opened {opened.Total}", openedColor), ($"Closed {closed.Total}", closedColor), ("Bots", _botColor)),
-            .. card.DrawDays(opened, 13, 4, max, openedColor),
-            .. card.DrawDays(closed, 17, 3, max, closedColor),
-        ];
+        var card = CreateDailyCard(x, Math.Max(opened.All.Max(), closed.All.Max()));
+        return card.Draw(title, closedColor, [($"Opened {opened.Total}", openedColor), ($"Closed {closed.Total}", closedColor), ("Bots", _botColor)],
+            [.. card.DrawDays(opened, 13, 4, openedColor), .. card.DrawDays(closed, 17, 3, closedColor)]);
     }
 
     private IEnumerable<XElement> DrawPushes()
     {
         var pushes = statistics.Pushes;
-        var card = DailyCard(_right);
-        return
-        [
-            .. card.DrawLegend("Pushes", _pushColor, ($"People {pushes.People.Sum()}", _orange), ($"Bots {pushes.Bots.Sum()}", _botColor)),
-            .. card.DrawDays(pushes, 13, 7, pushes.All.Max(), _orange),
-        ];
+        var card = CreateDailyCard(_right, pushes.All.Max());
+        return card.Draw("Pushes", _pushColor, [($"People {pushes.People.Sum()}", _orange), ($"Bots {pushes.Bots.Sum()}", _botColor)],
+            card.DrawDays(pushes, 13, 7, _orange));
     }
 
     private IEnumerable<XElement> DrawCommitters() =>
-        BarsCard(_left).DrawBars("Top Committers", _peopleColor, statistics.TopCommitters.Select(committer => new HorizontalBar(committer.Login, committer.Commits, $"{committer.Commits}", Palette.Green, avatars.GetValueOrDefault(committer.Login))), nameX: 28, barX: 112);
+        new BarsCard(BottomCard(_left), nameX: 28, barX: 112).Draw("Top Committers", _peopleColor, statistics.TopCommitters.Select(committer => new HorizontalBar(committer.Login, committer.Commits, $"{committer.Commits}", Palette.Green, avatars.GetValueOrDefault(committer.Login))));
 
     private IEnumerable<XElement> DrawIssueTypes() =>
-        BarsCard(_middle).DrawBars("Open Issues by Type", _issueColor, statistics.TopIssueTypes.Select(static type => new HorizontalBar(type.Name, type.Count, $"{type.Count}", _issueColor)));
+        new BarsCard(BottomCard(_middle)).Draw("Open Issues by Type", _issueColor, statistics.TopIssueTypes.Select(static type => new HorizontalBar(type.Name, type.Count, $"{type.Count}", _issueColor)));
 
     private IEnumerable<XElement> DrawTimeToMerge()
     {
-        return BarsCard(_right).DrawBars("Median Time to Merge", _pullRequestColor,
-            [.. TimeBar("People", statistics.TimeToMergeOfPeople, _pullRequestColor), .. TimeBar("Bots", statistics.TimeToMergeOfBots, _botColor)]);
+        return new BarsCard(BottomCard(_right)).Draw("Median Time to Merge", _pullRequestColor,
+            [.. TimeBar("People", statistics.TimeToMerge.People, _pullRequestColor), .. TimeBar("Bots", statistics.TimeToMerge.Bots, _botColor)]);
 
         static IEnumerable<HorizontalBar> TimeBar(string name, TimeSpan? time, string color) =>
             time is { } value ? [new(name, value.TotalSeconds, value.Format(), color)] : [];
@@ -110,40 +94,34 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
     private static IEnumerable<XElement> DrawAccounts(double y, string title, string color, string heatmapColor, IEnumerable<AccountActivity> accounts)
     {
         const int half = MonthlyActivity.Days / 2;
+        const int accountWidth = 130;
+        const int rowHeight = 7;
         var card = WideCard(y, 48);
-        return
-        [
-            card.DrawBorder(),
-            card.DrawTitle(title, 29, color),
-            .. accounts.SelectMany((account, index) => DrawAccount(account, 159.5 + (index * 130))),
-        ];
+        return card.Draw(title, 29, color,
+            accounts.SelectMany((account, index) => DrawAccount(account, 159.5 + (index * accountWidth))));
 
         IEnumerable<XElement> DrawAccount(AccountActivity account, double x) =>
         [
             card.DrawText(account.Login, x, 18, 11, color),
-            .. card.DrawHeatmap(account.Days.Take(half), x, 24, 7, heatmapColor),
-            .. card.DrawHeatmap(account.Days.Skip(half), x, 31, 7, heatmapColor),
+            .. card.DrawHeatmap(account.Days.Take(half), x, 24, rowHeight, heatmapColor),
+            .. card.DrawHeatmap(account.Days.Skip(half), x, 24 + rowHeight, rowHeight, heatmapColor),
         ];
     }
 
     private static IEnumerable<XElement> DrawCoverage(XElement chart)
     {
         var card = WideCard(504.5, 160);
-        return
-        [
-            card.DrawBorder(),
-            card.DrawTitle("Code Coverage in the Last 30 Days", 23.5, _peopleColor),
-            card.DrawImage(chart, 4.5, 32.5),
-        ];
+        return card.Draw("Code Coverage in the Last 30 Days", 23.5, _peopleColor,
+            card.DrawImage(chart, 4.5, 32.5));
     }
 
     private static Card WideCard(double y, int height) => new(_left, y, 813, height, titleX: 11.5);
 
     private static Card NarrowCard(double x, double y, int height) => new(x, y, 266, height);
 
-    private static Card DailyCard(double x) => NarrowCard(x, 138, 120);
+    private static DailyCard CreateDailyCard(double x, int max) => new(NarrowCard(x, 138, 120), max);
 
-    private static Card BarsCard(double x) => NarrowCard(x, 268.5, 110);
+    private static Card BottomCard(double x) => NarrowCard(x, 268.5, 110);
 }
 
 file static class Extensions

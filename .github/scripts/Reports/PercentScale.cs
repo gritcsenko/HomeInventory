@@ -6,21 +6,22 @@ public sealed class PercentScale
     public const int Bottom = 90;
 
     private const int _top = 10;
+    private const int _step = 10;
 
     private readonly double _highest;
     private readonly double _lowest;
 
     public PercentScale(IReadOnlyCollection<double> percents)
     {
-        _highest = Math.Ceiling(percents.Max() / 10) * 10;
-        _lowest = Math.Min(Math.Floor(percents.Min() / 10) * 10, _highest - 10);
+        _highest = Math.Ceiling(percents.Max() / _step) * _step;
+        _lowest = Math.Min(Math.Floor(percents.Min() / _step) * _step, _highest - _step);
     }
 
     public IEnumerable<double> Tens
     {
         get
         {
-            for (var percent = _lowest; percent <= _highest; percent += 10)
+            for (var percent = _lowest; percent <= _highest; percent += _step)
             {
                 yield return percent;
             }

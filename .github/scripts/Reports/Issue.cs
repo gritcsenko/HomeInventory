@@ -4,4 +4,8 @@ namespace HomeInventory.Scripts.Reports;
 public sealed record Issue(Account User, DateTimeOffset CreatedAt, DateTimeOffset? ClosedAt, IssueType? Type = null, PullRequest? PullRequest = null)
 {
     public bool IsPullRequest => PullRequest is not null;
+
+    public DateTimeOffset? MergedAt => PullRequest?.MergedAt;
+
+    public TimeSpan? TimeToMerge => MergedAt - CreatedAt;
 }
