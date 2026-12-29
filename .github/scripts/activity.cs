@@ -21,16 +21,6 @@ var activity = new RepositoryActivity(
     [.. commitPages.SelectMany(static page => page.Commits)]);
 var statistics = ActivityStatistics.Calculate(activity, TimeProvider.System.GetUtcNow());
 
-// Images on GitHub cannot load other images, so the avatars have to be part of the panel.
 using var client = new HttpClient();
-var avatars = await Task.WhenAll(statistics.TopCommitters.SelectMany(committer =>
-    committer.AvatarUrl is { } url ? (IEnumerable<Task<(string Login, string Picture)>>)[DownloadAvatar(committer.Login, url)] : []));
-
-await File.WriteAllTextAsync(args[5], new ActivityPanel(statistics, avatars.ToDictionary()).Draw(coverageChart).ToString());
-
-async Task<(string Login, string Picture)> DownloadAvatar(string login, Uri url)
-{
-    using var response = await client.GetAsync(url);
-    response.EnsureSuccessStatusCode();
-    return (login, $"data:{response.Content.Headers.ContentType};base64,{Convert.ToBase64String(await response.Content.ReadAsByteArrayAsync())}");
-}
+var avatars = await new AvatarDownloader(client).DownloadAsync(statistics.TopCommitters);
+await File.WriteAllTextAsync(args[5], new ActivityPanel(statistics, avatars).Draw(coverageChart).ToString());
