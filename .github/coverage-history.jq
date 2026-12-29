@@ -1,7 +1,7 @@
 # Draws the code coverage of builds as an SVG line chart, oldest first.
 # Input: the root element of the Cobertura report of each build, one per line.
-# $by: "build" for equal steps between up to 25 builds, "day" for the last build of each of the last 30 days.
-# With "day", the last build before these 30 days gives the coverage at their start.
+# $by: "build" for equal steps between up to 25 builds, "day" for the last 30 days.
+# A day without a build has the coverage of the last build before it.
 
 def one_decimal: . * 10 | round / 10;
 def percent: . * 1000 | floor / 10;
@@ -17,7 +17,7 @@ def by_day:
   | {
       step: 21,
       slots: 30,
-      points: (map(. + {slot: ([29 - (($now - .time) / 86400 | floor), 0] | max)}) | . + [last + {slot: 29}] | group_by(.slot) | map(last)),
+      points: (map(. + {slot: (29 - (($now - .time) / 86400 | floor))}) | [range(30) as $slot | map(select(.slot <= $slot)) | last | values | .slot = $slot]),
       ticks: [range(30) | (29 - .) as $age | {slot: ., label: (if $age % 7 == 0 then $now - $age * 86400 | strftime("%b %-d") else null end)}]
     };
 
