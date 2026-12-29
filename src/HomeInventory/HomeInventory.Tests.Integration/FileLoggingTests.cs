@@ -2,6 +2,9 @@ using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Serilog.Core;
+using Serilog.Events;
 
 namespace HomeInventory.Tests.Integration;
 
@@ -11,6 +14,7 @@ public sealed class FileLoggingTests : BaseTest
 {
     private const string SerilogRequestLogging = "Serilog.AspNetCore.RequestLoggingMiddleware";
     private const string HostLoggerFactory = "HomeInventory.Web.Middleware.CorrelationIdMiddleware";
+    private static readonly TimeSpan _logClosingTimeout = TimeSpan.FromSeconds(30);
     private static readonly string _settingsFile = Path.Combine(AppContext.BaseDirectory, "appsettings.FileLogging.json");
     private readonly ApiFactory<Api.AppBuilder> _appFactory = new();
     private readonly DirectoryInfo _directory = Directory.CreateDirectory("file-logging");
@@ -53,7 +57,11 @@ public sealed class FileLoggingTests : BaseTest
         GetSources(events, otherRequest).Should().BeEmpty();
     }
 
-    private static async Task StopAndFlushAsync(FileLoggingApiFactory sut) => await sut.DisposeAsync();
+    private async Task StopAndFlushAsync(FileLoggingApiFactory sut)
+    {
+        await sut.DisposeAsync();
+        await sut.LogClosed.WaitAsync(_logClosingTimeout, Cancellation.Token);
+    }
 
     private async Task<IReadOnlyCollection<JsonElement>> ReadEventsAsync()
     {
@@ -69,10 +77,35 @@ public sealed class FileLoggingTests : BaseTest
 
     private sealed class FileLoggingApiFactory : ApiFactory<Api.AppBuilder>
     {
+        private readonly LastSink _lastSink = new();
+
+        /// <summary>
+        /// Completes when the log file is written. The API and the test both dispose the host,
+        /// and only the first of them waits for the logger, so <see cref="IAsyncDisposable.DisposeAsync"/> can return earlier.
+        /// </summary>
+        public Task LogClosed => _lastSink.Disposed;
+
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             base.ConfigureWebHost(builder);
             builder.ConfigureAppConfiguration(static configuration => configuration.AddJsonFile(_settingsFile));
+            builder.ConfigureServices(services => services.AddSingleton<ILogEventSink>(_lastSink));
         }
+    }
+
+    /// <summary>
+    /// The logger disposes its sinks in the order they were added, and sinks from services are added after the configured ones.
+    /// </summary>
+    private sealed class LastSink : ILogEventSink, IDisposable
+    {
+        private readonly TaskCompletionSource _disposed = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public Task Disposed => _disposed.Task;
+
+        public void Emit(LogEvent logEvent)
+        {
+        }
+
+        public void Dispose() => _disposed.TrySetResult();
     }
 }
