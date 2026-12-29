@@ -3,6 +3,7 @@
 # $open_issues: the same for all open issues.
 # $activity: the pages of GET /repos/{owner}/{repo}/activity.
 # $coverage: the JsonSummary report of ReportGenerator.
+# $coverage_chart: the output of coverage-history.jq for the last 30 days.
 # $commits: the pages of commits.graphql, with the commits of the last 30 days.
 # $avatars: an object with the login of each author and their picture as a data URI.
 # $issues and $activity need at least 60 days of data, to compare with the 30 days before.
@@ -134,7 +135,7 @@ def closed: map(select(.closed_at) | {user, age: (.closed_at | age)});
     | group_by(.)
     | sort_by(-length)[:4]
     | map({name: .[0], value: length, label: "\(length)", color: "#2da44e", avatar: $avatars[0][.[0]]})) as $committers
-| "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"814\" height=\"495\" font-family=\"sans-serif\" font-weight=\"600\" role=\"img\">",
+| "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"814\" height=\"665\" font-family=\"sans-serif\" font-weight=\"600\" role=\"img\">",
   "<title>Repository activity in the last 30 days</title>",
   box(0.5; 0.5; 813; 48),
   ("\($contributions | length) Contributions in the Last 30 Days" | text(12; 30; 14; "#e5399b"; "start")),
@@ -159,4 +160,7 @@ def closed: map(select(.closed_at) | {user, age: (.closed_at | age)});
   ($contributions | people | most_active(388.5; "Top Contributors"; "#3f7d3a"; "#2da44e")),
   ($contributions | bots | most_active(446.5; "Bots"; muted_color; bot_color)),
   top_committers($committers),
+  box(0.5; 504.5; 813; 160),
+  ("Code Coverage in the Last 30 Days" | text(12; 528; 14; "#3f7d3a"; "start")),
+  "<g transform=\"translate(5 537)\">\($coverage_chart)</g>",
   "</svg>"

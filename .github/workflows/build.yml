@@ -289,7 +289,7 @@ jobs:
           git rev-list --first-parent HEAD^1 > "$RUNNER_TEMP/main-commits.txt"
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/artifacts?name=CoverageReport&per_page=100" \
             | jq --raw-output --argjson count 1 --rawfile commits "$RUNNER_TEMP/main-commits.txt" --from-file .github/coverage-artifacts.jq > "$RUNNER_TEMP/base.txt"
-          read -r artifact_id base_sha < "$RUNNER_TEMP/base.txt"
+          read -r artifact_id base_sha _ < "$RUNNER_TEMP/base.txt"
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id/zip" > "$RUNNER_TEMP/base-coverage.zip"
           unzip -p "$RUNNER_TEMP/base-coverage.zip" Summary.json > "$RUNNER_TEMP/base-coverage.json"
           git -c core.quotePath=false diff --unified=0 HEAD^1 HEAD -- '*.cs' > "$RUNNER_TEMP/changes.diff"
@@ -459,7 +459,7 @@ jobs:
         run: |
           gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/runs?branch=main&event=push&status=completed&per_page=25" \
             | jq --raw-output --from-file .github/build-history.jq > reports/build-history.svg
-      - name: Add coverage history chart
+      - name: Draw coverage charts
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -467,12 +467,18 @@ jobs:
           mkdir "$RUNNER_TEMP/coverage-history"
           git rev-list --first-parent HEAD > "$RUNNER_TEMP/commits.txt"
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/artifacts?name=CoverageReport&per_page=100" \
-            | jq --raw-output --argjson count 25 --rawfile commits "$RUNNER_TEMP/commits.txt" --from-file .github/coverage-artifacts.jq \
-            | cut --delimiter=' ' --fields=1 \
+            | jq --raw-output --argjson count 1000 --rawfile commits "$RUNNER_TEMP/commits.txt" --from-file .github/coverage-artifacts.jq > "$RUNNER_TEMP/reports.txt"
+          head --lines=25 "$RUNNER_TEMP/reports.txt" | cut --delimiter=' ' --fields=1 > "$RUNNER_TEMP/build-reports.txt"
+          awk -v since="$(date --utc --date="30 days ago" +%F)" '{ day = $3 >= since ? substr($3, 1, 10) : "before" } !seen[day]++ { print $1 }' "$RUNNER_TEMP/reports.txt" > "$RUNNER_TEMP/day-reports.txt"
+          sort --unique "$RUNNER_TEMP/build-reports.txt" "$RUNNER_TEMP/day-reports.txt" \
             | xargs --max-procs=8 -I{} sh -c "gh api 'repos/$GITHUB_REPOSITORY/actions/artifacts/{}/zip' > '$RUNNER_TEMP/coverage-history/{}.zip'"
-          for archive in "$RUNNER_TEMP"/coverage-history/*.zip; do
-            unzip -p "$archive" Cobertura.xml | grep '<coverage '
-          done | jq --null-input --raw-input --raw-output --from-file .github/coverage-history.jq > reports/coverage-history.svg
+          for by in build day; do
+            while read -r id; do
+              unzip -p "$RUNNER_TEMP/coverage-history/$id.zip" Cobertura.xml | grep '<coverage '
+            done < "$RUNNER_TEMP/$by-reports.txt" \
+              | jq --null-input --raw-input --raw-output --arg by "$by" --from-file .github/coverage-history.jq > "$RUNNER_TEMP/coverage-by-$by.svg"
+          done
+          cp "$RUNNER_TEMP/coverage-by-build.svg" reports/coverage-history.svg
       - name: Add activity panel
         shell: bash
         env:
@@ -497,6 +503,7 @@ jobs:
             --slurpfile open_issues "$RUNNER_TEMP/open-issues.json" \
             --slurpfile activity "$RUNNER_TEMP/activity.json" \
             --slurpfile coverage reports/coverage/Summary.json \
+            --rawfile coverage_chart "$RUNNER_TEMP/coverage-by-day.svg" \
             --slurpfile commits "$RUNNER_TEMP/commits.json" \
             --slurpfile avatars "$RUNNER_TEMP/avatars.json" \
             --from-file .github/activity.jq > reports/activity.svg
