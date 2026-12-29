@@ -36,7 +36,7 @@ public sealed class BarsCard(Card card, double nameX = 10, double barX = 74)
             _card.DrawText(bar.Name, new(_nameX, y), 11, Palette.Text),
             _card.DrawBar(barPosition, track, bar.Color, _trackOpacity),
             _card.DrawBar(barPosition, track with { Width = bar.Value / max * _barWidth }, bar.Color),
-            _card.DrawTextAtRight(bar.Label, y, 11, Palette.Text),
+            _card.DrawTextAtRight(bar.Label, new(10, y), 11, Palette.Text),
         ];
     }
 

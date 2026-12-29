@@ -10,6 +10,7 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
     private const double _left = 0.5;
     private const double _middle = 274.5;
     private const double _right = 547.5;
+    private const double _daysBottom = 119;
 
     private static readonly Color _issueColor = new("#4078c0");
     private static readonly Color _openedIssueColor = new("#54aeff");
@@ -56,10 +57,10 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
             _ => ("", "", Palette.Text),
         };
         var percent = comparison.ChangeInPercent is { } value ? $" ({value}%)" : "";
-        var card = NarrowCard(x, 58, 70);
+        var card = NarrowCard(new(x, 58), 70);
         return card.Draw($"{comparison.Current} {title}", new(10, 24), color,
             card.DrawText($"{sign}{comparison.Change}{percent}", new(10, 55), 12, Palette.Text),
-            card.DrawTextAtRight($"{arrow}vs previous 30 days", 55, 12, trendColor));
+            card.DrawTextAtRight($"{arrow}vs previous 30 days", new(10, 55), 12, trendColor));
     }
 
     private static IEnumerable<XElement> DrawOpenedAndClosed(double x, string title, OpenedAndClosed activity, Color openedColor, Color closedColor)
@@ -67,7 +68,7 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
         var (opened, closed) = activity;
         var card = CreateDailyCard(x, Math.Max(opened.All.Max(), closed.All.Max()));
         return card.Draw(title, closedColor, [($"Opened {opened.Total}", openedColor), ($"Closed {closed.Total}", closedColor), ("Bots", Palette.Bots)],
-            [.. card.DrawDays(opened, 13, 4, openedColor), .. card.DrawDays(closed, 17, 3, closedColor)]);
+            [.. card.DrawDays(opened, new(13, _daysBottom), 4, openedColor), .. card.DrawDays(closed, new(17, _daysBottom), 3, closedColor)]);
     }
 
     private IEnumerable<XElement> DrawPushes()
@@ -75,7 +76,7 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
         var pushes = _statistics.Pushes;
         var card = CreateDailyCard(_right, pushes.All.Max());
         return card.Draw("Pushes", _pushColor, [($"People {pushes.People.Sum()}", _orange), ($"Bots {pushes.Bots.Sum()}", Palette.Bots)],
-            card.DrawDays(pushes, 13, 7, _orange));
+            card.DrawDays(pushes, new(13, _daysBottom), 7, _orange));
     }
 
     private IEnumerable<XElement> DrawCommitters() =>
@@ -120,11 +121,11 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
 
     private static Card WideCard(double y, double height) => new(new(_left, y), new(813, height));
 
-    private static DailyCard CreateDailyCard(double x, int max) => new(NarrowCard(x, 138, 120), max);
+    private static DailyCard CreateDailyCard(double x, int max) => new(NarrowCard(new(x, 138), 120), max);
 
-    private static Card BottomCard(double x) => NarrowCard(x, 268.5, 110);
+    private static Card BottomCard(double x) => NarrowCard(new(x, 268.5), 110);
 
-    private static Card NarrowCard(double x, double y, double height) => new(new(x, y), new(266, height));
+    private static Card NarrowCard(Position corner, double height) => new(corner, new(266, height));
 }
 
 file static class Extensions

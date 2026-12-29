@@ -18,8 +18,8 @@ public sealed class Card(Position corner, Dimensions size)
 
     public XElement DrawText(string text, Position position, int size, Color color) => DrawText(text, position, size, color, "start");
 
-    /// <summary>Draws a text that ends on the right side of the card.</summary>
-    public XElement DrawTextAtRight(string text, double y, int size, Color color) => DrawText(text, new(_size.Width - 10, y), size, color, "end");
+    /// <summary>Draws a text that ends at a position. The position starts at the top right corner of the card and grows to the left.</summary>
+    public XElement DrawTextAtRight(string text, Position position, int size, Color color) => DrawText(text, position with { X = _size.Width - position.X }, size, color, "end");
 
     public XElement DrawRoundPicture(string picture, Position position, int size) =>
         Svg.Element("image", [.. Place(position).ToAttributes(), .. new Dimensions(size, size).ToAttributes(), ("style", "clip-path: circle(50%)"), ("href", picture)]);
