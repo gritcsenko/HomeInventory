@@ -1101,7 +1101,7 @@
           "HomeInventory.Application": "[1.0.0, )",
           "HomeInventory.Contracts": "[1.0.0, )",
           "HomeInventory.Web.Framework": "[1.0.0, )",
-          "IdentityModel": "[5.2.0, )",
+          "IdentityModel": "[7.0.0, )",
           "KubernetesClient": "[21.0.41, )",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "[11.0.1, )",
           "Microsoft.AspNetCore.OpenApi": "[11.0.1, )",
@@ -1258,9 +1258,9 @@
       },
       "IdentityModel": {
         "type": "CentralTransitive",
-        "requested": "[5.2.0, )",
-        "resolved": "5.2.0",
-        "contentHash": "nuhkbaDH9l5QzNJp2MtP3qio57MPtiRneUN8Ocr7od0JvSYaIe3gBj/vxllr11S/Qvu1AG4GZXoyv5469ewYDA=="
+        "requested": "[7.0.0, )",
+        "resolved": "7.0.0",
+        "contentHash": "to99aLL5Gev1GOb2gUao/UZXT/uXMyjEmHPNrf/vJI2HBD1LMCTeC4SBCe/cqMIB12V9v+eSieq7ff0lju9pOQ=="
       },
       "KubernetesClient": {
         "type": "CentralTransitive",
