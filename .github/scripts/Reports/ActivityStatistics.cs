@@ -60,7 +60,7 @@ file static class Extensions
         /// <summary>Finds the middle time, or the longer of the two middle times.</summary>
         public TimeSpan? Median()
         {
-            var ordered = times.Where(static time => time is not null).Order().AsReadOnly();
+            var ordered = times.Order().AsReadOnly();
             return ordered.ElementAtOrDefault(ordered.Count / 2);
         }
     }
