@@ -223,8 +223,6 @@
           "LanguageExt.Core": "[5.0.0-beta-78, )",
           "LanguageExt.Rx": "[5.0.0-beta-78, )",
           "LanguageExt.Sys": "[5.0.0-beta-78, )",
-          "System.Interactive.Async": "[7.0.1, )",
-          "System.Linq.Async": "[7.0.1, )",
           "System.Reactive": "[7.0.0, )"
         }
       },
@@ -232,7 +230,6 @@
         "type": "Project",
         "dependencies": {
           "HomeInventory.Core": "[1.0.0, )",
-          "System.Linq.Async": "[7.0.1, )",
           "Ulid": "[2.0.1, )"
         }
       },
@@ -366,21 +363,6 @@
         "requested": "[4.3.1, )",
         "resolved": "4.3.1",
         "contentHash": "oSE+OVLHyiojrws0QVbQaAT2YKsYbyHqJXPdV7EhGseR/dYgeWS2x1T5qY5I4E+RJkJqMSG+FyZOq4SljWgJWQ=="
-      },
-      "System.Interactive.Async": {
-        "type": "CentralTransitive",
-        "requested": "[7.0.1, )",
-        "resolved": "7.0.1",
-        "contentHash": "oL1iox7sAJL8i+muGzVMQjDB0axQgOoT5CkwYdap8cQJMkWDWMRErNqhOcZkn31+aKr/uCfgMEdhUARCU4G7gg=="
-      },
-      "System.Linq.Async": {
-        "type": "CentralTransitive",
-        "requested": "[7.0.1, )",
-        "resolved": "7.0.1",
-        "contentHash": "gwQtBHVY/WgqWgAYSe4JspXR+f1FvMbVIW4ixsJpGV/Kj8Nun3zp1ajIdvCWfmac8ektJGVLiJ/OR8JU9nZnMg==",
-        "dependencies": {
-          "System.Interactive.Async": "7.0.1"
-        }
       },
       "System.Reactive": {
         "type": "CentralTransitive",
