@@ -12,6 +12,9 @@ on:
       - published
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     permissions:
@@ -324,8 +327,6 @@ jobs:
     if: ${{ success() }}
     permissions:
       contents: read
-      checks: write
-      pull-requests: write
     runs-on: ubuntu-latest
     env:
       CI: true
@@ -368,8 +369,6 @@ jobs:
     if: ${{ success() }}
     permissions:
       contents: read
-      checks: write
-      pull-requests: write
     runs-on: ubuntu-latest
     env:
       CI: true
