@@ -38,8 +38,8 @@ public sealed class CoverageChangesTests
     [Fact]
     public void Describe_Should_ShowOnlyChangedAssembliesByName()
     {
-        var before = Report(80, 70, 90, new("Same", 80, 70, 90), new("Up", 50, 60, 70), new("Down", 50, 60, 70));
-        var after = Report(80, 70, 90, new("Same", 80, 70, 90), new("Up", 55.5, 60, 70), new("Down", 50, 59, 68.5));
+        var before = Report(80, 70, 90, new("Same", 80, 70, 90, [new("Same.Class", 80, 70, 90)]), new("Up", 50, 60, 70, []), new("Down", 50, 60, 70, []));
+        var after = Report(80, 70, 90, new("Same", 80, 70, 90, [new("Same.Class", 80, 70, 90)]), new("Up", 55.5, 60, 70, []), new("Down", 50, 59, 68.5, []));
 
         var actual = new CoverageChanges(before, after).Describe("abc");
 
@@ -52,7 +52,7 @@ public sealed class CoverageChangesTests
     public void Describe_Should_ShowNewAssembly()
     {
         var before = Report(80, 70, 90);
-        var after = Report(80, 70, 90, new AssemblyCoverage("New", 100, null, 100));
+        var after = Report(80, 70, 90, new AssemblyCoverage("New", 100, null, 100, []));
 
         var actual = new CoverageChanges(before, after).Describe("abc");
 
@@ -62,7 +62,7 @@ public sealed class CoverageChangesTests
     [Fact]
     public void Describe_Should_ShowRemovedAssembly()
     {
-        var before = Report(80, 70, 90, new AssemblyCoverage("Gone", 10, null, 20));
+        var before = Report(80, 70, 90, new AssemblyCoverage("Gone", 10, null, 20, []));
         var after = Report(80, 70, 90);
 
         var actual = new CoverageChanges(before, after).Describe("abc");
@@ -73,13 +73,32 @@ public sealed class CoverageChangesTests
     [Fact]
     public void Parse_Should_ReadReportOfReportGenerator()
     {
-        const string json = """{"summary":{"linecoverage":89.6,"branchcoverage":73.9,"methodcoverage":88.2},"coverage":{"assemblies":[{"name":"Core","coverage":95.9,"branchcoverage":null,"methodcoverage":97.1}]}}""";
+        const string json = """
+            {
+              "summary": {
+                "generatedon": "2026-12-29T09:05:07Z", "parser": "Cobertura", "assemblies": 1, "classes": 2, "files": 3,
+                "coveredlines": 4, "uncoveredlines": 5, "coverablelines": 9, "totallines": 10, "linecoverage": 44.4,
+                "coveredbranches": 6, "totalbranches": 7, "branchcoverage": 85.7,
+                "coveredmethods": 8, "totalmethods": 11, "methodcoverage": 72.7
+              },
+              "coverage": {
+                "assemblies": [
+                  {
+                    "name": "Core", "coverage": 95.9, "branchcoverage": null, "methodcoverage": 97.1,
+                    "classesinassembly": [{ "name": "Core.Error", "coverage": 100, "branchcoverage": null, "methodcoverage": 90 }]
+                  }
+                ]
+              }
+            }
+            """;
 
         var actual = JsonSerializer.Deserialize(json, ReportGeneratorJson.Default.CoverageReport);
 
-        actual.Should().BeEquivalentTo(Report(89.6, 73.9, 88.2, new AssemblyCoverage("Core", 95.9, null, 97.1)));
+        actual.Should().BeEquivalentTo(new CoverageReport(
+            new(new(2026, 12, 29, 9, 5, 7, TimeSpan.Zero), "Cobertura", 1, 2, 3, 4, 5, 9, 10, 44.4, 6, 7, 85.7, 8, 11, 72.7),
+            new([new("Core", 95.9, null, 97.1, [new("Core.Error", 100, null, 90)])])));
     }
 
     private static CoverageReport Report(double lines, double? branches, double? methods, params AssemblyCoverage[] assemblies) =>
-        new(new(lines, branches, methods), new(assemblies));
+        new(new(default, "Cobertura", 0, 0, 0, 0, 0, 0, 0, lines, 0, 0, branches, 0, 0, methods), new(assemblies));
 }

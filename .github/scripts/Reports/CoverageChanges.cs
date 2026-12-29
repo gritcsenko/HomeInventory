@@ -29,12 +29,11 @@ public sealed class CoverageChanges(CoverageReport before, CoverageReport after)
         return
             from name in old.Keys.Union(current.Keys).Order(StringComparer.Ordinal)
             let assembly = (Old: old.GetValueOrDefault(name), Current: current.GetValueOrDefault(name))
-            where assembly.Old != assembly.Current
-            select Row(
-                name,
-                new(assembly.Old?.Coverage, assembly.Current?.Coverage),
-                new(assembly.Old?.BranchCoverage, assembly.Current?.BranchCoverage),
-                new(assembly.Old?.MethodCoverage, assembly.Current?.MethodCoverage));
+            let lines = new CoverageChange(assembly.Old?.Coverage, assembly.Current?.Coverage)
+            let branches = new CoverageChange(assembly.Old?.BranchCoverage, assembly.Current?.BranchCoverage)
+            let methods = new CoverageChange(assembly.Old?.MethodCoverage, assembly.Current?.MethodCoverage)
+            where lines.HasChanged || branches.HasChanged || methods.HasChanged
+            select Row(name, lines, branches, methods);
     }
 
     private static string Row(string name, CoverageChange lines, CoverageChange branches, CoverageChange methods) =>

@@ -277,7 +277,7 @@ jobs:
         with:
           reports: "./src/HomeInventory/coverage.cobertura.xml" # REQUIRED # The coverage reports that should be parsed (separated by semicolon). Globbing is supported.
           targetdir: "coveragereport" # REQUIRED # The directory where the generated report should be saved.
-          reporttypes: "MarkdownSummaryGithub;HtmlInline_AzurePipelines_Dark;Cobertura;CodeClimate;JsonSummary" # The output formats and scope (separated by semicolon) Values: Badges, Clover, Cobertura, CsvSummary, Html, Html_Dark, Html_Light, HtmlChart, HtmlInline, HtmlInline_AzurePipelines, HtmlInline_AzurePipelines_Dark, HtmlInline_AzurePipelines_Light, HtmlSummary, JsonSummary, Latex, LatexSummary, lcov, MarkdownSummary, MarkdownSummaryGithub, MarkdownDeltaSummary, MHtml, PngChart, SonarQube, TeamCitySummary, TextSummary, TextDeltaSummary, Xml, XmlSummary
+          reporttypes: "HtmlInline_AzurePipelines_Dark;Cobertura;CodeClimate;JsonSummary" # The output formats and scope (separated by semicolon) Values: Badges, Clover, Cobertura, CsvSummary, Html, Html_Dark, Html_Light, HtmlChart, HtmlInline, HtmlInline_AzurePipelines, HtmlInline_AzurePipelines_Dark, HtmlInline_AzurePipelines_Light, HtmlSummary, JsonSummary, Latex, LatexSummary, lcov, MarkdownSummary, MarkdownSummaryGithub, MarkdownDeltaSummary, MHtml, PngChart, SonarQube, TeamCitySummary, TextSummary, TextDeltaSummary, Xml, XmlSummary
           sourcedirs: "./src/HomeInventory" # Optional directories which contain the corresponding source code (separated by semicolon). The source directories are used if coverage report contains classes without path information.
           historydir: "" # Optional directory for storing persistent coverage information. Can be used in future reports to show coverage evolution.
           plugins: "" # Optional plugin files for custom reports or custom history storage (separated by semicolon).
@@ -290,6 +290,9 @@ jobs:
           license: "" # Optional license for PRO version. Get your license here: https://reportgenerator.io/pro
           customSettings: "" # Optional custom settings (separated by semicolon). See: https://github.com/danielpalme/ReportGenerator/wiki/Settings.
           toolpath: "reportgeneratortool" # Default directory for installing the dotnet tool.
+      - name: Describe coverage
+        if: ${{ success() || steps.report.conclusion == 'failure' }}
+        run: dotnet run --file .github/scripts/coverage-overview.cs -- coveragereport/Summary.json coverage-overview.md
       - name: Compare coverage with main
         if: ${{ github.event_name == 'pull_request' && (success() || steps.report.conclusion == 'failure') }}
         shell: bash
@@ -314,7 +317,7 @@ jobs:
             echo
           } > coverage-changes.md
           cat coverage-changes.md >> "$GITHUB_STEP_SUMMARY"
-          cat coverage-changes.md coveragereport/SummaryGithub.md > coverage-comment.md
+          cat coverage-changes.md coverage-overview.md > coverage-comment.md
       - name: Add Coverage PR Comment 2
         uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe # v4.0.2
         if: ${{ github.event_name == 'pull_request' && (success() || steps.report.conclusion == 'failure') }}
@@ -324,7 +327,7 @@ jobs:
           path: coverage-comment.md
       - name: Write coverage to Job Summary 2
         if: ${{ success() || steps.report.conclusion == 'failure' }}
-        run: cat coveragereport/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+        run: cat coverage-overview.md >> "$GITHUB_STEP_SUMMARY"
       - name: Upload coverage report artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: success() || failure()
