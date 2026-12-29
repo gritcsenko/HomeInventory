@@ -18,12 +18,12 @@ public sealed class MonthlyActivity
             switch (age)
             {
                 case < Days:
-                {
-                    var day = Days - 1 - age;
-                    (user.IsBot ? _bots : _people)[day]++;
-                    _all[day]++;
-                    break;
-                }
+                    {
+                        var day = Days - 1 - age;
+                        (user.IsBot ? _bots : _people)[day]++;
+                        _all[day]++;
+                        break;
+                    }
                 case < 2 * Days:
                     _totalBefore++;
                     break;
