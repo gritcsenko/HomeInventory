@@ -22,9 +22,9 @@ Inventory management for home
 [![GitHub repo stars](https://img.shields.io/github/stars/gritcsenko/HomeInventory)](https://github.com/gritcsenko/HomeInventory/stargazers)
 [![GitHub contributors](https://img.shields.io/github/contributors/gritcsenko/HomeInventory)](https://github.com/gritcsenko/HomeInventory/graphs/contributors)
 [![GitHub last commit](https://img.shields.io/github/last-commit/gritcsenko/HomeInventory)](https://github.com/gritcsenko/HomeInventory)
-![Activity](https://img.shields.io/github/commit-activity/w/gritcsenko/HomeInventory)
-![Activity](https://img.shields.io/github/commit-activity/m/gritcsenko/HomeInventory)
-![Activity](https://img.shields.io/github/commit-activity/y/gritcsenko/HomeInventory)
+![Commits per week](https://img.shields.io/github/commit-activity/w/gritcsenko/HomeInventory)
+![Commits per month](https://img.shields.io/github/commit-activity/m/gritcsenko/HomeInventory)
+![Commits per year](https://img.shields.io/github/commit-activity/y/gritcsenko/HomeInventory)
 [![GitHub open issues](https://img.shields.io/github/issues/gritcsenko/HomeInventory)](https://github.com/gritcsenko/HomeInventory/issues)
 [![Latest release](https://img.shields.io/github/release/gritcsenko/HomeInventory.svg?label=latest%20release&color=007edf)](https://github.com/gritcsenko/HomeInventory/releases/latest)
 
