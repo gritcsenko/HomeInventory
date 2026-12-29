@@ -32,7 +32,7 @@ internal sealed class UserRegistrationStepDefinitions(ScenarioContext context, I
     }
 
     [Then(@"User should get an ID as a confirmation of the successful registration")]
-    public void ThenUserShouldGetAnId()
+    public void ThenUserShouldGetAnIdAsAConfirmationOfTheSuccessfulRegistration()
     {
         var userId = _context.Get<string>(Keys.UserId);
         userId.Should().NotBeEmpty();

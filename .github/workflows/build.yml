@@ -226,23 +226,18 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-nuget-
       - name: Run Architecture Tests
-        run: dotnet test HomeInventory.Tests --filter "Category=Architecture" -c Release -v minimal
+        run: dotnet test --project HomeInventory.Tests --filter-trait "Category=Architecture" -c Release -v minimal
         working-directory: ./src/HomeInventory
       - name: Run Unit Tests
         if: success() || failure()
         run: >
-          dotnet test HomeInventory.Tests
-          --filter "Category=Unit"
+          dotnet test --project HomeInventory.Tests
+          --filter-trait "Category=Unit"
           -c Release
           -v minimal
-          --collect:"XPlat Code Coverage;CollectCoverage=true;Format=json,lcov,cobertura,opencover"
-          --logger trx
+          --coverlet
+          --report-xunit-trx
           --results-directory ./coverage
-          --
-          DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.SkipAutoProps=true
-          DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.IncludeTestAssembly=false
-          DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.ExcludeByFile='**/*.g.cs'
-          DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.ExcludeByAttribute='CompilerGenerated,GeneratedCode,ExcludeFromCodeCoverage'
         working-directory: ./src/HomeInventory
       - name: Test Report
         uses: dorny/test-reporter@14de1c42f731ff496d1e7aab59552145f4d84f13 # v3.3.3
@@ -260,7 +255,7 @@ jobs:
             ./src/HomeInventory/coverage/**/*.trx
       - name: Collect Coverage
         if: success() || failure()
-        run: cp coverage/**/coverage.cobertura.xml coverage.cobertura.xml
+        run: cp coverage/coverage.cobertura.*.xml coverage.cobertura.xml
         working-directory: ./src/HomeInventory
       - name: Code Coverage Summary Report
         id: report
@@ -364,7 +359,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-nuget-
       - name: Run Integration Tests
-        run: dotnet test HomeInventory.Tests.Integration --filter "Category=Integration" -c Release -v minimal
+        run: dotnet test --project HomeInventory.Tests.Integration --filter-trait "Category=Integration" -c Release -v minimal
         working-directory: ./src/HomeInventory
 
   acceptance-test:
@@ -408,7 +403,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-nuget-
       - name: Run Acceptance Tests
-        run: dotnet test HomeInventory.Tests.Acceptance -c Release -v minimal --logger:"trx;verbosity=normal;LogFileName=./Acceptance/AcceptanceTestResults.trx"
+        run: dotnet test --project HomeInventory.Tests.Acceptance -c Release -v minimal --report-xunit-trx --report-xunit-trx-filename AcceptanceTestResults.trx --results-directory ./Acceptance
         working-directory: ./src/HomeInventory
       - name: Publish Reqnroll Test Results
         if: success() || failure()

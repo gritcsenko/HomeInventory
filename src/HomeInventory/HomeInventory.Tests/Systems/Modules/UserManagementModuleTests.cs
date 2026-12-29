@@ -3,7 +3,6 @@ using HomeInventory.Application.Framework.Messaging;
 using HomeInventory.Application.UserManagement.Interfaces;
 using HomeInventory.Application.UserManagement.Interfaces.Commands;
 using HomeInventory.Application.UserManagement.Interfaces.Queries;
-using HomeInventory.Core;
 using HomeInventory.Contracts.UserManagement;
 using HomeInventory.Domain.Primitives;
 using HomeInventory.Domain.UserManagement.Errors;
@@ -13,7 +12,6 @@ using HomeInventory.Web.UserManagement;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Routing.Patterns;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace HomeInventory.Tests.Systems.Modules;
 
@@ -68,8 +66,7 @@ public class UserManagementModuleTests() : BaseApiModuleTests<UserManagementModu
         then
             .Result(userIdResultVar, static (actual, expected) =>
                 actual.Result.Should().BeOfType<Ok<RegisterResponse>>()
-                    .Which.Value.Should().BeOfType<RegisterResponse>()
-                    .Which.UserId.Should().Be(expected.UserId.ToString()));
+                    .Which.Should().HaveValue(new(expected.UserId.ToString())));
     }
 
     [Fact]

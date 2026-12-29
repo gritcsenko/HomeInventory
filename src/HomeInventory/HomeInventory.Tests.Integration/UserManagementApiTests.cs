@@ -1,6 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Net;
-using System.Net.Http.Json;
 using AwesomeAssertions.Execution;
 using Flurl;
 using HomeInventory.Contracts.UserManagement;
@@ -8,11 +7,10 @@ using HomeInventory.Domain.UserManagement.Errors;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Xunit.Abstractions;
 
 namespace HomeInventory.Tests.Integration;
 
-[SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "Test")]
+[SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "Disposed by BaseTest via AddDisposable")]
 public sealed class UserManagementApiTests : BaseIntegrationTest
 {
     private static readonly string _registerRoute = "/".AppendPathSegments("api", "users", "manage", "register");
@@ -59,7 +57,7 @@ public sealed class UserManagementApiTests : BaseIntegrationTest
         var response = await PostAsync(_registerRoute, _content);
         // ReSharper disable once UnusedVariable
 #pragma warning disable S1481
-        var text = await response.Content.ReadAsStringAsync();
+        var text = await response.Content.ReadAsStringAsync(Cancellation.Token);
 #pragma warning restore S1481
         var body = (await response.Content.ReadFromJsonAsync<ProblemDetails>(options: null, Cancellation.Token))!;
 

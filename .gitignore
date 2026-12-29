@@ -366,3 +366,6 @@ src/HomeInventory/coverage
 /dataSources.local.xml
 src/HomeInventory/.idea/.idea.HomeInventory/.idea/copilot.data.migration.*.xml
 src/HomeInventory/.idea/.idea.HomeInventory/.idea/copilotDiffState.xml
+
+# Snapshot testing
+**/__snapshots__/*.actual.*

@@ -145,7 +145,7 @@ These package groups must be updated together because they share transitive depe
 
 ### 1. Reqnroll Ecosystem
 - `Reqnroll` (transitive, now explicit)
-- `Reqnroll.xUnit`
+- `Reqnroll.xunit.v3`
 - `Expressium.LivingDoc.ReqnrollPlugin`
 
 **Reason:** All depend on core Reqnroll package.
@@ -176,16 +176,14 @@ These package groups must be updated together because they share transitive depe
 **Reason:** Part of ASP.NET Core framework, coordinated releases.
 
 ### 5. xUnit
-- `xunit`
-- `xunit.core`
-- `xunit.runner.visualstudio`
-- `Microsoft.NET.Test.Sdk`
+- `xunit.v3`
+- `xunit.v3.extensibility.core`
 
 **Reason:** Test framework components must be compatible.
 
 ### 6. TngTech ArchUnit
 - `TngTech.ArchUnitNET`
-- `TngTech.ArchUnitNET.xUnit`
+- `TngTech.ArchUnitNET.xUnitV3`
 
 **Reason:** xUnit extension requires specific version of core package.
 

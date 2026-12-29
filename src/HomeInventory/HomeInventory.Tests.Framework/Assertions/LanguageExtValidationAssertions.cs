@@ -48,7 +48,7 @@ public class LanguageExtValidationAssertions<TFail, TSuccess>(Validation<TFail, 
             .WithExpectation("Expected {context:validation} to be Success {0}{reason}, ", expected, c => c
                 .Given(() => Subject)
                 .ForCondition(subject => subject.IsSuccess)
-                .ForCondition(subject => subject == expected)
+                .ForCondition(subject => subject.Equals(expected))
                 .FailWith("but found to be {0}", Subject));
 
         return new(this);

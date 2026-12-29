@@ -50,7 +50,7 @@ public class ByIdFilterSpecificationTests : BaseDatabaseContextTest
             .With(static m => m.Id, _id)
             .Create();
         await Context.Set<UserModel>().AddAsync(user, Cancellation.Token);
-        await Context.SaveChangesAsync();
+        await Context.SaveChangesAsync(Cancellation.Token);
         var sut = CreateSut();
 
         var actual = await sut.ExecuteAsync(Context, Cancellation.Token);
@@ -63,7 +63,7 @@ public class ByIdFilterSpecificationTests : BaseDatabaseContextTest
     {
         var user = Fixture.Create<UserModel>();
         await Context.Set<UserModel>().AddAsync(user, Cancellation.Token);
-        await Context.SaveChangesAsync();
+        await Context.SaveChangesAsync(Cancellation.Token);
         var sut = CreateSut();
 
         var actual = await sut.ExecuteAsync(Context, Cancellation.Token);

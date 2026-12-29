@@ -2,15 +2,17 @@ using System.Diagnostics.CodeAnalysis;
 using HealthChecks.UI.Core;
 using HealthChecks.UI.Core.HostedService;
 using HealthChecks.UI.Data;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace HomeInventory.Tests.Integration;
 
 [IntegrationTest]
-[SuppressMessage("Design", "CA1001:Types that own disposable fields should be disposable", Justification = "AddAsyncDisposable disposes the factory later.")]
-[SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "Test")]
+[SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "Disposed by BaseTest via AddAsyncDisposable")]
 public sealed class HealthCheckCollectorTests : BaseTest
 {
     private static readonly TimeSpan _collectionTimeout = TimeSpan.FromSeconds(30);
@@ -22,8 +24,13 @@ public sealed class HealthCheckCollectorTests : BaseTest
     public async Task Collector_CollectsReport_WhenApiStarts()
     {
         var interceptor = new ReportInterceptor();
-        await using var sut = _appFactory.WithWebHostBuilder(builder =>
-            builder.ConfigureTestServices(services => services.AddSingleton<IHealthCheckCollectorInterceptor>(interceptor)));
+        await using var sut = _appFactory.WithWebHostBuilder(builder => builder
+            .UseSetting("HealthChecksUI:HealthChecks:SampleCheck:Uri", "http://localhost/health")
+            .ConfigureTestServices(services => services
+                .AddSingleton<IHealthCheckCollectorInterceptor>(interceptor)
+                .ConfigureDbContext<HealthChecksDb>(static options => options.UseInMemoryDatabase(nameof(HealthCheckCollectorTests)))
+                .AddHttpClient("health-checks")
+                .ConfigurePrimaryHttpMessageHandler(static sp => ((TestServer)sp.GetRequiredService<IServer>()).CreateHandler())));
 
         sut.StartServer();
 

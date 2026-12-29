@@ -1,20 +1,18 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 
 namespace HomeInventory.Tests.Integration;
 
 [IntegrationTest]
-[SuppressMessage("Design", "CA1001:Types that own disposable fields should be disposable", Justification = "AddAsyncDisposable disposes the factory later.")]
-[SuppressMessage("Maintainability", "CA1515:Consider making public types internal", Justification = "Test")]
+[SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "Disposed by BaseTest via AddAsyncDisposable")]
 public sealed class FileLoggingTests : BaseTest
 {
     private const string SerilogRequestLogging = "Serilog.AspNetCore.RequestLoggingMiddleware";
     private const string HostLoggerFactory = "HomeInventory.Web.Middleware.CorrelationIdMiddleware";
     private static readonly string _settingsFile = Path.Combine(AppContext.BaseDirectory, "appsettings.FileLogging.json");
-    private readonly WebApplicationFactory<Api.AppBuilder> _appFactory = new();
+    private readonly ApiFactory<Api.AppBuilder> _appFactory = new();
     private readonly DirectoryInfo _directory = Directory.CreateDirectory("file-logging");
 
     public FileLoggingTests()
@@ -26,7 +24,7 @@ public sealed class FileLoggingTests : BaseTest
     [Fact]
     public async Task Api_WritesEventsWithMachineName_ToLogFile()
     {
-        await using var sut = CreateSut();
+        await using var sut = new FileLoggingApiFactory();
 
         sut.StartServer();
 
@@ -41,7 +39,7 @@ public sealed class FileLoggingTests : BaseTest
     {
         var ownRequest = new Uri("/own-request", UriKind.Relative);
         var otherRequest = new Uri("/other-request", UriKind.Relative);
-        await using var sut = CreateSut();
+        await using var sut = new FileLoggingApiFactory();
         using var client = sut.CreateClient();
         using var otherClient = _appFactory.CreateClient();
         using var otherResponse = await otherClient.GetAsync(otherRequest, Cancellation.Token);
@@ -55,11 +53,7 @@ public sealed class FileLoggingTests : BaseTest
         GetSources(events, otherRequest).Should().BeEmpty();
     }
 
-    private WebApplicationFactory<Api.AppBuilder> CreateSut() =>
-        _appFactory.WithWebHostBuilder(static builder =>
-            builder.ConfigureAppConfiguration(static configuration => configuration.AddJsonFile(_settingsFile)));
-
-    private static async Task StopAndFlushAsync(WebApplicationFactory<Api.AppBuilder> sut) => await sut.DisposeAsync();
+    private static async Task StopAndFlushAsync(FileLoggingApiFactory sut) => await sut.DisposeAsync();
 
     private async Task<IReadOnlyCollection<JsonElement>> ReadEventsAsync()
     {
@@ -72,4 +66,13 @@ public sealed class FileLoggingTests : BaseTest
         events
             .Where(e => e.TryGetProperty("RequestPath", out var path) && path.GetString() == request.OriginalString)
             .Select(static e => e.GetProperty("SourceContext").GetString());
+
+    private sealed class FileLoggingApiFactory : ApiFactory<Api.AppBuilder>
+    {
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            base.ConfigureWebHost(builder);
+            builder.ConfigureAppConfiguration(static configuration => configuration.AddJsonFile(_settingsFile));
+        }
+    }
 }
