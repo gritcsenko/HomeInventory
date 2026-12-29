@@ -57,15 +57,11 @@ file static class Extensions
 
     extension(IEnumerable<TimeSpan?> times)
     {
-        public TimeSpan? Median() => FindMiddle([.. times.OfType<TimeSpan>().Order()]);
-    }
-
-    private static TimeSpan? FindMiddle(ReadOnlySpan<TimeSpan> ordered) =>
-        ordered switch
+        /// <summary>Finds the middle time, or the longer of the two middle times.</summary>
+        public TimeSpan? Median()
         {
-            [] => null,
-            [var middle] => middle,
-            [_, var upper] => upper,
-            [_, .. var inner, _] => FindMiddle(inner),
-        };
+            var ordered = times.Where(static time => time is not null).Order().AsReadOnly();
+            return ordered.ElementAtOrDefault(ordered.Count / 2);
+        }
+    }
 }

@@ -1,17 +1,16 @@
 #!/usr/bin/env -S dotnet --
 #:include Reports/*.cs
 
-using System.Text.Json;
 using System.Xml.Linq;
 using HomeInventory.Scripts.Reports;
 
 // Arguments: the pages of GET /repos/{owner}/{repo}/issues for at least 60 days, the same for all open issues,
 // the pages of GET /repos/{owner}/{repo}/activity for at least 60 days, the pages of commits.graphql for 30 days,
 // the chart of coverage-history.cs by day, the output file.
-var issues = JsonSerializer.Deserialize(await File.ReadAllTextAsync(args[0]), GitHubJson.Default.IssueArrayArray)!;
-var openIssues = JsonSerializer.Deserialize(await File.ReadAllTextAsync(args[1]), GitHubJson.Default.IssueArrayArray)!;
-var events = JsonSerializer.Deserialize(await File.ReadAllTextAsync(args[2]), GitHubJson.Default.RepositoryEventArrayArray)!;
-var commitPages = JsonSerializer.Deserialize(await File.ReadAllTextAsync(args[3]), GitHubGraphJson.Default.CommitsPageArray)!;
+var issues = await GitHubJson.Default.IssueArrayArray.ReadFileAsync(args[0]);
+var openIssues = await GitHubJson.Default.IssueArrayArray.ReadFileAsync(args[1]);
+var events = await GitHubJson.Default.RepositoryEventArrayArray.ReadFileAsync(args[2]);
+var commitPages = await GitHubGraphJson.Default.CommitsPageArray.ReadFileAsync(args[3]);
 var coverageChart = XElement.Parse(await File.ReadAllTextAsync(args[4]));
 
 var activity = new RepositoryActivity(

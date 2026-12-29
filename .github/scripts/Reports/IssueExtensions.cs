@@ -6,7 +6,15 @@ public static class IssueExtensions
     {
         public IEnumerable<Contribution> Opened() => items.Select(static item => new Contribution(item.User, item.CreatedAt));
 
-        public IEnumerable<Contribution> Closed() =>
-            items.Where(static item => item.ClosedAt is not null).Select(static item => new Contribution(item.User, item.ClosedAt!.Value));
+        public IEnumerable<Contribution> Closed()
+        {
+            foreach (var item in items)
+            {
+                if (item.ClosedAt is { } closedAt)
+                {
+                    yield return new(item.User, closedAt);
+                }
+            }
+        }
     }
 }

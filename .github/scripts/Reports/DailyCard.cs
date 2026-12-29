@@ -34,7 +34,7 @@ public sealed class DailyCard(Card card, int max)
 
             if (bots > 0)
             {
-                yield return card.DrawBar(barX, _bottom - people - bots, barWidth, bots, Palette.Gray);
+                yield return card.DrawBar(barX, _bottom - people - bots, barWidth, bots, Palette.Bots);
             }
         }
     }

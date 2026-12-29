@@ -15,7 +15,6 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
     private const string _pullRequestColor = Palette.Purple;
     private const string _pushColor = "#d1453b";
     private const string _peopleColor = "#3f7d3a";
-    private const string _botColor = Palette.Gray;
     private const string _pink = "#e5399b";
     private const string _orange = "#ff7b39";
 
@@ -33,7 +32,7 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
             DrawIssueTypes(),
             DrawTimeToMerge(),
             DrawAccounts(388.5, "Top Contributors", _peopleColor, Palette.Green, statistics.MostActive.People),
-            DrawAccounts(446.5, "Bots", Palette.Text, _botColor, statistics.MostActive.Bots),
+            DrawAccounts(446.5, "Bots", Palette.Text, Palette.Bots, statistics.MostActive.Bots),
             DrawCoverage(coverageChart));
 
     private IEnumerable<XElement> DrawContributions()
@@ -63,7 +62,7 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
     {
         var (opened, closed) = activity;
         var card = CreateDailyCard(x, Math.Max(opened.All.Max(), closed.All.Max()));
-        return card.Draw(title, closedColor, [($"Opened {opened.Total}", openedColor), ($"Closed {closed.Total}", closedColor), ("Bots", _botColor)],
+        return card.Draw(title, closedColor, [($"Opened {opened.Total}", openedColor), ($"Closed {closed.Total}", closedColor), ("Bots", Palette.Bots)],
             [.. card.DrawDays(opened, 13, 4, openedColor), .. card.DrawDays(closed, 17, 3, closedColor)]);
     }
 
@@ -71,7 +70,7 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
     {
         var pushes = statistics.Pushes;
         var card = CreateDailyCard(_right, pushes.All.Max());
-        return card.Draw("Pushes", _pushColor, [($"People {pushes.People.Sum()}", _orange), ($"Bots {pushes.Bots.Sum()}", _botColor)],
+        return card.Draw("Pushes", _pushColor, [($"People {pushes.People.Sum()}", _orange), ($"Bots {pushes.Bots.Sum()}", Palette.Bots)],
             card.DrawDays(pushes, 13, 7, _orange));
     }
 
@@ -84,7 +83,7 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
     private IEnumerable<XElement> DrawTimeToMerge()
     {
         return new BarsCard(BottomCard(_right)).Draw("Median Time to Merge", _pullRequestColor,
-            [.. TimeBar("People", statistics.TimeToMerge.People, _pullRequestColor), .. TimeBar("Bots", statistics.TimeToMerge.Bots, _botColor)]);
+            [.. TimeBar("People", statistics.TimeToMerge.People, _pullRequestColor), .. TimeBar("Bots", statistics.TimeToMerge.Bots, Palette.Bots)]);
 
         static IEnumerable<HorizontalBar> TimeBar(string name, TimeSpan? time, string color) =>
             time is { } value ? [new(name, value.TotalSeconds, value.Format(), color)] : [];
