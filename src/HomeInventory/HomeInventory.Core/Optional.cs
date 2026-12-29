@@ -141,7 +141,11 @@ public readonly union Optional<T>(T, None) : IEquatable<Optional<T>>, IReadOnlyC
 
     [Pure]
     public Optional<T> Coalesce(Func<Optional<T>> secondFunc) =>
-        this.IsSome(out var some) ? some : secondFunc();
+        this.IsSome(out var some) switch
+        {
+            true => some,
+            false => secondFunc(),
+        };
 
     [Pure]
     public Optional<T> Where(Func<T, bool> predicate) =>

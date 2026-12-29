@@ -22,21 +22,34 @@ public readonly union Result<T, TError>(T, TError) : IEquatable<Result<T, TError
     public static bool operator false(Result<T, TError> result) => result.IsFail;
 
     [Pure]
-    public Result<TResult, TError> Select<TResult>(Func<T, TResult> selector)
-    {
-        if (this.IsSuccess(out var success, out var error))
+    public Result<TResult, TError> Select<TResult>(Func<T, TResult> selector) =>
+        this.IsSuccess(out var success, out var error) switch
         {
-            return selector(success);
-        }
-
-        return error;
-    }
+            true => selector(success),
+            false => error,
+        };
 
     [Pure]
     public TResult Match<TResult>(Func<T, TResult> onSuccess, Func<TError, TResult> onError) =>
         this.IsSuccess(out var success, out var error) switch
         {
             true => onSuccess(success),
+            false => onError(error),
+        };
+
+    [Pure]
+    public async Task<Result<TResult, TError>> SelectAsync<TResult>(Func<T, Task<TResult>> selector) =>
+        this.IsSuccess(out var success, out var error) switch
+        {
+            true => await selector(success),
+            false => error,
+        };
+
+    [Pure]
+    public async Task<TResult> MatchAsync<TResult>(Func<T, Task<TResult>> onSuccess, Func<TError, TResult> onError) =>
+        this.IsSuccess(out var success, out var error) switch
+        {
+            true => await onSuccess(success),
             false => onError(error),
         };
 
@@ -66,6 +79,16 @@ public readonly union Result<T, TError>(T, TError) : IEquatable<Result<T, TError
         if (this.IsSuccess(out var success, out _))
         {
             onSuccess(success);
+        }
+
+        return this;
+    }
+
+    public async Task<Result<T, TError>> IfSuccessAsync(Func<T, Task> onSuccess)
+    {
+        if (this.IsSuccess(out var success, out _))
+        {
+            await onSuccess(success);
         }
 
         return this;

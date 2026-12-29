@@ -4,31 +4,31 @@ public static class QueryResult
 {
     public static IQueryResult<TResponse> From<TResponse>(TResponse response)
         where TResponse : notnull
-        => From((Result<TResponse, Error>)(response));
+        => new QueryResult<TResponse>(response);
 
-    public static IQueryResult<TResponse> From<TResponse>(Result<TResponse, Error> validation)
+    public static IQueryResult<TResponse> From<TResponse>(Result<TResponse, Error> result)
         where TResponse : notnull
-        => new QueryResult<TResponse>(validation);
+        => new QueryResult<TResponse>(result);
 }
 
-public sealed class QueryResult<TResponse>(Result<TResponse, Error> validation) : IQueryResult<TResponse>
+public sealed class QueryResult<TResponse>(Result<TResponse, Error> result) : IQueryResult<TResponse>
     where TResponse : notnull
 {
-    private readonly Result<TResponse, Error> _validation = validation;
+    private readonly Result<TResponse, Error> _result = result;
 
-    public TResponse Success => _validation.ThrowIfFailed(_ => throw new InvalidOperationException("Must be successful"));
+    public TResponse Success => _result.ThrowIfFailed(_ => throw new InvalidOperationException("Must be successful"));
 
-    public bool IsFail => _validation.IsFail;
+    public bool IsFail => _result.IsFail;
 
-    public bool IsSuccess => _validation.IsSuccess;
+    public bool IsSuccess => _result.IsSuccess;
 
-    public Error Fail => _validation.ThrowIfSuccess(_ => throw new InvalidOperationException("Must be failed"));
+    public Error Fail => _result.ThrowIfSuccess(_ => throw new InvalidOperationException("Must be failed"));
 
     object IQueryResult.Success => Success;
 
-    public bool Equals(TResponse other) => _validation.Equals(other);
+    public bool Equals(TResponse other) => _result.Equals(other);
 
-    public void IfSuccess(Action<TResponse> onSuccess) => _validation.IfSuccess(onSuccess);
+    public void IfSuccess(Action<TResponse> onSuccess) => _result.IfSuccess(onSuccess);
 
-    public TResult Match<TResult>(Func<TResponse, TResult> onSuccess, Func<Error, TResult> onFail) => _validation.Match(onSuccess, onFail);
+    public TResult Match<TResult>(Func<TResponse, TResult> onSuccess, Func<Error, TResult> onFail) => _result.Match(onSuccess, onFail);
 }

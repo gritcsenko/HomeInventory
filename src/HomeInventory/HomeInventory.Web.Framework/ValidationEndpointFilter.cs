@@ -28,7 +28,7 @@ internal sealed class ValidationEndpointFilter<TArg>(IValidationContextFactory<T
             return await next(context);
         }
 
-        var problem = _problemDetailsFactory.ConvertToProblem(results.Where(static r => !r.IsValid), httpContext.TraceIdentifier);
+        var problem = _problemDetailsFactory.Convert(results.Where(static r => !r.IsValid), httpContext.TraceIdentifier);
         return TypedResults.Problem(problem);
     }
 

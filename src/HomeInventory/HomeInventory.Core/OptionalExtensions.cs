@@ -51,6 +51,29 @@ public static class OptionalExtensions
 
             return None.Default;
         }
+
+        public async Task<Optional<TResult>> SelectAsync<TResult>(Func<T, Task<TResult>> asyncSelector)
+        {
+            var optional = await optionalTask;
+            if (optional.IsSome(out var some))
+            {
+                return await asyncSelector(some);
+            }
+
+            return None.Default;
+        }
+
+
+        public async Task<Optional<TResult>> SelectAsync<TResult>(Func<T, TResult> selector)
+        {
+            var optional = await optionalTask;
+            if (optional.IsSome(out var some))
+            {
+                return selector(some);
+            }
+
+            return None.Default;
+        }
     }
 
     public static Optional<T> Flatten<T>(this Optional<Optional<T>> optional) =>

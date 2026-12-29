@@ -170,7 +170,7 @@ public class UserServiceTests : BaseTest
 
         // Then
         using var scope = new AssertionScope();
-        result.Should().BeNone();
+        result.Should().BeSuccess();
 
         await _userRepository.Received(1).AddAsync(Arg.Any<User>(), Cancellation.Token);
         _ = _unitOfWork.Received(1).SaveChangesAsync(Cancellation.Token);
@@ -192,7 +192,7 @@ public class UserServiceTests : BaseTest
 
         // Then
         using var scope = new AssertionScope();
-        result.Should().BeSome(static error => error.Should().BeOfType<DuplicateEmailError>());
+        result.Should().BeFailure().Which.Should().BeOfType<DuplicateEmailError>();
         await _userRepository.DidNotReceiveWithAnyArgs().AddAsync(Arg.Any<User>(), Cancellation.Token);
         _ = _unitOfWork.DidNotReceiveWithAnyArgs().SaveChangesAsync(Cancellation.Token);
     }

@@ -49,7 +49,7 @@ internal class UserService(IAuthenticationTokenGenerator tokenGenerator, IPasswo
         return QueryResult.From(validationResult);
     }
 
-    public async Task<Optional<Error>> RegisterAsync(RegisterCommand command, CancellationToken cancellationToken = default)
+    public async Task<Result<None, Error>> RegisterAsync(RegisterCommand command, CancellationToken cancellationToken = default)
     {
         var userRepository = _scopeAccessor.GetRequiredContext<IUserRepository>();
 
@@ -60,7 +60,7 @@ internal class UserService(IAuthenticationTokenGenerator tokenGenerator, IPasswo
 
         using var scope = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled);
         var validated = await CreateUserAsync(command, cancellationToken);
-        var result = await validated
+        return await validated
             .SelectAsync(async user =>
             {
                 user.OnUserCreated(_eventIdSupplier, _timeProvider);
@@ -68,13 +68,6 @@ internal class UserService(IAuthenticationTokenGenerator tokenGenerator, IPasswo
                 await SaveChangesAsync<RegisterCommand>(scope, cancellationToken);
                 return None.Default;
             });
-
-        if (!result.IsSuccess(out _, out var error))
-        {
-            return error;
-        }
-
-        return None.Default;
     }
 
     private async Task SaveChangesAsync<TRequest>(TransactionScope transactionScope, CancellationToken cancellationToken)

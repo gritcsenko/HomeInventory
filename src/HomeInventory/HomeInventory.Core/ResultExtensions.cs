@@ -25,21 +25,5 @@ public static class ResultExtensions
 
             throw new InvalidOperationException("Result contains neither a value nor a error");
         }
-
-        [Pure]
-        public async Task<Result<TResult, TError>> SelectAsync<TResult>(Func<T, Task<TResult>> selector) =>
-            result.IsSuccess(out var success, out var error) switch
-            {
-                true => await selector(success),
-                false => error,
-            };
-
-        [Pure]
-        public async Task<TResult> MatchAsync<TResult>(Func<T, Task<TResult>> onSuccess, Func<TError, TResult> onError) =>
-            result.IsSuccess(out var success, out var error) switch
-            {
-                true => await onSuccess(success),
-                false => onError(error),
-            };
     }
 }
