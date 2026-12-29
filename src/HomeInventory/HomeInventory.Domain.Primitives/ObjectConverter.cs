@@ -6,5 +6,5 @@ public abstract class ObjectConverter<TSource, TDestination>
         TryConvert(source)
             .ThrowIfFailed(static error => error.ToException());
 
-    public abstract Result<TDestination, Error> TryConvert(TSource source);
+    public abstract Result<TDestination> TryConvert(TSource source);
 }

@@ -49,7 +49,7 @@ internal class UserService(IAuthenticationTokenGenerator tokenGenerator, IPasswo
         return QueryResult.From(validationResult);
     }
 
-    public async Task<Result<None, Error>> RegisterAsync(RegisterCommand command, CancellationToken cancellationToken = default)
+    public async Task<Result<None>> RegisterAsync(RegisterCommand command, CancellationToken cancellationToken = default)
     {
         var userRepository = _scopeAccessor.GetRequiredContext<IUserRepository>();
 
@@ -88,7 +88,7 @@ internal class UserService(IAuthenticationTokenGenerator tokenGenerator, IPasswo
         transactionScope.Complete();
     }
 
-    private static Result<UserIdResult, Error> CreateUserIdResult(User user) =>
+    private static Result<UserIdResult> CreateUserIdResult(User user) =>
         new UserIdResult(user.Id);
 
     private static AuthenticateResult CreateAuthenticateResult((string token, UserId id) t) =>
@@ -103,7 +103,7 @@ internal class UserService(IAuthenticationTokenGenerator tokenGenerator, IPasswo
     private async Task<bool> IsPasswordMatchAsync(User user, string password, CancellationToken cancellationToken) =>
         await _hasher.VarifyHashAsync(password, user.PasswordHash, cancellationToken);
 
-    private async Task<Result<User, Error>> CreateUserAsync(RegisterCommand command, CancellationToken cancellationToken = default) =>
+    private async Task<Result<User>> CreateUserAsync(RegisterCommand command, CancellationToken cancellationToken = default) =>
         await UserId
             .CreateBuilder()
             .WithNewId()

@@ -83,11 +83,11 @@ public static class OptionalExtensions
         where T : class =>
         value is not null ? value : None.Default;
 
-    public static Result<T, Error> ErrorIfNone<T>(this Optional<Result<T, Error>> option, Func<Error> errorFactory) =>
+    public static Result<T> ErrorIfNone<T>(this Optional<Result<T>> option, Func<Error> errorFactory) =>
         option.IfNone(() => errorFactory());
 
-    public static Result<T, Error> ErrorIfNone<T>(this Optional<T> option, Error error) =>
-        option.Select(x => (Result<T, Error>)x).IfNone(error);
+    public static Result<T> ErrorIfNone<T>(this Optional<T> option, Error error) =>
+        option.Select(x => (Result<T>)x).IfNone(error);
 
     public static Optional<T> ToOptional<T>(this T? nullable)
         where T : struct =>

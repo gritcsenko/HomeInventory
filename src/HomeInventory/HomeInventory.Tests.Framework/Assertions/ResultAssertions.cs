@@ -1,11 +1,10 @@
 namespace HomeInventory.Tests.Framework.Assertions;
 
-public class ResultAssertions<T, TError>(Result<T, TError> instance, AssertionChain assertionChain) : ReferenceTypeAssertions<Result<T, TError>, ResultAssertions<T, TError>>(instance, assertionChain)
-    where TError : Error
+public class ResultAssertions<T>(Result<T> instance, AssertionChain assertionChain) : ReferenceTypeAssertions<Result<T>, ResultAssertions<T>>(instance, assertionChain)
 {
     protected override string Identifier => "validation";
 
-    public AndWhichConstraint<ResultAssertions<T, TError>, TError> BeFailure(string because = "", params object[] becauseArgs)
+    public AndWhichConstraint<ResultAssertions<T>, Error> BeFailure(string because = "", params object[] becauseArgs)
     {
         CurrentAssertionChain
             .BecauseOf(because, becauseArgs)
@@ -18,7 +17,7 @@ public class ResultAssertions<T, TError>(Result<T, TError> instance, AssertionCh
         return new(this, failValue);
     }
 
-    public AndWhichConstraint<ResultAssertions<T, TError>, T> BeSuccess(string because = "", params object[] becauseArgs)
+    public AndWhichConstraint<ResultAssertions<T>, T> BeSuccess(string because = "", params object[] becauseArgs)
     {
         CurrentAssertionChain
             .BecauseOf(because, becauseArgs)
@@ -31,7 +30,7 @@ public class ResultAssertions<T, TError>(Result<T, TError> instance, AssertionCh
         return new(this, successValue);
     }
 
-    public AndConstraint<ResultAssertions<T, TError>> BeSuccess(Action<T> action, string because = "", params object[] becauseArgs)
+    public AndConstraint<ResultAssertions<T>> BeSuccess(Action<T> action, string because = "", params object[] becauseArgs)
     {
         BeSuccess(because, becauseArgs);
         Subject.IfSuccess(action);
@@ -39,7 +38,7 @@ public class ResultAssertions<T, TError>(Result<T, TError> instance, AssertionCh
         return new(this);
     }
 
-    public AndConstraint<ResultAssertions<T, TError>> Be(T expected, string because = "", params object[] becauseArgs)
+    public AndConstraint<ResultAssertions<T>> Be(T expected, string because = "", params object[] becauseArgs)
     {
         CurrentAssertionChain
             .BecauseOf(because, becauseArgs)

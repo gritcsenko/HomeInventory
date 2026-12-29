@@ -8,8 +8,8 @@ public sealed class ResultAssertionsTests
     private static readonly Guid _value = Guid.NewGuid();
     private static readonly Guid _other = Guid.NewGuid();
     private static readonly Error _error = new TestDummyError(Guid.NewGuid().ToString());
-    private readonly Result<Guid, Error> _success = _value;
-    private readonly Result<Guid, Error> _fail = _error;
+    private readonly Result<Guid> _success = _value;
+    private readonly Result<Guid> _fail = _error;
 
     [Fact]
     public void Be_ShouldPass_WhenSameValue()

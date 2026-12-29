@@ -6,8 +6,8 @@ public sealed class ResultTests
     private static readonly Guid _value = Guid.NewGuid();
     private static readonly Guid _other = Guid.NewGuid();
     private static readonly Error _error = TestDummyError.Fail;
-    private readonly Result<Guid, Error> _success = _value;
-    private readonly Result<Guid, Error> _fail = _error;
+    private readonly Result<Guid> _success = _value;
+    private readonly Result<Guid> _fail = _error;
 
     [Fact]
     public void IsSuccess_ShouldBeTrue_WhenSuccess()
@@ -50,7 +50,7 @@ public sealed class ResultTests
     [Fact]
     public void IsSuccess_ShouldThrow_WhenDefault()
     {
-        Result<Guid, Error> sut = default;
+        Result<Guid> sut = default;
 
         Action action = () => _ = sut.IsSuccess(out _, out _);
 
@@ -60,7 +60,7 @@ public sealed class ResultTests
     [Fact]
     public void Equals_ShouldReturnTrue_WhenSameSuccess()
     {
-        Result<Guid, Error> same = _value;
+        Result<Guid> same = _value;
 
         using var scope = new AssertionScope();
         _success.Equals(same).Should().BeTrue();
@@ -73,7 +73,7 @@ public sealed class ResultTests
     [Fact]
     public void Equals_ShouldReturnTrue_WhenSameError()
     {
-        Result<Guid, Error> same = _error;
+        Result<Guid> same = _error;
 
         using var scope = new AssertionScope();
         _fail.Equals(same).Should().BeTrue();
@@ -85,7 +85,7 @@ public sealed class ResultTests
     [Fact]
     public void Equals_ShouldReturnFalse_WhenDifferentSuccess()
     {
-        Result<Guid, Error> different = _other;
+        Result<Guid> different = _other;
 
         using var scope = new AssertionScope();
         _success.Equals(different).Should().BeFalse();
@@ -115,7 +115,7 @@ public sealed class ResultTests
     [Fact]
     public void GetHashCode_ShouldReturnZero_WhenDefault()
     {
-        Result<Guid, Error> sut = default;
+        Result<Guid> sut = default;
 
         sut.GetHashCode().Should().Be(0);
     }

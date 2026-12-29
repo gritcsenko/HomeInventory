@@ -621,13 +621,13 @@ What am I testing?
 
 ```
 Can the error be recovered from?
-├─ Yes → Return Result<T, Error>, or Result<None, Error> without a value
+├─ Yes → Return Result<T>, or Result<None> without a value
 ├─ No → Is it expected in normal flow?
 │   ├─ Yes → Return None or domain error
 │   └─ No → Is it a programming error (bug)?
 │       ├─ Yes → Throw exception (fail fast)
 │       └─ No → External failure?
-│           └─ Yes → Return Result<T, Error>
+│           └─ Yes → Return Result<T>
 ```
 
 ### Backtracking and Self-Correction
@@ -1423,7 +1423,7 @@ repository.Add(entity);
 
 ✅ GOOD - Complete context:
 \`\`\`csharp
-public async Task<Result<None, Error>> CreateAsync(CreateCommand command)
+public async Task<Result<None>> CreateAsync(CreateCommand command)
 {
     var repository = _scopeAccessor.GetRequiredContext<IRepository>();
     var entity = Entity.Create(command.Name);
@@ -2470,7 +2470,7 @@ var entity = await repository.FirstOrDefaultAsync(spec, cancellationToken);
 4. **Use repository in services** via scope accessor:
 
 ```csharp
-public async Task<Result<None, Error>> CreateAsync(CreateCommand command, CancellationToken cancellationToken)
+public async Task<Result<None>> CreateAsync(CreateCommand command, CancellationToken cancellationToken)
 {
     // Get repository from scope (set in endpoint)
     var repository = _scopeAccessor.GetRequiredContext<I[Entity]Repository>();
@@ -2715,7 +2715,7 @@ HomeInventory.Web.[Module]/
 /// or the <see cref="Error"/> on failure.
 /// </returns>
 /// <exception cref="ArgumentNullException">Thrown when <paramref name="command"/> is null.</exception>
-public async Task<Result<None, Error>> RegisterAsync(
+public async Task<Result<None>> RegisterAsync(
     RegisterUserCommand command,
     CancellationToken cancellationToken = default)
 {
@@ -2810,14 +2810,14 @@ Brief description of the feature and its purpose.
 - **Domain Services**: Operations that don't fit in entities
 
 **4. CQRS (Command Query Responsibility Segregation):**
-- **Commands**: Write operations, return `Result<None, Error>`
+- **Commands**: Write operations, return `Result<None>`
 - **Queries**: Read operations, return `IQueryResult<T>`
 - Separate read and write models when complexity warrants
 - Commands can trigger domain events
 
 **5. Functional Programming:**
 - Use `Optional<T>` instead of null
-- Use `Result<T, Error>` for error handling
+- Use `Result<T>` for error handling
 - Prefer immutable data structures (records)
 - Use pattern matching over if/else chains
 
@@ -2848,7 +2848,7 @@ Brief description of the feature and its purpose.
 **9. Error Handling:**
 - Use typed errors (domain errors)
 - Return errors, don't throw exceptions (except for exceptional cases)
-- Use `Result<None, Error>` for operations that return no value
+- Use `Result<None>` for operations that return no value
 - Log errors with context
 - Return RFC 7807 ProblemDetails from APIs
 
@@ -2916,10 +2916,10 @@ Interfaces: IUserRepository, IOrderService
 **The project defines its own functional types in `HomeInventory.Core`.** Use them for optional values, results that can fail and typed errors.
 
 - **`Optional<T>`**: a union of `T` and `None`; `default` equals `None`
-- **`Result<T, TError>`**: a union of a success value and one error; `TError` must derive from `Error`
+- **`Result<T>`**: a union of a success value and one `Error`; use `Result<None>` when there is no value to return
 - **`Error`**: the base record for typed errors
 
-**Choose case types that do not overlap.** `None` must not be assignable to the `T` of `Optional<T>`, and an error must not be assignable to the `T` of `Result<T, TError>`. For example, never use `Optional<object>` or `Result<object, Error>`: the empty or failed case is then read as a value.
+**Choose case types that do not overlap.** `None` must not be assignable to the `T` of `Optional<T>`, and an error must not be assignable to the `T` of `Result<T>`. For example, never use `Optional<object>` or `Result<object>`: the empty or failed case is then read as a value.
 
 **Creating Values:**
 
@@ -2966,7 +2966,7 @@ if (optional.IsSome(out var some))
 }
 
 // Transform, then turn None into an error
-Result<UserIdResult, Error> result = optional
+Result<UserIdResult> result = optional
     .Select(user => new UserIdResult(user.Id))
     .ErrorIfNone(new NotFoundError("User was not found"));
 
@@ -3194,7 +3194,7 @@ The application layer implements CQRS with the following messaging patterns:
 public record RegisterCommand(
     string Email,
     string Name,
-    string Password) : ICommand; // Returns Result<None, Error>
+    string Password) : ICommand; // Returns Result<None>
 ```
 
 **Queries** (read operations):
@@ -3203,7 +3203,7 @@ public record GetUserByEmailQuery(string Email) : IQuery<User>; // Returns IQuer
 ```
 
 **Key CQRS Conventions:**
-- Commands return `Result<None, Error>` (success = `None`, failure = the error)
+- Commands return `Result<None>` (success = `None`, failure = the error)
 - Queries return `IQueryResult<T>` which wraps validation results
 - Commands and queries are immutable records
 - Define in `HomeInventory.Application.[Module].Interfaces`
@@ -3219,8 +3219,8 @@ namespace HomeInventory.Application.[Module].Interfaces;
 
 public interface I[Module]Service
 {
-    // Commands return Result<None, Error>
-    Task<Result<None, Error>> [CommandName]Async([Command] command, CancellationToken cancellationToken = default);
+    // Commands return Result<None>
+    Task<Result<None>> [CommandName]Async([Command] command, CancellationToken cancellationToken = default);
 
     // Queries return IQueryResult<T>
     Task<IQueryResult<[Result]>> [QueryName]Async([Query] query, CancellationToken cancellationToken = default);
@@ -3238,7 +3238,7 @@ internal sealed class [Module]Service(
 {
     private readonly IScopeAccessor _scopeAccessor = scopeAccessor;
 
-    public async Task<Result<None, Error>> [CommandName]Async([Command] command, CancellationToken cancellationToken = default)
+    public async Task<Result<None>> [CommandName]Async([Command] command, CancellationToken cancellationToken = default)
     {
         // Retrieve scoped dependencies set in endpoint
         var repository = _scopeAccessor.GetRequiredContext<I[Repository]>();
@@ -3273,8 +3273,8 @@ internal sealed class [Module]Service(
 - Service interfaces defined in `HomeInventory.Application.[Module].Interfaces`
 - Service implementations in `HomeInventory.Application.[Module]`
 - Use `IScopeAccessor` to retrieve scoped dependencies (set in endpoints)
-- Commands return `Result<None, Error>` - `None` for success, the error for failure
-- Queries return `IQueryResult<T>` wrapping `Result<T, Error>`
+- Commands return `Result<None>` - `None` for success, the error for failure
+- Queries return `IQueryResult<T>` wrapping `Result<T>`
 - Service methods named as `[OperationName]Async` with async suffix
 - Always include `CancellationToken` parameter with `default` value
 - Use functional patterns (`Optional`, `Result`, `Select`, `Match`, etc.)
@@ -3355,7 +3355,7 @@ public sealed class MyCarterModule : ApiCarterModule
 
 ### Error Handling
 
-1. **Use functional types**: `Result<T, Error>`, `Optional<T>`
+1. **Use functional types**: `Result<T>`, `Optional<T>`
 2. **Domain errors**: Define typed errors in domain layer
 3. **Exception handling**: Use `Execute.AndCatchAsync` for top-level handling
 4. **ProblemDetails**: Return RFC 7807 problem details for API errors
@@ -3407,7 +3407,7 @@ internal sealed class UserService(
 {
     private readonly IScopeAccessor _scopeAccessor = scopeAccessor;
 
-    public async Task<Result<None, Error>> RegisterAsync(RegisterCommand command, CancellationToken cancellationToken = default)
+    public async Task<Result<None>> RegisterAsync(RegisterCommand command, CancellationToken cancellationToken = default)
     {
         // Retrieve scoped dependencies that were set in endpoint
         var repository = _scopeAccessor.GetRequiredContext<IUserRepository>();
@@ -5256,7 +5256,7 @@ When reviewing code or providing feedback on pull requests, check for these crit
 ### Error Handling Review
 
 **✅ Check For:**
-- Functional types used (`Optional<T>`, `Result<T, Error>`)
+- Functional types used (`Optional<T>`, `Result<T>`)
 - Domain errors defined and used
 - ProblemDetails returned from APIs
 - Proper exception handling (no swallowed exceptions)

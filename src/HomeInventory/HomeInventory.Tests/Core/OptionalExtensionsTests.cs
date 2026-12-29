@@ -278,8 +278,8 @@ public sealed class OptionalExtensionsTests : BaseTest
     [Fact]
     public void ErrorIfNone_ShouldReturnValidated_WhenHasValidated()
     {
-        Result<Guid, Error> result = _value;
-        Optional<Result<Guid, Error>> optional = result;
+        Result<Guid> result = _value;
+        Optional<Result<Guid>> optional = result;
 
         var actual = optional.ErrorIfNone(static () => TestDummyError.Fail);
 
@@ -290,7 +290,7 @@ public sealed class OptionalExtensionsTests : BaseTest
     public void ErrorIfNone_ShouldReturnFactoryError_WhenNoValidated()
     {
         var expected = TestDummyError.Fail;
-        Optional<Result<Guid, Error>> optional = None.Default;
+        Optional<Result<Guid>> optional = None.Default;
 
         var actual = optional.ErrorIfNone(() => expected);
 

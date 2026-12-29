@@ -5,11 +5,10 @@ namespace HomeInventory.Core;
 
 public static class ResultExtensions
 {
-    extension<T, TError>(Result<T, TError> result)
-        where TError : Error
+    extension<T>(Result<T> result)
     {
         [Pure]
-        public bool IsSuccess([NotNullWhen(true)] out T? success, [NotNullWhen(false)] out TError? error)
+        public bool IsSuccess([NotNullWhen(true)] out T? success, [NotNullWhen(false)] out Error? error)
         {
             switch (result)
             {
@@ -17,7 +16,7 @@ public static class ResultExtensions
                     success = value;
                     error = null;
                     return true;
-                case TError err:
+                case Error err:
                     success = default;
                     error = err;
                     return false;

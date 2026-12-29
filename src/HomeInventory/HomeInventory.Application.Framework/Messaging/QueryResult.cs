@@ -6,15 +6,15 @@ public static class QueryResult
         where TResponse : notnull
         => new QueryResult<TResponse>(response);
 
-    public static IQueryResult<TResponse> From<TResponse>(Result<TResponse, Error> result)
+    public static IQueryResult<TResponse> From<TResponse>(Result<TResponse> result)
         where TResponse : notnull
         => new QueryResult<TResponse>(result);
 }
 
-public sealed class QueryResult<TResponse>(Result<TResponse, Error> result) : IQueryResult<TResponse>
+public sealed class QueryResult<TResponse>(Result<TResponse> result) : IQueryResult<TResponse>
     where TResponse : notnull
 {
-    private readonly Result<TResponse, Error> _result = result;
+    private readonly Result<TResponse> _result = result;
 
     public TResponse Success => _result.ThrowIfFailed(_ => throw new InvalidOperationException("Must be successful"));
 
