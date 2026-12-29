@@ -7,6 +7,7 @@ Inventory management for home
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/gritcsenko/HomeInventory/blob/main/LICENSE)
 
 [![CI Build](https://github.com/gritcsenko/HomeInventory/actions/workflows/build.yml/badge.svg)](https://github.com/gritcsenko/HomeInventory/actions/workflows/build.yml?query=branch%3Amain)
+[![Code coverage](https://gritcsenko.github.io/HomeInventory/reports/coverage/badge_combined.svg)](https://gritcsenko.github.io/HomeInventory/reports/coverage/)
 [![CodeQL](https://github.com/gritcsenko/HomeInventory/workflows/CodeQL/badge.svg)](https://github.com/gritcsenko/HomeInventory/actions?query=workflow%3ACodeQL)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/gritcsenko/HomeInventory/badge)](https://scorecard.dev/viewer/?uri=github.com/gritcsenko/HomeInventory)
 [![Scorecard findings](https://img.shields.io/badge/Scorecard-open_findings-informational?logo=github)](https://github.com/gritcsenko/HomeInventory/security/code-scanning?query=is%3Aopen+branch%3Amain+tool%3AScorecard)
