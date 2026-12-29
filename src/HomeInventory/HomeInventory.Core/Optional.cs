@@ -34,14 +34,14 @@ public readonly union Optional<T>(T, None) : IEquatable<Optional<T>>, IReadOnlyC
     public IEnumerator<T> GetEnumerator() => AsEnumerable().GetEnumerator();
 
     [Pure]
-    public override bool Equals(object? obj) =>
-        obj is Optional<T> option && Equals(option);
-
-    [Pure]
     public override int GetHashCode() =>
         (Value != null ? Value.GetHashCode() : 0);
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+    [Pure]
+    public override bool Equals(object? obj) =>
+        obj is Optional<T> option && Equals(option);
 
     [Pure]
     public bool Equals(Optional<T> other) =>
