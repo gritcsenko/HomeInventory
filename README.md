@@ -40,7 +40,7 @@ If you like or are using this project please give it a star. Thanks!
 
 | Name            | Operating System      | Branch      | Status | History |
 | :---            | :---                  | :---   | :---   | :---    |
-| GitHub Actions  | Ubuntu                | [main](https://github.com/gritcsenko/HomeInventory/commits/main) | [![GitHub Actions Status](https://github.com/gritcsenko/HomeInventory/workflows/Build/badge.svg?branch=main)](https://github.com/gritcsenko/HomeInventory/actions) | [![GitHub Actions Build History](https://buildstats.info/github/chart/gritcsenko/HomeInventory?branch=main&includeBuildsFromPullRequest=false)](https://github.com/gritcsenko/HomeInventory/actions) |
+| GitHub Actions  | Ubuntu                | [main](https://github.com/gritcsenko/HomeInventory/commits/main) | [![GitHub Actions Status](https://github.com/gritcsenko/HomeInventory/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/gritcsenko/HomeInventory/actions/workflows/build.yml?query=branch%3Amain) | [![GitHub Actions Build History](https://gritcsenko.github.io/HomeInventory/reports/build-history.svg)](https://github.com/gritcsenko/HomeInventory/actions/workflows/build.yml?query=branch%3Amain) |
 
 ## Reports
 
