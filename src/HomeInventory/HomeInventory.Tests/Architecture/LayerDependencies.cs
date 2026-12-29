@@ -1,26 +1,25 @@
-using System.Reactive;
 using ArchUnitNET.Domain;
 
 namespace HomeInventory.Tests.Architecture;
 
 public static class LayerDependencies
 {
-    private static readonly DirectedAcyclicGraph<IObjectProvider<IType>, Unit> _dependencies = CreateDependencies();
+    private static readonly DirectedAcyclicGraph<IObjectProvider<IType>, None> _dependencies = CreateDependencies();
 
-    private static DirectedAcyclicGraph<IObjectProvider<IType>, Unit> CreateDependencies()
+    private static DirectedAcyclicGraph<IObjectProvider<IType>, None> CreateDependencies()
     {
-        var graph = new DirectedAcyclicGraph<IObjectProvider<IType>, Unit>();
+        var graph = new DirectedAcyclicGraph<IObjectProvider<IType>, None>();
         var core = graph.AddNode(ApplicationLayers.Core);
         var modules = graph.AddNode(ApplicationLayers.ModulesSdk);
         var domain = graph.AddNode(ApplicationLayers.Domain);
         var application = graph.AddNode(ApplicationLayers.Application);
 
-        graph.AddEdge(modules, core, Unit.Default);
-        graph.AddEdge(domain, core, Unit.Default);
-        graph.AddEdge(domain, modules, Unit.Default);
-        graph.AddEdge(application, core, Unit.Default);
-        graph.AddEdge(application, domain, Unit.Default);
-        graph.AddEdge(application, modules, Unit.Default);
+        graph.AddEdge(modules, core, None.Default);
+        graph.AddEdge(domain, core, None.Default);
+        graph.AddEdge(domain, modules, None.Default);
+        graph.AddEdge(application, core, None.Default);
+        graph.AddEdge(application, domain, None.Default);
+        graph.AddEdge(application, modules, None.Default);
 
         return graph;
     }

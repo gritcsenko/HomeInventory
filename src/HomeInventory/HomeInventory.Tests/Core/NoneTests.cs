@@ -6,7 +6,7 @@ public sealed class NoneTests
     [Fact]
     public void Equals_ShouldReturnTrue_WhenComparedWithNone()
     {
-        var sut = None.Value;
+        var sut = None.Default;
         var other = default(None);
 
         using var scope = new AssertionScope();
@@ -20,7 +20,7 @@ public sealed class NoneTests
     [Fact]
     public void Equals_ShouldReturnFalse_WhenComparedWithOtherType()
     {
-        var sut = None.Value;
+        var sut = None.Default;
 
         using var scope = new AssertionScope();
         sut.Equals(new object()).Should().BeFalse();

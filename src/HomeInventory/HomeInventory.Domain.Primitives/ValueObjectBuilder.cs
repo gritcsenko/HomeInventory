@@ -7,7 +7,7 @@ public abstract class ValueObjectBuilder<TSelf, TObject, TValue> : IValueObjectB
     where TObject : IValueObject<TObject>
     where TValue : notnull
 {
-    private Optional<TValue> _value = None.Value;
+    private Optional<TValue> _value = None.Default;
 
     public TSelf WithValue(TValue value)
     {
@@ -22,7 +22,7 @@ public abstract class ValueObjectBuilder<TSelf, TObject, TValue> : IValueObjectB
             .IfNone(ValueNotSpecifiedError.Instance);
 
     public void Reset() =>
-        _value = None.Value;
+        _value = None.Default;
 
     protected abstract TObject ToObject(TValue value);
 

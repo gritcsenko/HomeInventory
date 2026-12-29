@@ -36,7 +36,7 @@ public static class OptionalExtensions
         public async Task<Optional<T>> IfAsync(Func<T, CancellationToken, Task<bool>> asyncCondition, CancellationToken cancellationToken = default) =>
             optional.IsSome(out var some) && await asyncCondition(some, cancellationToken)
                 ? some
-                : None.Value;
+                : None.Default;
     }
 
     extension<T>(Task<Optional<T>> optionalTask)
@@ -49,7 +49,7 @@ public static class OptionalExtensions
                 return await asyncSelector(some, cancellationToken);
             }
 
-            return None.Value;
+            return None.Default;
         }
     }
 
@@ -58,7 +58,7 @@ public static class OptionalExtensions
 
     public static Optional<T> NoneIfNull<T>(this T? value)
         where T : class =>
-        value is not null ? value : Optional<T>.None;
+        value is not null ? value : None.Default;
 
     public static Result<T, Error> ErrorIfNone<T>(this Optional<Result<T, Error>> option, Func<Error> errorFactory) =>
         option.IfNone(() => errorFactory());
@@ -68,7 +68,7 @@ public static class OptionalExtensions
 
     public static Optional<T> ToOptional<T>(this T? nullable)
         where T : struct =>
-        nullable is not null ? nullable.Value : Optional<T>.None;
+        nullable is not null ? nullable.Value : None.Default;
 
     public static Optional<T> ToOptional<T>(this IEnumerable<T> enumerable)
     {
@@ -80,6 +80,6 @@ public static class OptionalExtensions
             }
         }
 
-        return None.Value;
+        return None.Default;
     }
 }

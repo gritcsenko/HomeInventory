@@ -80,10 +80,10 @@ public readonly union Result<T, TError>(T, TError) : IEquatable<Result<T, TError
     public Optional<T> SuccessOrNone() =>
         this.IsSuccess(out var success, out _)
             ? success
-            : None.Value;
+            : None.Default;
 
     public Optional<TError> FailureOrNone() =>
         this.IsSuccess(out _, out var error)
-            ? None.Value
+            ? None.Default
             : error;
 }

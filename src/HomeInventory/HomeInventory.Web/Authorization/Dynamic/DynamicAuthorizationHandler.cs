@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Reactive;
 using System.Security.Claims;
 using HomeInventory.Domain.UserManagement.Persistence;
 using HomeInventory.Domain.UserManagement.ValueObjects;
@@ -37,7 +36,8 @@ public class DynamicAuthorizationHandler : AuthorizationHandler<DynamicPermissio
             return;
         }
 
-        _ = await UserId.Converter.TryConvert(id)
+        var result = UserId.Converter.TryConvert(id);
+        _ = await result
             .MatchAsync(async userId =>
             {
                 using var scope = httpContext.RequestServices.CreateScope();
@@ -49,16 +49,16 @@ public class DynamicAuthorizationHandler : AuthorizationHandler<DynamicPermissio
                 if (hasPermission)
                 {
                     context.Succeed(requirement);
-                    return Unit.Default;
+                    return None.Default;
                 }
 
                 Fail("User has no permission");
-                return Unit.Default;
+                return None.Default;
             },
             errors =>
             {
                 Fail(errors.Message);
-                return Unit.Default;
+                return None.Default;
             });
 
         void Fail(string reason) => context.Fail(new(this, reason));

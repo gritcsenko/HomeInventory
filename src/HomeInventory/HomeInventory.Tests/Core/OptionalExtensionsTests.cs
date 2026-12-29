@@ -5,7 +5,7 @@ public sealed class OptionalExtensionsTests : BaseTest
 {
     private static readonly Guid _value = Guid.NewGuid();
     private readonly Optional<Guid> _some = _value;
-    private readonly Optional<Guid> _none = None.Value;
+    private readonly Optional<Guid> _none = None.Default;
 
     [Fact]
     public void IsSome_ShouldReturnValue_WhenHasValue()
@@ -142,7 +142,7 @@ public sealed class OptionalExtensionsTests : BaseTest
     [Fact]
     public void Flatten_ShouldReturnNone_WhenOuterIsNone()
     {
-        Optional<Optional<Guid>> nested = None.Value;
+        Optional<Optional<Guid>> nested = None.Default;
 
         var actual = nested.Flatten();
 
@@ -242,7 +242,7 @@ public sealed class OptionalExtensionsTests : BaseTest
     public void ErrorIfNone_ShouldReturnFactoryError_WhenNoValidated()
     {
         var expected = TestDummyError.Fail;
-        Optional<Result<Guid, Error>> optional = None.Value;
+        Optional<Result<Guid, Error>> optional = None.Default;
 
         var actual = optional.ErrorIfNone(() => expected);
 

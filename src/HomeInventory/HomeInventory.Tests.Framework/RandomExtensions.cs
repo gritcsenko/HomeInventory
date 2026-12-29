@@ -13,7 +13,7 @@ public static class RandomExtensions
             return collection switch
             {
                 null => throw new ArgumentNullException(nameof(collection)),
-                { Count: 0 } => None.Value,
+                { Count: 0 } => None.Default,
                 { Count: 1 } => collection.ElementAt(0),
                 ISpannableCollection<T> s => random.Peek(s.AsSpan()),
                 T[] array => random.Peek(array.AsSpan()),
@@ -36,14 +36,14 @@ public static class RandomExtensions
                 }
 #pragma warning restore S1994 // "for" loop increment clauses should modify the loops' counters
 
-                return None.Value;
+                return None.Default;
             }
         }
 
         public Optional<T> Peek<T>(ReadOnlySpan<T> span) =>
             span.Length switch
             {
-                0 => Optional<T>.None,
+                0 => None.Default,
                 1 => MemoryMarshal.GetReference(span),
                 var l => span[random.Next(l)],
             };

@@ -43,7 +43,7 @@ public static class DictionaryExtensions
                 return value;
             }
 
-            return None.Value;
+            return None.Default;
         }
     }
 }

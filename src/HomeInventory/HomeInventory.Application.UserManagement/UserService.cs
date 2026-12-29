@@ -66,7 +66,7 @@ internal class UserService(IAuthenticationTokenGenerator tokenGenerator, IPasswo
                 user.OnUserCreated(_eventIdSupplier, _timeProvider);
                 await userRepository.AddAsync(user, cancellationToken);
                 await SaveChangesAsync<RegisterCommand>(scope, cancellationToken);
-                return None.Value;
+                return None.Default;
             });
 
         if (!result.IsSuccess(out _, out var error))
@@ -74,7 +74,7 @@ internal class UserService(IAuthenticationTokenGenerator tokenGenerator, IPasswo
             return error;
         }
 
-        return None.Value;
+        return None.Default;
     }
 
     private async Task SaveChangesAsync<TRequest>(TransactionScope transactionScope, CancellationToken cancellationToken)

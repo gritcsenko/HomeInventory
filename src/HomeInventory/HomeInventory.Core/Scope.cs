@@ -7,7 +7,7 @@ internal sealed class Scope<TContext> : IScope<TContext>
 
     public Optional<TContext> Get() => GetStack().PeekOrNone().Flatten();
 
-    public IDisposable Reset() => InternalSet(None.Value);
+    public IDisposable Reset() => InternalSet(None.Default);
 
     public IDisposable Set(TContext context) => InternalSet(context);
 

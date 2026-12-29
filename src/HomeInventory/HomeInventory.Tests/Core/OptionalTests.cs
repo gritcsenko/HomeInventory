@@ -6,7 +6,7 @@ public sealed class OptionalTests
     private static readonly Guid _value = Guid.NewGuid();
     private static readonly Guid _other = Guid.NewGuid();
     private readonly Optional<Guid> _some = _value;
-    private readonly Optional<Guid> _none = None.Value;
+    private readonly Optional<Guid> _none = None.Default;
 
     [Fact]
     public void IsSome_ShouldBeTrue_WhenHasValue()
@@ -29,7 +29,7 @@ public sealed class OptionalTests
     [Fact]
     public void None_ShouldConvertToNoneOptional()
     {
-        Optional<Guid> actual = Optional<Guid>.None;
+        Optional<Guid> actual = None.Default;
 
         actual.IsNone.Should().BeTrue();
     }
@@ -72,7 +72,7 @@ public sealed class OptionalTests
     [Fact]
     public void Equals_ShouldReturnTrue_WhenBothNone()
     {
-        Optional<Guid> otherNone = None.Value;
+        Optional<Guid> otherNone = None.Default;
 
         using var scope = new AssertionScope();
         _none.Equals(otherNone).Should().BeTrue();
@@ -227,7 +227,7 @@ public sealed class OptionalTests
     [Fact]
     public void SelectMany_ShouldReturnNone_WhenInnerIsNone()
     {
-        var actual = _some.SelectMany(static _ => (Optional<string>)None.Value);
+        var actual = _some.SelectMany(static _ => (Optional<string>)None.Default);
 
         actual.Should().BeNone();
     }

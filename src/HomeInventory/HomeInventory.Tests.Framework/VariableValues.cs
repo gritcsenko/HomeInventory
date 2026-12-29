@@ -14,7 +14,7 @@ public sealed class VariableValues<T> : IVariableValues
     {
         if (index < 0 || index >= _values.Count)
         {
-            return None.Value;
+            return None.Default;
         }
 
         return _values[index] = createValueFunc();
@@ -22,12 +22,12 @@ public sealed class VariableValues<T> : IVariableValues
 
     public Optional<PropertyValue<T>> TryGet(int index) =>
         index < 0 || index >= _values.Count
-            ? None.Value
+            ? None.Default
             : _values[index];
 
     public Optional<PropertyValue<T>> TryGetOrAdd(int index, Func<T> createValueFunc) =>
         index < 0 || index > _values.Count
-            ? None.Value
+            ? None.Default
             : GetOrAdd(index, createValueFunc);
 
     public IEnumerable<T> Values() => _values.Select(static x => x.Value);

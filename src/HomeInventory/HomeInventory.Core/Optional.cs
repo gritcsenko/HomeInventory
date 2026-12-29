@@ -9,11 +9,8 @@ namespace HomeInventory.Core;
 [SuppressMessage("Naming", "CA1710:Identifiers should have correct suffix", Justification = "By design")]
 public readonly union Optional<T>(T, None) : IEquatable<Optional<T>>, IReadOnlyCollection<T>
 {
-    [SuppressMessage("ReSharper", "StaticMemberInGenericType", Justification = "Reduce consumer code")]
-    public static None None { get; } = None.Value;
-
     public bool IsNone =>
-        !IsSome;
+        Value is not T;
 
     public bool IsSome =>
         Value is T;
@@ -27,15 +24,15 @@ public readonly union Optional<T>(T, None) : IEquatable<Optional<T>>, IReadOnlyC
         !a.Equals(b);
 
     [SuppressMessage("Usage", "CA2225:Operator overloads have named alternates", Justification = "IsNone/IsSome are present")]
-    public static bool operator true(Optional<T> optional) => optional != None;
+    public static bool operator true(Optional<T> optional) => optional.IsSome;
 
-    public static bool operator false(Optional<T> optional) => optional == None;
+    public static bool operator false(Optional<T> optional) => optional.IsNone;
 
     public IEnumerator<T> GetEnumerator() => AsEnumerable().GetEnumerator();
 
     [Pure]
     public override int GetHashCode() =>
-        (Value != null ? Value.GetHashCode() : 0);
+        (Value is T value ? value.GetHashCode() : 0);
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
@@ -66,7 +63,7 @@ public readonly union Optional<T>(T, None) : IEquatable<Optional<T>>, IReadOnlyC
             return selector(some);
         }
 
-        return None;
+        return None.Default;
     }
 
     public Optional<TResult> SelectMany<TOther, TResult>(Func<T, Optional<TOther>> selector, Func<T, TOther, TResult> resultSelector)
@@ -76,7 +73,7 @@ public readonly union Optional<T>(T, None) : IEquatable<Optional<T>>, IReadOnlyC
             return selector(some).Select(o => resultSelector(some, o));
         }
 
-        return None;
+        return None.Default;
     }
 
     public Optional<TResult> SelectMany<TResult>(Func<T, Optional<TResult>> selector)
@@ -86,7 +83,7 @@ public readonly union Optional<T>(T, None) : IEquatable<Optional<T>>, IReadOnlyC
             return selector(some);
         }
 
-        return None;
+        return None.Default;
     }
 
     [Pure]
@@ -148,7 +145,7 @@ public readonly union Optional<T>(T, None) : IEquatable<Optional<T>>, IReadOnlyC
 
     [Pure]
     public Optional<T> Where(Func<T, bool> predicate) =>
-        this.IsSome(out var some) && predicate(some) ? some : None;
+        this.IsSome(out var some) && predicate(some) ? some : None.Default;
 
     public T ThrowIfNone(Func<Exception> exceptionFactory) =>
         IfNone(() => exceptionFactory().Rethrow<T>());

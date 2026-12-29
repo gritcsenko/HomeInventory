@@ -25,6 +25,6 @@ public static class CollectionExtensions
             return item;
         }
 
-        return Optional<T>.None;
+        return None.Default;
     }
 }

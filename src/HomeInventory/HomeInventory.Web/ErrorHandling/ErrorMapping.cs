@@ -26,6 +26,6 @@ internal sealed class ErrorMapping(HttpStatusCode defaultError, HttpStatusCode d
             type = type.BaseType;
         }
 
-        return None.Value;
+        return None.Default;
     }
 }
