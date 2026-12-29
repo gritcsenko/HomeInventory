@@ -11,19 +11,22 @@ public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IRe
     private const int _bold = 600;
     private const int _tickLabelY = PercentScale.Bottom + 24;
 
+    private readonly IReadOnlyCollection<CoveragePoint> _points = points;
+    private readonly IReadOnlyCollection<CoverageTick> _ticks = ticks;
+    private readonly int _width = width;
     private readonly PercentScale _scale = new([.. points.SelectMany(static point => new[] { point.Build.Lines, point.Build.Branches })]);
 
     public XElement Draw()
     {
-        var last = points.Last();
+        var last = _points.Last();
         var latest = last.Build;
-        return Svg.Image(_left + width + 106, 120, $"Lines {latest.Lines}%, branches {latest.Branches}%", [("font-family", "sans-serif"), ("font-size", 11)],
+        return Svg.Image(_left + _width + 106, 120, $"Lines {latest.Lines}%, branches {latest.Branches}%", [("font-family", "sans-serif"), ("font-size", 11)],
             _scale.Tens.SelectMany(DrawMark),
-            ticks.SelectMany(DrawTick),
+            _ticks.SelectMany(DrawTick),
             DrawText("UTC", _markLabelX, _tickLabelY, "end"),
             DrawLine(static build => build.Lines, Palette.Green),
             DrawLine(static build => build.Branches, Palette.Purple),
-            DrawLabels(points.First(), -8, "end", static build => ($"{build.Lines}%", $"{build.Branches}%")),
+            DrawLabels(_points.First(), -8, "end", static build => ($"{build.Lines}%", $"{build.Branches}%")),
             DrawLabels(last, 8, "start", static build => ($"Lines {build.Lines}%", $"Branches {build.Branches}%")));
     }
 
@@ -57,7 +60,7 @@ public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IRe
         var y = _scale.Y(percent);
         return
         [
-            Svg.Element("line", [("x1", _left), ("y1", y), ("x2", _left + width), ("y2", y), ("stroke", Palette.Gray), ("stroke-opacity", 0.3)]),
+            Svg.Element("line", [("x1", _left), ("y1", y), ("x2", _left + _width), ("y2", y), ("stroke", Palette.Gray), ("stroke-opacity", 0.3)]),
             DrawText($"{percent}%", _markLabelX, y + _baselineShift, "end"),
         ];
     }
@@ -79,9 +82,9 @@ public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IRe
     {
         return
         [
-            Svg.Element("polyline", [("points", string.Join(' ', points.Select(Position).Select(static p => $"{p.X},{p.Y}"))), ("fill", "none"), ("stroke", color), ("stroke-width", 2), ("stroke-linejoin", "round")]),
-            DrawEnd(Position(points.First()), color),
-            DrawEnd(Position(points.Last()), color),
+            Svg.Element("polyline", [("points", string.Join(' ', _points.Select(Position).Select(static p => $"{p.X},{p.Y}"))), ("fill", "none"), ("stroke", color), ("stroke-width", 2), ("stroke-linejoin", "round")]),
+            DrawEnd(Position(_points.First()), color),
+            DrawEnd(Position(_points.Last()), color),
         ];
 
         (int X, double Y) Position(CoveragePoint point) => (_left + point.X, _scale.Y(percent(point.Build)));

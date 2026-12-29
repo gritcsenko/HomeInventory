@@ -11,13 +11,16 @@ public sealed class BarsCard(Card card, int nameX = 10, int barX = 74)
     private const int _barEnd = 198;
     private const double _trackOpacity = 0.15;
 
+    private readonly Card _card = card;
+    private readonly int _nameX = nameX;
+    private readonly int _barX = barX;
     private readonly int _barWidth = _barEnd - barX;
 
     public IEnumerable<XElement> Draw(string title, string color, IEnumerable<HorizontalBar> bars)
     {
         var rows = bars.AsReadOnly();
         var max = rows.Select(static bar => bar.Value).DefaultIfEmpty().Max();
-        return card.Draw(title, 23.5, color,
+        return _card.Draw(title, 23.5, color,
         [
             .. rows.SelectMany((bar, index) => DrawRow(bar, max, RowY(index))),
             .. rows.SelectMany((bar, index) => DrawPicture(bar, RowY(index))),
@@ -26,14 +29,14 @@ public sealed class BarsCard(Card card, int nameX = 10, int barX = 74)
 
     private IEnumerable<XElement> DrawRow(HorizontalBar bar, double max, double y) =>
     [
-        card.DrawText(bar.Name, nameX, y, 11, Palette.Text),
-        card.DrawBar(barX, y - _barHeight, _barWidth, _barHeight, bar.Color, _trackOpacity),
-        card.DrawBar(barX, y - _barHeight, bar.Value / max * _barWidth, _barHeight, bar.Color),
-        card.DrawTextAtRight(bar.Label, y, 11, Palette.Text),
+        _card.DrawText(bar.Name, _nameX, y, 11, Palette.Text),
+        _card.DrawBar(_barX, y - _barHeight, _barWidth, _barHeight, bar.Color, _trackOpacity),
+        _card.DrawBar(_barX, y - _barHeight, bar.Value / max * _barWidth, _barHeight, bar.Color),
+        _card.DrawTextAtRight(bar.Label, y, 11, Palette.Text),
     ];
 
     private IEnumerable<XElement> DrawPicture(HorizontalBar bar, double y) =>
-        bar.Picture is { } picture ? [card.DrawRoundPicture(picture, 10, y - 11, 14)] : [];
+        bar.Picture is { } picture ? [_card.DrawRoundPicture(picture, 10, y - 11, 14)] : [];
 
     private static double RowY(int index) => _firstRowY + (index * _rowHeight);
 }

@@ -6,12 +6,14 @@ namespace HomeInventory.Scripts.Reports;
 /// <summary>The output of git diff --unified=0.</summary>
 public sealed partial class Diff(IEnumerable<string> lines)
 {
+    private readonly IEnumerable<string> _lines = lines;
+
     /// <summary>Finds the lines that are new or changed, in the order of the diff.</summary>
     public IEnumerable<SourceLine> FindChangedLines()
     {
         const string file = "+++ b/";
         var path = "";
-        foreach (var line in lines)
+        foreach (var line in _lines)
         {
             if (line.StartsWith(file, StringComparison.Ordinal))
             {

@@ -3,6 +3,9 @@ namespace HomeInventory.Scripts.Reports;
 /// <summary>Compares the code coverage of a pull request with main as a Markdown table.</summary>
 public sealed class CoverageChanges(CoverageReport before, CoverageReport after)
 {
+    private readonly CoverageReport _before = before;
+    private readonly CoverageReport _after = after;
+
     public IEnumerable<string> Describe(string baseCommit) =>
     [
         "## Coverage changes",
@@ -11,14 +14,14 @@ public sealed class CoverageChanges(CoverageReport before, CoverageReport after)
         "",
         "| Assembly | Lines | Branches |",
         "|:---|---:|---:|",
-        Row("**Total**", before.Summary.LineCoverage, after.Summary.LineCoverage, before.Summary.BranchCoverage, after.Summary.BranchCoverage),
+        Row("**Total**", _before.Summary.LineCoverage, _after.Summary.LineCoverage, _before.Summary.BranchCoverage, _after.Summary.BranchCoverage),
         .. DescribeAssemblies(),
     ];
 
     private IEnumerable<string> DescribeAssemblies()
     {
-        var old = before.Coverage.Assemblies.ToDictionary(static assembly => assembly.Name);
-        var current = after.Coverage.Assemblies.ToDictionary(static assembly => assembly.Name);
+        var old = _before.Coverage.Assemblies.ToDictionary(static assembly => assembly.Name);
+        var current = _after.Coverage.Assemblies.ToDictionary(static assembly => assembly.Name);
         return
             from name in old.Keys.Union(current.Keys).Order(StringComparer.Ordinal)
             let assembly = (Old: old.GetValueOrDefault(name), Current: current.GetValueOrDefault(name))

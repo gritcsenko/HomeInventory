@@ -18,28 +18,31 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
     private const string _pink = "#e5399b";
     private const string _orange = "#ff7b39";
 
+    private readonly ActivityStatistics _statistics = statistics;
+    private readonly IReadOnlyDictionary<string, string> _avatars = avatars;
+
     /// <param name="coverageChart">The code coverage of the last 30 days.</param>
     public XElement Draw(XElement coverageChart) =>
         Svg.Image(814, 665, "Repository activity in the last 30 days", [("font-family", "sans-serif"), ("font-weight", 600)],
             DrawContributions(),
-            DrawComparison(statistics.Issues.Ratio, _left, "Opened/Closed Issue Ratio", _issueColor),
-            DrawComparison(statistics.PullRequests.Opened.Comparison, _middle, "Pull Requests Opened", _pullRequestColor),
-            DrawComparison(statistics.Pushes.Comparison, _right, "Pushes", _pushColor),
-            DrawOpenedAndClosed(_left, "Issues", statistics.Issues, "#54aeff", _issueColor),
-            DrawOpenedAndClosed(_middle, "Pull Requests", statistics.PullRequests, "#d65cff", _pullRequestColor),
+            DrawComparison(_statistics.Issues.Ratio, _left, "Opened/Closed Issue Ratio", _issueColor),
+            DrawComparison(_statistics.PullRequests.Opened.Comparison, _middle, "Pull Requests Opened", _pullRequestColor),
+            DrawComparison(_statistics.Pushes.Comparison, _right, "Pushes", _pushColor),
+            DrawOpenedAndClosed(_left, "Issues", _statistics.Issues, "#54aeff", _issueColor),
+            DrawOpenedAndClosed(_middle, "Pull Requests", _statistics.PullRequests, "#d65cff", _pullRequestColor),
             DrawPushes(),
             DrawCommitters(),
             DrawIssueTypes(),
             DrawTimeToMerge(),
-            DrawAccounts(statistics.MostActive.People, 388.5, "Top Contributors", _peopleColor, Palette.Green),
-            DrawAccounts(statistics.MostActive.Bots, 446.5, "Bots", Palette.Text, Palette.Bots),
+            DrawAccounts(_statistics.MostActive.People, 388.5, "Top Contributors", _peopleColor, Palette.Green),
+            DrawAccounts(_statistics.MostActive.Bots, 446.5, "Bots", Palette.Text, Palette.Bots),
             DrawCoverage(coverageChart));
 
     private IEnumerable<XElement> DrawContributions()
     {
         var card = WideCard(0.5, 48);
-        return card.Draw($"{statistics.Contributions.Total} Contributions in the Last 30 Days", 29.5, _pink,
-            card.DrawHeatmap(statistics.Contributions.All, 529.5, 19.5, 9, _pink));
+        return card.Draw($"{_statistics.Contributions.Total} Contributions in the Last 30 Days", 29.5, _pink,
+            card.DrawHeatmap(_statistics.Contributions.All, 529.5, 19.5, 9, _pink));
     }
 
     private static IEnumerable<XElement> DrawComparison(Comparison comparison, double x, string title, string color)
@@ -67,22 +70,22 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
 
     private IEnumerable<XElement> DrawPushes()
     {
-        var pushes = statistics.Pushes;
+        var pushes = _statistics.Pushes;
         var card = CreateDailyCard(_right, pushes.All.Max());
         return card.Draw("Pushes", _pushColor, [($"People {pushes.People.Sum()}", _orange), ($"Bots {pushes.Bots.Sum()}", Palette.Bots)],
             card.DrawDays(pushes, 13, 7, _orange));
     }
 
     private IEnumerable<XElement> DrawCommitters() =>
-        new BarsCard(BottomCard(_left), nameX: 28, barX: 112).Draw("Top Committers", _peopleColor, statistics.TopCommitters.Select(committer => new HorizontalBar(committer.Login, committer.Commits, $"{committer.Commits}", Palette.Green, avatars.GetValueOrDefault(committer.Login))));
+        new BarsCard(BottomCard(_left), nameX: 28, barX: 112).Draw("Top Committers", _peopleColor, _statistics.TopCommitters.Select(committer => new HorizontalBar(committer.Login, committer.Commits, $"{committer.Commits}", Palette.Green, _avatars.GetValueOrDefault(committer.Login))));
 
     private IEnumerable<XElement> DrawIssueTypes() =>
-        new BarsCard(BottomCard(_middle)).Draw("Open Issues by Type", _issueColor, statistics.TopIssueTypes.Select(static type => new HorizontalBar(type.Name, type.Count, $"{type.Count}", _issueColor)));
+        new BarsCard(BottomCard(_middle)).Draw("Open Issues by Type", _issueColor, _statistics.TopIssueTypes.Select(static type => new HorizontalBar(type.Name, type.Count, $"{type.Count}", _issueColor)));
 
     private IEnumerable<XElement> DrawTimeToMerge()
     {
         return new BarsCard(BottomCard(_right)).Draw("Median Time to Merge", _pullRequestColor,
-            [.. TimeBar("People", statistics.TimeToMerge.People, _pullRequestColor), .. TimeBar("Bots", statistics.TimeToMerge.Bots, Palette.Bots)]);
+            [.. TimeBar("People", _statistics.TimeToMerge.People, _pullRequestColor), .. TimeBar("Bots", _statistics.TimeToMerge.Bots, Palette.Bots)]);
 
         static IEnumerable<HorizontalBar> TimeBar(string name, TimeSpan? time, string color) =>
             time is { } value ? [new(name, value.TotalSeconds, value.Format(), color)] : [];

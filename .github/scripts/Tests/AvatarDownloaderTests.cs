@@ -56,7 +56,9 @@ public sealed class AvatarDownloaderTests
 
     private sealed class FakeHandler(Func<Uri?, HttpResponseMessage> respond) : HttpMessageHandler
     {
+        private readonly Func<Uri?, HttpResponseMessage> _respond = respond;
+
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken) =>
-            Task.FromResult(respond(request.RequestUri));
+            Task.FromResult(_respond(request.RequestUri));
     }
 }

@@ -12,10 +12,13 @@ public sealed class DailyCard(Card card, int max)
     private const int _maxBarHeight = 72;
     private const int _bottom = 119;
 
+    private readonly Card _card = card;
+    private readonly int _max = max;
+
     public IEnumerable<XElement> Draw(string title, string color, IEnumerable<(string Name, string Color)> legend, params IEnumerable<XElement> days) =>
-        card.Draw(title, 24, color,
+        _card.Draw(title, 24, color,
         [
-            .. legend.Select((item, index) => card.DrawTextAtRight($"● {item.Name}", 16 + (index * _legendLineHeight), 11, item.Color)),
+            .. legend.Select((item, index) => _card.DrawTextAtRight($"● {item.Name}", 16 + (index * _legendLineHeight), 11, item.Color)),
             .. days,
         ]);
 
@@ -25,16 +28,16 @@ public sealed class DailyCard(Card card, int max)
         foreach (var (day, (peopleCount, botsCount)) in activity.People.Zip(activity.Bots).Index())
         {
             var barX = x + (day * _dayWidth);
-            var people = (double)peopleCount / max * _maxBarHeight;
-            var bots = (double)botsCount / max * _maxBarHeight;
+            var people = (double)peopleCount / _max * _maxBarHeight;
+            var bots = (double)botsCount / _max * _maxBarHeight;
             if (people > 0)
             {
-                yield return card.DrawBar(barX, _bottom - people, barWidth, people, color);
+                yield return _card.DrawBar(barX, _bottom - people, barWidth, people, color);
             }
 
             if (bots > 0)
             {
-                yield return card.DrawBar(barX, _bottom - people - bots, barWidth, bots, Palette.Bots);
+                yield return _card.DrawBar(barX, _bottom - people - bots, barWidth, bots, Palette.Bots);
             }
         }
     }

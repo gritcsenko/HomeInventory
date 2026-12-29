@@ -7,14 +7,15 @@ public sealed class BuildHistory(IReadOnlyCollection<WorkflowRun> latestFirst)
 {
     private const int _chartHeight = 40;
 
+    private readonly IReadOnlyCollection<WorkflowRun> _latestFirst = latestFirst;
     private readonly TimeSpan _longest = latestFirst.Max(static run => run.Duration);
 
     public XElement Draw()
     {
-        var average = TimeSpan.FromSeconds(Math.Round(latestFirst.Average(static run => run.Duration.TotalSeconds), MidpointRounding.AwayFromZero));
-        var summary = $"{latestFirst.Count(static run => run.Conclusion == "success")} of {latestFirst.Count} passed, average {average.Format()}";
+        var average = TimeSpan.FromSeconds(Math.Round(_latestFirst.Average(static run => run.Duration.TotalSeconds), MidpointRounding.AwayFromZero));
+        var summary = $"{_latestFirst.Count(static run => run.Conclusion == "success")} of {_latestFirst.Count} passed, average {average.Format()}";
         return Svg.Image(250, _chartHeight + 20, summary, [],
-            latestFirst.Reverse().Select(DrawBar),
+            _latestFirst.Reverse().Select(DrawBar),
             Svg.Element("text", [("x", 0), ("y", _chartHeight + 15), ("font-family", "sans-serif"), ("font-size", 11), ("fill", Palette.Text)], summary));
     }
 
