@@ -77,6 +77,22 @@ dotnet run --project HomeInventory.Api
 
 In other environments, set the `JwtOptions__Secret` environment variable.
 
+# How do I change the charts and the coverage comment?
+
+C# scripts in [.github/scripts](.github/scripts) draw the activity, build history and code coverage charts of this page, and write the comment with the coverage changes of a pull request. The [build](.github/workflows/build.yml) runs them. Each script starts with a comment that describes its arguments. The logic is in `Reports` and its tests are in `Tests`.
+
+To edit and test them in an IDE, open the solution and use the `HomeInventory.Scripts` project. To run the tests without an IDE:
+
+```bash
+dotnet run --file .github/scripts/tests.cs
+```
+
+The `.editorconfig` of the scripts is a symbolic link. On Windows, allow symbolic links (for example with Developer Mode) and turn on `core.symlinks` when you clone:
+
+```bash
+git clone -c core.symlinks=true https://github.com/gritcsenko/HomeInventory.git
+```
+
 ## Contributions and Thanks
 
 For more information please view the [Contribution Guidelines](.github/CONTRIBUTING.md).
