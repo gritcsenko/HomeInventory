@@ -22,9 +22,6 @@ public sealed class BuildHistoryTests
             .And.Contain("""<text x="0" y="55" font-family="sans-serif" font-size="11" fill="#6e7781">1 of 2 passed, average 1m 31s</text>""");
     }
 
-    private static WorkflowRun Run(int number, string conclusion, int seconds) =>
-        new(number, conclusion, _start, _start.AddSeconds(seconds));
-
     [Fact]
     public void Draw_Should_ShowOldestRunFirstWithHeightByDuration()
     {
@@ -50,4 +47,7 @@ public sealed class BuildHistoryTests
 
         actual.Should().Contain($"fill=\"{color}\"");
     }
+
+    private static WorkflowRun Run(int number, string conclusion, int seconds) =>
+        new(number, conclusion, _start, _start.AddSeconds(seconds));
 }

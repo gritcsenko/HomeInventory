@@ -25,9 +25,6 @@ public sealed class CoverageChangesTests
             "| **Total** | 89.6% (-0.1) | 75% (+1.1) |");
     }
 
-    private static CoverageReport Report(double lines, double? branches, params AssemblyCoverage[] assemblies) =>
-        new(new(lines, branches), new(assemblies));
-
     [Fact]
     public void Describe_Should_ShowUnchangedTotal()
     {
@@ -82,4 +79,7 @@ public sealed class CoverageChangesTests
 
         actual.Should().BeEquivalentTo(Report(89.6, 73.9, new AssemblyCoverage("Core", 95.9, null)));
     }
+
+    private static CoverageReport Report(double lines, double? branches, params AssemblyCoverage[] assemblies) =>
+        new(new(lines, branches), new(assemblies));
 }

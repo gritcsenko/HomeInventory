@@ -115,11 +115,11 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
 
     private static Card WideCard(double y, int height) => new(_left, y, 813, height, titleX: 11.5);
 
-    private static Card NarrowCard(double x, double y, int height) => new(x, y, 266, height);
-
     private static DailyCard CreateDailyCard(double x, int max) => new(NarrowCard(x, 138, 120), max);
 
     private static Card BottomCard(double x) => NarrowCard(x, 268.5, 110);
+
+    private static Card NarrowCard(double x, double y, int height) => new(x, y, 266, height);
 }
 
 file static class Extensions

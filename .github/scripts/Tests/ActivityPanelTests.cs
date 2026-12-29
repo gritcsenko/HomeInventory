@@ -11,6 +11,8 @@ public sealed class ActivityPanelTests
     private static readonly Account _ann = new("ann", "User");
     private static readonly Account _renovate = new("renovate[bot]", "Bot");
 
+    private static readonly RepositoryActivity _nothing = new([], [], [], []);
+
     [Fact]
     public void Draw_Should_CountContributionsOfLast30Days()
     {
@@ -27,19 +29,6 @@ public sealed class ActivityPanelTests
             .And.Contain("<title>Repository activity in the last 30 days</title>")
             .And.Contain("""<text x="12" y="30" font-size="14" fill="#e5399b" text-anchor="start">6 Contributions in the Last 30 Days</text>""");
     }
-
-    private static readonly RepositoryActivity _nothing = new([], [], [], []);
-
-    private static string Draw(RepositoryActivity activity, params IEnumerable<(string Login, string Picture)> avatars) =>
-        new ActivityPanel(ActivityStatistics.Calculate(activity, _now), avatars.ToDictionary()).Draw(Svg.Image(799, 120, "", [])).ToString();
-
-    private static Issue Issue(Account user, int age) => new(user, DaysAgo(age), ClosedAt: null);
-
-    private static Issue PullRequest(Account user, int age) => Issue(user, age) with { PullRequest = new(MergedAt: null) };
-
-    private static RepositoryEvent Event(Account user, int age, string type) => new(user, type, DaysAgo(age));
-
-    private static DateTimeOffset DaysAgo(int age) => _now.AddDays(-age).AddMinutes(-1);
 
     [Fact]
     public void Draw_Should_ShadeDaysByContributions()
@@ -202,9 +191,6 @@ public sealed class ActivityPanelTests
         actual.Should().Contain("""y="312" font-size="11" fill="#6e7781" text-anchor="end">3m</text>""");
     }
 
-    private static Issue Merged(Account user, int seconds) =>
-        new(user, DaysAgo(1).AddSeconds(-seconds), DaysAgo(1), Type: null, new(DaysAgo(1)));
-
     [Fact]
     public void Draw_Should_ShowTopCommittersWithAvatars()
     {
@@ -223,9 +209,6 @@ public sealed class ActivityPanelTests
             .And.Contain("""y="329" font-size="11" fill="#6e7781" text-anchor="start">No Account</text>""")
             .And.Contain("""<image x="10.5" y="335" width="14" height="14" style="clip-path: circle(50%)" href="data:image/png;base64,AA==" />""");
     }
-
-    private static Commit Commit(int age, params IEnumerable<string> authors) =>
-        new(DaysAgo(age), new(1), new([.. authors.Select(static name => new CommitAuthor(name, name.Contains(' ', StringComparison.Ordinal) ? null : new(name, new("https://example.com/avatar"))))]));
 
     [Fact]
     public void Draw_Should_ShowDaysOfFiveTopContributors()
@@ -278,4 +261,21 @@ public sealed class ActivityPanelTests
         group.Elements().Should().ContainSingle().Which.Should().BeEquivalentTo(chart);
         actual.ToString().Should().Contain("""<text x="12" y="528" font-size="14" fill="#3f7d3a" text-anchor="start">Code Coverage in the Last 30 Days</text>""");
     }
+
+    private static string Draw(RepositoryActivity activity, params IEnumerable<(string Login, string Picture)> avatars) =>
+        new ActivityPanel(ActivityStatistics.Calculate(activity, _now), avatars.ToDictionary()).Draw(Svg.Image(799, 120, "", [])).ToString();
+
+    private static Issue PullRequest(Account user, int age) => Issue(user, age) with { PullRequest = new(MergedAt: null) };
+
+    private static Issue Issue(Account user, int age) => new(user, DaysAgo(age), ClosedAt: null);
+
+    private static RepositoryEvent Event(Account user, int age, string type) => new(user, type, DaysAgo(age));
+
+    private static Issue Merged(Account user, int seconds) =>
+        new(user, DaysAgo(1).AddSeconds(-seconds), DaysAgo(1), Type: null, new(DaysAgo(1)));
+
+    private static Commit Commit(int age, params IEnumerable<string> authors) =>
+        new(DaysAgo(age), new(1), new([.. authors.Select(static name => new CommitAuthor(name, name.Contains(' ', StringComparison.Ordinal) ? null : new(name, new("https://example.com/avatar"))))]));
+
+    private static DateTimeOffset DaysAgo(int age) => _now.AddDays(-age).AddMinutes(-1);
 }
