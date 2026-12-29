@@ -3,6 +3,8 @@
 # $open_issues: the same for all open issues.
 # $activity: the pages of GET /repos/{owner}/{repo}/activity.
 # $coverage: the JsonSummary report of ReportGenerator.
+# $commits: the pages of commits.graphql, with the commits of the last 30 days.
+# $avatars: an object with the login of each author and their picture as a data URI.
 # $issues and $activity need at least 60 days of data, to compare with the 30 days before.
 
 def bot_color: "#8c959f";
@@ -69,28 +71,36 @@ def opened_and_closed($x; $title; $opened; $closed; $opened_color; $closed_color
     ($closed | daily_bars($x + 17; 3; $max; $closed_color));
 
 # Input: up to four items with a name, a value, a label for the value and the color of the bar.
-def horizontal_bars($x; $title; $color; $max):
-  box($x; 268.5; 266; 110),
-  ($title | text($x + 10; 292; 14; $color; "start")),
+def horizontal_bars($x; $y; $height; $name_x; $bar_x; $title; $color; $max):
+  (198 - $bar_x) as $bar_width
+  | box($x; $y; 266; $height),
+  ($title | text($x + 10; $y + 23.5; 14; $color; "start")),
   (to_entries[]
-    | (312 + .key * 17) as $y
-    | (.value.name | text($x + 10; $y; 11; muted_color; "start")),
-      bar($x + 74; $y - 8; 124; 8; .value.color; 0.15),
-      bar($x + 74; $y - 8; .value.value / $max * 124; 8; .value.color; 1),
-      (.value.label | text($x + 256; $y; 11; muted_color; "end")));
+    | ($y + 43.5 + .key * 17) as $row_y
+    | (.value.name | text($x + $name_x; $row_y; 11; muted_color; "start")),
+      bar($x + $bar_x; $row_y - 8; $bar_width; 8; .value.color; 0.15),
+      bar($x + $bar_x; $row_y - 8; .value.value / $max * $bar_width; 8; .value.color; 1),
+      (.value.label | text($x + 256; $row_y; 11; muted_color; "end")));
 
 def most_active($y; $title; $color; $heatmap_color):
   (group_by(.user.login)
-    | sort_by(-length)[:4]
+    | sort_by(-length)[:3]
     | map({login: .[0].user.login, days: per_day})) as $accounts
-  | box(0.5; $y; 813; 48),
+  | box(0.5; $y; 540; 48),
     ($title | text(12; $y + 29; 14; $color; "start")),
     ($accounts
       | to_entries[]
-      | (.key * 165 + 160) as $x
+      | (.key * 130 + 160) as $x
       | (.value.login | text($x; $y + 18; 11; $color; "start")),
         (.value.days | .[:15] | heatmap($x; $y + 24; 7; $heatmap_color)),
         (.value.days | .[15:] | heatmap($x; $y + 31; 7; $heatmap_color)));
+
+def top_committers($committers):
+  ($committers | horizontal_bars(547.5; 388.5; 106; 28; 112; "Top Committers"; "#3f7d3a"; map(.value) | max)),
+  ($committers
+    | to_entries[]
+    | select(.value.avatar)
+    | "<image x=\"557.5\" y=\"\(421 + .key * 17)\" width=\"14\" height=\"14\" style=\"clip-path: circle(50%)\" href=\"\(.value.avatar)\"/>");
 
 def opened: map({user, age: (.created_at | age)});
 def closed: map(select(.closed_at) | {user, age: (.closed_at | age)});
@@ -117,6 +127,13 @@ def closed: map(select(.closed_at) | {user, age: (.closed_at | age)});
     | this_month
     | [{name: "People", color: "#8250df", times: (people | map(.value))}, {name: "Bots", color: bot_color, times: (bots | map(.value))}]
     | map(select(.times != []) | . + {value: (.times | median)} | . + {label: (.value | duration)})) as $merge_bars
+| ([$commits[0][].data.repository.defaultBranchRef.target.history.nodes[]
+      | select(.parents.totalCount < 2)
+      | .authors.nodes[]
+      | .user.login // .name]
+    | group_by(.)
+    | sort_by(-length)[:4]
+    | map({name: .[0], value: length, label: "\(length)", color: "#2da44e", avatar: $avatars[0][.[0]]})) as $committers
 | "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"814\" height=\"495\" font-family=\"sans-serif\" font-weight=\"600\" role=\"img\">",
   "<title>Repository activity in the last 30 days</title>",
   box(0.5; 0.5; 813; 48),
@@ -136,9 +153,10 @@ def closed: map(select(.closed_at) | {user, age: (.closed_at | age)});
   ("● People \($pushes | this_month | people | length)" | text(803.5; 154; 11; "#ff7b39"; "end")),
   ("● Bots \($pushes | this_month | bots | length)" | text(803.5; 168; 11; bot_color; "end")),
   ($pushes | (per_day | max) as $max | daily_bars(560.5; 7; $max; "#ff7b39")),
-  ($coverage_bars | horizontal_bars(0.5; "Test Coverage"; "#3f7d3a"; 100)),
-  ($type_bars | horizontal_bars(274.5; "Open Issues by Type"; "#4078c0"; map(.value) | max)),
-  ($merge_bars | horizontal_bars(547.5; "Median Time to Merge"; "#8250df"; map(.value) | max)),
+  ($coverage_bars | horizontal_bars(0.5; 268.5; 110; 10; 74; "Test Coverage"; "#3f7d3a"; 100)),
+  ($type_bars | horizontal_bars(274.5; 268.5; 110; 10; 74; "Open Issues by Type"; "#4078c0"; map(.value) | max)),
+  ($merge_bars | horizontal_bars(547.5; 268.5; 110; 10; 74; "Median Time to Merge"; "#8250df"; map(.value) | max)),
   ($contributions | people | most_active(388.5; "Top Contributors"; "#3f7d3a"; "#2da44e")),
   ($contributions | bots | most_active(446.5; "Bots"; muted_color; bot_color)),
+  top_committers($committers),
   "</svg>"
