@@ -308,6 +308,7 @@
     - NO env section in scorecard job
     - NO disallowed actions (setup-dotnet, cache, etc.)
     - NO run steps - ONLY uses allowed
+    - NO other job with id-token write permission in the same workflow
   
   wrong_patterns:
     global_env: |
@@ -336,26 +337,37 @@
           steps:
             - uses: ossf/scorecard-action@v2
             - run: echo "checking"  # ❌
+    
+    other_job_with_id_token: |
+      jobs:
+        scorecard: ...
+        deploy-site:
+          permissions:
+            id-token: write  # ❌
   
   correct_pattern: |
+    # build.yml
     jobs:
-      vulnerability-scan:  # Separate job for .NET stuff
+      vulnerability-scan:  # Separate workflow for .NET stuff
         env:
           CI: true
         steps:
           - uses: actions/checkout@v6
           - uses: actions/setup-dotnet@v5
           - run: dotnet list package --vulnerable
-      
-      scorecard:  # Minimal scorecard job
+    
+    # scorecard.yml
+    jobs:
+      scorecard:  # The only job in the workflow
         steps:
           - uses: actions/checkout@v6
           - uses: ossf/scorecard-action@v2
             with:
               publish_results: true
+              fail_on_publish_error: true
           - uses: github/codeql-action/upload-sarif@v3
   
-  rule: Split into TWO jobs - vulnerability-scan (can have anything) + scorecard (minimal)
+  rule: Keep Scorecard alone in scorecard.yml, everything else goes to other workflows
 ```
 
 ### PR vs Main Validation {#pr-vs-main}
