@@ -120,6 +120,54 @@ public sealed class OptionalExtensionsTests : BaseTest
     }
 
     [Fact]
+    public async Task SelectAsync_ShouldProject_WhenHasValueAndSelectorHasNoToken()
+    {
+        var actual = await Task.FromResult(_some).SelectAsync(static x => Task.FromResult(x.ToString()));
+
+        actual.Should().Be(_value.ToString());
+    }
+
+    [Fact]
+    public async Task SelectAsync_ShouldNotInvokeSelector_WhenNoneAndSelectorHasNoToken()
+    {
+        var invoked = false;
+
+        var actual = await Task.FromResult(_none).SelectAsync(x =>
+        {
+            invoked = true;
+            return Task.FromResult(x.ToString());
+        });
+
+        using var scope = new AssertionScope();
+        actual.Should().BeNone();
+        invoked.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task SelectAsync_ShouldProject_WhenHasValueAndSelectorIsSynchronous()
+    {
+        var actual = await Task.FromResult(_some).SelectAsync(static x => x.ToString());
+
+        actual.Should().Be(_value.ToString());
+    }
+
+    [Fact]
+    public async Task SelectAsync_ShouldNotInvokeSelector_WhenNoneAndSelectorIsSynchronous()
+    {
+        var invoked = false;
+
+        var actual = await Task.FromResult(_none).SelectAsync(x =>
+        {
+            invoked = true;
+            return x.ToString();
+        });
+
+        using var scope = new AssertionScope();
+        actual.Should().BeNone();
+        invoked.Should().BeFalse();
+    }
+
+    [Fact]
     public void Flatten_ShouldReturnInner_WhenBothHaveValue()
     {
         Optional<Optional<Guid>> nested = _some;

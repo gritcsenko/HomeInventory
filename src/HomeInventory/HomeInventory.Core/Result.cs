@@ -70,8 +70,7 @@ public readonly union Result<T, TError>(T, TError) : IEquatable<Result<T, TError
             return success;
         }
 
-        onError(error).Rethrow();
-        throw new InvalidOperationException();
+        return onError(error).Rethrow<T>();
     }
 
     public Result<T, TError> IfSuccess(Action<T> onSuccess)

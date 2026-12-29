@@ -19,7 +19,7 @@ public class RandomExtensionsTests : BaseTest
     [Fact]
     public void Peek_ShouldReturnNone_WhenCollectionIsEmpty()
     {
-        var collection = Array.Empty<int>();
+        IReadOnlyCollection<int> collection = Array.Empty<int>();
 
         var actual = _random.Peek(collection);
 
@@ -39,7 +39,7 @@ public class RandomExtensionsTests : BaseTest
     [Fact]
     public void Peek_ShouldReturnSelectedItem_FromArray()
     {
-        var collection = _items;
+        IReadOnlyCollection<int> collection = _items;
 
         var actual = _random.Peek(collection);
 

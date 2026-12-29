@@ -165,7 +165,19 @@ public sealed class OptionalTests
         using var scope = new AssertionScope();
         _some.AsEnumerable().Should().Equal(_value);
         new List<Guid>(_some).Should().Equal(_value);
-        ((System.Collections.IEnumerable)_some).Cast<Guid>().Should().Equal(_value);
+    }
+
+    [Fact]
+    public void GetEnumerator_ShouldYieldValue_WhenNotGeneric()
+    {
+        System.Collections.IEnumerable sut = _some;
+
+        var actual = sut.GetEnumerator();
+
+        using var scope = new AssertionScope();
+        actual.MoveNext().Should().BeTrue();
+        actual.Current.Should().Be(_value);
+        actual.MoveNext().Should().BeFalse();
     }
 
     [Fact]

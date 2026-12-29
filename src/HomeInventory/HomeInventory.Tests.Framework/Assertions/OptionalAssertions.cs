@@ -29,14 +29,6 @@ public class OptionalAssertions<T>(Optional<T> instance, AssertionChain assertio
         return new(this, value);
     }
 
-    public AndConstraint<OptionalAssertions<T>> BeSome(Action<T> action, string because = "", params object[] becauseArgs)
-    {
-        BeSome(because, becauseArgs);
-        Subject.IfSome(action);
-
-        return new(this);
-    }
-
     public AndConstraint<OptionalAssertions<T>> Be(T expected, string because = "", params object[] becauseArgs)
     {
         CurrentAssertionChain

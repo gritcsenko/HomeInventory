@@ -251,6 +251,38 @@ public sealed class ResultTests
     }
 
     [Fact]
+    public async Task IfSuccessAsync_ShouldInvokeActionAndReturnSame_WhenSuccess()
+    {
+        Guid? captured = null;
+
+        var actual = await _success.IfSuccessAsync(x =>
+        {
+            captured = x;
+            return Task.CompletedTask;
+        });
+
+        using var scope = new AssertionScope();
+        captured.Should().Be(_value);
+        actual.Should().BeSuccess().Which.Should().Be(_value);
+    }
+
+    [Fact]
+    public async Task IfSuccessAsync_ShouldNotInvokeAction_WhenFail()
+    {
+        var invoked = false;
+
+        var actual = await _fail.IfSuccessAsync(_ =>
+        {
+            invoked = true;
+            return Task.CompletedTask;
+        });
+
+        using var scope = new AssertionScope();
+        invoked.Should().BeFalse();
+        actual.Should().BeFailure().Which.Should().BeSameAs(_error);
+    }
+
+    [Fact]
     public void SuccessOrNone_ShouldReturnValue_WhenSuccess()
     {
         var actual = _success.SuccessOrNone();
