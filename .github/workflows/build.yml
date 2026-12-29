@@ -289,7 +289,7 @@ jobs:
         with:
           reports: "./src/HomeInventory/coverage.cobertura.xml" # REQUIRED # The coverage reports that should be parsed (separated by semicolon). Globbing is supported.
           targetdir: "coveragereport" # REQUIRED # The directory where the generated report should be saved.
-          reporttypes: "MarkdownSummaryGithub;HtmlInline_AzurePipelines_Dark;Cobertura;CodeClimate" # The output formats and scope (separated by semicolon) Values: Badges, Clover, Cobertura, CsvSummary, Html, Html_Dark, Html_Light, HtmlChart, HtmlInline, HtmlInline_AzurePipelines, HtmlInline_AzurePipelines_Dark, HtmlInline_AzurePipelines_Light, HtmlSummary, JsonSummary, Latex, LatexSummary, lcov, MarkdownSummary, MarkdownSummaryGithub, MarkdownDeltaSummary, MHtml, PngChart, SonarQube, TeamCitySummary, TextSummary, TextDeltaSummary, Xml, XmlSummary
+          reporttypes: "MarkdownSummaryGithub;HtmlInline_AzurePipelines_Dark;Cobertura;CodeClimate;JsonSummary" # The output formats and scope (separated by semicolon) Values: Badges, Clover, Cobertura, CsvSummary, Html, Html_Dark, Html_Light, HtmlChart, HtmlInline, HtmlInline_AzurePipelines, HtmlInline_AzurePipelines_Dark, HtmlInline_AzurePipelines_Light, HtmlSummary, JsonSummary, Latex, LatexSummary, lcov, MarkdownSummary, MarkdownSummaryGithub, MarkdownDeltaSummary, MHtml, PngChart, SonarQube, TeamCitySummary, TextSummary, TextDeltaSummary, Xml, XmlSummary
           sourcedirs: "./src/HomeInventory" # Optional directories which contain the corresponding source code (separated by semicolon). The source directories are used if coverage report contains classes without path information.
           historydir: "" # Optional directory for storing persistent coverage information. Can be used in future reports to show coverage evolution.
           plugins: "" # Optional plugin files for custom reports or custom history storage (separated by semicolon).
@@ -462,10 +462,13 @@ jobs:
         run: |
           since=$(date --utc --date="60 days ago" +%Y-%m-%dT%H:%M:%SZ)
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/issues?state=all&since=$since&per_page=100" > "$RUNNER_TEMP/issues.json"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" > "$RUNNER_TEMP/open-issues.json"
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/activity?time_period=quarter&per_page=100" > "$RUNNER_TEMP/activity.json"
           jq --null-input --raw-output \
             --slurpfile issues "$RUNNER_TEMP/issues.json" \
+            --slurpfile open_issues "$RUNNER_TEMP/open-issues.json" \
             --slurpfile activity "$RUNNER_TEMP/activity.json" \
+            --slurpfile coverage reports/coverage/Summary.json \
             --from-file .github/activity.jq > reports/activity.svg
       - name: Build site
         uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
