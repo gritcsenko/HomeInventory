@@ -502,7 +502,6 @@ jobs:
             --slurpfile issues "$RUNNER_TEMP/issues.json" \
             --slurpfile open_issues "$RUNNER_TEMP/open-issues.json" \
             --slurpfile activity "$RUNNER_TEMP/activity.json" \
-            --slurpfile coverage reports/coverage/Summary.json \
             --rawfile coverage_chart "$RUNNER_TEMP/coverage-by-day.svg" \
             --slurpfile commits "$RUNNER_TEMP/commits.json" \
             --slurpfile avatars "$RUNNER_TEMP/avatars.json" \
