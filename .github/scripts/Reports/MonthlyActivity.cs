@@ -27,11 +27,11 @@ public sealed class MonthlyActivity
         }
     }
 
-    public IReadOnlyList<int> People => _people;
+    public IReadOnlyCollection<int> People => _people;
 
-    public IReadOnlyList<int> Bots => _bots;
+    public IReadOnlyCollection<int> Bots => _bots;
 
-    public IReadOnlyList<int> All => _all;
+    public IReadOnlyCollection<int> All => _all;
 
     public int Total => _all.Sum();
 

@@ -6,12 +6,12 @@ public sealed record ActivityStatistics(
     OpenedAndClosed Issues,
     OpenedAndClosed PullRequests,
     MonthlyActivity Pushes,
-    IReadOnlyList<Committer> TopCommitters,
-    IReadOnlyList<(string Name, int Count)> TopIssueTypes,
+    IReadOnlyCollection<Committer> TopCommitters,
+    IReadOnlyCollection<(string Name, int Count)> TopIssueTypes,
     TimeSpan? TimeToMergeOfPeople,
     TimeSpan? TimeToMergeOfBots,
-    IReadOnlyList<AccountActivity> TopPeople,
-    IReadOnlyList<AccountActivity> TopBots)
+    IReadOnlyCollection<AccountActivity> TopPeople,
+    IReadOnlyCollection<AccountActivity> TopBots)
 {
     private const int _topNames = 4;
     private const int _topAccounts = 5;
@@ -49,7 +49,7 @@ file static class Extensions
 {
     extension(IEnumerable<Contribution> contributions)
     {
-        public AccountActivity[] FindMostActive(int count, DateTimeOffset now) =>
+        public IReadOnlyCollection<AccountActivity> FindMostActive(int count, DateTimeOffset now) =>
         [
             .. contributions
                 .GroupBy(static contribution => contribution.User.Login)

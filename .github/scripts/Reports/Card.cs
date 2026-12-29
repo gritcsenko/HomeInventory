@@ -42,18 +42,19 @@ public sealed class Card(double left, double top, int width, int height, double 
         const int bottom = 119;
         const int maxHeight = 72;
         const int step = 8;
-        for (var day = 0; day < MonthlyActivity.Days; day++, x += step)
+        foreach (var (day, (peopleCount, botsCount)) in activity.People.Zip(activity.Bots).Index())
         {
-            var people = (double)activity.People[day] / max * maxHeight;
-            var bots = (double)activity.Bots[day] / max * maxHeight;
+            var barX = x + (day * step);
+            var people = (double)peopleCount / max * maxHeight;
+            var bots = (double)botsCount / max * maxHeight;
             if (people > 0)
             {
-                yield return DrawBar(x, bottom - people, barWidth, people, color);
+                yield return DrawBar(barX, bottom - people, barWidth, people, color);
             }
 
             if (bots > 0)
             {
-                yield return DrawBar(x, bottom - people - bots, barWidth, bots, Palette.Gray);
+                yield return DrawBar(barX, bottom - people - bots, barWidth, bots, Palette.Gray);
             }
         }
     }

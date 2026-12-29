@@ -11,7 +11,7 @@ public sealed record RepositoryActivity(
     IReadOnlyCollection<RepositoryEvent> Events,
     IReadOnlyCollection<Commit> Commits)
 {
-    public Committer[] FindTopCommitters(int count) =>
+    public IReadOnlyCollection<Committer> FindTopCommitters(int count) =>
     [
         .. Commits
             .Where(static commit => !commit.IsMerge)
@@ -34,7 +34,7 @@ public sealed record RepositoryActivity(
         where author.IsCodingAgent
         select new Contribution(new(author.Login, Account.Bot), commit.CommittedDate);
 
-    public (string Name, int Count)[] FindTopIssueTypes(int count) =>
+    public IReadOnlyCollection<(string Name, int Count)> FindTopIssueTypes(int count) =>
     [
         .. OpenIssues
             .Where(static item => !item.IsPullRequest)

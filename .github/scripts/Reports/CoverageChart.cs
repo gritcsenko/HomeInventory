@@ -3,7 +3,7 @@ using System.Xml.Linq;
 namespace HomeInventory.Scripts.Reports;
 
 /// <summary>A line chart of line and branch coverage. The horizontal positions start at the left end of the lines.</summary>
-public sealed class CoverageChart(IReadOnlyList<CoveragePoint> points, IReadOnlyCollection<CoverageTick> ticks, int width)
+public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IReadOnlyCollection<CoverageTick> ticks, int width)
 {
     private const int _left = 84;
     private const int _markLabelX = 32;
@@ -13,15 +13,16 @@ public sealed class CoverageChart(IReadOnlyList<CoveragePoint> points, IReadOnly
 
     public XElement Draw()
     {
-        var latest = points[^1].Build;
+        var last = points.Last();
+        var latest = last.Build;
         return Svg.Image(_left + width + 106, 120, $"Lines {latest.Lines}%, branches {latest.Branches}%", [("font-family", "sans-serif"), ("font-size", 11)],
             _scale.Tens.SelectMany(DrawMark),
             ticks.SelectMany(DrawTick),
             DrawText("UTC", _markLabelX, _tickLabelY, "end"),
             DrawLine(static build => build.Lines, Palette.Green),
             DrawLine(static build => build.Branches, Palette.Purple),
-            DrawLabels(points[0], -8, "end", static build => ($"{build.Lines}%", $"{build.Branches}%")),
-            DrawLabels(points[^1], 8, "start", static build => ($"Lines {build.Lines}%", $"Branches {build.Branches}%")));
+            DrawLabels(points.First(), -8, "end", static build => ($"{build.Lines}%", $"{build.Branches}%")),
+            DrawLabels(last, 8, "start", static build => ($"Lines {build.Lines}%", $"Branches {build.Branches}%")));
     }
 
     private IEnumerable<XElement> DrawLabels(CoveragePoint point, int offset, string anchor, Func<BuildCoverage, (string Lines, string Branches)> format)
