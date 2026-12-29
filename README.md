@@ -55,6 +55,10 @@ Reports from the latest build of `main`:
 - [Acceptance tests](https://gritcsenko.github.io/HomeInventory/reports/acceptance/)
 - [Code coverage](https://gritcsenko.github.io/HomeInventory/reports/coverage/)
 
+Code coverage of the latest builds of `main`:
+
+[![Code coverage history](https://gritcsenko.github.io/HomeInventory/reports/coverage-history.svg)](https://gritcsenko.github.io/HomeInventory/reports/coverage/)
+
 # How do I build this?
 
 Install Visual Studio 2026 18.13+, Visual Studio Code, or JetBrains Rider. You will also need to have .NET 11.0 SDK installed. Check [global.json](src/HomeInventory/global.json) for the current minimum required version.

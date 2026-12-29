@@ -10,17 +10,22 @@ internal class Program
     {
     }
 
-    public static async Task Main(string[] args)
+    public static async Task<int> Main(string[] args)
     {
         await using var log = LoggingModule.CreateBootstrapLogger();
 
         var builder = new AppBuilder(args);
-        await Execute.AndCatchAsync(
+        return await Execute.AndCatchAsync(
             async () =>
             {
                 await using var app = await builder.BuildAsync();
                 await app.RunAsync();
+                return 0;
             },
-            (Exception ex) => log.Fatal(ex, "An unhandled exception occurred during bootstrapping"));
+            (Exception ex) =>
+            {
+                log.Fatal(ex, "An unhandled exception occurred during bootstrapping");
+                return 1;
+            });
     }
 }
