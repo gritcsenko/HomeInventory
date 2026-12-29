@@ -461,14 +461,26 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           since=$(date --utc --date="60 days ago" +%Y-%m-%dT%H:%M:%SZ)
+          month_ago=$(date --utc --date="30 days ago" +%Y-%m-%dT%H:%M:%SZ)
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/issues?state=all&since=$since&per_page=100" > "$RUNNER_TEMP/issues.json"
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" > "$RUNNER_TEMP/open-issues.json"
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/activity?time_period=quarter&per_page=100" > "$RUNNER_TEMP/activity.json"
+          gh api graphql --paginate --slurp -F query=@.github/commits.graphql -F owner='{owner}' -F repo='{repo}' -F since="$month_ago" > "$RUNNER_TEMP/commits.json"
+          # Images on GitHub cannot load other images, so the avatars have to be part of the panel.
+          jq --raw-output '[.[] | .. | .user? | values | "\(.login) \(.avatarUrl)"] | unique[]' "$RUNNER_TEMP/commits.json" \
+            | while read -r login url; do
+                curl --fail --silent --show-error --location --output "$RUNNER_TEMP/avatar" "$url"
+                jq --null-input --arg login "$login" --arg type "$(file --brief --mime-type "$RUNNER_TEMP/avatar")" --arg data "$(base64 < "$RUNNER_TEMP/avatar" | tr -d '\n')" \
+                  '{($login): "data:\($type);base64,\($data)"}'
+              done \
+            | jq --slurp add > "$RUNNER_TEMP/avatars.json"
           jq --null-input --raw-output \
             --slurpfile issues "$RUNNER_TEMP/issues.json" \
             --slurpfile open_issues "$RUNNER_TEMP/open-issues.json" \
             --slurpfile activity "$RUNNER_TEMP/activity.json" \
             --slurpfile coverage reports/coverage/Summary.json \
+            --slurpfile commits "$RUNNER_TEMP/commits.json" \
+            --slurpfile avatars "$RUNNER_TEMP/avatars.json" \
             --from-file .github/activity.jq > reports/activity.svg
       - name: Build site
         uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
