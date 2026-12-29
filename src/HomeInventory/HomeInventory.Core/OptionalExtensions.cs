@@ -77,7 +77,7 @@ public static class OptionalExtensions
     }
 
     public static Optional<T> Flatten<T>(this Optional<Optional<T>> optional) =>
-        optional.SelectMany(static x => x);
+        optional.SelectMany(Functional.Identity);
 
     public static Optional<T> NoneIfNull<T>(this T? value)
         where T : class =>
