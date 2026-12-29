@@ -24,6 +24,11 @@ def percent: . * 1000 | floor / 10;
     (y + 4) as $label_y
     | "<line x1=\"\($chart_x)\" y1=\"\(y)\" x2=\"564\" y2=\"\(y)\" stroke=\"#8c959f\" stroke-opacity=\"0.3\"/>",
       ("\(.)%" | text(32; $label_y; "end"; 400));
+  def tick:
+    ($chart_x + .key * $build_step) as $x
+    | ($chart_top + $chart_height) as $y
+    | "<line x1=\"\($x)\" y1=\"\($y)\" x2=\"\($x)\" y2=\"\($y + 4)\" stroke=\"#8c959f\"/>",
+      (select(.key % 6 == 0) | .value.time | strftime("%b %-d, %H:%M") | text($x; $y + 24; "middle"; 400));
   def line($color):
     to_entries
     | map({x: ($chart_x + .key * $build_step), y: (.value | y)})
@@ -38,9 +43,11 @@ def percent: . * 1000 | floor / 10;
       else {lines: ($middle + $label_height / 2), branches: ($middle - $label_height / 2)}
       end
     | map_values(one_decimal);
-  "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"670\" height=\"104\" font-family=\"sans-serif\" font-size=\"11\" role=\"img\" aria-label=\"\($summary)\">",
+  "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"670\" height=\"120\" font-family=\"sans-serif\" font-size=\"11\" role=\"img\" aria-label=\"\($summary)\">",
   "<title>\($summary)</title>",
   (range($lowest; $highest + 1; 10) | mark),
+  ($builds | to_entries[] | tick),
+  ("UTC" | text(32; $chart_top + $chart_height + 24; "end"; 400)),
   ($builds | map(.lines) | line("#2da44e")),
   ($builds | map(.branches) | line("#8250df")),
   ($builds[0]
