@@ -2,5 +2,5 @@ namespace HomeInventory.Domain.ValueObjects;
 
 public interface IAmountFactory
 {
-    Validation<Error, Amount> Create(decimal value, AmountUnit unit);
+    Result<Amount> Create(decimal value, AmountUnit unit);
 }

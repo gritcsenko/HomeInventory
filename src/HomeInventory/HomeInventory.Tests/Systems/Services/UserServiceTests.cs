@@ -68,7 +68,7 @@ public class UserServiceTests : BaseTest
     {
         // Given
         var query = Fixture.Create<AuthenticateQuery>();
-        _userRepository.FindFirstByEmailUserOptionalAsync(query.Email, Cancellation.Token).Returns(Option<User>.None);
+        _userRepository.FindFirstByEmailUserOptionalAsync(query.Email, Cancellation.Token).Returns(None.Default);
 
         var sut = CreateSut();
 
@@ -78,7 +78,7 @@ public class UserServiceTests : BaseTest
         // Then
         using var scope = new AssertionScope();
         result.Should().BeFail()
-            .Which.Head.Should().BeOfType<InvalidCredentialsError>();
+            .Which.Should().BeOfType<InvalidCredentialsError>();
 #pragma warning disable CA2012 // Use ValueTasks correctly
         _ = _tokenGenerator.DidNotReceiveWithAnyArgs().GenerateTokenAsync(Arg.Any<User>(), Cancellation.Token);
 #pragma warning restore CA2012 // Use ValueTasks correctly
@@ -99,7 +99,7 @@ public class UserServiceTests : BaseTest
         // Then
         using var scope = new AssertionScope();
         result.Should().BeFail()
-            .Which.Head.Should().BeOfType<InvalidCredentialsError>();
+            .Which.Should().BeOfType<InvalidCredentialsError>();
 #pragma warning disable CA2012 // Use ValueTasks correctly
         _ = _tokenGenerator.DidNotReceiveWithAnyArgs().GenerateTokenAsync(Arg.Any<User>(), Cancellation.Token);
 #pragma warning restore CA2012 // Use ValueTasks correctly
@@ -132,7 +132,7 @@ public class UserServiceTests : BaseTest
     {
         // Given
         var query = Fixture.Create<UserIdQuery>();
-        _userRepository.FindFirstByEmailUserOptionalAsync(query.Email, Cancellation.Token).Returns(Option<User>.None);
+        _userRepository.FindFirstByEmailUserOptionalAsync(query.Email, Cancellation.Token).Returns(None.Default);
 
         var sut = CreateSut();
 
@@ -142,7 +142,7 @@ public class UserServiceTests : BaseTest
         // Then
         using var scope = new AssertionScope();
         result.Should().BeFail()
-           .Which.Head.Should().BeOfType<NotFoundError>()
+           .Which.Should().BeOfType<NotFoundError>()
            .Which.Message.Should().Contain(query.Email.ToString());
     }
 
@@ -170,7 +170,7 @@ public class UserServiceTests : BaseTest
 
         // Then
         using var scope = new AssertionScope();
-        result.Should().BeNone();
+        result.Should().BeSuccess();
 
         await _userRepository.Received(1).AddAsync(Arg.Any<User>(), Cancellation.Token);
         _ = _unitOfWork.Received(1).SaveChangesAsync(Cancellation.Token);
@@ -192,7 +192,7 @@ public class UserServiceTests : BaseTest
 
         // Then
         using var scope = new AssertionScope();
-        result.Should().BeSome(static error => error.Should().BeOfType<DuplicateEmailError>());
+        result.Should().BeFailure().Which.Should().BeOfType<DuplicateEmailError>();
         await _userRepository.DidNotReceiveWithAnyArgs().AddAsync(Arg.Any<User>(), Cancellation.Token);
         _ = _unitOfWork.DidNotReceiveWithAnyArgs().SaveChangesAsync(Cancellation.Token);
     }

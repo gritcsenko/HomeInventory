@@ -40,6 +40,38 @@ public class RepositoryTests : BaseRepositoryTest
     }
 
     [Fact]
+    public async Task UpdateAsync_ShouldChangeExisting()
+    {
+        var entity = Fixture.Create<User>();
+        var updated = CreateUpdated(entity);
+        var sut = CreateSut();
+        await sut.AddAsync(entity, Cancellation.Token);
+        await Context.SaveChangesAsync(Cancellation.Token);
+
+        await sut.UpdateAsync(updated, Cancellation.Token);
+        await Context.SaveChangesAsync(Cancellation.Token);
+
+        var actual = await Context.Set<UserModel>().ToArrayAsync(Cancellation.Token);
+        actual.Should().ContainSingle().Which.PasswordHash.Should().Be(updated.PasswordHash);
+    }
+
+    [Fact]
+    public async Task UpdateRangeAsync_ShouldChangeExisting()
+    {
+        var entities = Fixture.CreateMany<User>().ToArray();
+        var updated = entities.Select(CreateUpdated).ToArray();
+        var sut = CreateSut();
+        await sut.AddRangeAsync(entities, Cancellation.Token);
+        await Context.SaveChangesAsync(Cancellation.Token);
+
+        await sut.UpdateRangeAsync(updated, Cancellation.Token);
+        await Context.SaveChangesAsync(Cancellation.Token);
+
+        var actual = await Context.Set<UserModel>().ToArrayAsync(Cancellation.Token);
+        actual.Select(static x => x.PasswordHash).Should().BeEquivalentTo(updated.Select(static x => x.PasswordHash));
+    }
+
+    [Fact]
     public async Task DeleteAsync_ShouldRemoveExisting()
     {
         var entity = Fixture.Create<User>();
@@ -158,6 +190,13 @@ public class RepositoryTests : BaseRepositoryTest
 
         actual.Should().Be(expectedCount);
     }
+
+    private User CreateUpdated(User entity) =>
+        new(entity.Id)
+        {
+            Email = entity.Email,
+            PasswordHash = Fixture.Create<string>(),
+        };
 
     private FakeRepository CreateSut() => new(Context, PersistenceService, TimeProvider);
 

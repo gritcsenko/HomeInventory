@@ -21,9 +21,9 @@ public static class AssertionExtensions
 
     public static OkResultAssertions<TValue> Should<TValue>(this Ok<TValue> actualValue) => new(actualValue, AssertionChain.GetOrCreate());
 
-    public static LanguageExtOptionAssertions<T> Should<T>(this Option<T> actualValue) => new(actualValue, AssertionChain.GetOrCreate());
+    public static OptionalAssertions<T> Should<T>(this Optional<T> actualValue) => new(actualValue, AssertionChain.GetOrCreate());
 
-    public static LanguageExtValidationAssertions<Error, T> Should<T>(this Validation<Error, T> actualValue) => new(actualValue, AssertionChain.GetOrCreate());
+    public static ResultAssertions<T> Should<T>(this Result<T> actualValue) => new(actualValue, AssertionChain.GetOrCreate());
 
     public static QueryResultAssertions<T> Should<T>(this IQueryResult<T> actualValue) where T : notnull => new(actualValue, AssertionChain.GetOrCreate());
 

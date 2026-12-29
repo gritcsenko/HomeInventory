@@ -1,6 +1,6 @@
 using FluentValidation;
 using FluentValidation.Validators;
-using LanguageExt;
+using HomeInventory.Core;
 
 namespace HomeInventory.Contracts.UserManagement.Validators;
 
@@ -14,8 +14,8 @@ internal sealed class PasswordValidator<T>(IEnumerable<IPasswordCharacterSet> re
         value == null
         || _requiredSets
             .Where(set => !set.ContainsAny(value))
-            .ToOption()
-            .Map(set =>
+            .ToOptional()
+            .Select(set =>
             {
                 context.MessageFormatter.AppendArgument("Category", set.Name);
                 return false;

@@ -17,8 +17,8 @@
     - CallerArgumentExpression → #caller-argument-expression
     - GWT violations → #gwt-violations
     - Assertions → #assertion-patterns
-  languageext:
-    - Option creation → #option-creation
+  optional:
+    - Optional creation → #optional-creation
   github-actions:
     - SHA verification → #sha-verification
     - Scorecard restrictions → #scorecard-restrictions
@@ -217,42 +217,37 @@
 
 ---
 
-## LanguageExt v5 Examples
+## Optional Examples
 
-### Option Creation {#option-creation}
+### Optional Creation {#optional-creation}
 
 ```toon
-@failure
-  id: LANG-001
-  discovered: 2024-11
-  category: languageext/option
-  
-  symptom: "Cannot convert from 'Entity' to 'Entity?'"
+@pattern
+  id: OPT-001
+  category: core/optional
   
   wrong_code: |
-    return Prelude.Optional(entity);  // ❌ Wrong for non-nullable
+    Optional<object> optional = None.Default;  // ❌ Read as a value, because None is an object
   
   root_cause: |
-    LanguageExt v5 API:
-    - Optional(T?) → for nullable VALUE types (int?, DateTime?)
-    - Some(T) → for guaranteed non-null REFERENCE types
-    - .NoneIfNull() → for nullable reference types
+    Optional<T> is a union of T and None:
+    - T and None → convert implicitly
+    - default → equals None
+    - T that None is assignable to → None is read as a value
   
   correct_code: |
-    // Non-null guaranteed
-    return entity is not null
-        ? Prelude.Some(entity)
-        : Option<Entity>.None;
-    
     // Pattern matching
     return await query.FirstOrDefaultAsync(ct) is { } entity
-        ? Prelude.Some(entity)
-        : Option<Entity>.None;
+        ? entity
+        : None.Default;
     
     // Nullable reference
-    return nullableValue.NoneIfNull();
+    return nullableReference.NoneIfNull();
+    
+    // Nullable value type, or first item of a sequence
+    return nullableNumber.ToOptional();
   
-  rule: Match API to nullability - Some() for non-null, Optional() for nullable value types
+  rule: Use a specific T - never object
 ```
 
 ---
@@ -545,9 +540,9 @@
     - wrong: "Same parameter names in helpers"
       correct: "Unique parameter names"
   
-  languageext:
-    - wrong: "Prelude.Optional() for non-nullable"
-      correct: "Prelude.Some() for non-null"
+  optional:
+    - wrong: "Optional<object>"
+      correct: "Optional<Entity>"
   
   github_actions:
     - wrong: "Guessed SHAs"

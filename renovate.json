@@ -42,13 +42,6 @@
       ]
     },
     {
-      "groupName": "LanguageExt",
-      "description": "Group LanguageExt packages - must stay on same version",
-      "matchPackageNames": [
-        "/^LanguageExt\\.(Core|Rx|Sys|CodeGen|AutoFixture|UnitTesting)$/"
-      ]
-    },
-    {
       "groupName": "Microsoft Extensions",
       "matchUpdateTypes": [
         "major",
