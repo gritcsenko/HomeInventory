@@ -5,6 +5,11 @@ namespace HomeInventory.Scripts.Reports;
 /// <summary>A line chart of line and branch coverage. The horizontal positions start at the left end of the lines.</summary>
 public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IReadOnlyCollection<CoverageTick> ticks, double width)
 {
+    public const double Height = _tickLabelY + 6;
+
+    /// <summary>The width of the labels on both sides of the lines.</summary>
+    public const double LabelsWidth = _left + 106;
+
     private const double _left = 84;
     private const double _markLabelX = 32;
     private const double _baselineShift = 4;
@@ -20,7 +25,7 @@ public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IRe
     {
         var last = _points.Last();
         var latest = last.Build;
-        return Svg.Image(new(_left + _width + 106, 120), $"Lines {latest.Lines}%, branches {latest.Branches}%", [("font-family", "sans-serif"), ("font-size", 11)],
+        return Svg.Image(new(_width + LabelsWidth, Height), $"Lines {latest.Lines}%, branches {latest.Branches}%", [("font-family", "sans-serif"), ("font-size", 11)],
             _scale.Tens.SelectMany(DrawMark),
             _ticks.SelectMany(DrawTick),
             DrawText("UTC", new(_markLabelX, _tickLabelY), "end"),

@@ -17,7 +17,7 @@ public sealed class CoverageHistoryTests
         var actual = new CoverageHistory(builds).DrawByBuild().ToString();
 
         actual.Should()
-            .StartWith("""<svg xmlns="http://www.w3.org/2000/svg" width="670" height="120" font-family="sans-serif" font-size="11" role="img" aria-label="Lines 89.9%, branches 75%">""")
+            .StartWith("""<svg xmlns="http://www.w3.org/2000/svg" width="210" height="120" font-family="sans-serif" font-size="11" role="img" aria-label="Lines 89.9%, branches 75%">""")
             .And.Contain("<title>Lines 89.9%, branches 75%</title>");
     }
 
@@ -44,7 +44,7 @@ public sealed class CoverageHistoryTests
 
         actual.Should()
             .Contain("""<circle cx="84" cy="10" """)
-            .And.Contain("""<line x1="84" y1="90" x2="564" y2="90" stroke="#8c959f" stroke-opacity="0.3" />""")
+            .And.Contain("""<line x1="84" y1="90" x2="84" y2="90" stroke="#8c959f" stroke-opacity="0.3" />""")
             .And.Contain("""<text x="32" y="94" fill="#6e7781" text-anchor="end" font-weight="400">90%</text>""")
             .And.Contain("""<text x="32" y="14" fill="#6e7781" text-anchor="end" font-weight="400">100%</text>""");
     }

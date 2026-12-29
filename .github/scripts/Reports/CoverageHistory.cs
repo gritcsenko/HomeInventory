@@ -7,23 +7,22 @@ public sealed class CoverageHistory(IEnumerable<BuildCoverage> builds)
 {
     private readonly IReadOnlyCollection<BuildCoverage> _oldestFirst = builds.OrderBy(static build => build.Time).AsReadOnly();
 
-    /// <summary>Draws up to 25 builds with equal steps between them.</summary>
+    /// <summary>Draws the builds with equal steps between them.</summary>
     public XElement DrawByBuild()
     {
         const double step = 20;
-        const int lastBuild = 24;
         const int buildsPerLabel = 6;
         return new CoverageChart(
             [.. _oldestFirst.Select(static (build, index) => new CoveragePoint(index * step, build))],
             [.. _oldestFirst.Select(static (build, index) => new CoverageTick(index * step, index % buildsPerLabel == 0 ? $"{build.Time:MMM d, HH:mm}" : null))],
-            lastBuild * step).Draw();
+            (_oldestFirst.Count - 1) * step).Draw();
     }
 
-    /// <summary>Draws the last 30 days. A day without a build has the coverage of the last build before it.</summary>
+    /// <summary>Draws the last 30 days for the activity panel. A day without a build has the coverage of the last build before it.</summary>
     public XElement DrawByDay(DateTimeOffset now)
     {
-        const double step = 21;
         const int lastDay = MonthlyActivity.Days - 1;
+        const double step = (ActivityPanel.CoverageChartWidth - CoverageChart.LabelsWidth) / lastDay;
         const int daysPerLabel = 7;
         var days = Enumerable.Range(0, lastDay + 1).AsReadOnly();
         return new CoverageChart(

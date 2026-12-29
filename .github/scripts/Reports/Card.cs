@@ -8,6 +8,8 @@ public sealed class Card(Position corner, Dimensions size)
     private readonly Position _corner = corner;
     private readonly Dimensions _size = size;
 
+    public double Width => _size.Width;
+
     /// <summary>Draws the border and the title of the card, and then its content.</summary>
     public IEnumerable<XElement> Draw(string title, Position titlePosition, Color color, params IEnumerable<XElement> content) =>
     [

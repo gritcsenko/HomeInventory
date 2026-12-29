@@ -3,24 +3,29 @@ using System.Xml.Linq;
 namespace HomeInventory.Scripts.Reports;
 
 /// <summary>Draws a row with a name, a bar and a label for each value on a card.</summary>
-public sealed class BarsCard(Card card, double nameX = 10, double barX = 74)
+public sealed class BarsCard(Card card, double nameX = BarsCard._contentLeft, double barX = 74)
 {
-    private const double _firstRowY = 43.5;
-    private const double _rowHeight = 17;
+    public const double HeaderHeight = 42;
+    public const double RowHeight = 17;
+    public const double NameBesidePictureX = _contentLeft + _pictureSize + 4;
+
+    private const double _contentLeft = 10;
+    private const double _firstRowY = HeaderHeight + 1.5;
     private const double _barHeight = 8;
-    private const double _barEnd = 198;
+    private const double _labelWidth = 68;
+    private const int _pictureSize = 14;
     private const double _trackOpacity = 0.15;
 
     private readonly Card _card = card;
     private readonly double _nameX = nameX;
     private readonly double _barX = barX;
-    private readonly double _barWidth = _barEnd - barX;
+    private readonly double _barWidth = card.Width - _labelWidth - barX;
 
     public IEnumerable<XElement> Draw(string title, Color color, IEnumerable<HorizontalBar> bars)
     {
         var rows = bars.AsReadOnly();
         var max = rows.Select(static bar => bar.Value).DefaultIfEmpty().Max();
-        return _card.Draw(title, new(10, 23.5), color,
+        return _card.Draw(title, new(_contentLeft, 23.5), color,
         [
             .. rows.SelectMany((bar, index) => DrawRow(bar, max, RowY(index))),
             .. rows.SelectMany((bar, index) => DrawPicture(bar, RowY(index))),
@@ -41,7 +46,7 @@ public sealed class BarsCard(Card card, double nameX = 10, double barX = 74)
     }
 
     private IEnumerable<XElement> DrawPicture(HorizontalBar bar, double y) =>
-        bar.Picture is { } picture ? [_card.DrawRoundPicture(picture, new(10, y - 11), 14)] : [];
+        bar.Picture is { } picture ? [_card.DrawRoundPicture(picture, new(_contentLeft, y - 11), _pictureSize)] : [];
 
-    private static double RowY(int index) => _firstRowY + (index * _rowHeight);
+    private static double RowY(int index) => _firstRowY + (index * RowHeight);
 }

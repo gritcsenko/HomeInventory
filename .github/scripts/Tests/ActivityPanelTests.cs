@@ -25,7 +25,7 @@ public sealed class ActivityPanelTests
         var actual = Draw(activity);
 
         actual.Should()
-            .StartWith("""<svg xmlns="http://www.w3.org/2000/svg" width="814" height="665" font-family="sans-serif" font-weight="600" role="img" aria-label="Repository activity in the last 30 days">""")
+            .StartWith("""<svg xmlns="http://www.w3.org/2000/svg" width="815" height="665" font-family="sans-serif" font-weight="600" role="img" aria-label="Repository activity in the last 30 days">""")
             .And.Contain("<title>Repository activity in the last 30 days</title>")
             .And.Contain("""<text x="12" y="30" font-size="14" fill="#e5399b" text-anchor="start">6 Contributions in the Last 30 Days</text>""");
     }
@@ -68,9 +68,9 @@ public sealed class ActivityPanelTests
         var actual = Draw(activity);
 
         actual.Should()
-            .Contain($"""<text x="284.5" y="82" font-size="14" fill="#8250df" text-anchor="start">{current} Pull Requests Opened</text>""")
-            .And.Contain($"""<text x="284.5" y="113" font-size="12" fill="#6e7781" text-anchor="start">{change}</text>""")
-            .And.Contain($"""<text x="530.5" y="113" font-size="12" fill="{color}" text-anchor="end">{trend}</text>""");
+            .Contain($"""<text x="284.5" y="82.5" font-size="14" fill="#8250df" text-anchor="start">{current} Pull Requests Opened</text>""")
+            .And.Contain($"""<text x="284.5" y="113.5" font-size="12" fill="#6e7781" text-anchor="start">{change}</text>""")
+            .And.Contain($"""<text x="530.5" y="113.5" font-size="12" fill="{color}" text-anchor="end">{trend}</text>""");
     }
 
     [Fact]
@@ -82,8 +82,8 @@ public sealed class ActivityPanelTests
         var actual = Draw(activity);
 
         actual.Should()
-            .Contain("""<text x="10.5" y="82" font-size="14" fill="#4078c0" text-anchor="start">0.67 Opened/Closed Issue Ratio</text>""")
-            .And.Contain("""<text x="10.5" y="113" font-size="12" fill="#6e7781" text-anchor="start">+0.67</text>""");
+            .Contain("""<text x="10.5" y="82.5" font-size="14" fill="#4078c0" text-anchor="start">0.67 Opened/Closed Issue Ratio</text>""")
+            .And.Contain("""<text x="10.5" y="113.5" font-size="12" fill="#6e7781" text-anchor="start">+0.67</text>""");
     }
 
     [Fact]
@@ -94,8 +94,8 @@ public sealed class ActivityPanelTests
         var actual = Draw(activity);
 
         actual.Should()
-            .Contain("""<text x="557.5" y="82" font-size="14" fill="#d1453b" text-anchor="start">2 Pushes</text>""")
-            .And.Contain("""<text x="557.5" y="113" font-size="12" fill="#6e7781" text-anchor="start">+1 (100%)</text>""");
+            .Contain("""<text x="558.5" y="82.5" font-size="14" fill="#d1453b" text-anchor="start">2 Pushes</text>""")
+            .And.Contain("""<text x="558.5" y="113.5" font-size="12" fill="#6e7781" text-anchor="start">+1 (100%)</text>""");
     }
 
     [Fact]
@@ -107,13 +107,13 @@ public sealed class ActivityPanelTests
         var actual = Draw(activity);
 
         actual.Should()
-            .Contain("""<text x="10.5" y="162" font-size="14" fill="#4078c0" text-anchor="start">Issues</text>""")
-            .And.Contain("""<text x="256.5" y="154" font-size="11" fill="#54aeff" text-anchor="end">● Opened 3</text>""")
-            .And.Contain("""<text x="256.5" y="168" font-size="11" fill="#4078c0" text-anchor="end">● Closed 1</text>""")
-            .And.Contain("""<text x="256.5" y="182" font-size="11" fill="#8c959f" text-anchor="end">● Bots</text>""")
-            .And.Contain("""<rect x="245.5" y="209" width="4" height="48" rx="1" fill="#54aeff" fill-opacity="1" />""")
-            .And.Contain("""<rect x="245.5" y="185" width="4" height="24" rx="1" fill="#8c959f" fill-opacity="1" />""")
-            .And.Contain("""<rect x="25.5" y="233" width="3" height="24" rx="1" fill="#4078c0" fill-opacity="1" />""")
+            .Contain("""<text x="10.5" y="162.5" font-size="14" fill="#4078c0" text-anchor="start">Issues</text>""")
+            .And.Contain("""<text x="256.5" y="154.5" font-size="11" fill="#54aeff" text-anchor="end">● Opened 3</text>""")
+            .And.Contain("""<text x="256.5" y="168.5" font-size="11" fill="#4078c0" text-anchor="end">● Closed 1</text>""")
+            .And.Contain("""<text x="256.5" y="182.5" font-size="11" fill="#8c959f" text-anchor="end">● Bots</text>""")
+            .And.Contain("""<rect x="245.5" y="209.5" width="4" height="48" rx="1" fill="#54aeff" fill-opacity="1" />""")
+            .And.Contain("""<rect x="245.5" y="185.5" width="4" height="24" rx="1" fill="#8c959f" fill-opacity="1" />""")
+            .And.Contain("""<rect x="25.5" y="233.5" width="3" height="24" rx="1" fill="#4078c0" fill-opacity="1" />""")
             .And.NotContain("""height="0" """);
     }
 
@@ -126,8 +126,8 @@ public sealed class ActivityPanelTests
         var actual = Draw(activity);
 
         actual.Should()
-            .Contain("""<text x="530.5" y="154" font-size="11" fill="#d65cff" text-anchor="end">● Opened 2</text>""")
-            .And.Contain("""<text x="530.5" y="168" font-size="11" fill="#8250df" text-anchor="end">● Closed 1</text>""");
+            .Contain("""<text x="530.5" y="154.5" font-size="11" fill="#d65cff" text-anchor="end">● Opened 2</text>""")
+            .And.Contain("""<text x="530.5" y="168.5" font-size="11" fill="#8250df" text-anchor="end">● Closed 1</text>""");
     }
 
     [Fact]
@@ -138,10 +138,10 @@ public sealed class ActivityPanelTests
         var actual = Draw(activity);
 
         actual.Should()
-            .Contain("""<text x="557.5" y="162" font-size="14" fill="#d1453b" text-anchor="start">Pushes</text>""")
-            .And.Contain("""<text x="803.5" y="154" font-size="11" fill="#ff7b39" text-anchor="end">● People 1</text>""")
-            .And.Contain("""<text x="803.5" y="168" font-size="11" fill="#8c959f" text-anchor="end">● Bots 2</text>""")
-            .And.Contain("""<rect x="792.5" y="233" width="7" height="24" rx="1" fill="#ff7b39" fill-opacity="1" />""");
+            .Contain("""<text x="558.5" y="162.5" font-size="14" fill="#d1453b" text-anchor="start">Pushes</text>""")
+            .And.Contain("""<text x="804.5" y="154.5" font-size="11" fill="#ff7b39" text-anchor="end">● People 1</text>""")
+            .And.Contain("""<text x="804.5" y="168.5" font-size="11" fill="#8c959f" text-anchor="end">● Bots 2</text>""")
+            .And.Contain("""<rect x="793.5" y="233.5" width="7" height="24" rx="1" fill="#ff7b39" fill-opacity="1" />""");
     }
 
     [Fact]
@@ -176,9 +176,9 @@ public sealed class ActivityPanelTests
         var actual = Draw(activity);
 
         actual.Should()
-            .Contain("""<text x="557.5" y="292" font-size="14" fill="#8250df" text-anchor="start">Median Time to Merge</text>""")
+            .Contain("""<text x="558.5" y="292" font-size="14" fill="#8250df" text-anchor="start">Median Time to Merge</text>""")
             .And.Contain($"""y="312" font-size="11" fill="#6e7781" text-anchor="end">{expected}</text>""")
-            .And.Contain("""<rect x="621.5" y="321" width="62" height="8" rx="1" fill="#8c959f" fill-opacity="1" />""");
+            .And.Contain("""<rect x="622.5" y="321" width="62" height="8" rx="1" fill="#8c959f" fill-opacity="1" />""");
     }
 
     [Fact]
@@ -219,7 +219,7 @@ public sealed class ActivityPanelTests
         var actual = Draw(activity);
 
         actual.Should()
-            .Contain("""<rect x="0.5" y="388.5" width="813" height="48" """)
+            .Contain("""<rect x="0.5" y="388.5" width="814" height="48" """)
             .And.Contain("""<text x="12" y="417.5" font-size="14" fill="#3f7d3a" text-anchor="start">Top Contributors</text>""")
             .And.Contain("""<text x="160" y="406.5" font-size="11" fill="#3f7d3a" text-anchor="start">user1</text>""")
             .And.Contain("""<text x="680" y="406.5" font-size="11" fill="#3f7d3a" text-anchor="start">user5</text>""")

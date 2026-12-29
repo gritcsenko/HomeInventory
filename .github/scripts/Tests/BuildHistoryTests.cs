@@ -23,6 +23,16 @@ public sealed class BuildHistoryTests
     }
 
     [Fact]
+    public void Draw_Should_FitAllRuns()
+    {
+        var runs = Enumerable.Repeat(Run(1, "success", 60), 26).AsReadOnly();
+
+        var actual = new BuildHistory(runs).Draw();
+
+        actual.Should().HaveAttributeWithValue("width", "260");
+    }
+
+    [Fact]
     public void Draw_Should_ShowOldestRunFirstWithHeightByDuration()
     {
         WorkflowRun[] latestFirst = [Run(2, "success", 30), Run(1, "success", 120)];
