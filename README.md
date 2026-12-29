@@ -97,3 +97,5 @@ git clone -c core.symlinks=true https://github.com/gritcsenko/HomeInventory.git
 ## Contributions and Thanks
 
 For more information please view the [Contribution Guidelines](.github/CONTRIBUTING.md).
+
+The [accessibility statement](ACCESSIBILITY.md) describes known barriers and how to report one.
