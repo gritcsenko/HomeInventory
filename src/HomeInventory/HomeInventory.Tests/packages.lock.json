@@ -41,14 +41,15 @@
       },
       "Meziantou.Framework.SnapshotTesting": {
         "type": "Direct",
-        "requested": "[3.1.30, )",
-        "resolved": "3.1.30",
-        "contentHash": "oUvSoGSDUTi43FtAbp5IsNejmSYR3Eg5EoWxsXNv1o3c1Q3ph6EMOBqjskrkDWVsXgI/5SEUSvWaWuOFsNis+Q==",
+        "requested": "[3.1.31, )",
+        "resolved": "3.1.31",
+        "contentHash": "wxe8q1P8/YWTdc7L4SxsKAEONGxEbzPCbBf6RZA/tpgCZdxxDT0o/dtNiqiNMWf/bq8Z4l6UGNhm4jZn7AM/GQ==",
         "dependencies": {
           "Meziantou.Framework.DiffEngine": "2.0.25",
           "Meziantou.Framework.FullPath": "3.0.24",
-          "Meziantou.Framework.HumanReadableSerializer": "4.0.18",
+          "Meziantou.Framework.HumanReadableSerializer": "4.0.19",
           "Meziantou.Framework.LLMContext": "2.0.5",
+          "Meziantou.Framework.TextDiff": "3.0.11",
           "System.IO.Hashing": "11.0.1"
         }
       },
@@ -322,13 +323,18 @@
       },
       "Meziantou.Framework.HumanReadableSerializer": {
         "type": "Transitive",
-        "resolved": "4.0.18",
-        "contentHash": "uPH3KHet+aOLs7dEQ9i7OKER8idf6BkxtgNeLaOrjUhd+SPPFFlO0Sljrq2y72vLnfOCJ058XyA1GHlc/XlGRw=="
+        "resolved": "4.0.19",
+        "contentHash": "tvOC1QZ2S3cTd+7VL/qinu0mnU9kVla6Vgid60HO0J9zanFcn2QaxZoeXI0sV9PMt+UlPG5TWQJURbwgBcj05Q=="
       },
       "Meziantou.Framework.LLMContext": {
         "type": "Transitive",
         "resolved": "2.0.5",
         "contentHash": "p2pZCPS+ozkpfVrNR+oFRQDTBc1wp0mC6kDueNpT2beHOmizn2IMPQs1itFX56Y3ANv7zVbEk1RyKHfhVY6etA=="
+      },
+      "Meziantou.Framework.TextDiff": {
+        "type": "Transitive",
+        "resolved": "3.0.11",
+        "contentHash": "4JdYMR0COXyAC+VWLQ5ue7AJKnxllbqlt13h2CXh9k1Xk8sVP9ynjWximjQSkvVe0utHny7i1F0WIOscnuLY6g=="
       },
       "Microsoft.ApplicationInsights": {
         "type": "Transitive",
