@@ -4,7 +4,7 @@ Inventory management for home
 
 ## Statuses
 
-[![License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/gritcsenko/HomeInventory/blob/master/LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/gritcsenko/HomeInventory/blob/main/LICENSE)
 
 [![CI Build](https://github.com/gritcsenko/HomeInventory/actions/workflows/build.yml/badge.svg)](https://github.com/gritcsenko/HomeInventory/actions/workflows/build.yml?query=branch%3Amain)
 [![CodeQL](https://github.com/gritcsenko/HomeInventory/workflows/CodeQL/badge.svg)](https://github.com/gritcsenko/HomeInventory/actions?query=workflow%3ACodeQL)
@@ -32,7 +32,7 @@ Inventory management for home
 Used code coverage report generator from [@danielpalme](https://github.com/danielpalme) / [ReportGenerator](https://github.com/danielpalme/ReportGenerator)
 
 ## Give a Star! :star:
-[![Sparkline](https://stars.medv.io/gritcsenko/HomeInventory.svg)](https://stars.medv.io/gritcsenko/HomeInventory)
+[![Star history](https://api.star-history.com/svg?repos=gritcsenko/HomeInventory&type=Date)](https://star-history.com/#gritcsenko/HomeInventory&Date)
 
 If you like or are using this project please give it a star. Thanks!
 
