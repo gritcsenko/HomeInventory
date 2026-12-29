@@ -14,7 +14,7 @@ public sealed class CoverageChanges(CoverageReport before, CoverageReport after)
         "",
         "| Assembly | Lines | Branches |",
         "|:---|---:|---:|",
-        Row("**Total**", _before.Summary.LineCoverage, _after.Summary.LineCoverage, _before.Summary.BranchCoverage, _after.Summary.BranchCoverage),
+        Row("**Total**", new(_before.Summary.LineCoverage, _after.Summary.LineCoverage), new(_before.Summary.BranchCoverage, _after.Summary.BranchCoverage)),
         .. DescribeAssemblies(),
     ];
 
@@ -26,18 +26,9 @@ public sealed class CoverageChanges(CoverageReport before, CoverageReport after)
             from name in old.Keys.Union(current.Keys).Order(StringComparer.Ordinal)
             let assembly = (Old: old.GetValueOrDefault(name), Current: current.GetValueOrDefault(name))
             where assembly.Old != assembly.Current
-            select Row(name, assembly.Old?.Coverage, assembly.Current?.Coverage, assembly.Old?.BranchCoverage, assembly.Current?.BranchCoverage);
+            select Row(name, new(assembly.Old?.Coverage, assembly.Current?.Coverage), new(assembly.Old?.BranchCoverage, assembly.Current?.BranchCoverage));
     }
 
-    private static string Row(string name, double? linesBefore, double? linesAfter, double? branchesBefore, double? branchesAfter) =>
-        $"| {name} | {Cell(linesBefore, linesAfter)} | {Cell(branchesBefore, branchesAfter)} |";
-
-    private static string Cell(double? before, double? after) =>
-        (before, after) switch
-        {
-            (null, null) => "–",
-            (null, { } current) => $"{current}% (new)",
-            ({ }, null) => "removed",
-            ({ } old, { } current) => $"{current}% ({(current - old).RoundTo(10):+0.#;-0.#;±0})",
-        };
+    private static string Row(string name, CoverageChange lines, CoverageChange branches) =>
+        $"| {name} | {lines.Describe()} | {branches.Describe()} |";
 }

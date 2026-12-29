@@ -10,6 +10,16 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
     private const double _left = 0.5;
     private const double _middle = 274.5;
     private const double _right = 547.5;
+
+    private const double _contributionsTop = 0.5;
+    private const double _comparisonsTop = 58;
+    private const double _dailyTop = 138;
+    private const double _barsTop = 268.5;
+    private const double _contributorsTop = 388.5;
+    private const double _botsTop = 446.5;
+    private const double _coverageTop = 504.5;
+
+    private const double _wideTitleX = 11.5;
     private const double _daysBottom = 119;
 
     private static readonly Color _issueColor = new("#4078c0");
@@ -37,14 +47,14 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
             DrawCommitters(),
             DrawIssueTypes(),
             DrawTimeToMerge(),
-            DrawAccounts(_statistics.MostActive.People, 388.5, "Top Contributors", _peopleColor, Palette.Green),
-            DrawAccounts(_statistics.MostActive.Bots, 446.5, "Bots", Palette.Text, Palette.Bots),
+            DrawAccounts(_statistics.MostActive.People, _contributorsTop, "Top Contributors", _peopleColor, Palette.Green),
+            DrawAccounts(_statistics.MostActive.Bots, _botsTop, "Bots", Palette.Text, Palette.Bots),
             DrawCoverage(coverageChart));
 
     private IEnumerable<XElement> DrawContributions()
     {
-        var card = WideCard(0.5, 48);
-        return card.Draw($"{_statistics.Contributions.Total} Contributions in the Last 30 Days", new(11.5, 29.5), _pink,
+        var card = WideCard(_contributionsTop, 48);
+        return card.Draw($"{_statistics.Contributions.Total} Contributions in the Last 30 Days", new(_wideTitleX, 29.5), _pink,
             card.DrawHeatmap(_statistics.Contributions.All, new(529.5, 19.5), 9, _pink));
     }
 
@@ -57,7 +67,7 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
             _ => ("", "", Palette.Text),
         };
         var percent = comparison.ChangeInPercent is { } value ? $" ({value}%)" : "";
-        var card = NarrowCard(new(x, 58), 70);
+        var card = NarrowCard(new(x, _comparisonsTop), 70);
         return card.Draw($"{comparison.Current} {title}", new(10, 24), color,
             card.DrawText($"{sign}{comparison.Change}{percent}", new(10, 55), 12, Palette.Text),
             card.DrawTextAtRight($"{arrow}vs previous 30 days", new(10, 55), 12, trendColor));
@@ -101,7 +111,7 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
         const double accountWidth = 130;
         const int rowHeight = 7;
         var card = WideCard(y, 48);
-        return card.Draw(title, new(11.5, 29), color,
+        return card.Draw(title, new(_wideTitleX, 29), color,
             accounts.SelectMany((account, index) => DrawAccount(account, 159.5 + (index * accountWidth))));
 
         IEnumerable<XElement> DrawAccount(AccountActivity account, double x) =>
@@ -114,16 +124,16 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
 
     private static IEnumerable<XElement> DrawCoverage(XElement chart)
     {
-        var card = WideCard(504.5, 160);
-        return card.Draw("Code Coverage in the Last 30 Days", new(11.5, 23.5), _peopleColor,
+        var card = WideCard(_coverageTop, 160);
+        return card.Draw("Code Coverage in the Last 30 Days", new(_wideTitleX, 23.5), _peopleColor,
             card.DrawImage(chart, new(4.5, 32.5)));
     }
 
     private static Card WideCard(double y, double height) => new(new(_left, y), new(813, height));
 
-    private static DailyCard CreateDailyCard(double x, int max) => new(NarrowCard(new(x, 138), 120), max);
+    private static DailyCard CreateDailyCard(double x, int max) => new(NarrowCard(new(x, _dailyTop), 120), max);
 
-    private static Card BottomCard(double x) => NarrowCard(new(x, 268.5), 110);
+    private static Card BottomCard(double x) => NarrowCard(new(x, _barsTop), 110);
 
     private static Card NarrowCard(Position corner, double height) => new(corner, new(266, height));
 }
