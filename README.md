@@ -59,6 +59,20 @@ Reports from the latest build of `main`:
 
 Install Visual Studio 2026 18.13+, Visual Studio Code, or JetBrains Rider. You will also need to have .NET 11.0 SDK installed. Check [global.json](src/HomeInventory/global.json) for the current minimum required version.
 
+# How do I run this?
+
+The API signs access tokens with a secret key and does not start without one. Create your own key of at least 32 bytes and keep it out of the repository. For development, store it in the user secrets. Run in `src/HomeInventory`:
+
+```bash
+dotnet user-secrets set "JwtOptions:Secret" "$(openssl rand -base64 32)" --project HomeInventory.Api
+```
+
+```bash
+dotnet run --project HomeInventory.Api
+```
+
+In other environments, set the `JwtOptions__Secret` environment variable.
+
 ## Contributions and Thanks
 
 For more information please view the [Contribution Guidelines](.github/CONTRIBUTING.md).
