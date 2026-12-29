@@ -22,24 +22,20 @@ public sealed class LcovReport
 
     public bool Covers(SourceLine line) => _hits[line].Last() > 0;
 
-    private static async IAsyncEnumerable<(SourceLine Line, int Hits)> ReadHitsAsync(
-        IAsyncEnumerable<string> lines,
-        string root,
-        [EnumeratorCancellation] CancellationToken cancellationToken)
+    private static async IAsyncEnumerable<(SourceLine Line, int Hits)> ReadHitsAsync(IAsyncEnumerable<string> lines, string root, [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        const string file = "SF:";
-        const string data = "DA:";
         var path = "";
         await foreach (var line in lines.WithCancellation(cancellationToken))
         {
-            if (line.StartsWith(file, StringComparison.Ordinal))
+            switch (line.Split(':', 2))
             {
-                path = line[(file.Length + root.Length)..];
-            }
-            else if (line.StartsWith(data, StringComparison.Ordinal))
-            {
-                var fields = line[data.Length..].Split(',');
-                yield return (new(path, int.Parse(fields[0], CultureInfo.InvariantCulture)), int.Parse(fields[1], CultureInfo.InvariantCulture));
+                case ["SF", var file]:
+                    path = file[root.Length..];
+                    break;
+                case ["DA", var data]:
+                    var fields = data.Split(',');
+                    yield return (new(path, int.Parse(fields[0], CultureInfo.InvariantCulture)), int.Parse(fields[1], CultureInfo.InvariantCulture));
+                    break;
             }
         }
     }
