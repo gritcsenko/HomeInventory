@@ -3,25 +3,25 @@ using System.Diagnostics.Contracts;
 
 namespace HomeInventory.Core;
 
-public readonly union Validated<T, TError>(T, TError) : IEquatable<Validated<T, TError>>
+public readonly union Result<T, TError>(T, TError) : IEquatable<Result<T, TError>>
 {
     public bool IsSuccess => this.Value is T;
 
     public bool IsFail => this.Value is TError;
 
-    public static bool operator==(Validated<T, TError> a, Validated<T, TError> b) =>
+    public static bool operator==(Result<T, TError> a, Result<T, TError> b) =>
         a.Equals(b);
 
-    public static bool operator!=(Validated<T, TError> a, Validated<T, TError> b) =>
+    public static bool operator!=(Result<T, TError> a, Result<T, TError> b) =>
         !a.Equals(b);
 
     [SuppressMessage("Usage", "CA2225:Operator overloads have named alternates", Justification = "IsSuccess/IsFail are present")]
-    public static bool operator true(Validated<T, TError> validated) => validated.IsSuccess;
+    public static bool operator true(Result<T, TError> result) => result.IsSuccess;
 
-    public static bool operator false(Validated<T, TError> validated) => validated.IsFail;
+    public static bool operator false(Result<T, TError> result) => result.IsFail;
 
     [Pure]
-    public Validated<TResult, TError> Select<TResult>(Func<T, TResult> selector)
+    public Result<TResult, TError> Select<TResult>(Func<T, TResult> selector)
     {
         if (this.IsSuccess(out var success, out var error))
         {
@@ -60,7 +60,7 @@ public readonly union Validated<T, TError>(T, TError) : IEquatable<Validated<T, 
         throw new InvalidOperationException();
     }
 
-    public Validated<T, TError> IfSuccess(Action<T> onSuccess)
+    public Result<T, TError> IfSuccess(Action<T> onSuccess)
     {
         if (this.IsSuccess(out var success, out _))
         {
@@ -70,9 +70,9 @@ public readonly union Validated<T, TError>(T, TError) : IEquatable<Validated<T, 
         return this;
     }
 
-    public bool Equals(Validated<T, TError> other) => Equals(Value, other.Value);
+    public bool Equals(Result<T, TError> other) => Equals(Value, other.Value);
 
-    public override bool Equals(object? obj) => obj is Validated<T, TError> other && Equals(other);
+    public override bool Equals(object? obj) => obj is Result<T, TError> other && Equals(other);
 
     public override int GetHashCode() => Value != null ? Value.GetHashCode() : 0;
 

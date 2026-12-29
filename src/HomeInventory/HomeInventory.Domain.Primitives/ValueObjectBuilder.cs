@@ -15,7 +15,7 @@ public abstract class ValueObjectBuilder<TSelf, TObject, TValue> : IValueObjectB
         return (TSelf)this;
     }
 
-    public Validated<TObject, Error> Build() =>
+    public Result<TObject, Error> Build() =>
         _value
             .Select(Validate)
             .Select(validation => validation.Select(ToObject))
@@ -26,7 +26,7 @@ public abstract class ValueObjectBuilder<TSelf, TObject, TValue> : IValueObjectB
 
     protected abstract TObject ToObject(TValue value);
 
-    protected virtual Validated<TValue, Error> Validate(TValue? value) =>
+    protected virtual Result<TValue, Error> Validate(TValue? value) =>
         value is null ? Statics.ValueNotSpecified : value;
 }
 

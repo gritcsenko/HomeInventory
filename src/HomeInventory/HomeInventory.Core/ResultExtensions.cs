@@ -2,15 +2,15 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace HomeInventory.Core;
 
-public static class ValidatedExtensions
+public static class ResultExtensions
 {
-    extension<T, TError>(Validated<T, TError> validated)
+    extension<T, TError>(Result<T, TError> result)
     {
         public bool IsSuccess([NotNullWhen(true)] out T? success, [NotNullWhen(false)]out TError? error)
         {
             success = default;
             error = default;
-            switch (validated)
+            switch (result)
             {
                 case T value:
                     success = value;
@@ -23,9 +23,9 @@ public static class ValidatedExtensions
             throw  new InvalidOperationException();
         }
 
-        public async Task<Validated<TResult, TError>> SelectAsync<TResult>(Func<T, Task<TResult>> selector)
+        public async Task<Result<TResult, TError>> SelectAsync<TResult>(Func<T, Task<TResult>> selector)
         {
-            if (validated.IsSuccess(out var success, out var error))
+            if (result.IsSuccess(out var success, out var error))
             {
                 return await selector(success);
             }
@@ -34,7 +34,7 @@ public static class ValidatedExtensions
         }
 
         public async Task<TResult> MatchAsync<TResult>(Func<T, Task<TResult>> onSuccess, Func<TError, TResult> onError) =>
-            validated.IsSuccess(out var success, out var error) switch
+            result.IsSuccess(out var success, out var error) switch
             {
                 true => await onSuccess(success),
                 false => onError(error),

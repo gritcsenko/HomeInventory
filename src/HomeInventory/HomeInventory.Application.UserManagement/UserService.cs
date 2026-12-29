@@ -95,7 +95,7 @@ internal class UserService(IAuthenticationTokenGenerator tokenGenerator, IPasswo
         transactionScope.Complete();
     }
 
-    private static Validated<UserIdResult, Error> CreateUserIdResult(User user) =>
+    private static Result<UserIdResult, Error> CreateUserIdResult(User user) =>
         new UserIdResult(user.Id);
 
     private static AuthenticateResult CreateAuthenticateResult((string token, UserId id) t) =>
@@ -110,7 +110,7 @@ internal class UserService(IAuthenticationTokenGenerator tokenGenerator, IPasswo
     private async Task<bool> IsPasswordMatchAsync(User user, string password, CancellationToken cancellationToken) =>
         await _hasher.VarifyHashAsync(password, user.PasswordHash, cancellationToken);
 
-    private async Task<Validated<User, Error>> CreateUserAsync(RegisterCommand command, CancellationToken cancellationToken = default) =>
+    private async Task<Result<User, Error>> CreateUserAsync(RegisterCommand command, CancellationToken cancellationToken = default) =>
         await UserId
             .CreateBuilder()
             .WithNewId()

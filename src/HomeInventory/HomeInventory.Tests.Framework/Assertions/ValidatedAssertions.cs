@@ -2,7 +2,7 @@ using LanguageExt.Traits;
 
 namespace HomeInventory.Tests.Framework.Assertions;
 
-public class ValidatedAssertions<TFail, TSuccess>(Validated<TSuccess, TFail> instance, AssertionChain assertionChain) : ReferenceTypeAssertions<Validated<TSuccess, TFail>, ValidatedAssertions<TFail, TSuccess>>(instance, assertionChain)
+public class ValidatedAssertions<TFail, TSuccess>(Result<TSuccess, TFail> instance, AssertionChain assertionChain) : ReferenceTypeAssertions<Result<TSuccess, TFail>, ValidatedAssertions<TFail, TSuccess>>(instance, assertionChain)
     where TFail : Monoid<TFail>
 {
     protected override string Identifier => "validation";

@@ -2,7 +2,7 @@ namespace HomeInventory.Domain.ValueObjects;
 
 internal sealed class AmountFactory : IAmountFactory
 {
-    public Validated<Amount, Error> Create(decimal value, AmountUnit unit) =>
+    public Result<Amount, Error> Create(decimal value, AmountUnit unit) =>
         new UnitValidator(unit)
             .Validate(value)
             .Select<Amount>(static t => new Amount(t.Value, t.Unit));
@@ -11,7 +11,7 @@ internal sealed class AmountFactory : IAmountFactory
     {
         private readonly AmountUnit _unit = unit;
 
-        public Validated<(decimal Value, AmountUnit Unit), Error> Validate(decimal value)
+        public Result<(decimal Value, AmountUnit Unit), Error> Validate(decimal value)
         {
             var validator = SelectValidator();
             return validator(value)

@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Diagnostics.Contracts;
+using LanguageExt.Common;
 
 namespace HomeInventory.Core;
 
@@ -60,11 +61,11 @@ public static class OptionalExtensions
         where T : class =>
         value is not null ? value : Optional<T>.None;
 
-    public static Validated<T, Error> ErrorIfNone<T>(this Optional<Validated<T, Error>> option, Func<Error> errorFactory) =>
+    public static Result<T, Error> ErrorIfNone<T>(this Optional<Result<T, Error>> option, Func<Error> errorFactory) =>
         option.IfNone(() => errorFactory());
 
-    public static Validated<T, Error> ErrorIfNone<T>(this Optional<T> option, Error error) =>
-        option.Select(x => (Validated<T, Error>)x).IfNone(error);
+    public static Result<T, Error> ErrorIfNone<T>(this Optional<T> option, Error error) =>
+        option.Select(x => (Result<T, Error>)x).IfNone(error);
 
     public static Optional<T> ToOptional<T>(this T? nullable)
         where T : struct =>

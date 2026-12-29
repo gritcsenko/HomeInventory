@@ -44,8 +44,6 @@
   </PropertyGroup>
 
   <ItemGroup Condition="'$(IsContractsProject)' == 'false' AND '$(IsModulesProject)' == 'false'">
-    <Using Include="LanguageExt"/>
-    <Using Include="LanguageExt.Common"/>
     <Using Include="HomeInventory.Core"/>
   </ItemGroup>
 

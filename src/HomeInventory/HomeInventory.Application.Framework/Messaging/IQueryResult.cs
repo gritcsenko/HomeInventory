@@ -1,5 +1,3 @@
-using Unit = LanguageExt.Unit;
-
 namespace HomeInventory.Application.Framework.Messaging;
 
 public interface IQueryResult<TResponse> : IQueryResult

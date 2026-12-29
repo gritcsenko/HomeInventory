@@ -1,12 +1,12 @@
 namespace HomeInventory.Tests.Core;
 
 [UnitTest]
-public sealed class ValidatedTests
+public sealed class ResultTests
 {
     private static readonly Guid _value = Guid.NewGuid();
     private static readonly Error _error = Error.New("fail");
-    private readonly Validated<Guid, Error> _success = _value;
-    private readonly Validated<Guid, Error> _fail = _error;
+    private readonly Result<Guid, Error> _success = _value;
+    private readonly Result<Guid, Error> _fail = _error;
 
     [Fact]
     public void IsSuccess_ShouldBeTrue_WhenSuccess()
@@ -49,7 +49,7 @@ public sealed class ValidatedTests
     [Fact]
     public void IsSuccess_ShouldThrow_WhenDefault()
     {
-        Validated<Guid, Error> sut = default;
+        Result<Guid, Error> sut = default;
 
         Action action = () => sut.IsSuccess(out _, out _);
 
@@ -59,7 +59,7 @@ public sealed class ValidatedTests
     [Fact]
     public void Equals_ShouldReturnTrue_WhenSameSuccess()
     {
-        Validated<Guid, Error> same = _value;
+        Result<Guid, Error> same = _value;
 
         using var scope = new AssertionScope();
         _success.Equals(same).Should().BeTrue();
@@ -72,7 +72,7 @@ public sealed class ValidatedTests
     [Fact]
     public void Equals_ShouldReturnTrue_WhenSameError()
     {
-        Validated<Guid, Error> same = _error;
+        Result<Guid, Error> same = _error;
 
         using var scope = new AssertionScope();
         _fail.Equals(same).Should().BeTrue();
@@ -84,7 +84,7 @@ public sealed class ValidatedTests
     [Fact]
     public void Equals_ShouldReturnFalse_WhenDifferentSuccess()
     {
-        Validated<Guid, Error> different = Guid.NewGuid();
+        Result<Guid, Error> different = Guid.NewGuid();
 
         using var scope = new AssertionScope();
         _success.Equals(different).Should().BeFalse();
@@ -114,7 +114,7 @@ public sealed class ValidatedTests
     [Fact]
     public void GetHashCode_ShouldReturnZero_WhenDefault()
     {
-        Validated<Guid, Error> sut = default;
+        Result<Guid, Error> sut = default;
 
         sut.GetHashCode().Should().Be(0);
     }
