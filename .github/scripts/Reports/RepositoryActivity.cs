@@ -19,7 +19,11 @@ public sealed record RepositoryActivity(
             .GroupBy(static author => author.Login, static author => author.User)
             .LargestFirst()
             .Take(count)
-            .Select(static users => new Committer(users.Key, users.OfType<CommitUser>().FirstOrDefault()?.AvatarUrl, users.Count())),
+            .Select(static commits =>
+            {
+                CommitUser?[] users = [.. commits];
+                return new Committer(commits.Key, users.OfType<CommitUser>().FirstOrDefault()?.AvatarUrl, users.Length);
+            }),
     ];
 
     /// <summary>Finds the commits of coding agents, as contributions of bots.</summary>

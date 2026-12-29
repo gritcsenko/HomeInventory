@@ -19,21 +19,22 @@ public sealed record ActivityStatistics(
     public static ActivityStatistics Calculate(RepositoryActivity activity, DateTimeOffset now)
     {
         var monthAgo = now.AddDays(-MonthlyActivity.Days);
-        var items = activity.Issues.ToLookup(static item => item.IsPullRequest);
+        Issue[] issues = [.. activity.Issues.Where(static item => !item.IsPullRequest)];
+        Issue[] pullRequests = [.. activity.Issues.Where(static item => item.IsPullRequest)];
         Contribution[] pushes = [.. activity.Events.Where(static e => e.IsPush).Select(static e => new Contribution(e.Actor, e.Timestamp))];
         Contribution[] contributions = [.. activity.Issues.Opened(), .. pushes];
         var active = contributions
             .Concat(activity.FindCommitsOfCodingAgents())
             .Where(contribution => contribution.Time > monthAgo)
             .ToLookup(static contribution => contribution.User.IsBot);
-        var timesToMerge = items[true]
+        var timesToMerge = pullRequests
             .Where(item => item.PullRequest!.MergedAt > monthAgo)
             .ToLookup(static item => item.User.IsBot, static item => item.PullRequest!.MergedAt!.Value - item.CreatedAt);
 
         return new(
             new(contributions, now),
-            new(items[false], now),
-            new(items[true], now),
+            new(issues, now),
+            new(pullRequests, now),
             new(pushes, now),
             activity.FindTopCommitters(TopNames),
             activity.FindTopIssueTypes(TopNames),

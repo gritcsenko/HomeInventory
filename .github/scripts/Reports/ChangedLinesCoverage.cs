@@ -41,6 +41,10 @@ file static class Extensions
             ascendingNumbers
                 .Index()
                 .GroupBy(static number => number.Item - number.Index, static number => number.Item)
-                .Select(static range => range.First() == range.Last() ? $"{range.First()}" : $"{range.First()}–{range.Last()}");
+                .Select(static range =>
+                {
+                    int[] numbers = [.. range];
+                    return numbers is [var single] ? $"{single}" : $"{numbers[0]}–{numbers[^1]}";
+                });
     }
 }
