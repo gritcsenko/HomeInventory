@@ -1,5 +1,3 @@
-using LanguageExt.Traits;
-
 namespace HomeInventory.Tests.Framework.Assertions;
 
 public class ResultAssertions<T, TError>(Result<T, TError> instance, AssertionChain assertionChain) : ReferenceTypeAssertions<Result<T, TError>, ResultAssertions<T, TError>>(instance, assertionChain)
@@ -7,7 +5,7 @@ public class ResultAssertions<T, TError>(Result<T, TError> instance, AssertionCh
 {
     protected override string Identifier => "validation";
 
-    public AndWhichConstraint<ResultAssertions<T, TError>, TError> BeFail(string because = "", params object[] becauseArgs)
+    public AndWhichConstraint<ResultAssertions<T, TError>, TError> BeFailure(string because = "", params object[] becauseArgs)
     {
         CurrentAssertionChain
             .BecauseOf(because, becauseArgs)

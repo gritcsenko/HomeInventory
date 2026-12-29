@@ -155,7 +155,7 @@ public sealed class ResultTests
         });
 
         using var scope = new AssertionScope();
-        actual.Should().BeFail().Which.Should().BeSameAs(_error);
+        actual.Should().BeFailure().Which.Should().BeSameAs(_error);
         invoked.Should().BeFalse();
     }
 
@@ -246,7 +246,7 @@ public sealed class ResultTests
 
         using var scope = new AssertionScope();
         invoked.Should().BeFalse();
-        actual.Should().BeFail().Which.Should().BeSameAs(_error);
+        actual.Should().BeFailure().Which.Should().BeSameAs(_error);
     }
 
     [Fact]
@@ -301,7 +301,7 @@ public sealed class ResultTests
         });
 
         using var scope = new AssertionScope();
-        actual.Should().BeFail().Which.Should().BeSameAs(_error);
+        actual.Should().BeFailure().Which.Should().BeSameAs(_error);
         invoked.Should().BeFalse();
     }
 

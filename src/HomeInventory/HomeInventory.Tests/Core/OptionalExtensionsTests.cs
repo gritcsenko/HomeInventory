@@ -224,7 +224,7 @@ public sealed class OptionalExtensionsTests : BaseTest
 
         var actual = _none.ErrorIfNone(expected);
 
-        actual.Should().BeFail().Which.Should().Be(expected);
+        actual.Should().BeFailure().Which.Should().Be(expected);
     }
 
     [Fact]
@@ -246,6 +246,6 @@ public sealed class OptionalExtensionsTests : BaseTest
 
         var actual = optional.ErrorIfNone(() => expected);
 
-        actual.Should().BeFail().Which.Should().Be(expected);
+        actual.Should().BeFailure().Which.Should().Be(expected);
     }
 }

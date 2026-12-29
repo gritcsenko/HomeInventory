@@ -1,6 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Diagnostics.Contracts;
-using LanguageExt.Common;
 
 namespace HomeInventory.Core;
 
