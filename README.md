@@ -7,6 +7,7 @@ Inventory management for home
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/gritcsenko/HomeInventory/blob/main/LICENSE)
 
 [![CI Build](https://github.com/gritcsenko/HomeInventory/actions/workflows/build.yml/badge.svg)](https://github.com/gritcsenko/HomeInventory/actions/workflows/build.yml?query=branch%3Amain)
+[![Code coverage](https://gritcsenko.github.io/HomeInventory/reports/coverage/badge_combined.svg)](https://gritcsenko.github.io/HomeInventory/reports/coverage/)
 [![CodeQL](https://github.com/gritcsenko/HomeInventory/workflows/CodeQL/badge.svg)](https://github.com/gritcsenko/HomeInventory/actions?query=workflow%3ACodeQL)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/gritcsenko/HomeInventory/badge)](https://scorecard.dev/viewer/?uri=github.com/gritcsenko/HomeInventory)
 [![Scorecard findings](https://img.shields.io/badge/Scorecard-open_findings-informational?logo=github)](https://github.com/gritcsenko/HomeInventory/security/code-scanning?query=is%3Aopen+branch%3Amain+tool%3AScorecard)
@@ -76,6 +77,22 @@ dotnet run --project HomeInventory.Api
 ```
 
 In other environments, set the `JwtOptions__Secret` environment variable.
+
+# How do I change the charts and the coverage comment?
+
+C# scripts in [.github/scripts](.github/scripts) draw the activity, build history and code coverage charts of this page, and write the comment with the coverage changes of a pull request. The [build](.github/workflows/build.yml) runs them. Each script starts with a comment that describes its arguments. The logic is in `Reports` and its tests are in `Tests`.
+
+To edit and test them in an IDE, open the solution and use the `HomeInventory.Scripts` project. To run the tests without an IDE:
+
+```bash
+dotnet run --file .github/scripts/tests.cs
+```
+
+The `.editorconfig` of the scripts is a symbolic link. On Windows, allow symbolic links (for example with Developer Mode) and turn on `core.symlinks` when you clone:
+
+```bash
+git clone -c core.symlinks=true https://github.com/gritcsenko/HomeInventory.git
+```
 
 ## Contributions and Thanks
 

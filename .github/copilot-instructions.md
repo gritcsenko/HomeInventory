@@ -1855,6 +1855,7 @@ Two workflows implement two levels of security validation:
 | Build solution    | `dotnet build --no-restore`                                                   | .NET CLI            | Use explicit `cd` first |
 | Run tests         | `dotnet test --no-build`                                                      | .NET CLI            | Requires prior build    |
 | Test with filter  | `dotnet test --project HomeInventory.Tests --filter-trait "Category=Unit"`    | .NET CLI            | Filter by category/name |
+| Test the scripts  | `dotnet run --file ..\..\.github\scripts\tests.cs`                            | .NET CLI            | See `README.md`         |
 | Check formatting  | `dotnet format --verify-no-changes`                                           | .NET CLI            | CI validation           |
 | Code coverage     | `dotnet test --project HomeInventory.Tests --coverlet`                        | .NET CLI + Coverlet | Local coverage          |
 | Git diff (safe)   | `git --no-pager diff origin/main...HEAD`                                      | Git                 | Prevents pager hang     |
@@ -2193,6 +2194,7 @@ HomeInventory.Tests.Acceptance
 - **HomeInventory.Core** - Shared primitives and utilities
 - **HomeInventory.Modules** - Module registration and orchestration
 - **HomeInventory.Tests[.Type]** - Testing projects (Unit, Integration, Acceptance)
+- **HomeInventory.Scripts** (`.github/scripts`) - C# scripts that the build runs to create the charts and the coverage comment
 
 ### Key Architectural Patterns
 
@@ -5138,7 +5140,7 @@ public sealed class [Module]Module : IModule
 
 ### Test Results
 
-Before a review starts, `.github/workflows/copilot-setup-steps.yml` builds the pull request in the Release configuration and runs all test suites. Read the results instead of reporting that tests could not be run:
+Before a review starts, `.github/workflows/copilot-setup-steps.yml` builds the pull request in the Release configuration and runs the test suites of the application. Read the results instead of reporting that tests could not be run:
 
 | Suite                 | Output                                          |
 |-----------------------|-------------------------------------------------|
@@ -5153,6 +5155,12 @@ A failing suite does not stop the others. If all files are missing, the setup fa
 ```bash
 cd src/HomeInventory/HomeInventory.Tests
 dotnet test -c Release --no-build
+```
+
+The setup does not run the tests of `.github/scripts`. Run them in the root of the repository:
+
+```bash
+dotnet run --file .github/scripts/tests.cs
 ```
 
 When reviewing code or providing feedback on pull requests, check for these critical aspects:
