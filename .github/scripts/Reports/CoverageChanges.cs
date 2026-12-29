@@ -1,9 +1,9 @@
 namespace HomeInventory.Scripts.Reports;
 
 /// <summary>Compares the code coverage of a pull request with main as a Markdown table.</summary>
-public static class CoverageChanges
+public sealed class CoverageChanges(CoverageReport before, CoverageReport after)
 {
-    public static IEnumerable<string> Describe(CoverageReport before, CoverageReport after, string baseCommit) =>
+    public IEnumerable<string> Describe(string baseCommit) =>
     [
         "## Coverage changes",
         "",

@@ -14,7 +14,7 @@ public sealed class CoverageHistoryTests
     {
         BuildCoverage[] builds = [new(_now, 89.9, 75), new(_now.AddHours(-1), 80, 70)];
 
-        var actual = CoverageHistory.DrawByBuild(builds).ToString();
+        var actual = new CoverageHistory(builds).DrawByBuild().ToString();
 
         actual.Should()
             .StartWith("""<svg xmlns="http://www.w3.org/2000/svg" width="670" height="120" font-family="sans-serif" font-size="11" role="img" aria-label="Lines 89.9%, branches 75%">""")
@@ -26,7 +26,7 @@ public sealed class CoverageHistoryTests
     {
         BuildCoverage[] builds = [new(_now, 89.9, 75), new(_now.AddHours(-1), 80, 70)];
 
-        var actual = CoverageHistory.DrawByBuild(builds).ToString();
+        var actual = new CoverageHistory(builds).DrawByBuild().ToString();
 
         actual.Should()
             .Contain("""<polyline points="84,50 104,10.4" fill="none" stroke="#2da44e" stroke-width="2" stroke-linejoin="round" />""")
@@ -40,7 +40,7 @@ public sealed class CoverageHistoryTests
     {
         var build = new BuildCoverage(_now, 100, 100);
 
-        var actual = CoverageHistory.DrawByBuild([build]).ToString();
+        var actual = new CoverageHistory([build]).DrawByBuild().ToString();
 
         actual.Should()
             .Contain("""<circle cx="84" cy="10" """)
@@ -54,7 +54,7 @@ public sealed class CoverageHistoryTests
     {
         BuildCoverage[] builds = [new(_now, 89.9, 75), new(_now.AddHours(-1), 80, 70)];
 
-        var actual = CoverageHistory.DrawByBuild(builds).ToString();
+        var actual = new CoverageHistory(builds).DrawByBuild().ToString();
 
         actual.Should()
             .Contain("""<text x="76" y="54" fill="#6e7781" text-anchor="end" font-weight="600">80%</text>""")
@@ -70,7 +70,7 @@ public sealed class CoverageHistoryTests
     {
         var build = new BuildCoverage(_now, lines, branches);
 
-        var actual = CoverageHistory.DrawByBuild([build]).ToString();
+        var actual = new CoverageHistory([build]).DrawByBuild().ToString();
 
         actual.Should()
             .Contain($"""y="{linesY}" fill="#6e7781" text-anchor="start" font-weight="600">Lines {lines}%<""")
@@ -82,7 +82,7 @@ public sealed class CoverageHistoryTests
     {
         var builds = Enumerable.Range(0, 7).Select(static hour => new BuildCoverage(_now.AddHours(hour), 90, 80));
 
-        var actual = CoverageHistory.DrawByBuild(builds);
+        var actual = new CoverageHistory(builds).DrawByBuild();
 
         actual.Elements().Count(static e => e.Attribute("y2")?.Value == "94").Should().Be(7);
         actual.Elements().Where(static e => e.Attribute("y")?.Value == "114").Select(static e => e.ToString(SaveOptions.OmitDuplicateNamespaces)).Should().Equal(
@@ -103,7 +103,7 @@ public sealed class CoverageHistoryTests
             new(_now.AddMinutes(-1), 90, 80),
         ];
 
-        var actual = CoverageHistory.DrawByDay(builds, _now).ToString();
+        var actual = new CoverageHistory(builds).DrawByDay(_now).ToString();
 
         actual.Should().Contain("""width="799" """).And.Contain("""651,50 672,50 693,10" """).And.Contain("""x2="693" y2="90" """);
     }
@@ -113,7 +113,7 @@ public sealed class CoverageHistoryTests
     {
         var build = new BuildCoverage(_now, 90, 80);
 
-        var actual = CoverageHistory.DrawByDay([build], _now);
+        var actual = new CoverageHistory([build]).DrawByDay(_now);
 
         actual.Elements().Count(static e => e.Attribute("y2")?.Value == "94").Should().Be(30);
         actual.Elements().Where(static e => e.Attribute("text-anchor")?.Value == "middle").Select(static e => e.Value)

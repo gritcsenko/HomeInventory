@@ -8,12 +8,13 @@ namespace HomeInventory.Scripts.Tests;
 public sealed class BuildHistoryTests
 {
     private static readonly DateTimeOffset _start = new(2026, 12, 29, 10, 0, 0, TimeSpan.Zero);
+
     [Fact]
     public void Draw_Should_SummarizeRuns()
     {
         WorkflowRun[] latestFirst = [Run(2, "failure", 60), Run(1, "success", 121)];
 
-        var actual = BuildHistory.Draw(latestFirst).ToString();
+        var actual = new BuildHistory(latestFirst).Draw().ToString();
 
         actual.Should()
             .StartWith("""<svg xmlns="http://www.w3.org/2000/svg" width="250" height="60" role="img" aria-label="1 of 2 passed, average 1m 31s">""")
@@ -29,7 +30,7 @@ public sealed class BuildHistoryTests
     {
         WorkflowRun[] latestFirst = [Run(2, "success", 30), Run(1, "success", 120)];
 
-        var actual = BuildHistory.Draw(latestFirst).ToString(SaveOptions.DisableFormatting);
+        var actual = new BuildHistory(latestFirst).Draw().ToString(SaveOptions.DisableFormatting);
 
         actual.Should().Contain(
             """<rect x="0" y="0" width="8" height="40" fill="#2da44e"><title>#1: success, 2m 0s</title></rect>"""
@@ -45,7 +46,7 @@ public sealed class BuildHistoryTests
     {
         var run = Run(1, conclusion, 60);
 
-        var actual = BuildHistory.Draw([run]).ToString();
+        var actual = new BuildHistory([run]).Draw().ToString();
 
         actual.Should().Contain($"fill=\"{color}\"");
     }

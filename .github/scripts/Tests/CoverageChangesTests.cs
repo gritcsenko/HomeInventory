@@ -13,7 +13,7 @@ public sealed class CoverageChangesTests
         var before = Report(89.7, 73.9);
         var after = Report(89.6, 75);
 
-        var actual = CoverageChanges.Describe(before, after, "abc");
+        var actual = new CoverageChanges(before, after).Describe("abc");
 
         actual.Should().Equal(
             "## Coverage changes",
@@ -33,7 +33,7 @@ public sealed class CoverageChangesTests
     {
         var report = Report(89.6, 75);
 
-        var actual = CoverageChanges.Describe(report, report, "abc");
+        var actual = new CoverageChanges(report, report).Describe("abc");
 
         actual.Last().Should().Be("| **Total** | 89.6% (±0) | 75% (±0) |");
     }
@@ -44,7 +44,7 @@ public sealed class CoverageChangesTests
         var before = Report(80, 70, new("Same", 80, 70), new("Up", 50, 60), new("Down", 50, 60));
         var after = Report(80, 70, new("Same", 80, 70), new("Up", 55.5, 60), new("Down", 50, 59));
 
-        var actual = CoverageChanges.Describe(before, after, "abc");
+        var actual = new CoverageChanges(before, after).Describe("abc");
 
         actual.Skip(7).Should().Equal(
             "| Down | 50% (±0) | 59% (-1) |",
@@ -57,7 +57,7 @@ public sealed class CoverageChangesTests
         var before = Report(80, 70);
         var after = Report(80, 70, new AssemblyCoverage("New", 100, null));
 
-        var actual = CoverageChanges.Describe(before, after, "abc");
+        var actual = new CoverageChanges(before, after).Describe("abc");
 
         actual.Last().Should().Be("| New | 100% (new) | – |");
     }
@@ -68,7 +68,7 @@ public sealed class CoverageChangesTests
         var before = Report(80, 70, new AssemblyCoverage("Gone", 10, null));
         var after = Report(80, 70);
 
-        var actual = CoverageChanges.Describe(before, after, "abc");
+        var actual = new CoverageChanges(before, after).Describe("abc");
 
         actual.Last().Should().Be("| Gone | removed | – |");
     }

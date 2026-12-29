@@ -26,7 +26,7 @@ using var client = new HttpClient();
 var avatars = await Task.WhenAll(statistics.TopCommitters.SelectMany(committer =>
     committer.AvatarUrl is { } url ? (IEnumerable<Task<(string Login, string Picture)>>)[DownloadAvatar(committer.Login, url)] : []));
 
-await File.WriteAllTextAsync(args[5], ActivityPanel.Draw(statistics, avatars.ToDictionary(), coverageChart).ToString());
+await File.WriteAllTextAsync(args[5], new ActivityPanel(statistics, avatars.ToDictionary()).Draw(coverageChart).ToString());
 
 async Task<(string Login, string Picture)> DownloadAvatar(string login, Uri url)
 {

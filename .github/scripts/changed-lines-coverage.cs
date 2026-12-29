@@ -4,4 +4,6 @@
 using HomeInventory.Scripts.Reports;
 
 // Arguments: the output of git diff --unified=0, the LCOV report, the directory of the repository with a slash at the end, the output file.
-await File.WriteAllLinesAsync(args[3], ChangedLinesCoverage.Describe(await File.ReadAllLinesAsync(args[0]), await File.ReadAllLinesAsync(args[1]), args[2]));
+var diff = new Diff(await File.ReadAllLinesAsync(args[0]));
+var report = new LcovReport(await File.ReadAllLinesAsync(args[1]), args[2]);
+await File.WriteAllLinesAsync(args[3], new ChangedLinesCoverage(diff, report).Describe());

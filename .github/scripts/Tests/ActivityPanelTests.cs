@@ -31,7 +31,7 @@ public sealed class ActivityPanelTests
     private static readonly RepositoryActivity _nothing = new([], [], [], []);
 
     private static string Draw(RepositoryActivity activity, params IEnumerable<(string Login, string Picture)> avatars) =>
-        ActivityPanel.Draw(ActivityStatistics.Calculate(activity, _now), avatars.ToDictionary(), Svg.Image(799, 120, "", [])).ToString();
+        new ActivityPanel(ActivityStatistics.Calculate(activity, _now), avatars.ToDictionary()).Draw(Svg.Image(799, 120, "", [])).ToString();
 
     private static Issue Issue(Account user, int age) => new(user, DaysAgo(age), ClosedAt: null);
 
@@ -260,7 +260,7 @@ public sealed class ActivityPanelTests
     {
         var chart = Svg.Image(799, 120, "Lines 90%, branches 80%", []);
 
-        var actual = ActivityPanel.Draw(ActivityStatistics.Calculate(_nothing, _now), new Dictionary<string, string>(), chart);
+        var actual = new ActivityPanel(ActivityStatistics.Calculate(_nothing, _now), new Dictionary<string, string>()).Draw(chart);
 
         var group = actual.Elements().Last();
         group.Attribute("transform")!.Value.Should().Be("translate(5 537)");
