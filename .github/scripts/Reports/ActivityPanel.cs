@@ -123,7 +123,7 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
             [.. TimeBar("People", _statistics.TimeToMerge.People, _pullRequestColor), .. TimeBar("Bots", _statistics.TimeToMerge.Bots, Palette.Bots)]);
 
         static IEnumerable<HorizontalBar> TimeBar(string name, TimeSpan? time, Color color) =>
-            time is { } value ? [new(name, value.TotalSeconds, value.FormatMinutes(), color)] : [];
+            time is { } value ? [new(name, value.TotalSeconds, value.Format(), color)] : [];
     }
 
     /// <summary>Draws the last 30 days of accounts in two rows of 15 days.</summary>

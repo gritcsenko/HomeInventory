@@ -165,7 +165,7 @@ public sealed class ActivityPanelTests
     }
 
     [Theory]
-    [InlineData(3564, "59m")]
+    [InlineData(3564, "59m 24s")]
     [InlineData(3600, "1h 0m")]
     [InlineData(86_340, "23h 59m")]
     [InlineData(90_000, "1d 1h")]
@@ -188,7 +188,7 @@ public sealed class ActivityPanelTests
 
         var actual = Draw(activity);
 
-        actual.Should().Contain("""y="312" font-size="11" fill="#6e7781" text-anchor="end">3m</text>""");
+        actual.Should().Contain("""y="312" font-size="11" fill="#6e7781" text-anchor="end">3m 0s</text>""");
     }
 
     [Fact]
