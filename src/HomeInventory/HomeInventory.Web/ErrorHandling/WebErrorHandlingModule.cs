@@ -3,7 +3,6 @@ using HomeInventory.Web.ErrorHandling.Interfaces;
 using HomeInventory.Web.Framework.Infrastructure;
 using HomeInventory.Web.Middleware;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
@@ -34,9 +33,6 @@ public sealed class WebErrorHandlingModule : BaseModule
 
         context.ApplicationBuilder.UseMiddleware<CorrelationIdMiddleware>();
         context.ApplicationBuilder.UseExceptionHandler(new ExceptionHandlerOptions { ExceptionHandlingPath = "/error" });
-        context.EndpointRouteBuilder.Map("/error", static (HttpContext ctx) => Results.Problem(detail: GetFeature<IExceptionHandlerPathFeature>(ctx)?.Error.Message));
+        context.EndpointRouteBuilder.Map("/error", static () => Results.Problem());
     }
-
-    private static TFeature? GetFeature<TFeature>(HttpContext context) =>
-      context.Features.Get<TFeature>();
 }
