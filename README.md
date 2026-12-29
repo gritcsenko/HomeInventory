@@ -27,7 +27,7 @@ Inventory management for home
 [![GitHub open issues](https://img.shields.io/github/issues/gritcsenko/HomeInventory)](https://github.com/gritcsenko/HomeInventory/issues)
 [![Latest release](https://img.shields.io/github/release/gritcsenko/HomeInventory.svg?label=latest%20release&color=007edf)](https://github.com/gritcsenko/HomeInventory/releases/latest)
 
-![Repobeats](https://repobeats.axiom.co/api/embed/a676f1d05c655d3151a703e5ecad09c8949dbdd6.svg "Repobeats analytics image")
+![Repository activity in the last 30 days](https://gritcsenko.github.io/HomeInventory/reports/activity.svg)
 
 Used code coverage report generator from [@danielpalme](https://github.com/danielpalme) / [ReportGenerator](https://github.com/danielpalme/ReportGenerator)
 

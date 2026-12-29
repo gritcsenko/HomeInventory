@@ -10,6 +10,9 @@ on:
   release:
     types:
       - published
+  # Keeps the activity panel up to date when nothing is merged.
+  schedule:
+    - cron: "43 3 * * *"
   workflow_dispatch:
 
 jobs:
@@ -421,6 +424,8 @@ jobs:
     permissions:
       actions: read
       contents: read
+      issues: read
+      pull-requests: read
     runs-on: ubuntu-latest
     outputs:
       is-latest-main: ${{ steps.latest.outputs.is-latest-main }}
@@ -450,6 +455,18 @@ jobs:
         run: |
           gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/runs?branch=main&event=push&status=completed&per_page=25" \
             | jq --raw-output --from-file .github/build-history.jq > reports/build-history.svg
+      - name: Add activity panel
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          since=$(date --utc --date="60 days ago" +%Y-%m-%dT%H:%M:%SZ)
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/issues?state=all&since=$since&per_page=100" > "$RUNNER_TEMP/issues.json"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/activity?time_period=quarter&per_page=100" > "$RUNNER_TEMP/activity.json"
+          jq --null-input --raw-output \
+            --slurpfile issues "$RUNNER_TEMP/issues.json" \
+            --slurpfile activity "$RUNNER_TEMP/activity.json" \
+            --from-file .github/activity.jq > reports/activity.svg
       - name: Build site
         uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
       - name: Upload site
