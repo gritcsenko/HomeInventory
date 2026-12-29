@@ -621,7 +621,7 @@ What am I testing?
 
 ```
 Can the error be recovered from?
-├─ Yes → Return Optional<Error> or Result<T, Error>
+├─ Yes → Return Result<T, Error>, or Result<None, Error> without a value
 ├─ No → Is it expected in normal flow?
 │   ├─ Yes → Return None or domain error
 │   └─ No → Is it a programming error (bug)?
@@ -1423,12 +1423,12 @@ repository.Add(entity);
 
 ✅ GOOD - Complete context:
 \`\`\`csharp
-public async Task<Optional<Error>> CreateAsync(CreateCommand command)
+public async Task<Result<None, Error>> CreateAsync(CreateCommand command)
 {
     var repository = _scopeAccessor.GetRequiredContext<IRepository>();
     var entity = Entity.Create(command.Name);
     await repository.AddAsync(entity, cancellationToken);
-    return Optional<Error>.None;
+    return None.Default;
 }
 \`\`\`
 ```
@@ -2470,7 +2470,7 @@ var entity = await repository.FirstOrDefaultAsync(spec, cancellationToken);
 4. **Use repository in services** via scope accessor:
 
 ```csharp
-public async Task<Optional<Error>> CreateAsync(CreateCommand command, CancellationToken cancellationToken)
+public async Task<Result<None, Error>> CreateAsync(CreateCommand command, CancellationToken cancellationToken)
 {
     // Get repository from scope (set in endpoint)
     var repository = _scopeAccessor.GetRequiredContext<I[Entity]Repository>();
@@ -2485,7 +2485,7 @@ public async Task<Optional<Error>> CreateAsync(CreateCommand command, Cancellati
     // Save changes
     await unitOfWork.SaveChangesAsync(cancellationToken);
 
-    return Optional<Error>.None; // Success
+    return None.Default; // Success
 }
 ```
 
@@ -2711,11 +2711,11 @@ HomeInventory.Web.[Module]/
 /// <param name="command">The command containing user registration details.</param>
 /// <param name="cancellationToken">Cancellation token to cancel the operation.</param>
 /// <returns>
-/// Returns <see cref="Optional{Error}.None"/> on success,
+/// Returns <see cref="None"/> on success,
 /// or the <see cref="Error"/> on failure.
 /// </returns>
 /// <exception cref="ArgumentNullException">Thrown when <paramref name="command"/> is null.</exception>
-public async Task<Optional<Error>> RegisterAsync(
+public async Task<Result<None, Error>> RegisterAsync(
     RegisterUserCommand command,
     CancellationToken cancellationToken = default)
 {
@@ -2810,7 +2810,7 @@ Brief description of the feature and its purpose.
 - **Domain Services**: Operations that don't fit in entities
 
 **4. CQRS (Command Query Responsibility Segregation):**
-- **Commands**: Write operations, return `Optional<Error>`
+- **Commands**: Write operations, return `Result<None, Error>`
 - **Queries**: Read operations, return `IQueryResult<T>`
 - Separate read and write models when complexity warrants
 - Commands can trigger domain events
@@ -2848,7 +2848,7 @@ Brief description of the feature and its purpose.
 **9. Error Handling:**
 - Use typed errors (domain errors)
 - Return errors, don't throw exceptions (except for exceptional cases)
-- Use `Optional<Error>` for operation results
+- Use `Result<None, Error>` for operations that return no value
 - Log errors with context
 - Return RFC 7807 ProblemDetails from APIs
 
@@ -2927,12 +2927,12 @@ Interfaces: IUserRepository, IOrderService
 // ✅ CORRECT - A value converts implicitly
 return value is not null
     ? value
-    : Optional<T>.None;
+    : None.Default;
 
 // ✅ CORRECT - Pattern matching
 return await query.FirstOrDefaultAsync(ct) is { } entity
     ? entity
-    : Optional<T>.None;
+    : None.Default;
 
 // ✅ CORRECT - .NoneIfNull() for nullable references
 return nullableReference.NoneIfNull();
@@ -2951,7 +2951,7 @@ return IsIdValid(id)
 
 **When to use what:**
 - **Implicit conversion**: When you have a guaranteed non-null value or an error
-- **`Optional<T>.None`** or **`None.Value`**: To represent absence of value
+- **`None.Default`**: To represent absence of value
 - **`.NoneIfNull()`**: For nullable reference types
 - **`.ToOptional()`**: For nullable value types (e.g., `int?`, `DateTime?`) and for the first item of a sequence
 - **`.GetValueOrNone(key)`** and **`.PeekOrNone()`**: For dictionaries and stacks
@@ -3194,7 +3194,7 @@ The application layer implements CQRS with the following messaging patterns:
 public record RegisterCommand(
     string Email,
     string Name,
-    string Password) : ICommand; // Returns Optional<Error>
+    string Password) : ICommand; // Returns Result<None, Error>
 ```
 
 **Queries** (read operations):
@@ -3203,7 +3203,7 @@ public record GetUserByEmailQuery(string Email) : IQuery<User>; // Returns IQuer
 ```
 
 **Key CQRS Conventions:**
-- Commands return `Optional<Error>` (success = None, failure = the error)
+- Commands return `Result<None, Error>` (success = `None`, failure = the error)
 - Queries return `IQueryResult<T>` which wraps validation results
 - Commands and queries are immutable records
 - Define in `HomeInventory.Application.[Module].Interfaces`
@@ -3219,8 +3219,8 @@ namespace HomeInventory.Application.[Module].Interfaces;
 
 public interface I[Module]Service
 {
-    // Commands return Optional<Error>
-    Task<Optional<Error>> [CommandName]Async([Command] command, CancellationToken cancellationToken = default);
+    // Commands return Result<None, Error>
+    Task<Result<None, Error>> [CommandName]Async([Command] command, CancellationToken cancellationToken = default);
 
     // Queries return IQueryResult<T>
     Task<IQueryResult<[Result]>> [QueryName]Async([Query] query, CancellationToken cancellationToken = default);
@@ -3238,7 +3238,7 @@ internal sealed class [Module]Service(
 {
     private readonly IScopeAccessor _scopeAccessor = scopeAccessor;
 
-    public async Task<Optional<Error>> [CommandName]Async([Command] command, CancellationToken cancellationToken = default)
+    public async Task<Result<None, Error>> [CommandName]Async([Command] command, CancellationToken cancellationToken = default)
     {
         // Retrieve scoped dependencies set in endpoint
         var repository = _scopeAccessor.GetRequiredContext<I[Repository]>();
@@ -3249,7 +3249,7 @@ internal sealed class [Module]Service(
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Optional<Error>.None; // Success
+        return None.Default; // Success
     }
 
     public async Task<IQueryResult<[Result]>> [QueryName]Async([Query] query, CancellationToken cancellationToken = default)
@@ -3273,7 +3273,7 @@ internal sealed class [Module]Service(
 - Service interfaces defined in `HomeInventory.Application.[Module].Interfaces`
 - Service implementations in `HomeInventory.Application.[Module]`
 - Use `IScopeAccessor` to retrieve scoped dependencies (set in endpoints)
-- Commands return `Optional<Error>` - None for success, the error for failure
+- Commands return `Result<None, Error>` - `None` for success, the error for failure
 - Queries return `IQueryResult<T>` wrapping `Result<T, Error>`
 - Service methods named as `[OperationName]Async` with async suffix
 - Always include `CancellationToken` parameter with `default` value
@@ -3407,7 +3407,7 @@ internal sealed class UserService(
 {
     private readonly IScopeAccessor _scopeAccessor = scopeAccessor;
 
-    public async Task<Optional<Error>> RegisterAsync(RegisterCommand command, CancellationToken cancellationToken = default)
+    public async Task<Result<None, Error>> RegisterAsync(RegisterCommand command, CancellationToken cancellationToken = default)
     {
         // Retrieve scoped dependencies that were set in endpoint
         var repository = _scopeAccessor.GetRequiredContext<IUserRepository>();

@@ -227,7 +227,7 @@
   category: core/optional
   
   wrong_code: |
-    return Optional<object>.None;  // ❌ Read as a value, because None is an object
+    Optional<object> optional = None.Default;  // ❌ Read as a value, because None is an object
   
   root_cause: |
     Optional<T> is a union of T and None:
@@ -239,7 +239,7 @@
     // Pattern matching
     return await query.FirstOrDefaultAsync(ct) is { } entity
         ? entity
-        : Optional<Entity>.None;
+        : None.Default;
     
     // Nullable reference
     return nullableReference.NoneIfNull();
