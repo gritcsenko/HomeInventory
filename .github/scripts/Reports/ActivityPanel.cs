@@ -25,7 +25,7 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
 
     /// <param name="coverageChart">The code coverage of the last 30 days.</param>
     public XElement Draw(XElement coverageChart) =>
-        Svg.Image(814, 665, "Repository activity in the last 30 days", [("font-family", "sans-serif"), ("font-weight", 600)],
+        Svg.Image(new(814, 665), "Repository activity in the last 30 days", [("font-family", "sans-serif"), ("font-weight", 600)],
             DrawContributions(),
             DrawComparison(_statistics.Issues.Ratio, _left, "Opened/Closed Issue Ratio", _issueColor),
             DrawComparison(_statistics.PullRequests.Opened.Comparison, _middle, "Pull Requests Opened", _pullRequestColor),
@@ -43,8 +43,8 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
     private IEnumerable<XElement> DrawContributions()
     {
         var card = WideCard(0.5, 48);
-        return card.Draw($"{_statistics.Contributions.Total} Contributions in the Last 30 Days", 29.5, _pink,
-            card.DrawHeatmap(_statistics.Contributions.All, 529.5, 19.5, 9, _pink));
+        return card.Draw($"{_statistics.Contributions.Total} Contributions in the Last 30 Days", new(11.5, 29.5), _pink,
+            card.DrawHeatmap(_statistics.Contributions.All, new(529.5, 19.5), 9, _pink));
     }
 
     private static IEnumerable<XElement> DrawComparison(Comparison comparison, double x, string title, Color color)
@@ -57,8 +57,8 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
         };
         var percent = comparison.ChangeInPercent is { } value ? $" ({value}%)" : "";
         var card = NarrowCard(x, 58, 70);
-        return card.Draw($"{comparison.Current} {title}", 24, color,
-            card.DrawText($"{sign}{comparison.Change}{percent}", 10, 55, 12, Palette.Text),
+        return card.Draw($"{comparison.Current} {title}", new(10, 24), color,
+            card.DrawText($"{sign}{comparison.Change}{percent}", new(10, 55), 12, Palette.Text),
             card.DrawTextAtRight($"{arrow}vs previous 30 days", 55, 12, trendColor));
     }
 
@@ -100,31 +100,31 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
         const double accountWidth = 130;
         const int rowHeight = 7;
         var card = WideCard(y, 48);
-        return card.Draw(title, 29, color,
+        return card.Draw(title, new(11.5, 29), color,
             accounts.SelectMany((account, index) => DrawAccount(account, 159.5 + (index * accountWidth))));
 
         IEnumerable<XElement> DrawAccount(AccountActivity account, double x) =>
         [
-            card.DrawText(account.Login, x, 18, 11, color),
-            .. card.DrawHeatmap(account.Days.Take(half), x, 24, rowHeight, heatmapColor),
-            .. card.DrawHeatmap(account.Days.Skip(half), x, 24 + rowHeight, rowHeight, heatmapColor),
+            card.DrawText(account.Login, new(x, 18), 11, color),
+            .. card.DrawHeatmap(account.Days.Take(half), new(x, 24), rowHeight, heatmapColor),
+            .. card.DrawHeatmap(account.Days.Skip(half), new(x, 24 + rowHeight), rowHeight, heatmapColor),
         ];
     }
 
     private static IEnumerable<XElement> DrawCoverage(XElement chart)
     {
         var card = WideCard(504.5, 160);
-        return card.Draw("Code Coverage in the Last 30 Days", 23.5, _peopleColor,
-            card.DrawImage(chart, 4.5, 32.5));
+        return card.Draw("Code Coverage in the Last 30 Days", new(11.5, 23.5), _peopleColor,
+            card.DrawImage(chart, new(4.5, 32.5)));
     }
 
-    private static Card WideCard(double y, double height) => new(_left, y, 813, height, titleX: 11.5);
+    private static Card WideCard(double y, double height) => new(new(_left, y), new(813, height));
 
     private static DailyCard CreateDailyCard(double x, int max) => new(NarrowCard(x, 138, 120), max);
 
     private static Card BottomCard(double x) => NarrowCard(x, 268.5, 110);
 
-    private static Card NarrowCard(double x, double y, double height) => new(x, y, 266, height);
+    private static Card NarrowCard(double x, double y, double height) => new(new(x, y), new(266, height));
 }
 
 file static class Extensions

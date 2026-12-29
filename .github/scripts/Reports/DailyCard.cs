@@ -16,7 +16,7 @@ public sealed class DailyCard(Card card, int max)
     private readonly int _max = max;
 
     public IEnumerable<XElement> Draw(string title, Color color, IEnumerable<(string Name, Color Color)> legend, params IEnumerable<XElement> days) =>
-        _card.Draw(title, 24, color,
+        _card.Draw(title, new(10, 24), color,
         [
             .. legend.Select((item, index) => _card.DrawTextAtRight($"● {item.Name}", 16 + (index * _legendLineHeight), 11, item.Color)),
             .. days,
@@ -32,12 +32,12 @@ public sealed class DailyCard(Card card, int max)
             var bots = (double)botsCount / _max * _maxBarHeight;
             if (people > 0)
             {
-                yield return _card.DrawBar(barX, _bottom - people, barWidth, people, color);
+                yield return _card.DrawBar(new(barX, _bottom - people), new(barWidth, people), color);
             }
 
             if (bots > 0)
             {
-                yield return _card.DrawBar(barX, _bottom - people - bots, barWidth, bots, Palette.Bots);
+                yield return _card.DrawBar(new(barX, _bottom - people - bots), new(barWidth, bots), Palette.Bots);
             }
         }
     }

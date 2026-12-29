@@ -20,10 +20,10 @@ public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IRe
     {
         var last = _points.Last();
         var latest = last.Build;
-        return Svg.Image(_left + _width + 106, 120, $"Lines {latest.Lines}%, branches {latest.Branches}%", [("font-family", "sans-serif"), ("font-size", 11)],
+        return Svg.Image(new(_left + _width + 106, 120), $"Lines {latest.Lines}%, branches {latest.Branches}%", [("font-family", "sans-serif"), ("font-size", 11)],
             _scale.Tens.SelectMany(DrawMark),
             _ticks.SelectMany(DrawTick),
-            DrawText("UTC", _markLabelX, _tickLabelY, "end"),
+            DrawText("UTC", new(_markLabelX, _tickLabelY), "end"),
             DrawLine(static build => build.Lines, Palette.Green),
             DrawLine(static build => build.Branches, Palette.Purple),
             DrawLabels(_points.First(), -8, "end", static build => ($"{build.Lines}%", $"{build.Branches}%")),
@@ -36,8 +36,8 @@ public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IRe
         var (linesY, branchesY) = MoveApart(_scale.Y(point.Build.Lines) + _baselineShift, _scale.Y(point.Build.Branches) + _baselineShift);
         return
         [
-            DrawText(lines, _left + point.X + offset, linesY, anchor, _bold),
-            DrawText(branches, _left + point.X + offset, branchesY, anchor, _bold),
+            DrawText(lines, new(_left + point.X + offset, linesY), anchor, _bold),
+            DrawText(branches, new(_left + point.X + offset, branchesY), anchor, _bold),
         ];
     }
 
@@ -61,7 +61,7 @@ public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IRe
         return
         [
             Svg.Element("line", [("x1", _left), ("y1", y), ("x2", _left + _width), ("y2", y), ("stroke", Palette.Gray), ("stroke-opacity", 0.3)]),
-            DrawText($"{percent}%", _markLabelX, y + _baselineShift, "end"),
+            DrawText($"{percent}%", new(_markLabelX, y + _baselineShift), "end"),
         ];
     }
 
@@ -71,25 +71,25 @@ public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IRe
         yield return Svg.Element("line", [("x1", x), ("y1", PercentScale.Bottom), ("x2", x), ("y2", PercentScale.Bottom + 4), ("stroke", Palette.Gray)]);
         if (tick.Label is { } label)
         {
-            yield return DrawText(label, x, _tickLabelY, "middle");
+            yield return DrawText(label, new(x, _tickLabelY), "middle");
         }
     }
 
-    private static XElement DrawText(string text, double x, double y, string anchor, int weight = 400) =>
-        Svg.Element("text", [("x", x), ("y", y), ("fill", Palette.Text), ("text-anchor", anchor), ("font-weight", weight)], text);
+    private static XElement DrawText(string text, Position position, string anchor, int weight = 400) =>
+        Svg.Element("text", [.. position.ToAttributes(), ("fill", Palette.Text), ("text-anchor", anchor), ("font-weight", weight)], text);
 
     private IEnumerable<XElement> DrawLine(Func<BuildCoverage, double> percent, Color color)
     {
         return
         [
-            Svg.Element("polyline", [("points", string.Join(' ', _points.Select(Position).Select(static p => $"{p.X},{p.Y}"))), ("fill", "none"), ("stroke", color), ("stroke-width", 2), ("stroke-linejoin", "round")]),
-            DrawEnd(Position(_points.First()), color),
-            DrawEnd(Position(_points.Last()), color),
+            Svg.Element("polyline", [("points", string.Join(' ', _points.Select(Place).Select(static p => $"{p.X},{p.Y}"))), ("fill", "none"), ("stroke", color), ("stroke-width", 2), ("stroke-linejoin", "round")]),
+            DrawEnd(Place(_points.First()), color),
+            DrawEnd(Place(_points.Last()), color),
         ];
 
-        (double X, double Y) Position(CoveragePoint point) => (_left + point.X, _scale.Y(percent(point.Build)));
+        Position Place(CoveragePoint point) => new(_left + point.X, _scale.Y(percent(point.Build)));
     }
 
-    private static XElement DrawEnd((double X, double Y) point, Color color) =>
-        Svg.Element("circle", [("cx", point.X), ("cy", point.Y), ("r", 4), ("fill", color)]);
+    private static XElement DrawEnd(Position position, Color color) =>
+        Svg.Element("circle", [("cx", position.X), ("cy", position.Y), ("r", 4), ("fill", color)]);
 }
