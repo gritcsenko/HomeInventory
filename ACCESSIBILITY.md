@@ -29,7 +29,6 @@ We checked the documents, the charts, and the HTML of the website and the two re
 - **Charts have only a short description.** A screen reader does not read the numbers in the [activity chart](https://gritcsenko.github.io/HomeInventory/reports/activity.svg). The [issues](https://github.com/gritcsenko/HomeInventory/issues?q=is%3Aissue) and [pull requests](https://github.com/gritcsenko/HomeInventory/pulls?q=is%3Apr) behind it are listed as text on GitHub.
 - **Some charts use only color to tell things apart.** Examples are passed and failed builds in the build history, and opened and closed issues in the activity chart. The [list of builds](https://github.com/gritcsenko/HomeInventory/actions/workflows/build.yml?query=branch%3Amain) shows each result as text.
 - **Some chart text has low contrast.** This affects small labels, in both the light and the dark theme of GitHub.
-- **Three badges in the README have the same description, "Activity".** They show the number of commits per week, month and year.
 - **The acceptance test report needs a mouse.** Its rows cannot be opened with a keyboard. The same scenarios are available as text in the [feature files](https://github.com/gritcsenko/HomeInventory/tree/main/src/HomeInventory/HomeInventory.Tests.Acceptance/Features).
 - **The code coverage report does not state its language.** A screen reader may read it with the wrong pronunciation.
 
