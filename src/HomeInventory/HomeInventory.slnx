@@ -25,6 +25,9 @@
     <Project Path="HomeInventory.Web.Framework\HomeInventory.Web.Framework.csproj" />
     <Project Path="HomeInventory.Web\HomeInventory.Web.csproj" />
   </Folder>
+  <Folder Name="/Scripts/">
+    <Project Path="..\..\.github\scripts\HomeInventory.Scripts.csproj" />
+  </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".dockerignore" />
     <File Path=".editorconfig" />
