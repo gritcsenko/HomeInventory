@@ -228,6 +228,7 @@ jobs:
           --coverlet-output-format lcov
           --coverlet-include-test-assembly
           --coverlet-exclude-by-file "**/Tests/*.cs"
+          --coverlet-exclude-by-file "**/HomeInventory.Core/*.cs"
           --results-directory ./src/HomeInventory/coverage
       - name: Test Report
         uses: dorny/test-reporter@14de1c42f731ff496d1e7aab59552145f4d84f13 # v3.3.3

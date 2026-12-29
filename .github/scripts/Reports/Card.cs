@@ -24,7 +24,7 @@ public sealed class Card(double left, double top, int width, int height, double 
     /// <summary>Draws a square for each number. The largest number has the strongest color.</summary>
     public IEnumerable<XElement> DrawHeatmap(IEnumerable<int> numbers, double x, double y, int step, string color)
     {
-        IReadOnlyCollection<int> squares = [.. numbers];
+        var squares = numbers.AsReadOnly();
         var max = squares.Max();
         return squares.Select((number, index) => DrawBar(x + (index * step), y, step - 1, step - 1, color, number == 0 ? 0.15 : 0.35 + (0.65 * number / max)));
     }
@@ -63,7 +63,7 @@ public sealed class Card(double left, double top, int width, int height, double 
     public IEnumerable<XElement> DrawBars(string title, string color, IEnumerable<HorizontalBar> bars, int nameX = 10, int barX = 74)
     {
         var barWidth = 198 - barX;
-        IReadOnlyCollection<HorizontalBar> rows = [.. bars];
+        var rows = bars.AsReadOnly();
         var max = rows.Select(static bar => bar.Value).DefaultIfEmpty().Max();
         return
         [

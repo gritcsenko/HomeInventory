@@ -11,4 +11,9 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)../../src/HomeInventory/HomeInventory.Core/EnumerableExtensions.cs" LinkBase="Core" />
+    <Using Include="HomeInventory.Core" />
+  </ItemGroup>
+
 </Project>

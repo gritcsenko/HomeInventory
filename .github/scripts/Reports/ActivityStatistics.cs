@@ -19,10 +19,10 @@ public sealed record ActivityStatistics(
     public static ActivityStatistics Calculate(RepositoryActivity activity, DateTimeOffset now)
     {
         var monthAgo = now.AddDays(-MonthlyActivity.Days);
-        IReadOnlyCollection<Issue> issues = [.. activity.Issues.Where(static item => !item.IsPullRequest)];
-        IReadOnlyCollection<Issue> pullRequests = [.. activity.Issues.Where(static item => item.IsPullRequest)];
-        IReadOnlyCollection<Contribution> pushes = [.. activity.Events.Where(static e => e.IsPush).Select(static e => new Contribution(e.Actor, e.Timestamp))];
-        IReadOnlyCollection<Contribution> contributions = [.. activity.Issues.Opened(), .. pushes];
+        var issues = activity.Issues.Where(static item => !item.IsPullRequest).AsReadOnly();
+        var pullRequests = activity.Issues.Where(static item => item.IsPullRequest).AsReadOnly();
+        var pushes = activity.Events.Where(static e => e.IsPush).Select(static e => new Contribution(e.Actor, e.Timestamp)).AsReadOnly();
+        var contributions = activity.Issues.Opened().Concat(pushes).AsReadOnly();
         var active = contributions
             .Concat(activity.FindCommitsOfCodingAgents())
             .Where(contribution => contribution.Time > monthAgo)

@@ -7,13 +7,13 @@ public sealed class ChangedLinesCoverage(Diff diff, LcovReport report)
 
     public IEnumerable<string> Describe()
     {
-        IReadOnlyCollection<SourceLine> measured = [.. diff.FindChangedLines().Where(report.Measures)];
+        var measured = diff.FindChangedLines().Where(report.Measures).AsReadOnly();
         if (measured.Count == 0)
         {
             return [_title, "", "No changed lines are measured by the unit tests."];
         }
 
-        IReadOnlyCollection<SourceLine> uncovered = [.. measured.Where(line => !report.Covers(line))];
+        var uncovered = measured.Where(line => !report.Covers(line)).AsReadOnly();
         var covered = measured.Count - uncovered.Count;
         var percent = ((double)covered / measured.Count).ToPercent();
         IReadOnlyCollection<string> summary = [_title, "", $"{covered} of {measured.Count} changed lines are covered ({percent}%)."];

@@ -229,8 +229,8 @@ public sealed class ActivityPanelTests
     [Fact]
     public void Draw_Should_ShowDaysOfFiveTopContributors()
     {
-        Account[] accounts = [.. Enumerable.Range(1, 6).Select(static i => new Account($"user{i}", "User"))];
-        var activity = _nothing with { Issues = [.. accounts.SelectMany(static (account, index) => Enumerable.Repeat(Issue(account, 0), 6 - index)), Issue(accounts[0], 15), Issue(_renovate, 0)] };
+        var accounts = Enumerable.Range(1, 6).Select(static i => new Account($"user{i}", "User")).AsReadOnly();
+        var activity = _nothing with { Issues = [.. accounts.SelectMany(static (account, index) => Enumerable.Repeat(Issue(account, 0), 6 - index)), Issue(accounts.First(), 15), Issue(_renovate, 0)] };
 
         var actual = Draw(activity);
 
