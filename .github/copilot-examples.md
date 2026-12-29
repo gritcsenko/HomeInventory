@@ -227,12 +227,13 @@
   category: core/optional
   
   wrong_code: |
-    return default(Optional<Entity>);  // ❌ Holds neither a value nor None
+    return Optional<object>.None;  // ❌ Read as a value, because None is an object
   
   root_cause: |
     Optional<T> is a union of T and None:
     - T and None → convert implicitly
-    - default → holds neither case
+    - default → equals None
+    - T that None is assignable to → None is read as a value
   
   correct_code: |
     // Pattern matching
@@ -246,7 +247,7 @@
     // Nullable value type, or first item of a sequence
     return nullableNumber.ToOptional();
   
-  rule: Return the value or None - never default
+  rule: Use a specific T - never object
 ```
 
 ---
@@ -540,8 +541,8 @@
       correct: "Unique parameter names"
   
   optional:
-    - wrong: "default(Optional<T>)"
-      correct: "Optional<T>.None"
+    - wrong: "Optional<object>"
+      correct: "Optional<Entity>"
   
   github_actions:
     - wrong: "Guessed SHAs"

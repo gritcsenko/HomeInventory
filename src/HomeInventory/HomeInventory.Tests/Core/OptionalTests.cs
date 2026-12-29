@@ -82,6 +82,50 @@ public sealed class OptionalTests
     }
 
     [Fact]
+    public void IsNone_ShouldBeTrue_WhenDefault()
+    {
+        Optional<Guid> sut = default;
+
+        using var scope = new AssertionScope();
+        sut.IsNone.Should().BeTrue();
+        sut.IsSome.Should().BeFalse();
+        sut.Count.Should().Be(0);
+    }
+
+    [Fact]
+    public void Equals_ShouldReturnTrue_WhenDefaultComparedWithNone()
+    {
+        Optional<Guid> sut = default;
+
+        using var scope = new AssertionScope();
+        sut.Equals(_none).Should().BeTrue();
+        _none.Equals(sut).Should().BeTrue();
+        (sut == _none).Should().BeTrue();
+        (sut != _none).Should().BeFalse();
+        sut.GetHashCode().Should().Be(_none.GetHashCode());
+    }
+
+    [Fact]
+    public void Equals_ShouldReturnTrue_WhenBothDefault()
+    {
+        Optional<Guid> sut = default;
+
+        var actual = sut.Equals(default(Optional<Guid>));
+
+        actual.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Equals_ShouldReturnFalse_WhenDefaultComparedWithSome()
+    {
+        Optional<Guid> sut = default;
+
+        using var scope = new AssertionScope();
+        sut.Equals(_some).Should().BeFalse();
+        _some.Equals(sut).Should().BeFalse();
+    }
+
+    [Fact]
     public void Equals_ShouldReturnFalse_WhenObjectIsNotOptional()
     {
         using var scope = new AssertionScope();
@@ -101,6 +145,16 @@ public sealed class OptionalTests
     public void OperatorTrue_ShouldBeFalse_WhenNone()
     {
         var actual = _none ? "some" : "none";
+
+        actual.Should().Be("none");
+    }
+
+    [Fact]
+    public void OperatorTrue_ShouldBeFalse_WhenDefault()
+    {
+        Optional<Guid> sut = default;
+
+        var actual = sut ? "some" : "none";
 
         actual.Should().Be("none");
     }
@@ -257,6 +311,17 @@ public sealed class OptionalTests
         using var scope = new AssertionScope();
         invokedForSome.Should().BeFalse();
         invokedForNone.Should().BeTrue();
+    }
+
+    [Fact]
+    public void IfNone_ShouldInvokeAction_WhenDefault()
+    {
+        Optional<Guid> sut = default;
+        var invoked = false;
+
+        sut.IfNone(() => { invoked = true; });
+
+        invoked.Should().BeTrue();
     }
 
     [Fact]

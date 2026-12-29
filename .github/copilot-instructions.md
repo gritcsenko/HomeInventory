@@ -2915,9 +2915,11 @@ Interfaces: IUserRepository, IOrderService
 
 **The project defines its own functional types in `HomeInventory.Core`.** Use them for optional values, results that can fail and typed errors.
 
-- **`Optional<T>`**: a union of `T` and `None`
+- **`Optional<T>`**: a union of `T` and `None`; `default` equals `None`
 - **`Result<T, TError>`**: a union of a success value and one error; `TError` must derive from `Error`
 - **`Error`**: the base record for typed errors
+
+**Choose case types that do not overlap.** `None` must not be assignable to the `T` of `Optional<T>`, and an error must not be assignable to the `T` of `Result<T, TError>`. For example, never use `Optional<object>` or `Result<object, Error>`: the empty or failed case is then read as a value.
 
 **Creating Values:**
 
@@ -2945,9 +2947,6 @@ return collection.Where(predicate).ToOptional();
 return IsIdValid(id)
     ? id
     : new ValidationError("Id has wrong value", id);
-
-// ❌ WRONG - default holds neither a value nor None
-return default(Optional<T>);
 ```
 
 **When to use what:**

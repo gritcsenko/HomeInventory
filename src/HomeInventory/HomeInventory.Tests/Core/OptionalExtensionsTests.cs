@@ -162,7 +162,7 @@ public sealed class OptionalExtensionsTests : BaseTest
     [Fact]
     public void NoneIfNull_ShouldReturnNone_WhenNull()
     {
-        object? value = null;
+        string? value = null;
 
         var actual = value.NoneIfNull();
 

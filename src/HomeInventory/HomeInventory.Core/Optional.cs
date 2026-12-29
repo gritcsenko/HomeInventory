@@ -13,7 +13,7 @@ public readonly union Optional<T>(T, None) : IEquatable<Optional<T>>, IReadOnlyC
     public static None None { get; } = None.Value;
 
     public bool IsNone =>
-        Value is None;
+        !IsSome;
 
     public bool IsSome =>
         Value is T;
@@ -45,7 +45,7 @@ public readonly union Optional<T>(T, None) : IEquatable<Optional<T>>, IReadOnlyC
 
     [Pure]
     public bool Equals(Optional<T> other) =>
-        other.Value?.Equals(Value) == true;
+        this.IsSome(out var some) ? some.Equals(other.Value) : other.IsNone;
 
     [Pure]
     public Optional<T> Do(Action<T> action)
