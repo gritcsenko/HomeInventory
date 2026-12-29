@@ -12,5 +12,5 @@ public class User(UserId id) : AggregateRoot<User, UserId>(id)
     public required string PasswordHash { get; init; }
 
     public void OnUserCreated(IIdSupplier<Ulid> supplier, TimeProvider timeProvider) =>
-        AddDomainEvent(new UserCreatedDomainEvent(supplier, timeProvider, this));
+        AddDomainEvent(new UserCreatedDomainEvent(supplier.Supply(), timeProvider.GetUtcNow(), Id, Email));
 }
