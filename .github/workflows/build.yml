@@ -469,7 +469,7 @@ jobs:
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/artifacts?name=CoverageReport&per_page=100" \
             | jq --raw-output --argjson count 25 --rawfile commits "$RUNNER_TEMP/commits.txt" --from-file .github/coverage-artifacts.jq \
             | cut --delimiter=' ' --fields=1 \
-            | xargs --max-procs=8 -I{} sh -c 'gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/{}/zip" > "$RUNNER_TEMP/coverage-history/{}.zip"'
+            | xargs --max-procs=8 -I{} sh -c "gh api 'repos/$GITHUB_REPOSITORY/actions/artifacts/{}/zip' > '$RUNNER_TEMP/coverage-history/{}.zip'"
           for archive in "$RUNNER_TEMP"/coverage-history/*.zip; do
             unzip -p "$archive" Cobertura.xml | grep '<coverage '
           done | jq --null-input --raw-input --raw-output --from-file .github/coverage-history.jq > reports/coverage-history.svg
