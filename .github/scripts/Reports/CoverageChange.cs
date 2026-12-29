@@ -8,7 +8,7 @@ public readonly record struct CoverageChange(double? Before, double? After)
         {
             (null, null) => "–",
             (null, { } current) => $"{current}% (new)",
-            ({ }, null) => "removed",
+            (not null, null) => "removed",
             ({ } old, { } current) => $"{current}% ({(current - old).RoundTo(10):+0.#;-0.#;±0})",
         };
 }
