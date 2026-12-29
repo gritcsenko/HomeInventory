@@ -69,6 +69,7 @@ public sealed class ActivityPanelTests
     [Theory]
     [InlineData(3, 2, "+1 (50%)", "↑ vs previous 30 days", "#2da44e")]
     [InlineData(1, 4, "-3 (-75%)", "↓ vs previous 30 days", "#cf222e")]
+    [InlineData(2, 3, "-1 (-33.3%)", "↓ vs previous 30 days", "#cf222e")]
     [InlineData(2, 2, "0 (0%)", "vs previous 30 days", "#6e7781")]
     [InlineData(2, 0, "+2", "↑ vs previous 30 days", "#2da44e")]
     public void Draw_Should_ComparePullRequestsWithPrevious30Days(int current, int previous, string change, string trend, string color)

@@ -22,17 +22,17 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
     public XElement Draw(XElement coverageChart) =>
         Svg.Image(814, 665, "Repository activity in the last 30 days", [("font-family", "sans-serif"), ("font-weight", 600)],
             DrawContributions(),
-            DrawComparison(_left, "Opened/Closed Issue Ratio", _issueColor, statistics.Issues.Ratio, statistics.Issues.RatioBefore),
-            DrawComparison(_middle, "Pull Requests Opened", _pullRequestColor, statistics.PullRequests.Opened.Total, statistics.PullRequests.Opened.TotalBefore),
-            DrawComparison(_right, "Pushes", _pushColor, statistics.Pushes.Total, statistics.Pushes.TotalBefore),
+            DrawComparison(statistics.Issues.Ratio, statistics.Issues.RatioBefore, _left, "Opened/Closed Issue Ratio", _issueColor),
+            DrawComparison(statistics.PullRequests.Opened.Total, statistics.PullRequests.Opened.TotalBefore, _middle, "Pull Requests Opened", _pullRequestColor),
+            DrawComparison(statistics.Pushes.Total, statistics.Pushes.TotalBefore, _right, "Pushes", _pushColor),
             DrawOpenedAndClosed(_left, "Issues", statistics.Issues, "#54aeff", _issueColor),
             DrawOpenedAndClosed(_middle, "Pull Requests", statistics.PullRequests, "#d65cff", _pullRequestColor),
             DrawPushes(),
             DrawCommitters(),
             DrawIssueTypes(),
             DrawTimeToMerge(),
-            DrawAccounts(388.5, "Top Contributors", _peopleColor, Palette.Green, statistics.MostActive.People),
-            DrawAccounts(446.5, "Bots", Palette.Text, Palette.Bots, statistics.MostActive.Bots),
+            DrawAccounts(statistics.MostActive.People, 388.5, "Top Contributors", _peopleColor, Palette.Green),
+            DrawAccounts(statistics.MostActive.Bots, 446.5, "Bots", Palette.Text, Palette.Bots),
             DrawCoverage(coverageChart));
 
     private IEnumerable<XElement> DrawContributions()
@@ -42,7 +42,7 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
             card.DrawHeatmap(statistics.Contributions.All, 529.5, 19.5, 9, _pink));
     }
 
-    private static IEnumerable<XElement> DrawComparison(double x, string title, string color, double current, double before)
+    private static IEnumerable<XElement> DrawComparison(double current, double before, double x, string title, string color)
     {
         var change = (current - before).RoundTo(100);
         var (sign, arrow, trendColor) = change switch
@@ -51,7 +51,7 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
             < 0 => ("", "↓ ", Palette.Red),
             _ => ("", "", Palette.Text),
         };
-        var percent = before == 0 ? "" : $" ({Math.Round(change / before * 100, MidpointRounding.AwayFromZero)}%)";
+        var percent = before == 0 ? "" : $" ({(change / before).ToPercent(MidpointRounding.AwayFromZero)}%)";
         var card = NarrowCard(x, 58, 70);
         return card.Draw($"{current} {title}", 24, color,
             card.DrawText($"{sign}{change}{percent}", 10, 55, 12, Palette.Text),
@@ -90,7 +90,7 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
     }
 
     /// <summary>Draws the last 30 days of accounts in two rows of 15 days.</summary>
-    private static IEnumerable<XElement> DrawAccounts(double y, string title, string color, string heatmapColor, IEnumerable<AccountActivity> accounts)
+    private static IEnumerable<XElement> DrawAccounts(IEnumerable<AccountActivity> accounts, double y, string title, string color, string heatmapColor)
     {
         const int half = MonthlyActivity.Days / 2;
         const int accountWidth = 130;
