@@ -11,7 +11,7 @@ public class RandomExtensionsTests : BaseTest
     {
         IReadOnlyCollection<int> collection = null!;
 
-        Action action = () => PeekFrom(collection);
+        Action action = () => _random.Peek(collection);
 
         action.Should().Throw<ArgumentNullException>();
     }
@@ -21,7 +21,7 @@ public class RandomExtensionsTests : BaseTest
     {
         var collection = Array.Empty<int>();
 
-        var actual = PeekFrom(collection);
+        var actual = _random.Peek(collection);
 
         actual.Should().BeNone();
     }
@@ -31,7 +31,7 @@ public class RandomExtensionsTests : BaseTest
     {
         var collection = new Queue<int>([10]);
 
-        var actual = PeekFrom(collection);
+        var actual = _random.Peek(collection);
 
         actual.Should().Be(10);
     }
@@ -41,7 +41,7 @@ public class RandomExtensionsTests : BaseTest
     {
         var collection = _items;
 
-        var actual = PeekFrom(collection);
+        var actual = _random.Peek(collection);
 
         actual.Should().Be(20);
     }
@@ -51,7 +51,7 @@ public class RandomExtensionsTests : BaseTest
     {
         var collection = _items.ToList();
 
-        var actual = PeekFrom(collection);
+        var actual = _random.Peek(collection);
 
         actual.Should().Be(20);
     }
@@ -61,7 +61,7 @@ public class RandomExtensionsTests : BaseTest
     {
         var collection = new Queue<int>(_items);
 
-        var actual = PeekFrom(collection);
+        var actual = _random.Peek(collection);
 
         actual.Should().Be(20);
     }
@@ -85,8 +85,6 @@ public class RandomExtensionsTests : BaseTest
 
         actual.Should().Be(10);
     }
-
-    private Option<int> PeekFrom(IReadOnlyCollection<int> collection) => _random.Peek(collection);
 
     private sealed class FixedRandom(int value) : Random
     {
