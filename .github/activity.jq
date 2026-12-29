@@ -2,7 +2,7 @@
 # $issues: the pages of GET /repos/{owner}/{repo}/issues, which also returns pull requests.
 # $open_issues: the same for all open issues.
 # $activity: the pages of GET /repos/{owner}/{repo}/activity.
-# $coverage: the JsonSummary report of ReportGenerator.
+# $coverage_chart: the output of coverage-history.jq for the last 30 days.
 # $commits: the pages of commits.graphql, with the commits of the last 30 days.
 # $avatars: an object with the login of each author and their picture as a data URI.
 # $issues and $activity need at least 60 days of data, to compare with the 30 days before.
@@ -16,6 +16,7 @@ def month_before: map(select(.age >= 30 and .age < 60));
 def per_day: map(.age) as $ages | [range(29; -1; -1) as $day | $ages | map(select(. == $day)) | length];
 def people: map(select(.user.type != "Bot"));
 def bots: map(select(.user.type == "Bot"));
+def coding_agents: map(select(.user.login | IN("claude", "Copilot")) | .user.type = "Bot");
 def median: sort | .[length / 2 | floor];
 def two_decimals: . * 100 | round / 100;
 def ratio($opened; $closed): if $closed == 0 then 0 else $opened / $closed | two_decimals end;
@@ -84,9 +85,9 @@ def horizontal_bars($x; $y; $height; $name_x; $bar_x; $title; $color; $max):
 
 def most_active($y; $title; $color; $heatmap_color):
   (group_by(.user.login)
-    | sort_by(-length)[:3]
+    | sort_by(-length)[:5]
     | map({login: .[0].user.login, days: per_day})) as $accounts
-  | box(0.5; $y; 540; 48),
+  | box(0.5; $y; 813; 48),
     ($title | text(12; $y + 29; 14; $color; "start")),
     ($accounts
       | to_entries[]
@@ -96,11 +97,11 @@ def most_active($y; $title; $color; $heatmap_color):
         (.value.days | .[15:] | heatmap($x; $y + 31; 7; $heatmap_color)));
 
 def top_committers($committers):
-  ($committers | horizontal_bars(547.5; 388.5; 106; 28; 112; "Top Committers"; "#3f7d3a"; map(.value) | max)),
+  ($committers | horizontal_bars(0.5; 268.5; 110; 28; 112; "Top Committers"; "#3f7d3a"; map(.value) | max)),
   ($committers
     | to_entries[]
     | select(.value.avatar)
-    | "<image x=\"557.5\" y=\"\(421 + .key * 17)\" width=\"14\" height=\"14\" style=\"clip-path: circle(50%)\" href=\"\(.value.avatar)\"/>");
+    | "<image x=\"10.5\" y=\"\(301 + .key * 17)\" width=\"14\" height=\"14\" style=\"clip-path: circle(50%)\" href=\"\(.value.avatar)\"/>");
 
 def opened: map({user, age: (.created_at | age)});
 def closed: map(select(.closed_at) | {user, age: (.closed_at | age)});
@@ -112,9 +113,6 @@ def closed: map(select(.closed_at) | {user, age: (.closed_at | age)});
     | add
     | map(select(.activity_type | IN("push", "force_push", "pr_merge", "merge_queue_merge")) | {user: .actor, age: (.timestamp | age)})) as $pushes
 | ($items | opened + $pushes | this_month) as $contributions
-| ($coverage[0].summary
-    | [{name: "Lines", value: .linecoverage}, {name: "Branches", value: .branchcoverage}]
-    | map(. + {label: "\(.value)%", color: "#2da44e"})) as $coverage_bars
 | ($open_issues[0]
     | add
     | map(select(has("pull_request") | not) | .type.name // "No type")
@@ -127,14 +125,17 @@ def closed: map(select(.closed_at) | {user, age: (.closed_at | age)});
     | this_month
     | [{name: "People", color: "#8250df", times: (people | map(.value))}, {name: "Bots", color: bot_color, times: (bots | map(.value))}]
     | map(select(.times != []) | . + {value: (.times | median)} | . + {label: (.value | duration)})) as $merge_bars
-| ([$commits[0][].data.repository.defaultBranchRef.target.history.nodes[]
-      | select(.parents.totalCount < 2)
-      | .authors.nodes[]
-      | .user.login // .name]
+| [$commits[0][].data.repository.defaultBranchRef.target.history.nodes[]
+    | select(.parents.totalCount < 2)
+    | (.committedDate | age) as $age
+    | .authors.nodes[]
+    | {user: {login: (.user.login // .name)}, age: $age}] as $authored
+| ($authored
+    | map(.user.login)
     | group_by(.)
     | sort_by(-length)[:4]
     | map({name: .[0], value: length, label: "\(length)", color: "#2da44e", avatar: $avatars[0][.[0]]})) as $committers
-| "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"814\" height=\"495\" font-family=\"sans-serif\" font-weight=\"600\" role=\"img\">",
+| "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"814\" height=\"665\" font-family=\"sans-serif\" font-weight=\"600\" role=\"img\">",
   "<title>Repository activity in the last 30 days</title>",
   box(0.5; 0.5; 813; 48),
   ("\($contributions | length) Contributions in the Last 30 Days" | text(12; 30; 14; "#e5399b"; "start")),
@@ -153,10 +154,12 @@ def closed: map(select(.closed_at) | {user, age: (.closed_at | age)});
   ("● People \($pushes | this_month | people | length)" | text(803.5; 154; 11; "#ff7b39"; "end")),
   ("● Bots \($pushes | this_month | bots | length)" | text(803.5; 168; 11; bot_color; "end")),
   ($pushes | (per_day | max) as $max | daily_bars(560.5; 7; $max; "#ff7b39")),
-  ($coverage_bars | horizontal_bars(0.5; 268.5; 110; 10; 74; "Test Coverage"; "#3f7d3a"; 100)),
+  top_committers($committers),
   ($type_bars | horizontal_bars(274.5; 268.5; 110; 10; 74; "Open Issues by Type"; "#4078c0"; map(.value) | max)),
   ($merge_bars | horizontal_bars(547.5; 268.5; 110; 10; 74; "Median Time to Merge"; "#8250df"; map(.value) | max)),
   ($contributions | people | most_active(388.5; "Top Contributors"; "#3f7d3a"; "#2da44e")),
-  ($contributions | bots | most_active(446.5; "Bots"; muted_color; bot_color)),
-  top_committers($committers),
+  ($contributions + ($authored | coding_agents) | bots | most_active(446.5; "Bots"; muted_color; bot_color)),
+  box(0.5; 504.5; 813; 160),
+  ("Code Coverage in the Last 30 Days" | text(12; 528; 14; "#3f7d3a"; "start")),
+  "<g transform=\"translate(5 537)\">\($coverage_chart)</g>",
   "</svg>"
