@@ -39,6 +39,17 @@
           "Microsoft.Testing.Platform": "2.5.2"
         }
       },
+      "FsCheck.Xunit.v3": {
+        "type": "Direct",
+        "requested": "[3.6.1, )",
+        "resolved": "3.6.1",
+        "contentHash": "KGrbutL+PY34ZuaUB5TLQuoqsTc3xv/26tslulMZOfLv26JTFdI/B4YpNTQrLaUBeadOyPri8ah9ReL/lBMS1A==",
+        "dependencies": {
+          "FSharp.Core": "5.0.2",
+          "FsCheck": "[3.6.1]",
+          "xunit.v3.extensibility.core": "[4.0.0, 5.0.0)"
+        }
+      },
       "Meziantou.Framework.SnapshotTesting": {
         "type": "Direct",
         "requested": "[3.1.31, )",
@@ -214,6 +225,19 @@
         "type": "Transitive",
         "resolved": "8.3.2",
         "contentHash": "q0Xzg9nmBd1Y0fTn/EEG84dWqd02EogojtdBh/MUmtHhwIJBMJk3jo+4MRDCdLfi6lVDXD8UZBA0QkBH3FUh8A=="
+      },
+      "FsCheck": {
+        "type": "Transitive",
+        "resolved": "3.6.1",
+        "contentHash": "1L4MdyFQWxsnfIYHt6stPsKMPLqoi5jU89Ag025vo2Koq2Dp8m9GaGCt4dfFQ7hef0O7kaOcetBo3CTYSixMwg==",
+        "dependencies": {
+          "FSharp.Core": "5.0.2"
+        }
+      },
+      "FSharp.Core": {
+        "type": "Transitive",
+        "resolved": "5.0.2",
+        "contentHash": "DpcajqENgb3VXaHw1FKfVS+TWwEzck1PCajqLwBAVrtd1lfxd7T8JISVZBdV1mX9+2g48+tIgpNaVJWObdMrBw=="
       },
       "Google.Protobuf": {
         "type": "Transitive",
