@@ -27,7 +27,7 @@
 
 ### Technical Guidelines (Technology-Specific)
 - [Coding Standards & Conventions](#coding-standards--conventions)
-  - [LanguageExt v5 Patterns](#languageext-v5-patterns)
+  - [Optional and Validated Patterns](#optional-and-validated-patterns)
   - [CollectionsMarshal and Async Patterns](#collectionsmarshal-and-async-patterns)
   - [Endpoint Development (Carter)](#endpoint-development-carter)
   - [Domain Development](#domain-development)
@@ -118,7 +118,7 @@ When you see:
 ```csharp
 public interface I[Entity]Repository : IRepository<[Entity]>
 {
-    Task<Option<[Entity]>> GetByIdAsync([Entity]Id id, CancellationToken ct);
+    Task<Optional<[Entity]>> GetByIdAsync([Entity]Id id, CancellationToken ct);
 }
 ```
 
@@ -126,7 +126,7 @@ Apply to your context as:
 ```csharp
 public interface IUserRepository : IRepository<User>
 {
-    Task<Option<User>> GetByIdAsync(UserId id, CancellationToken ct);
+    Task<Optional<User>> GetByIdAsync(UserId id, CancellationToken ct);
 }
 ```
 
@@ -338,18 +338,12 @@ Quick reference index of all patterns. Click pattern name to jump to detailed se
       section: "#test-design-principles"
   
   functional:
-    option_t:
+    optional_t:
       description: Representing optional values
-      section: "#languageext-v5-patterns"
-    either_error_t:
+      section: "#optional-and-validated-patterns"
+    validated_t_error:
       description: Error handling without exceptions
-      section: "#error-handling"
-    validation_error_t:
-      description: Accumulating validation errors
-      section: "#application-services-pattern"
-    prelude_some:
-      description: Creating non-null Option values
-      section: "#languageext-v5-patterns"
+      section: "#optional-and-validated-patterns"
   
   api:
     carter_module:
@@ -450,10 +444,9 @@ Quick reference index of all patterns. Click pattern name to jump to detailed se
     query_handler: "Processes query. Retrieves and returns data."
   
   functional:
-    option_t: "Container for value that may not exist. Some(value) or None. Replaces null."
-    either_l_r: "Container with two possibilities: Left (error) or Right (success)."
-    validation_error_t: "Special Either accumulating multiple errors."
-    monad: "Design pattern for chaining operations. Supports Map, Bind, Match."
+    optional_t: "Union of a value or None. Replaces null."
+    validated_t_error: "Union of a success value or one error."
+    monad: "Design pattern for chaining operations. Supports Select, SelectMany, Match."
     pure_function: "No side effects. Same input → same output."
     immutability: "Once created, cannot change. Use records in C#."
   
@@ -627,13 +620,13 @@ What am I testing?
 
 ```
 Can the error be recovered from?
-├─ Yes → Return Option<Error> or Either<Error, T>
+├─ Yes → Return Optional<Error> or Validated<T, Error>
 ├─ No → Is it expected in normal flow?
-│   ├─ Yes → Return Option.None or domain error
+│   ├─ Yes → Return None or domain error
 │   └─ No → Is it a programming error (bug)?
 │       ├─ Yes → Throw exception (fail fast)
 │       └─ No → External failure?
-│           └─ Yes → Use Try<T> or Either<Error, T>
+│           └─ Yes → Use Try<T> or Validated<T, Error>
 ```
 
 ### Backtracking and Self-Correction
@@ -1285,7 +1278,7 @@ public class Example { }
 
 **Examples:**
 ```markdown
-- Use **LanguageExt** for functional patterns
+- Use **HomeInventory.Core** unions for functional patterns
 - The *aggregate root* controls access to the cluster
 - Call `IScopeAccessor.GetRequiredContext<T>()` to retrieve dependencies
 - ~~AutoMapper~~ (deprecated - use Mapperly instead)
@@ -1429,12 +1422,12 @@ repository.Add(entity);
 
 ✅ GOOD - Complete context:
 \`\`\`csharp
-public async Task<Option<Error>> CreateAsync(CreateCommand command)
+public async Task<Optional<Error>> CreateAsync(CreateCommand command)
 {
     var repository = _scopeAccessor.GetRequiredContext<IRepository>();
     var entity = Entity.Create(command.Name);
     await repository.AddAsync(entity, cancellationToken);
-    return Option<Error>.None;
+    return Optional<Error>.None;
 }
 \`\`\`
 ```
@@ -1561,7 +1554,7 @@ When documenting a new failure, use this template:
 - Understand the semantic difference between API variants
 - Use pattern matching to handle nullable types correctly
 
-> 📖 **Concrete Example:** See [Option Creation API](./copilot-examples.md#option-creation-api) in copilot-examples.md
+> 📖 **Concrete Example:** See [Optional Creation](./copilot-examples.md#optional-creation) in copilot-examples.md
 
 ---
 
@@ -2220,7 +2213,7 @@ HomeInventory.Tests.Acceptance
     logging: "Serilog (structured)"
   
   libraries:
-    functional: "LanguageExt"
+    functional: "HomeInventory.Core (Optional, Validated), LanguageExt (Error)"
     validation: "FluentValidation"
     mapping: "Riok.Mapperly (compile-time)"
     repository: "Ardalis.Specification"
@@ -2476,7 +2469,7 @@ var entity = await repository.FirstOrDefaultAsync(spec, cancellationToken);
 4. **Use repository in services** via scope accessor:
 
 ```csharp
-public async Task<Option<Error>> CreateAsync(CreateCommand command, CancellationToken cancellationToken)
+public async Task<Optional<Error>> CreateAsync(CreateCommand command, CancellationToken cancellationToken)
 {
     // Get repository from scope (set in endpoint)
     var repository = _scopeAccessor.GetRequiredContext<I[Entity]Repository>();
@@ -2491,7 +2484,7 @@ public async Task<Option<Error>> CreateAsync(CreateCommand command, Cancellation
     // Save changes
     await unitOfWork.SaveChangesAsync(cancellationToken);
 
-    return Option<Error>.None; // Success
+    return Optional<Error>.None; // Success
 }
 ```
 
@@ -2717,11 +2710,11 @@ HomeInventory.Web.[Module]/
 /// <param name="command">The command containing user registration details.</param>
 /// <param name="cancellationToken">Cancellation token to cancel the operation.</param>
 /// <returns>
-/// Returns <see cref="Option{Error}.None"/> on success,
-/// or <see cref="Option{Error}.Some"/> containing the error on failure.
+/// Returns <see cref="Optional{Error}.None"/> on success,
+/// or the <see cref="Error"/> on failure.
 /// </returns>
 /// <exception cref="ArgumentNullException">Thrown when <paramref name="command"/> is null.</exception>
-public async Task<Option<Error>> RegisterAsync(
+public async Task<Optional<Error>> RegisterAsync(
     RegisterUserCommand command,
     CancellationToken cancellationToken = default)
 {
@@ -2816,14 +2809,14 @@ Brief description of the feature and its purpose.
 - **Domain Services**: Operations that don't fit in entities
 
 **4. CQRS (Command Query Responsibility Segregation):**
-- **Commands**: Write operations, return `Option<Error>`
+- **Commands**: Write operations, return `Optional<Error>`
 - **Queries**: Read operations, return `IQueryResult<T>`
 - Separate read and write models when complexity warrants
 - Commands can trigger domain events
 
-**5. Functional Programming (LanguageExt):**
-- Use `Option<T>` instead of null
-- Use `Either<Error, T>` for error handling
+**5. Functional Programming:**
+- Use `Optional<T>` instead of null
+- Use `Validated<T, Error>` for error handling
 - Use `Try<T>` for exception-prone operations
 - Prefer immutable data structures (records)
 - Use pattern matching over if/else chains
@@ -2855,7 +2848,7 @@ Brief description of the feature and its purpose.
 **9. Error Handling:**
 - Use typed errors (domain errors)
 - Return errors, don't throw exceptions (except for exceptional cases)
-- Use `Option<Error>` for operation results
+- Use `Optional<Error>` for operation results
 - Log errors with context
 - Return RFC 7807 ProblemDetails from APIs
 
@@ -2871,7 +2864,7 @@ Brief description of the feature and its purpose.
 - ✅ Implement Clean Architecture dependency rules
 - ✅ Use DDD patterns appropriately
 - ✅ Separate commands and queries (CQRS)
-- ✅ Use functional patterns (Option, Either, Try)
+- ✅ Use functional patterns (Optional, Validated, Try)
 - ✅ Secure sensitive operations
 - ✅ Optimize for performance
 - ✅ Write comprehensive tests
@@ -2911,55 +2904,82 @@ Interfaces: IUserRepository, IOrderService
 2. **Use primary constructors** where appropriate
 3. **Prefer `using` declarations** over `using` statements
 4. **Use implicit usings** - defined in `ImplicitUsings.cs` files
-5. **Functional programming**: Leverage LanguageExt for functional patterns (Option, Either, Try, etc.)
+5. **Functional programming**: Use `Optional` and `Validated` from `HomeInventory.Core`
 6. **Immutability**: Prefer immutable data structures and records
 7. **Prefer `extension` keyword** for static helper methods
 8. **Expression-bodied members** for simple getters and methods
 9. **Pattern matching** over traditional type checks and casts
 10. **Static local functions** and **static anonymous functions** where possible
 
-### LanguageExt v5 Patterns
+### Optional and Validated Patterns
 
-**The project uses LanguageExt.Core v5.** Follow these patterns for Option usage:
+**The project defines its own union types in `HomeInventory.Core`.** Use them instead of LanguageExt `Option`, `Either` and `Validation`. LanguageExt still provides the `Error` type.
 
-**Creating Option Values:**
+- **`Optional<T>`**: holds a `T` or `None`
+- **`Validated<T, TError>`**: holds a success value or one error; it does not collect several errors
+
+**Creating Values:**
 
 ```csharp
-// ✅ CORRECT - Use Prelude.Some() for non-null values
+// ✅ CORRECT - A value converts implicitly
 return value is not null
-    ? Prelude.Some(value)
-    : Option<T>.None;
+    ? value
+    : Optional<T>.None;
 
-// ✅ CORRECT - Use pattern matching with Prelude.Some()
+// ✅ CORRECT - Pattern matching
 return await query.FirstOrDefaultAsync(ct) is { } entity
-    ? Prelude.Some(entity)
-    : Option<T>.None;
+    ? entity
+    : Optional<T>.None;
 
-// ✅ CORRECT - Use .NoneIfNull() extension for nullable references
-return nullableValue.NoneIfNull();
+// ✅ CORRECT - .NoneIfNull() for nullable references
+return nullableReference.NoneIfNull();
 
-// ✅ CORRECT - Use .ToOption() extension (LanguageExt built-in)
-return collection.Where(predicate).ToOption();
+// ✅ CORRECT - .ToOptional() for nullable value types
+return nullableNumber.ToOptional();
 
-// ❌ WRONG - Don't use Prelude.Optional() for non-null values
-return Prelude.Optional(entity);  // ❌ This is for nullable types only
+// ✅ CORRECT - .ToOptional() for the first item of a sequence
+return collection.Where(predicate).ToOptional();
 
-// ❌ WRONG - Don't use new Option<T>()
-return new Option<T>(value);  // ❌ Not the v5 API
+// ✅ CORRECT - Both cases of Validated convert implicitly
+return IsIdValid(id)
+    ? id
+    : new ValidationError("Id has wrong value", id);
+
+// ❌ WRONG - default holds neither a value nor None
+return default(Optional<T>);
 ```
 
 **When to use what:**
-- **`Prelude.Some(value)`**: When you have a guaranteed non-null value
-- **`Option<T>.None`**: To represent absence of value
-- **`.NoneIfNull()`**: For nullable reference types (maybe defined as extension method in your Core/Framework project)
-- **`.ToOption()`**: For collections or LanguageExt built-in conversions
-- **`Prelude.Optional(value)`**: ONLY for nullable value types (e.g., `int?`, `DateTime?`)
+- **Implicit conversion**: When you have a guaranteed non-null value or an error
+- **`Optional<T>.None`** or **`None.Value`**: To represent absence of value
+- **`.NoneIfNull()`**: For nullable reference types
+- **`.ToOptional()`**: For nullable value types (e.g., `int?`, `DateTime?`) and for the first item of a sequence
+- **`.GetValueOrNone(key)`** and **`.PeekOrNone()`**: For dictionaries and stacks
 
-**Example (Project-Specific: HomeInventory):**
+**Reading and Transforming Values:**
+
 ```csharp
-// NoneIfNull extension defined in HomeInventory.Core.OptionExtensions
-return nullableValue.NoneIfNull();
+// Read the value
+if (optional.IsSome(out var some))
+{
+    Use(some);
+}
+
+// Transform, then turn None into an error
+Validated<UserIdResult, Error> validated = optional
+    .Select(user => new UserIdResult(user.Id))
+    .ErrorIfNone(new NotFoundError("User was not found"));
+
+// Read success or error
+if (!validated.IsSuccess(out var success, out var error))
+{
+    return error;
+}
 ```
+
+- Use `Select` and `SelectMany` on `Optional`, not `Map` and `Bind`; `Validated` has `Select` only
+- Use `Match` to handle both cases, and `IfNone` to supply a fallback for `Optional`
+- Use `IfAsync`, `SelectAsync` and `MatchAsync` for asynchronous steps
 
 ### CollectionsMarshal and Async Patterns
 
@@ -3162,16 +3182,16 @@ The application layer implements CQRS with the following messaging patterns:
 public record RegisterCommand(
     string Email,
     string Name,
-    string Password) : ICommand; // Returns Option<Error>
+    string Password) : ICommand; // Returns Optional<Error>
 ```
 
 **Queries** (read operations):
 ```csharp
-public record GetUserByEmailQuery(string Email) : IQuery<User>; // Returns Option<User>
+public record GetUserByEmailQuery(string Email) : IQuery<User>; // Returns IQueryResult<User>
 ```
 
 **Key CQRS Conventions:**
-- Commands return `Option<Error>` (success = None, failure = Some(error))
+- Commands return `Optional<Error>` (success = None, failure = the error)
 - Queries return `IQueryResult<T>` which wraps validation results
 - Commands and queries are immutable records
 - Define in `HomeInventory.Application.[Module].Interfaces`
@@ -3187,8 +3207,8 @@ namespace HomeInventory.Application.[Module].Interfaces;
 
 public interface I[Module]Service
 {
-    // Commands return Option<Error>
-    Task<Option<Error>> [CommandName]Async([Command] command, CancellationToken cancellationToken = default);
+    // Commands return Optional<Error>
+    Task<Optional<Error>> [CommandName]Async([Command] command, CancellationToken cancellationToken = default);
 
     // Queries return IQueryResult<T>
     Task<IQueryResult<[Result]>> [QueryName]Async([Query] query, CancellationToken cancellationToken = default);
@@ -3206,7 +3226,7 @@ internal sealed class [Module]Service(
 {
     private readonly IScopeAccessor _scopeAccessor = scopeAccessor;
 
-    public async Task<Option<Error>> [CommandName]Async([Command] command, CancellationToken cancellationToken = default)
+    public async Task<Optional<Error>> [CommandName]Async([Command] command, CancellationToken cancellationToken = default)
     {
         // Retrieve scoped dependencies set in endpoint
         var repository = _scopeAccessor.GetRequiredContext<I[Repository]>();
@@ -3217,7 +3237,7 @@ internal sealed class [Module]Service(
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return Option<Error>.None; // Success
+        return Optional<Error>.None; // Success
     }
 
     public async Task<IQueryResult<[Result]>> [QueryName]Async([Query] query, CancellationToken cancellationToken = default)
@@ -3228,8 +3248,8 @@ internal sealed class [Module]Service(
         // Implementation
         var result = await repository.GetByIdAsync(query.Id, cancellationToken);
         var validationResult = result
-            .Map(entity => /* map to result */)
-            .ErrorIfNone(() => new NotFoundError("Not found"));
+            .Select(entity => /* map to result */)
+            .ErrorIfNone(new NotFoundError("Not found"));
 
         return QueryResult.From(validationResult);
     }
@@ -3241,11 +3261,11 @@ internal sealed class [Module]Service(
 - Service interfaces defined in `HomeInventory.Application.[Module].Interfaces`
 - Service implementations in `HomeInventory.Application.[Module]`
 - Use `IScopeAccessor` to retrieve scoped dependencies (set in endpoints)
-- Commands return `Option<Error>` - None for success, Some(error) for failure
-- Queries return `IQueryResult<T>` wrapping `Validation<Error, T>`
+- Commands return `Optional<Error>` - None for success, the error for failure
+- Queries return `IQueryResult<T>` wrapping `Validated<T, Error>`
 - Service methods named as `[OperationName]Async` with async suffix
 - Always include `CancellationToken` parameter with `default` value
-- Use LanguageExt functional patterns (Option, Validation, Map, Bind, etc.)
+- Use functional patterns (`Optional`, `Validated`, `Select`, `Match`, etc.)
 
 ### Validation
 
@@ -3323,7 +3343,7 @@ public sealed class MyCarterModule : ApiCarterModule
 
 ### Error Handling
 
-1. **Use LanguageExt types**: `Either<Error, Result>`, `Option<T>`, `Try<T>`
+1. **Use functional types**: `Validated<T, Error>`, `Optional<T>`, `Try<T>`
 2. **Domain errors**: Define typed errors in domain layer
 3. **Exception handling**: Use `Execute.AndCatchAsync` for top-level handling
 4. **ProblemDetails**: Return RFC 7807 problem details for API errors
@@ -3331,7 +3351,7 @@ public sealed class MyCarterModule : ApiCarterModule
 ---
 
 **Related Topics:**
-- [LanguageExt v5 Patterns](#languageext-v5-patterns) - Functional error handling
+- [Optional and Validated Patterns](#optional-and-validated-patterns) - Functional error handling
 - [Endpoint Development](#endpoint-development-carter) - Returning ProblemDetails from endpoints
 - [Application Services Pattern](#application-services-pattern) - Service error handling patterns
 - [Industry Best Practices](#industry-best-practices) - Error handling principles
@@ -3375,7 +3395,7 @@ internal sealed class UserService(
 {
     private readonly IScopeAccessor _scopeAccessor = scopeAccessor;
 
-    public async Task<Option<Error>> RegisterAsync(RegisterCommand command, CancellationToken cancellationToken = default)
+    public async Task<Optional<Error>> RegisterAsync(RegisterCommand command, CancellationToken cancellationToken = default)
     {
         // Retrieve scoped dependencies that were set in endpoint
         var repository = _scopeAccessor.GetRequiredContext<IUserRepository>();
@@ -3678,9 +3698,9 @@ public sealed class MyFeatureTestsGivenContext(BaseTest test) : GivenContext<MyF
   - Example: `.ContainSingle().Which.Should().BeSameAs(expected)` for single assertion
   - Example: `var item = result.Should().ContainSingle().Subject; item.Property1.Should()...; item.Property2.Should()...;` for multiple properties
 - Use method chaining for related assertions (e.g., `.ContainKey(...).WhoseValue.Should()...`)
-- **For Option<T> assertions**: Use `.BeSome()` and `.BeNone()` extension methods, not `.IsSome.Should().BeTrue()`
+- **For Optional<T> assertions**: Use `.BeSome()` and `.BeNone()` extension methods, not `.IsSome.Should().BeTrue()`
   - Example with collections: `result.Should().ContainSingle().Which.Should().BeSome().Which.Should().BeOfType<ModuleMetadata>()`
-  - Chain `.BeSome()` or `.BeNone()` directly after accessing the Option value
+  - Chain `.BeSome()` or `.BeNone()` directly after accessing the Optional value
 
 **Test Setup Order:**
 - **Create SUT last in Given section** - this eliminates excessive helper methods that modify SUT after creation
@@ -4730,9 +4750,9 @@ services.Should().ContainTransient<IService>();
 services.Should().Contain(d => d.ServiceType == typeof(MyService));  // ✅ Use typeof()
 services.Should().Contain(d => d.ServiceType.Name.Contains("MyService"));  // ❌ Avoid string matching
 
-// Option<T> assertions
-optionValue.Should().BeSome().Which.Should().Be(expected);
-optionValue.Should().BeNone();
+// Optional<T> assertions
+optionalValue.Should().BeSome().Which.Should().Be(expected);
+optionalValue.Should().BeNone();
 // With collections
 result.Should().ContainSingle().Which.Should().BeSome()
     .Which.Should().BeOfType<ModuleMetadata>();
@@ -5138,7 +5158,7 @@ When reviewing code or providing feedback on pull requests, check for these crit
 - Domain layer has no infrastructure dependencies
 - Dependency injection used correctly (not service locator)
 - CQRS pattern followed (Commands vs Queries)
-- Functional patterns used (Option, Either, Validation)
+- Functional patterns used (Optional, Validated)
 
 **❌ Red Flags:**
 - Business logic in controllers/endpoints
@@ -5230,7 +5250,7 @@ When reviewing code or providing feedback on pull requests, check for these crit
 ### Error Handling Review
 
 **✅ Check For:**
-- LanguageExt types used (`Option<T>`, `Either<Error, T>`)
+- Functional types used (`Optional<T>`, `Validated<T, Error>`)
 - Domain errors defined and used
 - ProblemDetails returned from APIs
 - Proper exception handling (no swallowed exceptions)
