@@ -86,6 +86,7 @@
     <PackageVersion Include="AutoBogus.NSubstitute" Version="2.13.1" />
     <PackageVersion Include="AutoFixture" Version="5.0.0-rc.1" />
     <PackageVersion Include="AwesomeAssertions" Version="9.6.0" />
+    <PackageVersion Include="FsCheck.Xunit.v3" Version="3.6.1" />
     <PackageVersion Include="LanguageExt.AutoFixture" Version="2.0.1" />
     <PackageVersion Include="LanguageExt.UnitTesting" Version="4.4.11" />
     <PackageVersion Include="Meziantou.Framework.SnapshotTesting" Version="3.1.31" />
