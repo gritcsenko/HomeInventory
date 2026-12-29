@@ -10,7 +10,7 @@ public sealed class CoverageHistory(IEnumerable<BuildCoverage> builds)
     /// <summary>Draws up to 25 builds with equal steps between them.</summary>
     public XElement DrawByBuild()
     {
-        const int step = 20;
+        const double step = 20;
         const int lastBuild = 24;
         const int buildsPerLabel = 6;
         return new CoverageChart(
@@ -22,7 +22,7 @@ public sealed class CoverageHistory(IEnumerable<BuildCoverage> builds)
     /// <summary>Draws the last 30 days. A day without a build has the coverage of the last build before it.</summary>
     public XElement DrawByDay(DateTimeOffset now)
     {
-        const int step = 21;
+        const double step = 21;
         const int lastDay = MonthlyActivity.Days - 1;
         const int daysPerLabel = 7;
         var days = Enumerable.Range(0, lastDay + 1).AsReadOnly();

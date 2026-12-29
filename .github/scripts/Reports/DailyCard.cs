@@ -7,10 +7,10 @@ namespace HomeInventory.Scripts.Reports;
 /// <param name="max">The number of contributions that has the highest bar.</param>
 public sealed class DailyCard(Card card, int max)
 {
-    private const int _legendLineHeight = 14;
-    private const int _dayWidth = 8;
-    private const int _maxBarHeight = 72;
-    private const int _bottom = 119;
+    private const double _legendLineHeight = 14;
+    private const double _dayWidth = 8;
+    private const double _maxBarHeight = 72;
+    private const double _bottom = 119;
 
     private readonly Card _card = card;
     private readonly int _max = max;
@@ -23,7 +23,7 @@ public sealed class DailyCard(Card card, int max)
         ]);
 
     /// <summary>Draws a bar for each day, with bots stacked on top of people.</summary>
-    public IEnumerable<XElement> DrawDays(MonthlyActivity activity, int x, int barWidth, Color color)
+    public IEnumerable<XElement> DrawDays(MonthlyActivity activity, double x, double barWidth, Color color)
     {
         foreach (var (day, (peopleCount, botsCount)) in activity.People.Zip(activity.Bots).Index())
         {

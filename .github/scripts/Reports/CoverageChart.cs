@@ -3,17 +3,17 @@ using System.Xml.Linq;
 namespace HomeInventory.Scripts.Reports;
 
 /// <summary>A line chart of line and branch coverage. The horizontal positions start at the left end of the lines.</summary>
-public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IReadOnlyCollection<CoverageTick> ticks, int width)
+public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IReadOnlyCollection<CoverageTick> ticks, double width)
 {
-    private const int _left = 84;
-    private const int _markLabelX = 32;
-    private const int _baselineShift = 4;
+    private const double _left = 84;
+    private const double _markLabelX = 32;
+    private const double _baselineShift = 4;
     private const int _bold = 600;
-    private const int _tickLabelY = PercentScale.Bottom + 24;
+    private const double _tickLabelY = PercentScale.Bottom + 24;
 
     private readonly IReadOnlyCollection<CoveragePoint> _points = points;
     private readonly IReadOnlyCollection<CoverageTick> _ticks = ticks;
-    private readonly int _width = width;
+    private readonly double _width = width;
     private readonly PercentScale _scale = new([.. points.SelectMany(static point => new[] { point.Build.Lines, point.Build.Branches })]);
 
     public XElement Draw()
@@ -30,7 +30,7 @@ public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IRe
             DrawLabels(last, 8, "start", static build => ($"Lines {build.Lines}%", $"Branches {build.Branches}%")));
     }
 
-    private IEnumerable<XElement> DrawLabels(CoveragePoint point, int offset, string anchor, Func<BuildCoverage, (string Lines, string Branches)> format)
+    private IEnumerable<XElement> DrawLabels(CoveragePoint point, double offset, string anchor, Func<BuildCoverage, (string Lines, string Branches)> format)
     {
         var (lines, branches) = format(point.Build);
         var (linesY, branchesY) = MoveApart(_scale.Y(point.Build.Lines) + _baselineShift, _scale.Y(point.Build.Branches) + _baselineShift);
@@ -75,7 +75,7 @@ public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IRe
         }
     }
 
-    private static XElement DrawText(string text, int x, double y, string anchor, int weight = 400) =>
+    private static XElement DrawText(string text, double x, double y, string anchor, int weight = 400) =>
         Svg.Element("text", [("x", x), ("y", y), ("fill", Palette.Text), ("text-anchor", anchor), ("font-weight", weight)], text);
 
     private IEnumerable<XElement> DrawLine(Func<BuildCoverage, double> percent, Color color)
@@ -87,9 +87,9 @@ public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IRe
             DrawEnd(Position(_points.Last()), color),
         ];
 
-        (int X, double Y) Position(CoveragePoint point) => (_left + point.X, _scale.Y(percent(point.Build)));
+        (double X, double Y) Position(CoveragePoint point) => (_left + point.X, _scale.Y(percent(point.Build)));
     }
 
-    private static XElement DrawEnd((int X, double Y) point, Color color) =>
+    private static XElement DrawEnd((double X, double Y) point, Color color) =>
         Svg.Element("circle", [("cx", point.X), ("cy", point.Y), ("r", 4), ("fill", color)]);
 }

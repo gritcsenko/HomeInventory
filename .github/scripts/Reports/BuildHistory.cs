@@ -5,7 +5,7 @@ namespace HomeInventory.Scripts.Reports;
 /// <summary>Draws workflow runs as an SVG bar chart, oldest first.</summary>
 public sealed class BuildHistory(IReadOnlyCollection<WorkflowRun> latestFirst)
 {
-    private const int _chartHeight = 40;
+    private const double _chartHeight = 40;
 
     private readonly IReadOnlyCollection<WorkflowRun> _latestFirst = latestFirst;
     private readonly TimeSpan _longest = latestFirst.Max(static run => run.Duration);

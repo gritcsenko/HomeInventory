@@ -97,7 +97,7 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
     private static IEnumerable<XElement> DrawAccounts(IEnumerable<AccountActivity> accounts, double y, string title, Color color, Color heatmapColor)
     {
         const int half = MonthlyActivity.Days / 2;
-        const int accountWidth = 130;
+        const double accountWidth = 130;
         const int rowHeight = 7;
         var card = WideCard(y, 48);
         return card.Draw(title, 29, color,
@@ -118,13 +118,13 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
             card.DrawImage(chart, 4.5, 32.5));
     }
 
-    private static Card WideCard(double y, int height) => new(_left, y, 813, height, titleX: 11.5);
+    private static Card WideCard(double y, double height) => new(_left, y, 813, height, titleX: 11.5);
 
     private static DailyCard CreateDailyCard(double x, int max) => new(NarrowCard(x, 138, 120), max);
 
     private static Card BottomCard(double x) => NarrowCard(x, 268.5, 110);
 
-    private static Card NarrowCard(double x, double y, int height) => new(x, y, 266, height);
+    private static Card NarrowCard(double x, double y, double height) => new(x, y, 266, height);
 }
 
 file static class Extensions

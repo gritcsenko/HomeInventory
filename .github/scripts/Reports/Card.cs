@@ -3,12 +3,12 @@ using System.Xml.Linq;
 namespace HomeInventory.Scripts.Reports;
 
 /// <summary>A box of the activity panel. The positions of its content start at its top left corner.</summary>
-public sealed class Card(double left, double top, int width, int height, double titleX = 10)
+public sealed class Card(double left, double top, double width, double height, double titleX = 10)
 {
     private readonly double _left = left;
     private readonly double _top = top;
-    private readonly int _width = width;
-    private readonly int _height = height;
+    private readonly double _width = width;
+    private readonly double _height = height;
     private readonly double _titleX = titleX;
 
     /// <summary>Draws the border and the title of the card, and then its content.</summary>

@@ -3,9 +3,9 @@ namespace HomeInventory.Scripts.Reports;
 /// <summary>Places percents on a chart between the surrounding tens.</summary>
 public sealed class PercentScale
 {
-    public const int Bottom = 90;
+    public const double Bottom = 90;
 
-    private const int _top = 10;
+    private const double _top = 10;
     private const int _step = 10;
 
     private readonly double _highest;

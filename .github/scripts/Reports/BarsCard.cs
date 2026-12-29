@@ -3,18 +3,18 @@ using System.Xml.Linq;
 namespace HomeInventory.Scripts.Reports;
 
 /// <summary>Draws a row with a name, a bar and a label for each value on a card.</summary>
-public sealed class BarsCard(Card card, int nameX = 10, int barX = 74)
+public sealed class BarsCard(Card card, double nameX = 10, double barX = 74)
 {
     private const double _firstRowY = 43.5;
-    private const int _rowHeight = 17;
-    private const int _barHeight = 8;
-    private const int _barEnd = 198;
+    private const double _rowHeight = 17;
+    private const double _barHeight = 8;
+    private const double _barEnd = 198;
     private const double _trackOpacity = 0.15;
 
     private readonly Card _card = card;
-    private readonly int _nameX = nameX;
-    private readonly int _barX = barX;
-    private readonly int _barWidth = _barEnd - barX;
+    private readonly double _nameX = nameX;
+    private readonly double _barX = barX;
+    private readonly double _barWidth = _barEnd - barX;
 
     public IEnumerable<XElement> Draw(string title, Color color, IEnumerable<HorizontalBar> bars)
     {
