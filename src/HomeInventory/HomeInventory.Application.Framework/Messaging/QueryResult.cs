@@ -28,7 +28,7 @@ public sealed class QueryResult<TResponse>(Validated<TResponse, Error> validatio
 
     object IQueryResult.Success => Success;
 
-    public bool Equals(TResponse other) => _validation == other;
+    public bool Equals(TResponse other) => _validation.Equals(other);
 
     public void IfSuccess(Action<TResponse> onSuccess) => _validation.IfSuccess(onSuccess);
 

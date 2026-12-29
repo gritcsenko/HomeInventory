@@ -1860,9 +1860,9 @@ The security-scan job implements two levels of security validation:
 |-------------------|-------------------------------------------------------------------------------|---------------------|-------------------------|
 | Build solution    | `dotnet build --no-restore`                                                   | .NET CLI            | Use explicit `cd` first |
 | Run tests         | `dotnet test --no-build`                                                      | .NET CLI            | Requires prior build    |
-| Test with filter  | `dotnet test --filter "Category=Unit"`                                        | .NET CLI            | Filter by category/name |
+| Test with filter  | `dotnet test --project HomeInventory.Tests --filter-trait "Category=Unit"`    | .NET CLI            | Filter by category/name |
 | Check formatting  | `dotnet format --verify-no-changes`                                           | .NET CLI            | CI validation           |
-| Code coverage     | `dotnet test --settings coverlet.runsettings --collect:"XPlat Code Coverage"` | .NET CLI + Coverlet | Local coverage          |
+| Code coverage     | `dotnet test --project HomeInventory.Tests --coverlet`                        | .NET CLI + Coverlet | Local coverage          |
 | Git diff (safe)   | `git --no-pager diff origin/main...HEAD`                                      | Git                 | Prevents pager hang     |
 | Git log (safe)    | `git --no-pager log --oneline --graph \| Select-Object -First 20`             | Git + PowerShell    | Limit output            |
 | Verify Action SHA | `git ls-remote --tags https://github.com/[owner]/[action].git`                | Git                 | GitHub Actions          |
@@ -1881,19 +1881,19 @@ dotnet build HomeInventory.Tests\HomeInventory.Tests.csproj --no-restore
 **Run Tests:**
 ```powershell
 cd C:\GitHub\HomeInventory\src\HomeInventory
-dotnet test HomeInventory.Tests\HomeInventory.Tests.csproj --no-build
+dotnet test --project HomeInventory.Tests\HomeInventory.Tests.csproj --no-build
 ```
 
 **Test with Category Filter:**
 ```powershell
 cd C:\GitHub\HomeInventory\src\HomeInventory
-dotnet test --filter "Category=Unit" --no-build
+dotnet test --project HomeInventory.Tests --filter-trait "Category=Unit" --no-build
 ```
 
 **Test with Name Filter:**
 ```powershell
 cd C:\GitHub\HomeInventory\src\HomeInventory
-dotnet test --filter "FullyQualifiedName~TestClassName" --no-build
+dotnet test --project HomeInventory.Tests --filter-class "*TestClassName" --no-build
 ```
 
 **Format Verification:**
@@ -1905,7 +1905,7 @@ dotnet format --verify-no-changes --severity error --verbosity diag
 **Code Coverage (Local):**
 ```powershell
 cd C:\GitHub\HomeInventory\src\HomeInventory
-dotnet test --settings coverlet.runsettings --collect:"XPlat Code Coverage"
+dotnet test --project HomeInventory.Tests --coverlet
 ```
 
 **Build with Warnings as Errors:**
@@ -1990,7 +1990,7 @@ Git commands use interactive pagers by default. In PowerShell, this creates a se
 ```powershell
 # ❌ These may hang with no output:
 dotnet build HomeInventory.Tests\HomeInventory.Tests.csproj
-dotnet test HomeInventory.Tests\HomeInventory.Tests.csproj --no-build
+dotnet test --project HomeInventory.Tests\HomeInventory.Tests.csproj --no-build
 dotnet format --verify-no-changes --severity error --verbosity diag
 ```
 
@@ -2083,21 +2083,24 @@ git --no-pager log --oneline --graph origin/main..HEAD | Select-Object -Skip 5 -
 
 ---
 
-**❌ FAILURE: Complex Filter Expressions** (Verified: November 2024)
+**❌ FAILURE: Mixing Test Filter Types** (Verified: December 2026)
 
 ```powershell
-# ❌ May fail with parsing errors:
-dotnet test --filter "FullyQualifiedName~Test1|FullyQualifiedName~Test2"
+# ❌ A VSTest filter cannot be combined with --filter-trait, --filter-class or --filter-method:
+dotnet test --project HomeInventory.Tests --filter "FullyQualifiedName~Test1" --filter-trait "Category=Unit"
 ```
 
-**✅ SOLUTION: Use proper quoting or simpler filters**
+**✅ SOLUTION: Use one filter type per command**
 
 ```powershell
-# ✅ Use category filters:
-dotnet test --filter "Category=Unit"
+# ✅ Different simple filters are combined with AND:
+dotnet test --project HomeInventory.Tests --filter-class "*TestClassName" --filter-trait "Category=Unit"
 
-# ✅ Or proper escaping:
-dotnet test --filter "FullyQualifiedName~Test1|FullyQualifiedName~Test2"
+# ✅ Repeating the same simple filter means OR:
+dotnet test --project HomeInventory.Tests --filter-method "*Test1" --filter-method "*Test2"
+
+# ✅ A single VSTest filter also works:
+dotnet test --project HomeInventory.Tests --filter "FullyQualifiedName~Test1|FullyQualifiedName~Test2"
 ```
 
 ---
@@ -2133,7 +2136,7 @@ When a terminal command fails, document it using this template:
 5. **Use `--no-pager`** for git commands to avoid interactive pagers
 6. **Use `Select-Object`** instead of `head`/`tail`
 7. **Avoid complex pipelines** - break into multiple commands if needed
-8. **Use `--filter`** for running specific tests
+8. **Use `--filter-trait`, `--filter-class` or `--filter-method`** for running specific tests
 9. **Check command output** with `Select-String` patterns
 
 ---
@@ -2147,7 +2150,7 @@ When a terminal command fails, document it using this template:
 
 ## Project Overview
 
-HomeInventory is a home inventory management system built with .NET 10.0, following Clean Architecture principles with a modular design pattern. The application uses ASP.NET Core for the API layer and implements Domain-Driven Design (DDD) patterns.
+HomeInventory is a home inventory management system built with .NET 11.0, following Clean Architecture principles with a modular design pattern. The application uses ASP.NET Core for the API layer and implements Domain-Driven Design (DDD) patterns.
 
 ## Architecture & Structure
 
@@ -2210,7 +2213,7 @@ HomeInventory.Tests.Acceptance
 ```toon
 @stack
   core:
-    runtime: ".NET 10.0 (see global.json)"
+    runtime: ".NET 11.0 (see global.json)"
     api: "ASP.NET Core"
     endpoints: "Carter (minimal APIs)"
     data_access: "Entity Framework Core"
@@ -3124,7 +3127,7 @@ public sealed class [Feature]CarterModule(
 
 ### Persistence & Data Access
 
-1. **Entity Framework Core**: Use EF Core 10.0 for data access
+1. **Entity Framework Core**: Use EF Core 11.0 for data access
 2. **Repository Pattern**: Use Ardalis.Specification for repository pattern
    - Define specifications in `HomeInventory.Infrastructure.[Module]`
    - Inherit from `IRepository<TEntity>` or `IReadOnlyRepository<TEntity>`
@@ -3562,7 +3565,7 @@ When creating a new feature module (e.g., "Inventory"):
 
 **Code Coverage Exclusions:**
 
-The following are automatically excluded from code coverage (see `coverlet.runsettings` and CI workflow):
+The following are automatically excluded from code coverage (see `HomeInventory.Tests/testconfig.json`):
 - Classes in `Microsoft.AspNetCore.OpenApi.Generated.*` namespace (OpenAPI generated code)
 - Classes in `System.Runtime.CompilerServices.*` namespace (compiler-generated helpers)
 - Files matching `**/*.g.cs` pattern (generated files)
@@ -3572,7 +3575,7 @@ The following are automatically excluded from code coverage (see `coverlet.runse
 
 To run tests with coverage locally:
 ```cmd
-dotnet test --settings coverlet.runsettings --collect:"XPlat Code Coverage"
+dotnet test --project HomeInventory.Tests --coverlet
 ```
 
 ### Coverage Improvement Strategy
@@ -4932,7 +4935,7 @@ When a transitive dependency is explicitly listed, Central Package Management ov
 **Common Dependency Groups (HomeInventory):**
 
 1. **Reqnroll ecosystem:**
-   - `Reqnroll.xUnit`
+   - `Reqnroll.xunit.v3`
    - `Expressium.LivingDoc.ReqnrollPlugin`
    - Both share transitive dependency on `Reqnroll` core
 
@@ -4951,7 +4954,7 @@ When a transitive dependency is explicitly listed, Central Package Management ov
 
 4. **TngTech ArchUnit:**
    - `TngTech.ArchUnitNET`
-   - `TngTech.ArchUnitNET.xUnit`
+   - `TngTech.ArchUnitNET.xUnitV3`
    - xUnit extension requires matching core version
 
 **Troubleshooting Commands:**
@@ -4986,7 +4989,7 @@ The project uses multiple analyzers to enforce code quality:
 
 **Key EditorConfig Rules:**
 - File-scoped namespaces required
-- UTF-8 encoding with CRLF line endings
+- UTF-8 encoding with LF line endings
 - Expression-bodied members preferred
 - Pattern matching preferred over traditional checks
 - Static local functions/anonymous functions preferred when possible
@@ -5007,7 +5010,7 @@ The project uses multiple analyzers to enforce code quality:
 
 **Key EditorConfig Rules:**
 - File-scoped namespaces required
-- UTF-8 encoding with CRLF line endings
+- UTF-8 encoding with LF line endings
 - Expression-bodied members preferred
 - Pattern matching preferred over traditional checks
 - Static local functions/anonymous functions preferred when possible
@@ -5105,6 +5108,25 @@ public sealed class [Module]Module : IModule
 ## Code Review Guidelines
 
 **Last Updated:** November 2025
+
+### Test Results
+
+Before a review starts, `.github/workflows/copilot-setup-steps.yml` builds the pull request in the Release configuration and runs all test suites. Read the results instead of reporting that tests could not be run:
+
+| Suite                 | Output                                          |
+|-----------------------|-------------------------------------------------|
+| Unit and architecture | `src/HomeInventory/TestResults/unit.txt`        |
+| Integration           | `src/HomeInventory/TestResults/integration.txt` |
+| Acceptance            | `src/HomeInventory/TestResults/acceptance.txt`  |
+
+The acceptance report is `src/HomeInventory/HomeInventory.Tests.Acceptance/bin/Release/net11.0/LivingDoc.html`.
+
+A failing suite does not stop the others. If all files are missing, the setup failed before the tests. To run a suite again, use its project folder:
+
+```bash
+cd src/HomeInventory/HomeInventory.Tests
+dotnet test -c Release --no-build
+```
 
 When reviewing code or providing feedback on pull requests, check for these critical aspects:
 

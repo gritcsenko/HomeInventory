@@ -145,7 +145,7 @@ These package groups must be updated together because they share transitive depe
 
 ### 1. Reqnroll Ecosystem
 - `Reqnroll` (transitive, now explicit)
-- `Reqnroll.xUnit`
+- `Reqnroll.xunit.v3`
 - `Expressium.LivingDoc.ReqnrollPlugin`
 
 **Reason:** All depend on core Reqnroll package.
@@ -176,16 +176,14 @@ These package groups must be updated together because they share transitive depe
 **Reason:** Part of ASP.NET Core framework, coordinated releases.
 
 ### 5. xUnit
-- `xunit`
-- `xunit.core`
-- `xunit.runner.visualstudio`
-- `Microsoft.NET.Test.Sdk`
+- `xunit.v3`
+- `xunit.v3.extensibility.core`
 
 **Reason:** Test framework components must be compatible.
 
 ### 6. TngTech ArchUnit
 - `TngTech.ArchUnitNET`
-- `TngTech.ArchUnitNET.xUnit`
+- `TngTech.ArchUnitNET.xUnitV3`
 
 **Reason:** xUnit extension requires specific version of core package.
 
@@ -278,6 +276,19 @@ When adding a new package that has transitive dependencies shared with existing 
    - Consider adding transitive dependency explicitly to `Directory.Packages.props`
 
 3. **Document the group** in this file if it represents a new ecosystem
+
+### Lock Files
+
+Each project has a `packages.lock.json` with the exact version and content hash of every package, including transitive ones. CI and the Docker build restore with `--locked-mode` and fail if a lock file does not match the project or a package does not match its hash.
+
+After changing a package or a project reference, update the lock files and commit them:
+
+```bash
+cd src/HomeInventory
+dotnet restore
+```
+
+If lock files conflict during a merge, resolve the `.props` and `.csproj` files first, then run `dotnet restore --force-evaluate`.
 
 ### Reviewing Renovate PRs
 

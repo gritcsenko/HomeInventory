@@ -1,6 +1,8 @@
 using System.Diagnostics;
+using System.Text.Json;
 using HomeInventory.Domain.Primitives.Errors;
 using HomeInventory.Web.ErrorHandling;
+using Meziantou.Framework.SnapshotTesting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
@@ -11,6 +13,12 @@ namespace HomeInventory.Tests.Systems.Modules;
 [UnitTest]
 public class HomeInventoryProblemDetailsFactoryTests : BaseTest
 {
+    private static readonly JsonSerializerOptions _jsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        WriteIndented = true,
+        Converters = { new DataContractJsonConverter<Error>() },
+    };
+
     private readonly ApiBehaviorOptions _options;
     private readonly HttpContext _context = new DefaultHttpContext();
     private readonly string _title;
@@ -166,6 +174,17 @@ public class HomeInventoryProblemDetailsFactoryTests : BaseTest
         details.Extensions.Should().ContainKey("problems")
             .WhoseValue.Should().BeAssignableTo<ProblemDetails[]>()
             .Which.Should().HaveSameCount(errors);
+    }
+
+    [Fact]
+    public void ConvertToProblem_Should_MatchSnapshot()
+    {
+        var sut = CreateSut();
+        var errors = new Error[] { new ValidationError("Email is invalid", "user@"), new ConflictError("Email is taken") };
+
+        var details = sut.ConvertToProblem(errors, "trace-id");
+
+        Snapshot.Validate(JsonSerializer.Serialize(details, _jsonOptions), "json");
     }
 
     [Fact]

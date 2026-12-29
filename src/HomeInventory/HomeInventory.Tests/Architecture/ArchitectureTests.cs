@@ -2,7 +2,7 @@ using NetArchTest.Rules;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using ArchUnitNET.Fluent;
-using ArchUnitNET.xUnit;
+using ArchUnitNET.xUnitV3;
 using HomeInventory.Api;
 using HomeInventory.Modules.Interfaces;
 using Mono.Cecil;

@@ -13,7 +13,7 @@ public class RegisterRequestCustomizationTests : BaseTest
         var request = Fixture.Create<RegisterRequest>();
         var validator = new RegisterRequestValidator();
 
-        var validationResult = await validator.ValidateAsync(request);
+        var validationResult = await validator.ValidateAsync(request, Cancellation.Token);
 
         validationResult.Errors.Should().BeEmpty();
     }

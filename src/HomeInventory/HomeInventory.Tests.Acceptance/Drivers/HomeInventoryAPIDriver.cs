@@ -1,13 +1,16 @@
+using System.Diagnostics.CodeAnalysis;
 using HomeInventory.Infrastructure.Persistence;
 using HomeInventory.Tests.Framework;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
 namespace HomeInventory.Tests.Acceptance.Drivers;
 
-internal sealed class HomeInventoryApiDriver : WebApplicationFactory<Api.AppBuilder>, IHomeInventoryApiDriver
+[SuppressMessage("ReSharper", "ClassNeverInstantiated.Global")]
+internal sealed class HomeInventoryApiDriver : ApiFactory<Api.AppBuilder>, IHomeInventoryApiDriver
 {
+    private static readonly TimeOnly _noon = new(12, 0, 0);
+
     private readonly ITestingConfiguration _configuration;
     private readonly Lazy<IUserManagementApiDriver> _lazyUserManagement;
 
@@ -20,17 +23,15 @@ internal sealed class HomeInventoryApiDriver : WebApplicationFactory<Api.AppBuil
     public IUserManagementApiDriver UserManagement => _lazyUserManagement.Value;
 
     public void SetToday(DateOnly today) =>
-        Services.GetRequiredService<MutableDateTimeService>().SetUtcNow(today.ToDateTime(new(12, 0, 0)));
+        Services.GetRequiredService<MutableDateTimeService>().SetUtcNow(today.ToDateTime(_noon));
 
     protected override IHost CreateHost(IHostBuilder builder)
     {
         builder.UseEnvironment(_configuration.EnvironmentName);
 
-        // Add mock/test services to the builder here
         builder.ConfigureServices(services =>
         {
             var id = Ulid.NewUlid();
-            // Replace real database with in-memory database for tests
             services.ReplaceWithSingleton(_ => DbContextFactory.CreateInMemoryOptions<DatabaseContext>("HomeInventory", id));
             services.AddSingleton<MutableDateTimeService>();
             services.ReplaceWithScoped<TimeProvider>(sp => sp.GetRequiredService<MutableDateTimeService>());

@@ -33,7 +33,7 @@ public class UserRepositoryTests : BaseRepositoryTest
         Context.SavedChanges += (_, e) => entitiesSaved += e.EntitiesSavedCount;
 
         await sut.AddAsync(_user, Cancellation.Token);
-        await Context.SaveChangesAsync();
+        await Context.SaveChangesAsync(Cancellation.Token);
 
         entitiesSaved.Should().Be(1);
     }
@@ -42,7 +42,7 @@ public class UserRepositoryTests : BaseRepositoryTest
     public async Task HasAsync_Should_ReturnTrue_WhenUserAdded()
     {
         await Context.Set<UserModel>().AddAsync(_userModel, Cancellation.Token);
-        await Context.SaveChangesAsync();
+        await Context.SaveChangesAsync(Cancellation.Token);
         var sut = CreateSut();
 
         var result = await sut.IsUserHasEmailAsync(_user.Email, Cancellation.Token);
@@ -54,7 +54,7 @@ public class UserRepositoryTests : BaseRepositoryTest
     public async Task FindFirstOrNotFoundAsync_Should_ReturnCorrectUser_WhenUserAdded()
     {
         await Context.Set<UserModel>().AddAsync(_userModel, Cancellation.Token);
-        await Context.SaveChangesAsync();
+        await Context.SaveChangesAsync(Cancellation.Token);
         var sut = CreateSut();
 
         var result = await sut.FindFirstByEmailUserOptionalAsync(_user.Email, Cancellation.Token);
@@ -67,7 +67,7 @@ public class UserRepositoryTests : BaseRepositoryTest
     {
         var permission = Fixture.Create<string>();
         await Context.Set<UserModel>().AddAsync(_userModel, Cancellation.Token);
-        await Context.SaveChangesAsync();
+        await Context.SaveChangesAsync(Cancellation.Token);
         var sut = CreateSut();
 
         var result = await sut.HasPermissionAsync(_user.Id, permission, Cancellation.Token);

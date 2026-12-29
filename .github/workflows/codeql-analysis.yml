@@ -20,10 +20,13 @@ on:
   schedule:
     - cron: "15 0 * * 0"
 
+permissions:
+  contents: read
+
 jobs:
   analyze:
     name: Analyze
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     permissions:
       actions: read
       contents: read
@@ -42,11 +45,10 @@ jobs:
 
       # Initializes the CodeQL tools for scanning.
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@v4
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
           languages: ${{ matrix.language }}
           build-mode: manual
-          dependency-caching: true
           source-root: src/HomeInventory
           # If you wish to specify custom queries, you can do so here or in a config file.
           # By default, queries listed here will override any specified in a config file.
@@ -63,15 +65,15 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{github.ref}}
+          key: ${{ runner.os }}-nuget-${{ hashFiles('src/HomeInventory/**/packages.lock.json') }}
           restore-keys: |
-            ${{ runner.os }}-nuget-refs/heads/main
+            ${{ runner.os }}-nuget-
       - name: Restore dependencies
-        run: dotnet restore -v minimal
+        run: dotnet restore --locked-mode -v minimal
         working-directory: ./src/HomeInventory
       - name: Build Release
-        run: dotnet build -m:1 -c Release -v minimal --nologo --no-incremental --no-restore --no-self-contained
+        run: dotnet build -c Release -v minimal --nologo --no-incremental --no-restore -p:RunAnalyzers=false
         working-directory: ./src/HomeInventory
 
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v4
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4

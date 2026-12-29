@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Reflection;
-using Xunit.Sdk;
+using Xunit.v3;
 
 namespace HomeInventory.Tests.Framework.Attributes;
 
@@ -9,11 +9,11 @@ public sealed class InvariantCultureAttribute : BeforeAfterTestAttribute
 {
     private CultureInfo _originalCulture = CultureInfo.InvariantCulture;
 
-    public override void Before(MethodInfo methodUnderTest)
+    public override void Before(MethodInfo methodUnderTest, IXunitTest test)
     {
         _originalCulture = Thread.CurrentThread.CurrentCulture;
         Thread.CurrentThread.CurrentCulture = CultureInfo.InvariantCulture;
     }
 
-    public override void After(MethodInfo methodUnderTest) => Thread.CurrentThread.CurrentCulture = _originalCulture;
+    public override void After(MethodInfo methodUnderTest, IXunitTest test) => Thread.CurrentThread.CurrentCulture = _originalCulture;
 }

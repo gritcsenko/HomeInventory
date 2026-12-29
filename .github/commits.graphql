@@ -1,0 +1,22 @@
+query ($owner: String!, $repo: String!, $since: GitTimestamp!, $endCursor: String) {
+  repository(owner: $owner, name: $repo) {
+    defaultBranchRef {
+      target {
+        ... on Commit {
+          history(first: 100, after: $endCursor, since: $since) {
+            pageInfo { hasNextPage endCursor }
+            nodes {
+              parents { totalCount }
+              authors(first: 20) {
+                nodes {
+                  name
+                  user { login avatarUrl(size: 40) }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

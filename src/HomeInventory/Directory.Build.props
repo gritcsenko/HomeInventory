@@ -5,7 +5,7 @@
     <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <LangVersion>preview</LangVersion>
+    <LangVersion>latest</LangVersion>
     <EnforceCodeStyleInBuild>True</EnforceCodeStyleInBuild>
     <CodeAnalysisTreatWarningsAsErrors>True</CodeAnalysisTreatWarningsAsErrors>
     <AnalysisLevel>latest</AnalysisLevel>
@@ -39,6 +39,7 @@
   </ItemGroup>
 
   <PropertyGroup Condition="'$(IsTestsProject)' == 'true'">
+    <OutputType>Exe</OutputType>
     <NoWarn>$(NoWarn);CA1515</NoWarn>
   </PropertyGroup>
 

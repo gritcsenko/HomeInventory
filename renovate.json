@@ -63,8 +63,7 @@
       "groupName": "xUnit",
       "description": "Group xUnit test framework packages",
       "matchPackageNames": [
-        "/^xunit/",
-        "/^Microsoft\\.NET\\.Test\\.Sdk$/"
+        "/^xunit/"
       ]
     },
     {

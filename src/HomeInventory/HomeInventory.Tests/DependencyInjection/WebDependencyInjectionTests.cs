@@ -56,7 +56,7 @@ public class WebDependencyInjectionTests : BaseDependencyInjectionTest
     [Fact]
     public async Task ShouldRegister()
     {
-        await _host.AddServicesAsync(Services, _configuration, _metricsBuilder);
+        await _host.AddServicesAsync(Services, _configuration, _metricsBuilder, Cancellation.Token);
 
         using var scope = new AssertionScope();
         Services.Should().ContainConfigureOptions<JwtOptions>();

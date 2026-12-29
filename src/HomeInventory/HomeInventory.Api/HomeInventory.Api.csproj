@@ -7,7 +7,6 @@
     <PublishProfile>DefaultContainer</PublishProfile>
     <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:11.0</ContainerBaseImage>
     <!--<ContainerRegistry>registry.mycorp.com:1234</ContainerRegistry>-->
-    <ContainerImageTag>0.0.1-alpha1</ContainerImageTag>
     <ContainerImageTags>0.0.1-alpha1;latest</ContainerImageTags>
     <DockerComposeProjectPath>..\docker-compose.dcproj</DockerComposeProjectPath>
   </PropertyGroup>
@@ -18,9 +17,11 @@
     <PackageReference Include="Serilog" />
     <PackageReference Include="Serilog.AspNetCore" />
     <PackageReference Include="Serilog.Enrichers.Demystifier" />
+    <PackageReference Include="Serilog.Enrichers.Environment" />
     <PackageReference Include="Serilog.Enrichers.Thread" />
     <PackageReference Include="Serilog.Formatting.Compact" />
     <PackageReference Include="Serilog.Settings.Configuration" />
+    <PackageReference Include="Serilog.Sinks.Async" />
     <PackageReference Include="Serilog.Sinks.Console" />
     <PackageReference Include="Serilog.Sinks.File" />
   </ItemGroup>
@@ -28,13 +29,10 @@
   <ItemGroup>
     <ContainerPort Include="80" Type="tcp" />
     <ContainerLabel Include="certification" Value="certified-by-me" />
+    <ContainerEnvironmentVariable Include="ASPNETCORE_HTTP_PORTS" Value="80" />
+    <!-- The collector cannot call the wildcard address that the app listens on. -->
+    <ContainerEnvironmentVariable Include="HealthChecksUI__HealthChecks__SampleCheck__Uri" Value="http://localhost/health" />
     <ContainerEnvironmentVariable Include="LOGGER_VERBOSITY" Value="Trace" />
-  </ItemGroup>
-
-  <ItemGroup Label="Entrypoint Assignment">
-    <ContainerEntrypoint Include="dotnet" />
-    <ContainerEntrypoint Include="ef" />
-    <ContainerEntrypoint Include="dotnet;ef" />
   </ItemGroup>
 
   <ItemGroup>
