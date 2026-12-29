@@ -67,6 +67,17 @@ public class RandomExtensionsTests : BaseTest
     }
 
     [Fact]
+    public void Peek_ShouldReturnNone_WhenCollectionEndsBeforeSelectedItem()
+    {
+        var random = new FixedRandom(_items.Length);
+        var collection = new Queue<int>(_items);
+
+        var actual = random.Peek(collection);
+
+        actual.Should().BeNone();
+    }
+
+    [Fact]
     public void Peek_ShouldReturnNone_WhenSpanIsEmpty()
     {
         var span = ReadOnlySpan<int>.Empty;
