@@ -1,13 +1,10 @@
-using LanguageExt.Traits;
-
 namespace HomeInventory.Tests.Framework.Assertions;
 
-public class LanguageExtValidationAssertions<TFail, TSuccess>(Validation<TFail, TSuccess> instance, AssertionChain assertionChain) : ReferenceTypeAssertions<Validation<TFail, TSuccess>, LanguageExtValidationAssertions<TFail, TSuccess>>(instance, assertionChain)
-    where TFail : Monoid<TFail>
+public class ResultAssertions<T>(Result<T> instance, AssertionChain assertionChain) : ReferenceTypeAssertions<Result<T>, ResultAssertions<T>>(instance, assertionChain)
 {
     protected override string Identifier => "validation";
 
-    public AndWhichConstraint<LanguageExtValidationAssertions<TFail, TSuccess>, TFail> BeFail(string because = "", params object[] becauseArgs)
+    public AndWhichConstraint<ResultAssertions<T>, Error> BeFailure(string because = "", params object[] becauseArgs)
     {
         CurrentAssertionChain
             .BecauseOf(because, becauseArgs)
@@ -16,11 +13,11 @@ public class LanguageExtValidationAssertions<TFail, TSuccess>(Validation<TFail, 
                 .ForCondition(subject => subject.IsFail)
                 .FailWith("but found to be {0}.", Subject));
 
-        var failValue = Subject.Match(Fail: f => f, Succ: _ => default!);
+        var failValue = Subject.Match(_ => null!, x => x);
         return new(this, failValue);
     }
 
-    public AndWhichConstraint<LanguageExtValidationAssertions<TFail, TSuccess>, TSuccess> BeSuccess(string because = "", params object[] becauseArgs)
+    public AndWhichConstraint<ResultAssertions<T>, T> BeSuccess(string because = "", params object[] becauseArgs)
     {
         CurrentAssertionChain
             .BecauseOf(because, becauseArgs)
@@ -29,19 +26,19 @@ public class LanguageExtValidationAssertions<TFail, TSuccess>(Validation<TFail, 
                 .ForCondition(subject => subject.IsSuccess)
                 .FailWith("but found to be {0}.", Subject));
 
-        var successValue = Subject.Match(Fail: _ => default!, Succ: s => s);
+        var successValue = Subject.Match(x => x, _ => default!);
         return new(this, successValue);
     }
 
-    public AndConstraint<LanguageExtValidationAssertions<TFail, TSuccess>> BeSuccess(Action<TSuccess> action, string because = "", params object[] becauseArgs)
+    public AndConstraint<ResultAssertions<T>> BeSuccess(Action<T> action, string because = "", params object[] becauseArgs)
     {
         BeSuccess(because, becauseArgs);
-        Subject.Success(action).Left(_ => { });
+        Subject.IfSuccess(action);
 
         return new(this);
     }
 
-    public AndConstraint<LanguageExtValidationAssertions<TFail, TSuccess>> Be(TSuccess expected, string because = "", params object[] becauseArgs)
+    public AndConstraint<ResultAssertions<T>> Be(T expected, string because = "", params object[] becauseArgs)
     {
         CurrentAssertionChain
             .BecauseOf(because, becauseArgs)

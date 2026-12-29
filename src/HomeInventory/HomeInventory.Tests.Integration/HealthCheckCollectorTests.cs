@@ -1,8 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using HealthChecks.UI.Core;
-using HealthChecks.UI.Core.HostedService;
 using HealthChecks.UI.Data;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;

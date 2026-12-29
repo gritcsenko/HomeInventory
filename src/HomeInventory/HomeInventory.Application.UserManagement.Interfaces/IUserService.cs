@@ -10,5 +10,5 @@ public interface IUserService
 
     Task<IQueryResult<UserIdResult>> GetUserIdAsync(UserIdQuery query, CancellationToken cancellationToken = default);
 
-    Task<Option<Error>> RegisterAsync(RegisterCommand command, CancellationToken cancellationToken = default);
+    Task<Result<None>> RegisterAsync(RegisterCommand command, CancellationToken cancellationToken = default);
 }

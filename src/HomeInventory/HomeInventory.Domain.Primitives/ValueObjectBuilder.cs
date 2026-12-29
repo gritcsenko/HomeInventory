@@ -7,7 +7,7 @@ public abstract class ValueObjectBuilder<TSelf, TObject, TValue> : IValueObjectB
     where TObject : IValueObject<TObject>
     where TValue : notnull
 {
-    private Option<TValue> _value = Option<TValue>.None;
+    private Optional<TValue> _value = None.Default;
 
     public TSelf WithValue(TValue value)
     {
@@ -15,22 +15,17 @@ public abstract class ValueObjectBuilder<TSelf, TObject, TValue> : IValueObjectB
         return (TSelf)this;
     }
 
-    public Validation<Error, TObject> Build() =>
+    public Result<TObject> Build() =>
         _value
-            .Map(Validate)
-            .Map(validation => validation.Map(ToObject))
-            .Match(Functional.Identity<Validation<Error, TObject>>(), static () => Statics.ValueNotSpecified);
+            .Select(Validate)
+            .Select(validation => validation.Select(ToObject))
+            .IfNone(ValueNotSpecifiedError.Instance);
 
     public void Reset() =>
-        _value = Option<TValue>.None;
+        _value = None.Default;
 
     protected abstract TObject ToObject(TValue value);
 
-    protected virtual Validation<Error, TValue> Validate(TValue? value) =>
-        value is null ? Statics.ValueNotSpecified : value;
-}
-
-file static class Statics
-{
-    public static Error ValueNotSpecified { get; } = new ValueNotSpecifiedError();
+    protected virtual Result<TValue> Validate(TValue? value) =>
+        value is null ? ValueNotSpecifiedError.Instance : value;
 }

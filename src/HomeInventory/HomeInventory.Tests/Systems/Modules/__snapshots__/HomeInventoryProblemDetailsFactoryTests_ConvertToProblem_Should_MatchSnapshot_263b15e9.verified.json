@@ -21,12 +21,12 @@
   ],
   "errors": [
     {
-      "code": -1000000001,
-      "message": "Email is invalid"
+      "message": "Email is invalid",
+      "type": "ValidationError"
     },
     {
-      "code": -1000000003,
-      "message": "Email is taken"
+      "message": "Email is taken",
+      "type": "ConflictError"
     }
   ]
 }

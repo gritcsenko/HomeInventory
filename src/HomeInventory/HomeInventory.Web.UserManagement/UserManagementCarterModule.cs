@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using HomeInventory.Contracts.UserManagement;
 using HomeInventory.Domain.Primitives;
 using HomeInventory.Domain.UserManagement.Persistence;
@@ -13,6 +14,7 @@ using HomeInventory.Application.UserManagement.Interfaces;
 
 namespace HomeInventory.Web.UserManagement;
 
+[SuppressMessage("ReSharper", "ClassNeverInstantiated.Global")]
 public class UserManagementCarterModule : ApiCarterModule
 {
     protected override string PathPrefix => "/api/users/manage";
@@ -29,18 +31,20 @@ public class UserManagementCarterModule : ApiCarterModule
             scopeAccessor.GetScope<IUnitOfWork>().Set(unitOfWork));
 
         var command = mapper.ToCommand(body);
+
         var result = await userService.RegisterAsync(command, cancellationToken);
-        return await result.Match<Task<Results<Ok<RegisterResponse>, ProblemHttpResult>>>(
-            async error =>
-            {
-                var problem = problemDetailsFactory.ConvertToProblem([error], context.TraceIdentifier);
-                return await Task.FromResult(TypedResults.Problem(problem));
-            },
-            async () =>
+        return await result.MatchAsync(
+            async _ =>
             {
                 var query = mapper.ToQuery(body);
                 var queryResult = await userService.GetUserIdAsync(query, cancellationToken);
                 return problemDetailsFactory.MatchToOk(queryResult, mapper.ToResponse, context.TraceIdentifier);
-            });
+            },
+            error =>
+            {
+                var problemDetails = problemDetailsFactory.ConvertToProblem([error], context.TraceIdentifier);
+                return TypedResults.Problem(problemDetails);
+            }
+        );
     }
 }

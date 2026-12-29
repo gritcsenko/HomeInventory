@@ -15,7 +15,7 @@ public class AmountFactoryPropertyTests : BaseTest
 
         var result = sut.Create(expected, AmountUnit.Gallon);
 
-        ((Amount)result).Value.Should().Be(expected);
+        result.Should().BeSuccess().Which.Value.Should().Be(expected);
     }
 
     [Property]
@@ -25,7 +25,7 @@ public class AmountFactoryPropertyTests : BaseTest
 
         var result = sut.Create(-value.Get, AmountUnit.Gallon);
 
-        result.IsFail.Should().BeTrue();
+        result.Should().BeFailure();
     }
 
     [Property]
@@ -35,7 +35,7 @@ public class AmountFactoryPropertyTests : BaseTest
 
         var result = sut.Create(value, AmountUnit.Celsius);
 
-        ((Amount)result).Value.Should().Be(value);
+        result.Should().BeSuccess().Which.Value.Should().Be(value);
     }
 
     [Property]
@@ -45,7 +45,7 @@ public class AmountFactoryPropertyTests : BaseTest
 
         var result = sut.Create(value.Get, AmountUnit.Piece);
 
-        ((Amount)result).Value.Should().Be(value.Get);
+        result.Should().BeSuccess().Which.Value.Should().Be(value.Get);
     }
 
     [Property]
@@ -55,7 +55,7 @@ public class AmountFactoryPropertyTests : BaseTest
 
         var result = sut.Create(value.Get + 0.5m, AmountUnit.Piece);
 
-        result.IsFail.Should().BeTrue();
+        result.Should().BeFailure();
     }
 
     private static AmountFactory CreateSut() => new();

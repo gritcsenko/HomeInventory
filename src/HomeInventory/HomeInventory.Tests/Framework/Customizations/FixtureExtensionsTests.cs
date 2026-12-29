@@ -1,3 +1,5 @@
+using HomeInventory.Domain.UserManagement.ValueObjects;
+
 namespace HomeInventory.Tests.Framework.Customizations;
 
 [UnitTest]
@@ -14,5 +16,16 @@ public class FixtureExtensionsTests : BaseTest
         first.ToString().Should().StartWith("0000000000");
         second.ToString().Should().StartWith("0000000000");
         second.Should().NotBe(first);
+    }
+
+    [Fact]
+    public void CustomizeId_ShouldUseTimeStamp()
+    {
+        var timeStamp = DateTimeOffset.FromUnixTimeSeconds(Fixture.Create<int>());
+        Fixture.CustomizeId<UserId>(timeStamp);
+
+        var actual = Fixture.Create<UserId>();
+
+        actual.Value.Time.Should().Be(timeStamp);
     }
 }

@@ -7,10 +7,10 @@ namespace HomeInventory.Tests.Framework.Assertions;
 public class QueryResultAssertionsTests : BaseTest
 {
     private const string _value = "value";
-    private const string _errorMessage = "failure";
+    private readonly string _errorMessage = TestDummyError.Fail.Message;
 
     private readonly IQueryResult<string> _success = QueryResult.From(_value);
-    private readonly IQueryResult<string> _fail = QueryResult.From<string>(Error.New(_errorMessage));
+    private readonly IQueryResult<string> _fail = QueryResult.From<string>(TestDummyError.Fail);
 
     [Fact]
     public void Be_ShouldPass_WhenSameValue()
@@ -25,11 +25,12 @@ public class QueryResultAssertionsTests : BaseTest
     [Fact]
     public void Be_ShouldReportExpectedAndActual_WhenDifferentValue()
     {
+        const string expected = "other";
         var sut = _success.Should();
 
-        Action action = () => sut.Be("other");
+        Action action = () => sut.Be(expected);
 
-        action.Should().Throw<XunitException>().WithMessage($"*to be Success \"other\", but found to be *{_value}*");
+        action.Should().Throw<XunitException>().WithMessage($"*to be Success \"{expected}\", but found to be *{_value}*");
     }
 
     [Fact]

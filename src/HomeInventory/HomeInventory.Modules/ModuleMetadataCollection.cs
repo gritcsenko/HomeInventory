@@ -1,7 +1,6 @@
 using System.Collections;
 using HomeInventory.Core;
 using HomeInventory.Modules.Interfaces;
-using LanguageExt;
 
 namespace HomeInventory.Modules;
 
@@ -25,7 +24,7 @@ internal sealed class ModuleMetadataCollection(IEnumerable<IModule> modules) : I
             var source = graph.GetOrAddNode(meta, static (n, v) => n.Value == v);
             foreach (var reference in meta.GetDependencies(loadableModules))
             {
-                reference.Do(r =>
+                reference.IfSome(r =>
                 {
                     var target = graph.GetOrAddNode(r, static (n, v) => n.Value == v);
                     graph.AddEdge(source, target, r.ModuleType);
@@ -45,9 +44,9 @@ internal sealed class ModuleMetadataCollection(IEnumerable<IModule> modules) : I
         do
         {
             initialCount = loadable.Count;
-            foreach (var meta in loadable.Memo())
+            foreach (var meta in loadable.ToArray())
             {
-                if (!await AllowedToLoadAsync(meta) || !await meta.GetDependencies(_metadata).AllAsync(async o => o.IsSome && await AllowedToLoadAsync((ModuleMetadata)o)))
+                if (!await AllowedToLoadAsync(meta) || !await meta.GetDependencies(_metadata).AllAsync(async o => o.IsSome(out var m) && await AllowedToLoadAsync(m)))
                 {
                     loadable.Remove(meta);
                 }

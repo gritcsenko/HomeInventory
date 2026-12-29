@@ -3,13 +3,13 @@ using Xunit.Sdk;
 namespace HomeInventory.Tests.Framework.Assertions;
 
 [UnitTest]
-public class LanguageExtValidationAssertionsTests : BaseTest
+public sealed class ResultAssertionsTests
 {
-    private const string _value = "value";
-    private const string _errorMessage = "failure";
-
-    private readonly Validation<Error, string> _success = _value;
-    private readonly Validation<Error, string> _fail = Error.New(_errorMessage);
+    private static readonly Guid _value = Guid.NewGuid();
+    private static readonly Guid _other = Guid.NewGuid();
+    private static readonly Error _error = new TestDummyError(Guid.NewGuid().ToString());
+    private readonly Result<Guid> _success = _value;
+    private readonly Result<Guid> _fail = _error;
 
     [Fact]
     public void Be_ShouldPass_WhenSameValue()
@@ -26,9 +26,9 @@ public class LanguageExtValidationAssertionsTests : BaseTest
     {
         var sut = _success.Should();
 
-        Action action = () => sut.Be("other");
+        Action action = () => sut.Be(_other);
 
-        action.Should().Throw<XunitException>().WithMessage($"*to be Success \"other\", but found to be *{_value}*");
+        action.Should().Throw<XunitException>().WithMessage($"*{_other}*{_value}*");
     }
 
     [Fact]
@@ -38,7 +38,7 @@ public class LanguageExtValidationAssertionsTests : BaseTest
 
         Action action = () => sut.Be(_value);
 
-        action.Should().Throw<XunitException>().WithMessage($"*to be Success \"{_value}\", but found to be *{_errorMessage}*");
+        action.Should().Throw<XunitException>().WithMessage($"*{_value}*{_error.Message}*");
     }
 
     [Fact]
@@ -48,17 +48,17 @@ public class LanguageExtValidationAssertionsTests : BaseTest
 
         Action action = () => sut.BeSuccess();
 
-        action.Should().Throw<XunitException>().WithMessage($"*to be Success, but found to be *{_errorMessage}*");
+        action.Should().Throw<XunitException>().WithMessage($"*{_error.Message}*");
     }
 
     [Fact]
-    public void BeFail_ShouldReportActual_WhenSuccess()
+    public void BeFailure_ShouldReportActual_WhenSuccess()
     {
         var sut = _success.Should();
 
-        Action action = () => sut.BeFail();
+        Action action = () => sut.BeFailure();
 
-        action.Should().Throw<XunitException>().WithMessage($"*to be Fail, but found to be *{_value}*");
+        action.Should().Throw<XunitException>().WithMessage($"*{_value}*");
     }
 
     [Fact]

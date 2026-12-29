@@ -6,7 +6,6 @@ using HomeInventory.Web.Framework.Infrastructure;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
-using Error = LanguageExt.Common.Error;
 
 namespace HomeInventory.Tests.Presentation.Web;
 

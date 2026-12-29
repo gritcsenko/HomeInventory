@@ -33,6 +33,27 @@ public sealed class SectionPathTests() : BaseTest<SectionPathTestsGivenContext>(
         then
             .Result(pathVar, subPathVar, static (actual, path, subPath) => actual.Should().Be($"{path}:{subPath}"));
     }
+
+    [Fact]
+    public void GetParentOptional_Should_ReturnParent_WhenPathIsNested()
+    {
+        var parent = new SectionPath(Fixture.Create<string>());
+        var sut = SectionPath.Divide(parent, Fixture.Create<string>());
+
+        var actual = sut.GetParentOptional();
+
+        actual.Should().Be(parent);
+    }
+
+    [Fact]
+    public void GetParentOptional_Should_ReturnNone_WhenPathIsRoot()
+    {
+        var sut = new SectionPath(Fixture.Create<string>());
+
+        var actual = sut.GetParentOptional();
+
+        actual.Should().BeNone();
+    }
 }
 
 public sealed class SectionPathTestsGivenContext(BaseTest test) : GivenContext<SectionPathTestsGivenContext, SectionPath, string>(test)
