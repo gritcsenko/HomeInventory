@@ -2,12 +2,12 @@ using LanguageExt.Traits;
 
 namespace HomeInventory.Tests.Framework.Assertions;
 
-public class ValidatedAssertions<TFail, TSuccess>(Result<TSuccess, TFail> instance, AssertionChain assertionChain) : ReferenceTypeAssertions<Result<TSuccess, TFail>, ValidatedAssertions<TFail, TSuccess>>(instance, assertionChain)
-    where TFail : Monoid<TFail>
+public class ResultAssertions<T, TError>(Result<T, TError> instance, AssertionChain assertionChain) : ReferenceTypeAssertions<Result<T, TError>, ResultAssertions<T, TError>>(instance, assertionChain)
+    where TError : Error
 {
     protected override string Identifier => "validation";
 
-    public AndWhichConstraint<ValidatedAssertions<TFail, TSuccess>, TFail> BeFail(string because = "", params object[] becauseArgs)
+    public AndWhichConstraint<ResultAssertions<T, TError>, TError> BeFail(string because = "", params object[] becauseArgs)
     {
         CurrentAssertionChain
             .BecauseOf(because, becauseArgs)
@@ -20,7 +20,7 @@ public class ValidatedAssertions<TFail, TSuccess>(Result<TSuccess, TFail> instan
         return new(this, failValue);
     }
 
-    public AndWhichConstraint<ValidatedAssertions<TFail, TSuccess>, TSuccess> BeSuccess(string because = "", params object[] becauseArgs)
+    public AndWhichConstraint<ResultAssertions<T, TError>, T> BeSuccess(string because = "", params object[] becauseArgs)
     {
         CurrentAssertionChain
             .BecauseOf(because, becauseArgs)
@@ -33,7 +33,7 @@ public class ValidatedAssertions<TFail, TSuccess>(Result<TSuccess, TFail> instan
         return new(this, successValue);
     }
 
-    public AndConstraint<ValidatedAssertions<TFail, TSuccess>> BeSuccess(Action<TSuccess> action, string because = "", params object[] becauseArgs)
+    public AndConstraint<ResultAssertions<T, TError>> BeSuccess(Action<T> action, string because = "", params object[] becauseArgs)
     {
         BeSuccess(because, becauseArgs);
         Subject.IfSuccess(action);
@@ -41,7 +41,7 @@ public class ValidatedAssertions<TFail, TSuccess>(Result<TSuccess, TFail> instan
         return new(this);
     }
 
-    public AndConstraint<ValidatedAssertions<TFail, TSuccess>> Be(TSuccess expected, string because = "", params object[] becauseArgs)
+    public AndConstraint<ResultAssertions<T, TError>> Be(T expected, string because = "", params object[] becauseArgs)
     {
         CurrentAssertionChain
             .BecauseOf(because, becauseArgs)

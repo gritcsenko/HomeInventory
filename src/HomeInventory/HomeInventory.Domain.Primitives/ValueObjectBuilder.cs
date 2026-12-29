@@ -19,7 +19,7 @@ public abstract class ValueObjectBuilder<TSelf, TObject, TValue> : IValueObjectB
         _value
             .Select(Validate)
             .Select(validation => validation.Select(ToObject))
-            .IfNone(Statics.ValueNotSpecified);
+            .IfNone(ValueNotSpecifiedError.Instance);
 
     public void Reset() =>
         _value = None.Value;
@@ -27,10 +27,5 @@ public abstract class ValueObjectBuilder<TSelf, TObject, TValue> : IValueObjectB
     protected abstract TObject ToObject(TValue value);
 
     protected virtual Result<TValue, Error> Validate(TValue? value) =>
-        value is null ? Statics.ValueNotSpecified : value;
-}
-
-file static class Statics
-{
-    public static Error ValueNotSpecified { get; } = new ValueNotSpecifiedError();
+        value is null ? ValueNotSpecifiedError.Instance : value;
 }

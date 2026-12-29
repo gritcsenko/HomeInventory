@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Reactive;
 using System.Security.Claims;
 using HomeInventory.Domain.UserManagement.Persistence;
 using HomeInventory.Domain.UserManagement.ValueObjects;
@@ -29,7 +31,7 @@ public class DynamicAuthorizationHandler : AuthorizationHandler<DynamicPermissio
             return;
         }
 
-        if (!Ulid.TryParse(idText, out var id))
+        if (!Ulid.TryParse(idText, CultureInfo.InvariantCulture, out var id))
         {
             Fail($"User has {ClaimTypes.NameIdentifier} = '{idText}' with unknown format");
             return;
@@ -55,7 +57,7 @@ public class DynamicAuthorizationHandler : AuthorizationHandler<DynamicPermissio
             },
             errors =>
             {
-                Fail(errors.Head.Message);
+                Fail(errors.Message);
                 return Unit.Default;
             });
 

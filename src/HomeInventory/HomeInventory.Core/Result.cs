@@ -4,6 +4,7 @@ using System.Diagnostics.Contracts;
 namespace HomeInventory.Core;
 
 public readonly union Result<T, TError>(T, TError) : IEquatable<Result<T, TError>>
+    where TError : Error
 {
     public bool IsSuccess => this.Value is T;
 
