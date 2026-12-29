@@ -12,9 +12,13 @@ public sealed class CoverageChanges(CoverageReport before, CoverageReport after)
         "",
         $"Compared with {baseCommit}.",
         "",
-        "| Assembly | Lines | Branches |",
-        "|:---|---:|---:|",
-        Row("**Total**", new(_before.Summary.LineCoverage, _after.Summary.LineCoverage), new(_before.Summary.BranchCoverage, _after.Summary.BranchCoverage)),
+        "| Assembly | Lines | Branches | Methods |",
+        "|:---|---:|---:|---:|",
+        Row(
+            "**Total**",
+            new(_before.Summary.LineCoverage, _after.Summary.LineCoverage),
+            new(_before.Summary.BranchCoverage, _after.Summary.BranchCoverage),
+            new(_before.Summary.MethodCoverage, _after.Summary.MethodCoverage)),
         .. DescribeAssemblies(),
     ];
 
@@ -26,9 +30,13 @@ public sealed class CoverageChanges(CoverageReport before, CoverageReport after)
             from name in old.Keys.Union(current.Keys).Order(StringComparer.Ordinal)
             let assembly = (Old: old.GetValueOrDefault(name), Current: current.GetValueOrDefault(name))
             where assembly.Old != assembly.Current
-            select Row(name, new(assembly.Old?.Coverage, assembly.Current?.Coverage), new(assembly.Old?.BranchCoverage, assembly.Current?.BranchCoverage));
+            select Row(
+                name,
+                new(assembly.Old?.Coverage, assembly.Current?.Coverage),
+                new(assembly.Old?.BranchCoverage, assembly.Current?.BranchCoverage),
+                new(assembly.Old?.MethodCoverage, assembly.Current?.MethodCoverage));
     }
 
-    private static string Row(string name, CoverageChange lines, CoverageChange branches) =>
-        $"| {name} | {lines.Describe()} | {branches.Describe()} |";
+    private static string Row(string name, CoverageChange lines, CoverageChange branches, CoverageChange methods) =>
+        $"| {name} | {lines.Describe()} | {branches.Describe()} | {methods.Describe()} |";
 }
