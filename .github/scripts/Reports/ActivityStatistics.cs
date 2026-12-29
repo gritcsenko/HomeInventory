@@ -13,8 +13,8 @@ public sealed record ActivityStatistics(
     IReadOnlyList<AccountActivity> TopPeople,
     IReadOnlyList<AccountActivity> TopBots)
 {
-    private const int TopNames = 4;
-    private const int TopAccounts = 5;
+    private const int _topNames = 4;
+    private const int _topAccounts = 5;
 
     public static ActivityStatistics Calculate(RepositoryActivity activity, DateTimeOffset now)
     {
@@ -36,12 +36,12 @@ public sealed record ActivityStatistics(
             new(issues, now),
             new(pullRequests, now),
             new(pushes, now),
-            activity.FindTopCommitters(TopNames),
-            activity.FindTopIssueTypes(TopNames),
+            activity.FindTopCommitters(_topNames),
+            activity.FindTopIssueTypes(_topNames),
             timesToMerge[false].Median(),
             timesToMerge[true].Median(),
-            active[false].FindMostActive(TopAccounts, now),
-            active[true].FindMostActive(TopAccounts, now));
+            active[false].FindMostActive(_topAccounts, now),
+            active[true].FindMostActive(_topAccounts, now));
     }
 }
 

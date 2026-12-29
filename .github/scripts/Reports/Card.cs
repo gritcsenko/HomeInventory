@@ -15,10 +15,10 @@ public sealed class Card(double left, double top, int width, int height, double 
     /// <summary>Draws a text that ends at the right side of the card.</summary>
     public XElement DrawTextAtRight(string text, double y, int size, string color) => DrawText(text, width - 10, y, size, color, "end");
 
-    public XElement DrawBar(double x, double y, double barWidth, double barHeight, string color, double opacity = 1) =>
+    private XElement DrawBar(double x, double y, double barWidth, double barHeight, string color, double opacity = 1) =>
         Svg.Element("rect", [("x", left + x), ("y", top + y), ("width", barWidth), ("height", barHeight), ("rx", 1), ("fill", color), ("fill-opacity", opacity)]);
 
-    public XElement DrawRoundPicture(string picture, double x, double y, int size) =>
+    private XElement DrawRoundPicture(string picture, double x, double y, int size) =>
         Svg.Element("image", [("x", left + x), ("y", top + y), ("width", size), ("height", size), ("style", "clip-path: circle(50%)"), ("href", picture)]);
 
     /// <summary>Draws a square for each number. The largest number has the strongest color.</summary>

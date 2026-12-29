@@ -5,19 +5,19 @@ namespace HomeInventory.Scripts.Reports;
 /// <summary>A line chart of line and branch coverage. The horizontal positions start at the left end of the lines.</summary>
 public sealed class CoverageChart(IReadOnlyList<CoveragePoint> points, IReadOnlyCollection<CoverageTick> ticks, int width)
 {
-    private const int Left = 84;
-    private const int MarkLabelX = 32;
-    private const int TickLabelY = PercentScale.Bottom + 24;
+    private const int _left = 84;
+    private const int _markLabelX = 32;
+    private const int _tickLabelY = PercentScale.Bottom + 24;
 
     private readonly PercentScale _scale = new([.. points.SelectMany(static point => new[] { point.Build.Lines, point.Build.Branches })]);
 
     public XElement Draw()
     {
         var latest = points[^1].Build;
-        return Svg.Image(Left + width + 106, 120, $"Lines {latest.Lines}%, branches {latest.Branches}%", [("font-family", "sans-serif"), ("font-size", 11)],
+        return Svg.Image(_left + width + 106, 120, $"Lines {latest.Lines}%, branches {latest.Branches}%", [("font-family", "sans-serif"), ("font-size", 11)],
             _scale.Tens.SelectMany(DrawMark),
             ticks.SelectMany(DrawTick),
-            DrawText("UTC", MarkLabelX, TickLabelY, "end"),
+            DrawText("UTC", _markLabelX, _tickLabelY, "end"),
             DrawLine(static build => build.Lines, Palette.Green),
             DrawLine(static build => build.Branches, Palette.Purple),
             DrawLabels(points[0], -8, "end", static build => ($"{build.Lines}%", $"{build.Branches}%")),
@@ -30,8 +30,8 @@ public sealed class CoverageChart(IReadOnlyList<CoveragePoint> points, IReadOnly
         var (linesY, branchesY) = MoveApart(_scale.Y(point.Build.Lines) + 4, _scale.Y(point.Build.Branches) + 4);
         return
         [
-            DrawText(lines, Left + point.X + offset, linesY, anchor, 600),
-            DrawText(branches, Left + point.X + offset, branchesY, anchor, 600),
+            DrawText(lines, _left + point.X + offset, linesY, anchor, 600),
+            DrawText(branches, _left + point.X + offset, branchesY, anchor, 600),
         ];
     }
 
@@ -54,18 +54,18 @@ public sealed class CoverageChart(IReadOnlyList<CoveragePoint> points, IReadOnly
         var y = _scale.Y(percent);
         return
         [
-            Svg.Element("line", [("x1", Left), ("y1", y), ("x2", Left + width), ("y2", y), ("stroke", Palette.Gray), ("stroke-opacity", 0.3)]),
-            DrawText($"{percent}%", MarkLabelX, y + 4, "end"),
+            Svg.Element("line", [("x1", _left), ("y1", y), ("x2", _left + width), ("y2", y), ("stroke", Palette.Gray), ("stroke-opacity", 0.3)]),
+            DrawText($"{percent}%", _markLabelX, y + 4, "end"),
         ];
     }
 
     private static IEnumerable<XElement> DrawTick(CoverageTick tick)
     {
-        var x = Left + tick.X;
+        var x = _left + tick.X;
         yield return Svg.Element("line", [("x1", x), ("y1", PercentScale.Bottom), ("x2", x), ("y2", PercentScale.Bottom + 4), ("stroke", Palette.Gray)]);
         if (tick.Label is { } label)
         {
-            yield return DrawText(label, x, TickLabelY, "middle");
+            yield return DrawText(label, x, _tickLabelY, "middle");
         }
     }
 
@@ -74,7 +74,7 @@ public sealed class CoverageChart(IReadOnlyList<CoveragePoint> points, IReadOnly
 
     private IEnumerable<XElement> DrawLine(Func<BuildCoverage, double> percent, string color)
     {
-        (int X, double Y)[] line = [.. points.Select(point => (Left + point.X, _scale.Y(percent(point.Build))))];
+        (int X, double Y)[] line = [.. points.Select(point => (_left + point.X, _scale.Y(percent(point.Build))))];
         return
         [
             Svg.Element("polyline", [("points", string.Join(' ', line.Select(static p => $"{p.X},{p.Y}"))), ("fill", "none"), ("stroke", color), ("stroke-width", 2), ("stroke-linejoin", "round")]),

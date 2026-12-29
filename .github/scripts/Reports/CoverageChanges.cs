@@ -15,7 +15,7 @@ public sealed class CoverageChanges(CoverageReport before, CoverageReport after)
         .. before.Coverage.Assemblies
             .FullJoin(after.Coverage.Assemblies, static a => a.Name, static a => a.Name, static (old, current) => (Old: old, Current: current))
             .Where(static pair => pair.Old != pair.Current)
-            .Select(static pair => (Name: (pair.Old ?? pair.Current)!.Name, pair.Old, pair.Current))
+            .Select(static pair => ((pair.Old ?? pair.Current)!.Name, pair.Old, pair.Current))
             .OrderBy(static pair => pair.Name, StringComparer.Ordinal)
             .Select(static pair => Row(pair.Name, pair.Old?.Coverage, pair.Current?.Coverage, pair.Old?.BranchCoverage, pair.Current?.BranchCoverage)),
     ];

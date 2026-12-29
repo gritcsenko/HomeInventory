@@ -22,7 +22,7 @@ public sealed class CoverageHistory(IEnumerable<BuildCoverage> builds)
     {
         const int step = 21;
         const int lastDay = 29;
-        var days = Enumerable.Range(0, lastDay + 1);
+        int[] days = [.. Enumerable.Range(0, lastDay + 1)];
         return new CoverageChart(
             [
                 .. from day in days
