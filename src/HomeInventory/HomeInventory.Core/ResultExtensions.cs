@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.Contracts;
 
 namespace HomeInventory.Core;
 
@@ -7,23 +8,25 @@ public static class ResultExtensions
     extension<T, TError>(Result<T, TError> result)
         where TError : Error
     {
-        public bool IsSuccess([NotNullWhen(true)] out T? success, [NotNullWhen(false)]out TError? error)
+        [Pure]
+        public bool IsSuccess([NotNullWhen(true)] out T? success, [NotNullWhen(false)] out TError? error)
         {
-            success = default;
-            error = null;
             switch (result)
             {
                 case T value:
                     success = value;
+                    error = null;
                     return true;
                 case TError err:
+                    success = default;
                     error = err;
                     return false;
             }
 
-            throw  new InvalidOperationException();
+            throw new InvalidOperationException("Should never be called");
         }
 
+        [Pure]
         public async Task<Result<TResult, TError>> SelectAsync<TResult>(Func<T, Task<TResult>> selector)
         {
             if (result.IsSuccess(out var success, out var error))
@@ -34,6 +37,7 @@ public static class ResultExtensions
             return error;
         }
 
+        [Pure]
         public async Task<TResult> MatchAsync<TResult>(Func<T, Task<TResult>> onSuccess, Func<TError, TResult> onError) =>
             result.IsSuccess(out var success, out var error) switch
             {

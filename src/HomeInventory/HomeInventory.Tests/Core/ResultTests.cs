@@ -51,7 +51,7 @@ public sealed class ResultTests
     {
         Result<Guid, Error> sut = default;
 
-        Action action = () => sut.IsSuccess(out _, out _);
+        Action action = () => _ = sut.IsSuccess(out _, out _);
 
         action.Should().Throw<InvalidOperationException>();
     }

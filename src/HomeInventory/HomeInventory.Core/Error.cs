@@ -3,7 +3,7 @@ using System.Runtime.Serialization;
 namespace HomeInventory.Core;
 
 [DataContract]
-public abstract record Error([property: DataMember]string Message)
+public abstract record Error([property: DataMember] string Message)
 {
     [DataMember]
     public virtual string Type => GetType().Name;

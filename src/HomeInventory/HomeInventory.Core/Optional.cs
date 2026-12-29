@@ -20,10 +20,10 @@ public readonly union Optional<T>(T, None) : IEquatable<Optional<T>>, IReadOnlyC
 
     public int Count => IsSome ? 1 : 0;
 
-    public static bool operator==(Optional<T> a, Optional<T> b) =>
+    public static bool operator ==(Optional<T> a, Optional<T> b) =>
         a.Equals(b);
 
-    public static bool operator!=(Optional<T> a, Optional<T> b) =>
+    public static bool operator !=(Optional<T> a, Optional<T> b) =>
         !a.Equals(b);
 
     [SuppressMessage("Usage", "CA2225:Operator overloads have named alternates", Justification = "IsNone/IsSome are present")]

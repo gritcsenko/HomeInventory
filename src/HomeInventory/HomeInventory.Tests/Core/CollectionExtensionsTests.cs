@@ -51,7 +51,7 @@ public sealed class CollectionExtensionsTests : BaseTest
         actual.Should().BeNone();
     }
 
-    private sealed class CollectionSubject<T>: List<T>, ICollection<T>
+    private sealed class CollectionSubject<T> : List<T>, ICollection<T>
     {
         public bool IsAddCalled { get; private set; }
 

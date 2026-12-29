@@ -10,10 +10,10 @@ public readonly union Result<T, TError>(T, TError) : IEquatable<Result<T, TError
 
     public bool IsFail => this.Value is TError;
 
-    public static bool operator==(Result<T, TError> a, Result<T, TError> b) =>
+    public static bool operator ==(Result<T, TError> a, Result<T, TError> b) =>
         a.Equals(b);
 
-    public static bool operator!=(Result<T, TError> a, Result<T, TError> b) =>
+    public static bool operator !=(Result<T, TError> a, Result<T, TError> b) =>
         !a.Equals(b);
 
     [SuppressMessage("Usage", "CA2225:Operator overloads have named alternates", Justification = "IsSuccess/IsFail are present")]
