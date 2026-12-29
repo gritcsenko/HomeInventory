@@ -6,7 +6,7 @@ namespace HomeInventory.Tests.Application;
 public sealed class QueryResultTests
 {
     private static readonly string _value = Guid.NewGuid().ToString();
-    private static readonly Error _error = Error.New("fail");
+    private static readonly Error _error = TestDummyError.Fail;
     private readonly IQueryResult<string> _success = QueryResult.From(_value);
     private readonly IQueryResult<string> _fail = QueryResult.From<string>((Result<string, Error>)_error);
 

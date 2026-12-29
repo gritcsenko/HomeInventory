@@ -30,7 +30,7 @@ public class UlidIdConverterTests() : BaseTest<UlidIdConverterTestsGivenContext>
         then
             .Result(static validation => validation
                 .Should().BeFail()
-                .Which.Head.Should().BeOfType<ValidationError>()
+                .Which.Should().BeOfType<ValidationError>()
                 .Which.Value.Should().BeOfType<Ulid>()
                 .Which.Should().BeEmpty());
     }

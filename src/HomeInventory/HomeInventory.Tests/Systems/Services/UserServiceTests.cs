@@ -78,7 +78,7 @@ public class UserServiceTests : BaseTest
         // Then
         using var scope = new AssertionScope();
         result.Should().BeFail()
-            .Which.Head.Should().BeOfType<InvalidCredentialsError>();
+            .Which.Should().BeOfType<InvalidCredentialsError>();
 #pragma warning disable CA2012 // Use ValueTasks correctly
         _ = _tokenGenerator.DidNotReceiveWithAnyArgs().GenerateTokenAsync(Arg.Any<User>(), Cancellation.Token);
 #pragma warning restore CA2012 // Use ValueTasks correctly
@@ -99,7 +99,7 @@ public class UserServiceTests : BaseTest
         // Then
         using var scope = new AssertionScope();
         result.Should().BeFail()
-            .Which.Head.Should().BeOfType<InvalidCredentialsError>();
+            .Which.Should().BeOfType<InvalidCredentialsError>();
 #pragma warning disable CA2012 // Use ValueTasks correctly
         _ = _tokenGenerator.DidNotReceiveWithAnyArgs().GenerateTokenAsync(Arg.Any<User>(), Cancellation.Token);
 #pragma warning restore CA2012 // Use ValueTasks correctly
@@ -142,7 +142,7 @@ public class UserServiceTests : BaseTest
         // Then
         using var scope = new AssertionScope();
         result.Should().BeFail()
-           .Which.Head.Should().BeOfType<NotFoundError>()
+           .Which.Should().BeOfType<NotFoundError>()
            .Which.Message.Should().Contain(query.Email.ToString());
     }
 

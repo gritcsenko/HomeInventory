@@ -1,3 +1,4 @@
+using System.Reactive;
 using ArchUnitNET.Domain;
 
 namespace HomeInventory.Tests.Architecture;

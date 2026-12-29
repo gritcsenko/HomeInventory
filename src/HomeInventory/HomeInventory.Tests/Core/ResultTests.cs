@@ -4,7 +4,7 @@ namespace HomeInventory.Tests.Core;
 public sealed class ResultTests
 {
     private static readonly Guid _value = Guid.NewGuid();
-    private static readonly Error _error = Error.New("fail");
+    private static readonly Error _error = TestDummyError.Fail;
     private readonly Result<Guid, Error> _success = _value;
     private readonly Result<Guid, Error> _fail = _error;
 

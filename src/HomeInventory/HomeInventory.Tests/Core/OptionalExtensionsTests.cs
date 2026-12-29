@@ -212,7 +212,7 @@ public sealed class OptionalExtensionsTests : BaseTest
     [Fact]
     public void ErrorIfNone_ShouldReturnSuccess_WhenHasValue()
     {
-        var actual = _some.ErrorIfNone(Error.New("fail"));
+        var actual = _some.ErrorIfNone(TestDummyError.Fail);
 
         actual.Should().BeSuccess().Which.Should().Be(_value);
     }
@@ -220,7 +220,7 @@ public sealed class OptionalExtensionsTests : BaseTest
     [Fact]
     public void ErrorIfNone_ShouldReturnError_WhenNone()
     {
-        var expected = Error.New("fail");
+        var expected = TestDummyError.Fail;
 
         var actual = _none.ErrorIfNone(expected);
 
@@ -233,7 +233,7 @@ public sealed class OptionalExtensionsTests : BaseTest
         Result<Guid, Error> result = _value;
         Optional<Result<Guid, Error>> optional = result;
 
-        var actual = optional.ErrorIfNone(static () => Error.New("fail"));
+        var actual = optional.ErrorIfNone(static () => TestDummyError.Fail);
 
         actual.Should().BeSuccess().Which.Should().Be(_value);
     }
@@ -241,7 +241,7 @@ public sealed class OptionalExtensionsTests : BaseTest
     [Fact]
     public void ErrorIfNone_ShouldReturnFactoryError_WhenNoValidated()
     {
-        var expected = Error.New("fail");
+        var expected = TestDummyError.Fail;
         Optional<Result<Guid, Error>> optional = None.Value;
 
         var actual = optional.ErrorIfNone(() => expected);
