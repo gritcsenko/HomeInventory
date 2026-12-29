@@ -20,6 +20,9 @@ public readonly union Result<T>(T, Error) : IEquatable<Result<T>>
 
     public static bool operator false(Result<T> result) => result.IsFail;
 
+    [SuppressMessage("Usage", "CA2225:Operator overloads have named alternates", Justification = "Needed for &&")]
+    public static Result<T> operator &(Result<T> a, Result<T> b) => a.IsSuccess(out _, out _) ? b : a;
+
     [Pure]
     public Result<TResult> Select<TResult>(Func<T, TResult> selector) =>
         this.IsSuccess(out var success, out var error) switch

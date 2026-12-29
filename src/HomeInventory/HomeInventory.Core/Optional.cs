@@ -28,6 +28,9 @@ public readonly union Optional<T>(T, None) : IEquatable<Optional<T>>, IReadOnlyC
 
     public static bool operator false(Optional<T> optional) => optional.IsNone;
 
+    [SuppressMessage("Usage", "CA2225:Operator overloads have named alternates", Justification = "Needed for &&")]
+    public static Optional<T> operator &(Optional<T> a, Optional<T> b) => a.IsSome ? b : a;
+
     public IEnumerator<T> GetEnumerator() => AsEnumerable().GetEnumerator();
 
     [Pure]

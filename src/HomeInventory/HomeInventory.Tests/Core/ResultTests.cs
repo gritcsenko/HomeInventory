@@ -137,6 +137,59 @@ public sealed class ResultTests
     }
 
     [Fact]
+    public void And_ShouldReturnSecond_WhenBothAreSuccess()
+    {
+        Result<Guid> second = _other;
+
+        var actual = _success && second;
+
+        actual.Should().BeSuccess().Which.Should().Be(_other);
+    }
+
+    [Fact]
+    public void And_ShouldReturnError_WhenFirstIsFail()
+    {
+        var actual = _fail & _success;
+
+        actual.Should().BeFailure().Which.Should().BeSameAs(_error);
+    }
+
+    [Fact]
+    public void And_ShouldThrow_WhenFirstIsDefault()
+    {
+        Result<Guid> sut = default;
+
+        Action action = () => _ = sut && _success;
+
+        action.Should().Throw<InvalidOperationException>();
+    }
+
+    [Fact]
+    public void And_ShouldNotEvaluateSecond_WhenFirstIsFail()
+    {
+        var evaluated = false;
+        Result<Guid> GetSecond()
+        {
+            evaluated = true;
+            return _success;
+        }
+
+        var actual = _fail && GetSecond();
+
+        using var scope = new AssertionScope();
+        actual.Should().BeFailure().Which.Should().BeSameAs(_error);
+        evaluated.Should().BeFalse();
+    }
+
+    [Fact]
+    public void And_ShouldReturnError_WhenSecondIsFail()
+    {
+        var actual = _success && _fail;
+
+        actual.Should().BeFailure().Which.Should().BeSameAs(_error);
+    }
+
+    [Fact]
     public void Select_ShouldProject_WhenSuccess()
     {
         var actual = _success.Select(static x => x.ToString());

@@ -2979,6 +2979,7 @@ if (!result.IsSuccess(out var success, out var error))
 
 - Use `Select` and `SelectMany` on `Optional`, not `Map` and `Bind`; `Result` has `Select` only
 - Use `Match` to handle both cases, and `IfNone` to supply a fallback for `Optional`
+- Use `a && b` to continue only when `a` has a value or is a success; it gives `b`, or else the `None` or error of `a`, and then `b` is not evaluated
 - Use `IfAsync`, `SelectAsync` and `MatchAsync` for asynchronous steps
 
 **Defining Errors:**

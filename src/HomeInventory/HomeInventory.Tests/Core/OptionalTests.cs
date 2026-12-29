@@ -160,6 +160,49 @@ public sealed class OptionalTests
     }
 
     [Fact]
+    public void And_ShouldReturnSecond_WhenBothHaveValue()
+    {
+        Optional<Guid> second = _other;
+
+        var actual = _some && second;
+
+        actual.Should().Be(_other);
+    }
+
+    [Fact]
+    public void And_ShouldReturnNone_WhenFirstIsNone()
+    {
+        var actual = _none & _some;
+
+        actual.Should().BeNone();
+    }
+
+    [Fact]
+    public void And_ShouldNotEvaluateSecond_WhenFirstIsNone()
+    {
+        var evaluated = false;
+        Optional<Guid> GetSecond()
+        {
+            evaluated = true;
+            return _some;
+        }
+
+        var actual = _none && GetSecond();
+
+        using var scope = new AssertionScope();
+        actual.Should().BeNone();
+        evaluated.Should().BeFalse();
+    }
+
+    [Fact]
+    public void And_ShouldReturnNone_WhenSecondIsNone()
+    {
+        var actual = _some && _none;
+
+        actual.Should().BeNone();
+    }
+
+    [Fact]
     public void GetEnumerator_ShouldYieldValue_WhenHasValue()
     {
         using var scope = new AssertionScope();
