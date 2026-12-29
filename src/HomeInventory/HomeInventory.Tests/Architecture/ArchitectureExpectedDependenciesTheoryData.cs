@@ -29,7 +29,6 @@ public sealed class ArchitectureExpectedDependenciesTheoryData : TheoryData<stri
     [
         "",
         "System",
-        "LanguageExt",
         "FluentValidation",
         "Carter",
         "Serilog",
@@ -54,6 +53,7 @@ public sealed class ArchitectureExpectedDependenciesTheoryData : TheoryData<stri
         [
             contractsUserManagement,
             AssemblyReferences.WebFramework,
+            AssemblyReferences.Core,
         ]);
         Add(contracts, []);
         Add(AssemblyReferences.ContractValidations,

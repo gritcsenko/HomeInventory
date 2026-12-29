@@ -14,7 +14,7 @@ public class ResultAssertions<T, TError>(Result<T, TError> instance, AssertionCh
                 .ForCondition(subject => subject.IsFail)
                 .FailWith("but found to be {0}.", Subject));
 
-        var failValue = Subject.Match(_ => default!, x => x);
+        var failValue = Subject.Match(_ => null!, x => x);
         return new(this, failValue);
     }
 

@@ -193,7 +193,7 @@ public class HomeInventoryProblemDetailsFactoryTests : BaseTest
         var sut = CreateSut();
         var messages = Fixture.CreateMany<string>(2).ToArray();
         var metadata = Fixture.Create<Dictionary<string, object?>>();
-        var errors = new Error[] { new ValidationError(messages[0], metadata), new ValidationError(messages[1], default!) };
+        var errors = new Error[] { new ValidationError(messages[0], metadata), new ValidationError(messages[1], null!) };
         var expectedStatus = (int)_mapping.GetError(errors[0].GetType());
 
         var details = sut.ConvertToProblem(errors);
