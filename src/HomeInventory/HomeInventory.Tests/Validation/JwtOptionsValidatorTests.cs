@@ -51,6 +51,7 @@ public sealed class JwtOptionsValidatorTests : BaseTest
     public static TheoryData<string?, string?, string?, string?, TimeSpan> InvalidCases() => new()
     {
         { "", "HomeInventory", "HomeInventory", "HS256", TimeSpan.FromMinutes(1) },
+        { JwtOptionsValidator.PublicSecret, "HomeInventory", "HomeInventory", "HS256", TimeSpan.FromMinutes(1) },
         { "Secret!", "", "HomeInventory", "HS256", TimeSpan.FromMinutes(1) },
         { "Secret!", "HomeInventory", "", "HS256", TimeSpan.FromMinutes(1) },
         { "Secret!", "HomeInventory", "HomeInventory", "", TimeSpan.FromMinutes(1) },
