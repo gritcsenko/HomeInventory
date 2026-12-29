@@ -2,7 +2,7 @@ using System.Xml.Linq;
 
 namespace HomeInventory.Scripts.Reports;
 
-/// <summary>A line chart of line and branch coverage. The horizontal positions start at the left end of the lines.</summary>
+/// <summary>A line chart of line, branch and method coverage. The horizontal positions start at the left end of the lines.</summary>
 public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IReadOnlyCollection<CoverageTick> ticks, double width)
 {
     public const double Height = _tickLabelY + 6;
@@ -14,50 +14,60 @@ public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IRe
     private const double _markLabelX = 32;
     private const double _baselineShift = 4;
     private const int _bold = 600;
+    private const int _fontSize = 11;
     private const double _tickLabelY = PercentScale.Bottom + 24;
+
+    private static readonly IReadOnlyCollection<CoverageSeries> _series =
+    [
+        new("Lines", Palette.Green, static build => build.Lines),
+        new("Branches", Palette.Purple, static build => build.Branches),
+        new("Methods", Palette.Pink, static build => build.Methods),
+    ];
 
     private readonly IReadOnlyCollection<CoveragePoint> _points = points;
     private readonly IReadOnlyCollection<CoverageTick> _ticks = ticks;
     private readonly double _width = width;
-    private readonly PercentScale _scale = new([.. points.SelectMany(static point => new[] { point.Build.Lines, point.Build.Branches })]);
+    private readonly PercentScale _scale = new([.. points.SelectMany(static point => _series.Select(series => series.Percent(point.Build)))]);
 
     public XElement Draw()
     {
         var last = _points.Last();
         var latest = last.Build;
-        return Svg.Create(new(_width + LabelsWidth, Height), $"Lines {latest.Lines}%, branches {latest.Branches}%",
+        return Svg.Create(new(_width + LabelsWidth, Height), $"Lines {latest.Lines}%, branches {latest.Branches}%, methods {latest.Methods}%",
             _scale.Tens.SelectMany(DrawMark),
             _ticks.SelectMany(DrawTick),
             DrawText("UTC", new(_markLabelX, _tickLabelY), TextAnchor.End),
-            DrawLine(static build => build.Lines, Palette.Green),
-            DrawLine(static build => build.Branches, Palette.Purple),
-            DrawLabels(_points.First(), -8, TextAnchor.End, static build => ($"{build.Lines}%", $"{build.Branches}%")),
-            DrawLabels(last, 8, TextAnchor.Start, static build => ($"Lines {build.Lines}%", $"Branches {build.Branches}%"))).SansSerif().FontSize(11);
+            _series.SelectMany(DrawLine),
+            DrawLabels(_points.First(), -8, TextAnchor.End, static (_, percent) => $"{percent}%"),
+            DrawLabels(last, 8, TextAnchor.Start, static (name, percent) => $"{name} {percent}%")).SansSerif().FontSize(_fontSize);
     }
 
-    private IEnumerable<XElement> DrawLabels(CoveragePoint point, double offset, TextAnchor anchor, Func<BuildCoverage, (string Lines, string Branches)> format)
+    private IEnumerable<XElement> DrawLabels(CoveragePoint point, double offset, TextAnchor anchor, Func<string, double, string> format)
     {
-        var (lines, branches) = format(point.Build);
-        var (linesY, branchesY) = MoveApart(_scale.Y(point.Build.Lines) + _baselineShift, _scale.Y(point.Build.Branches) + _baselineShift);
-        return
-        [
-            DrawText(lines, new(_left + point.X + offset, linesY), anchor, _bold),
-            DrawText(branches, new(_left + point.X + offset, branchesY), anchor, _bold),
-        ];
+        var labels = _series
+            .Select(series => (series.Name, Percent: series.Percent(point.Build)))
+            .OrderByDescending(static label => label.Percent)
+            .AsReadOnly();
+        return labels.Zip(
+            MoveApart(labels.Select(label => _scale.Y(label.Percent) + _baselineShift)),
+            (label, y) => DrawText(format(label.Name, label.Percent), new(_left + point.X + offset, y), anchor, _bold));
     }
 
-    private static (double Lines, double Branches) MoveApart(double lines, double branches)
+    /// <summary>Moves labels that would overlap as little as possible, and keeps them between the top of the image and the labels of the ticks.</summary>
+    private static IEnumerable<double> MoveApart(IEnumerable<double> fromTopToBottom)
     {
         const double labelHeight = 13;
-        if (Math.Abs(lines - branches) >= labelHeight)
-        {
-            return (lines, branches);
-        }
 
-        var middle = (lines + branches) / 2;
-        var upper = (middle - (labelHeight / 2)).RoundTo(10);
-        var lower = (middle + (labelHeight / 2)).RoundTo(10);
-        return lines <= branches ? (upper, lower) : (lower, upper);
+        // Without the heights of the labels above, labels overlap if a position is smaller than the one before it.
+        // Such labels share the average of their positions.
+        double[] positions = [.. fromTopToBottom.Select(static (y, index) => y - (index * labelHeight))];
+        var lowest = _tickLabelY - (positions.Length * labelHeight);
+        return positions.Select((_, index) =>
+        {
+            var shared = Enumerable.Range(0, index + 1).Max(first =>
+                Enumerable.Range(index + 1, positions.Length - index).Min(end => positions[first..end].Average()));
+            return (Math.Clamp(shared, _fontSize, lowest) + (index * labelHeight)).RoundTo(10);
+        });
     }
 
     private IEnumerable<XElement> DrawMark(double percent)
@@ -83,16 +93,16 @@ public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IRe
     private static XElement DrawText(string text, Position position, TextAnchor anchor, int weight = 400) =>
         Svg.Text(text, position).Fill(Palette.Text).Anchor(anchor).FontWeight(weight);
 
-    private IEnumerable<XElement> DrawLine(Func<BuildCoverage, double> percent, Color color)
+    private IEnumerable<XElement> DrawLine(CoverageSeries series)
     {
         return
         [
-            Svg.Polyline(_points.Select(Place)).NoFill().Stroke(color).StrokeWidth(2).RoundJoins(),
-            DrawEnd(Place(_points.First()), color),
-            DrawEnd(Place(_points.Last()), color),
+            Svg.Polyline(_points.Select(Place)).NoFill().Stroke(series.Color).StrokeWidth(2).RoundJoins(),
+            DrawEnd(Place(_points.First()), series.Color),
+            DrawEnd(Place(_points.Last()), series.Color),
         ];
 
-        Position Place(CoveragePoint point) => new(_left + point.X, _scale.Y(percent(point.Build)));
+        Position Place(CoveragePoint point) => new(_left + point.X, _scale.Y(series.Percent(point.Build)));
     }
 
     private static XElement DrawEnd(Position position, Color color) =>

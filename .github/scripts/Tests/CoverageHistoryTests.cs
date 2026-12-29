@@ -12,19 +12,19 @@ public sealed class CoverageHistoryTests
     [Fact]
     public void DrawByBuild_Should_ShowCoverageOfLatestBuildAsTextAlternative()
     {
-        BuildCoverage[] builds = [new(_now, 89.9, 75), new(_now.AddHours(-1), 80, 70)];
+        BuildCoverage[] builds = [new(_now, 89.9, 75, 85), new(_now.AddHours(-1), 80, 70, 75)];
 
         var actual = new CoverageHistory(builds).DrawByBuild().ToString();
 
         actual.Should()
-            .StartWith("""<svg xmlns="http://www.w3.org/2000/svg" width="210" height="120" role="img" aria-label="Lines 89.9%, branches 75%" font-family="sans-serif" font-size="11">""")
-            .And.Contain("<title>Lines 89.9%, branches 75%</title>");
+            .StartWith("""<svg xmlns="http://www.w3.org/2000/svg" width="210" height="120" role="img" aria-label="Lines 89.9%, branches 75%, methods 85%" font-family="sans-serif" font-size="11">""")
+            .And.Contain("<title>Lines 89.9%, branches 75%, methods 85%</title>");
     }
 
     [Fact]
     public void DrawByBuild_Should_DrawLinesScaledBetweenSurroundingTens()
     {
-        BuildCoverage[] builds = [new(_now, 89.9, 75), new(_now.AddHours(-1), 80, 70)];
+        BuildCoverage[] builds = [new(_now, 89.9, 75, 85), new(_now.AddHours(-1), 80, 70, 75)];
 
         var actual = new CoverageHistory(builds).DrawByBuild().ToString();
 
@@ -32,13 +32,14 @@ public sealed class CoverageHistoryTests
             .Contain("""<polyline points="84,50 104,10.4" fill="none" stroke="#2da44e" stroke-width="2" stroke-linejoin="round" />""")
             .And.Contain("""<circle cx="84" cy="50" r="4" fill="#2da44e" />""")
             .And.Contain("""<circle cx="104" cy="10.4" r="4" fill="#2da44e" />""")
-            .And.Contain("""<polyline points="84,90 104,70" fill="none" stroke="#8250df" """);
+            .And.Contain("""<polyline points="84,90 104,70" fill="none" stroke="#8250df" """)
+            .And.Contain("""<polyline points="84,70 104,30" fill="none" stroke="#bf3989" """);
     }
 
     [Fact]
     public void DrawByBuild_Should_ShowTenPercentForSingleBuild()
     {
-        var build = new BuildCoverage(_now, 100, 100);
+        var build = new BuildCoverage(_now, 100, 100, 100);
 
         var actual = new CoverageHistory([build]).DrawByBuild().ToString();
 
@@ -52,7 +53,7 @@ public sealed class CoverageHistoryTests
     [Fact]
     public void DrawByBuild_Should_LabelStartAndEndOfLines()
     {
-        BuildCoverage[] builds = [new(_now, 89.9, 75), new(_now.AddHours(-1), 80, 70)];
+        BuildCoverage[] builds = [new(_now, 89.9, 75, 85), new(_now.AddHours(-1), 80, 70, 75)];
 
         var actual = new CoverageHistory(builds).DrawByBuild().ToString();
 
@@ -60,27 +61,33 @@ public sealed class CoverageHistoryTests
             .Contain("""<text x="76" y="54" fill="#6e7781" text-anchor="end" font-weight="600">80%</text>""")
             .And.Contain("""<text x="76" y="94" fill="#6e7781" text-anchor="end" font-weight="600">70%</text>""")
             .And.Contain("""<text x="112" y="14.4" fill="#6e7781" text-anchor="start" font-weight="600">Lines 89.9%</text>""")
-            .And.Contain("""<text x="112" y="74" fill="#6e7781" text-anchor="start" font-weight="600">Branches 75%</text>""");
+            .And.Contain("""<text x="112" y="74" fill="#6e7781" text-anchor="start" font-weight="600">Branches 75%</text>""")
+            .And.Contain("""<text x="76" y="74" fill="#6e7781" text-anchor="end" font-weight="600">75%</text>""")
+            .And.Contain("""<text x="112" y="34" fill="#6e7781" text-anchor="start" font-weight="600">Methods 85%</text>""");
     }
 
     [Theory]
-    [InlineData(81, 80, 83.5, 96.5)]
-    [InlineData(80, 81, 96.5, 83.5)]
-    public void DrawByBuild_Should_MoveLabelsOfCloseValuesApart(double lines, double branches, double linesY, double branchesY)
+    [InlineData(81, 80, 90, 83.5, 96.5, 14)]
+    [InlineData(80, 81, 90, 96.5, 83.5, 14)]
+    [InlineData(91, 90, 92, 86, 99, 73)]
+    [InlineData(90, 90, 90, 11, 24, 37)]
+    [InlineData(80.1, 80, 80.2, 88, 101, 75)]
+    public void DrawByBuild_Should_MoveLabelsOfCloseValuesApart(double lines, double branches, double methods, double linesY, double branchesY, double methodsY)
     {
-        var build = new BuildCoverage(_now, lines, branches);
+        var build = new BuildCoverage(_now, lines, branches, methods);
 
         var actual = new CoverageHistory([build]).DrawByBuild().ToString();
 
         actual.Should()
             .Contain($"""y="{linesY}" fill="#6e7781" text-anchor="start" font-weight="600">Lines {lines}%<""")
-            .And.Contain($"""y="{branchesY}" fill="#6e7781" text-anchor="start" font-weight="600">Branches {branches}%<""");
+            .And.Contain($"""y="{branchesY}" fill="#6e7781" text-anchor="start" font-weight="600">Branches {branches}%<""")
+            .And.Contain($"""y="{methodsY}" fill="#6e7781" text-anchor="start" font-weight="600">Methods {methods}%<""");
     }
 
     [Fact]
     public void DrawByBuild_Should_ShowTimeOfEverySixthBuild()
     {
-        var builds = Enumerable.Range(0, 7).Select(static hour => new BuildCoverage(_now.AddHours(hour), 90, 80));
+        var builds = Enumerable.Range(0, 7).Select(static hour => new BuildCoverage(_now.AddHours(hour), 90, 80, 85));
 
         var actual = new CoverageHistory(builds).DrawByBuild();
 
@@ -96,11 +103,11 @@ public sealed class CoverageHistoryTests
     {
         BuildCoverage[] builds =
         [
-            new(_now.AddDays(-31), 50, 50),
-            new(_now.AddDays(-29).AddMinutes(-1), 80, 70),
-            new(_now.AddDays(-2).AddHours(-2), 10, 10),
-            new(_now.AddDays(-2).AddMinutes(-1), 80, 70),
-            new(_now.AddMinutes(-1), 90, 80),
+            new(_now.AddDays(-31), 50, 50, 50),
+            new(_now.AddDays(-29).AddMinutes(-1), 80, 70, 75),
+            new(_now.AddDays(-2).AddHours(-2), 10, 10, 10),
+            new(_now.AddDays(-2).AddMinutes(-1), 80, 70, 75),
+            new(_now.AddMinutes(-1), 90, 80, 85),
         ];
 
         var actual = new CoverageHistory(builds).DrawByDay(_now).ToString();
@@ -111,7 +118,7 @@ public sealed class CoverageHistoryTests
     [Fact]
     public void DrawByDay_Should_ShowDatesEverySevenDaysBeforeToday()
     {
-        var build = new BuildCoverage(_now, 90, 80);
+        var build = new BuildCoverage(_now, 90, 80, 85);
 
         var actual = new CoverageHistory([build]).DrawByDay(_now);
 
