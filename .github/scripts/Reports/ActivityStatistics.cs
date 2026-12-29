@@ -19,10 +19,10 @@ public sealed record ActivityStatistics(
     public static ActivityStatistics Calculate(RepositoryActivity activity, DateTimeOffset now)
     {
         var monthAgo = now.AddDays(-MonthlyActivity.Days);
-        Issue[] issues = [.. activity.Issues.Where(static item => !item.IsPullRequest)];
-        Issue[] pullRequests = [.. activity.Issues.Where(static item => item.IsPullRequest)];
-        Contribution[] pushes = [.. activity.Events.Where(static e => e.IsPush).Select(static e => new Contribution(e.Actor, e.Timestamp))];
-        Contribution[] contributions = [.. activity.Issues.Opened(), .. pushes];
+        IReadOnlyCollection<Issue> issues = [.. activity.Issues.Where(static item => !item.IsPullRequest)];
+        IReadOnlyCollection<Issue> pullRequests = [.. activity.Issues.Where(static item => item.IsPullRequest)];
+        IReadOnlyCollection<Contribution> pushes = [.. activity.Events.Where(static e => e.IsPush).Select(static e => new Contribution(e.Actor, e.Timestamp))];
+        IReadOnlyCollection<Contribution> contributions = [.. activity.Issues.Opened(), .. pushes];
         var active = contributions
             .Concat(activity.FindCommitsOfCodingAgents())
             .Where(contribution => contribution.Time > monthAgo)
@@ -61,10 +61,15 @@ file static class Extensions
 
     extension(IEnumerable<TimeSpan> times)
     {
-        public TimeSpan? Median()
-        {
-            TimeSpan[] ordered = [.. times.Order()];
-            return ordered is [] ? null : ordered[ordered.Length / 2];
-        }
+        public TimeSpan? Median() => FindMiddle([.. times.Order()]);
     }
+
+    private static TimeSpan? FindMiddle(ReadOnlySpan<TimeSpan> ordered) =>
+        ordered switch
+        {
+            [] => null,
+            [var middle] => middle,
+            [_, var upper] => upper,
+            [_, .. var inner, _] => FindMiddle(inner),
+        };
 }

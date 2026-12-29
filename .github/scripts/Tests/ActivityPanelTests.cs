@@ -191,6 +191,16 @@ public sealed class ActivityPanelTests
             .And.Contain("""<rect x="621.5" y="321" width="62" height="8" rx="1" fill="#8c959f" fill-opacity="1" />""");
     }
 
+    [Fact]
+    public void Draw_Should_ShowLongerOfMiddleTimesToMerge_When_NumberOfPullRequestsIsEven()
+    {
+        var activity = _nothing with { Issues = [Merged(_ann, 60), Merged(_ann, 120), Merged(_ann, 180), Merged(_ann, 240)] };
+
+        var actual = Draw(activity);
+
+        actual.Should().Contain("""y="312" font-size="11" fill="#6e7781" text-anchor="end">3m</text>""");
+    }
+
     private static Issue Merged(Account user, int seconds) =>
         new(user, DaysAgo(1).AddSeconds(-seconds), DaysAgo(1), Type: null, new(DaysAgo(1)));
 

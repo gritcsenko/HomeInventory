@@ -7,17 +7,16 @@ namespace HomeInventory.Scripts.Reports;
 /// <param name="root">The directory of the repository in the paths of the report, with a slash at the end.</param>
 public sealed class LcovReport(IEnumerable<string> lines, string root)
 {
-    private readonly Dictionary<SourceLine, int> _hits = ReadHits(lines, root);
+    private readonly ILookup<SourceLine, int> _hits = ReadHits(lines, root).ToLookup(static measured => measured.Line, static measured => measured.Hits);
 
-    public bool Measures(SourceLine line) => _hits.ContainsKey(line);
+    public bool Measures(SourceLine line) => _hits.Contains(line);
 
-    public bool Covers(SourceLine line) => _hits[line] > 0;
+    public bool Covers(SourceLine line) => _hits[line].Last() > 0;
 
-    private static Dictionary<SourceLine, int> ReadHits(IEnumerable<string> lines, string root)
+    private static IEnumerable<(SourceLine Line, int Hits)> ReadHits(IEnumerable<string> lines, string root)
     {
         const string file = "SF:";
         const string data = "DA:";
-        var hits = new Dictionary<SourceLine, int>();
         var path = "";
         foreach (var line in lines)
         {
@@ -28,10 +27,8 @@ public sealed class LcovReport(IEnumerable<string> lines, string root)
             else if (line.StartsWith(data, StringComparison.Ordinal))
             {
                 var fields = line[data.Length..].Split(',');
-                hits[new(path, int.Parse(fields[0], CultureInfo.InvariantCulture))] = int.Parse(fields[1], CultureInfo.InvariantCulture);
+                yield return (new(path, int.Parse(fields[0], CultureInfo.InvariantCulture)), int.Parse(fields[1], CultureInfo.InvariantCulture));
             }
         }
-
-        return hits;
     }
 }

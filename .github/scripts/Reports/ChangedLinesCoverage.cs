@@ -7,17 +7,17 @@ public sealed class ChangedLinesCoverage(Diff diff, LcovReport report)
 
     public IEnumerable<string> Describe()
     {
-        var measured = diff.FindChangedLines().Where(report.Measures).ToArray();
-        if (measured is [])
+        IReadOnlyCollection<SourceLine> measured = [.. diff.FindChangedLines().Where(report.Measures)];
+        if (measured.Count == 0)
         {
             return [_title, "", "No changed lines are measured by the unit tests."];
         }
 
-        var uncovered = measured.Where(line => !report.Covers(line)).ToArray();
-        var covered = measured.Length - uncovered.Length;
-        var percent = ((double)covered / measured.Length).ToPercent();
-        string[] summary = [_title, "", $"{covered} of {measured.Length} changed lines are covered ({percent}%)."];
-        return uncovered is []
+        IReadOnlyCollection<SourceLine> uncovered = [.. measured.Where(line => !report.Covers(line))];
+        var covered = measured.Count - uncovered.Count;
+        var percent = ((double)covered / measured.Count).ToPercent();
+        IReadOnlyCollection<string> summary = [_title, "", $"{covered} of {measured.Count} changed lines are covered ({percent}%)."];
+        return uncovered.Count == 0
             ? summary
             :
             [
@@ -41,10 +41,10 @@ file static class Extensions
             ascendingNumbers
                 .Index()
                 .GroupBy(static number => number.Item - number.Index, static number => number.Item)
-                .Select(static range =>
+                .Select(static range => (range.First(), range.Last()) switch
                 {
-                    int[] numbers = [.. range];
-                    return numbers is [var single] ? $"{single}" : $"{numbers[0]}–{numbers[^1]}";
+                    var (first, last) when first == last => $"{first}",
+                    var (first, last) => $"{first}–{last}",
                 });
     }
 }

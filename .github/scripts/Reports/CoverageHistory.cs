@@ -5,7 +5,7 @@ namespace HomeInventory.Scripts.Reports;
 /// <summary>Draws the code coverage of builds as an SVG line chart, oldest first.</summary>
 public sealed class CoverageHistory(IEnumerable<BuildCoverage> builds)
 {
-    private readonly BuildCoverage[] _oldestFirst = [.. builds.OrderBy(static build => build.Time)];
+    private readonly IReadOnlyCollection<BuildCoverage> _oldestFirst = [.. builds.OrderBy(static build => build.Time)];
 
     /// <summary>Draws up to 25 builds with equal steps between them.</summary>
     public XElement DrawByBuild()
@@ -22,7 +22,7 @@ public sealed class CoverageHistory(IEnumerable<BuildCoverage> builds)
     {
         const int step = 21;
         const int lastDay = 29;
-        int[] days = [.. Enumerable.Range(0, lastDay + 1)];
+        IReadOnlyCollection<int> days = [.. Enumerable.Range(0, lastDay + 1)];
         return new CoverageChart(
             [
                 .. from day in days

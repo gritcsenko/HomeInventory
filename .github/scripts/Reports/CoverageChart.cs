@@ -75,13 +75,14 @@ public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IRe
 
     private IEnumerable<XElement> DrawLine(Func<BuildCoverage, double> percent, string color)
     {
-        (int X, double Y)[] line = [.. points.Select(point => (_left + point.X, _scale.Y(percent(point.Build))))];
         return
         [
-            Svg.Element("polyline", [("points", string.Join(' ', line.Select(static p => $"{p.X},{p.Y}"))), ("fill", "none"), ("stroke", color), ("stroke-width", 2), ("stroke-linejoin", "round")]),
-            DrawEnd(line[0], color),
-            DrawEnd(line[^1], color),
+            Svg.Element("polyline", [("points", string.Join(' ', points.Select(Position).Select(static p => $"{p.X},{p.Y}"))), ("fill", "none"), ("stroke", color), ("stroke-width", 2), ("stroke-linejoin", "round")]),
+            DrawEnd(Position(points.First()), color),
+            DrawEnd(Position(points.Last()), color),
         ];
+
+        (int X, double Y) Position(CoveragePoint point) => (_left + point.X, _scale.Y(percent(point.Build)));
     }
 
     private static XElement DrawEnd((int X, double Y) point, string color) =>

@@ -6,7 +6,7 @@ public sealed class AvatarDownloader(HttpClient client)
     /// <summary>Downloads the avatars of committers by login.</summary>
     public async Task<IReadOnlyDictionary<string, string>> DownloadAsync(IEnumerable<Committer> committers, CancellationToken cancellationToken = default)
     {
-        var downloads = new List<Task<(string Login, string Picture)>>();
+        ICollection<Task<(string Login, string Picture)>> downloads = [];
         foreach (var committer in committers)
         {
             if (committer.AvatarUrl is { } url)
