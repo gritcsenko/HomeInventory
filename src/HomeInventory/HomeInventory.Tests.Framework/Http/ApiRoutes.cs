@@ -1,6 +1,6 @@
-namespace HomeInventory.Tests.Integration;
+namespace HomeInventory.Tests.Framework.Http;
 
-internal static class ApiRoutes
+public static class ApiRoutes
 {
     public static IEnumerable<string> Register { get; } = ["api", "users", "manage", "register"];
 

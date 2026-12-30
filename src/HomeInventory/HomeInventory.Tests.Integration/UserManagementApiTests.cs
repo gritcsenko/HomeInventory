@@ -3,6 +3,7 @@ using System.Net;
 using AwesomeAssertions.Execution;
 using HomeInventory.Contracts.UserManagement;
 using HomeInventory.Domain.UserManagement.Errors;
+using HomeInventory.Tests.Framework.Http;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;

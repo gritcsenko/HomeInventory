@@ -3,10 +3,12 @@ using HomeInventory.Tests.Framework.Http;
 
 namespace HomeInventory.Tests.Acceptance.Drivers;
 
-internal sealed class UserManagementApiDriver(HttpClient client) : ApiDriver(client, "api", "users", "manage"), IUserManagementApiDriver
+internal sealed class UserManagementApiDriver(HttpClient client) : IUserManagementApiDriver
 {
+    private readonly HttpClient _client = client;
+
     public async ValueTask<RegisterResponse> RegisterAsync(RegisterRequest requestBody, CancellationToken cancellationToken) =>
-        await CreateRequest("register")
+        await _client.Request(ApiRoutes.Register)
             .PostJsonAsync(requestBody, cancellationToken)
             .ReceiveJson<RegisterResponse>(cancellationToken);
 }
