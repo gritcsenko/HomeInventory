@@ -2,7 +2,7 @@ namespace HomeInventory.Scripts.Reports;
 
 /// <summary>The numbers of the activity panel.</summary>
 public sealed record ActivityStatistics(
-    MonthlyActivity Contributions,
+    ContributionCalendar Contributions,
     OpenedAndClosed Issues,
     OpenedAndClosed PullRequests,
     MonthlyActivity Pushes,
@@ -20,11 +20,8 @@ public sealed record ActivityStatistics(
         var issues = activity.Issues.Where(static item => !item.IsPullRequest).AsReadOnly();
         var pullRequests = activity.Issues.Where(static item => item.IsPullRequest).AsReadOnly();
         var pushes = activity.Events.Where(static e => e.IsPush).Select(static e => new Contribution(e.Actor, e.Timestamp)).AsReadOnly();
-        var contributions = activity.Issues.Opened().Concat(pushes).AsReadOnly();
-        var active = contributions
-            .Concat(activity.FindCommitsOfCodingAgents())
-            .Where(contribution => contribution.Time > monthAgo)
-            .ToLookup(static contribution => contribution.User.IsBot);
+        var contributions = activity.Issues.Opened().Concat(pushes).Concat(activity.FindCommitsOfCodingAgents()).AsReadOnly();
+        var active = contributions.ToLookup(static contribution => contribution.User.IsBot);
         var timesToMerge = pullRequests
             .Where(item => item.MergedAt > monthAgo)
             .ToLookup(static item => item.User.IsBot, static item => item.TimeToMerge);
@@ -34,7 +31,7 @@ public sealed record ActivityStatistics(
             Issues: new(issues, now),
             PullRequests: new(pullRequests, now),
             Pushes: new(pushes, now),
-            TopCommitters: activity.FindTopCommitters(TopNames),
+            TopCommitters: activity.FindTopCommitters(TopNames, since: monthAgo),
             TopIssueTypes: activity.FindTopIssueTypes(TopNames),
             TimeToMerge: new(People: timesToMerge[false].Median(), Bots: timesToMerge[true].Median()),
             MostActive: new(People: active[false].FindMostActive(TopAccounts, now), Bots: active[true].FindMostActive(TopAccounts, now)));
@@ -49,9 +46,11 @@ file static class Extensions
         [
             .. contributions
                 .GroupBy(static contribution => contribution.User.Login)
-                .LargestFirst()
-                .Take(count)
-                .Select(group => new AccountActivity(group.Key, new MonthlyActivity(group, now).All)),
+                .Select(group => new AccountActivity(group.Key, new(group, now)))
+                .Where(static account => account.Contributions.Total > 0)
+                .OrderByDescending(static account => account.Contributions.Total)
+                .ThenBy(static account => account.Login, StringComparer.Ordinal)
+                .Take(count),
         ];
     }
 

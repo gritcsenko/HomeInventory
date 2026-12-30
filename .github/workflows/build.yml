@@ -565,12 +565,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          since=$(date --utc --date="60 days ago" +%Y-%m-%dT%H:%M:%SZ)
-          month_ago=$(date --utc --date="30 days ago" +%Y-%m-%dT%H:%M:%SZ)
+          since=$(date --utc --date="4 months ago" +%Y-%m-%dT%H:%M:%SZ)
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/issues?state=all&since=$since&per_page=100" > "$RUNNER_TEMP/issues.json"
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" > "$RUNNER_TEMP/open-issues.json"
-          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/activity?time_period=quarter&per_page=100" > "$RUNNER_TEMP/activity.json"
-          gh api graphql --paginate --slurp -F query=@.github/commits.graphql -F owner='{owner}' -F repo='{repo}' -F since="$month_ago" > "$RUNNER_TEMP/commits.json"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/activity?time_period=year&per_page=100" > "$RUNNER_TEMP/activity.json"
+          gh api graphql --paginate --slurp -F query=@.github/commits.graphql -F owner='{owner}' -F repo='{repo}' -F since="$since" > "$RUNNER_TEMP/commits.json"
           dotnet run --file .github/scripts/activity.cs -- \
             "$RUNNER_TEMP/issues.json" \
             "$RUNNER_TEMP/open-issues.json" \
