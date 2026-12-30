@@ -37,6 +37,7 @@
 - [Testing Guidelines](#testing-guidelines)
   - [General Testing Principles](#general-testing-principles)
   - [Coverage Improvement Strategy](#coverage-improvement-strategy)
+  - [Choosing a Test Double](#choosing-a-test-double)
   - [Test Structure Pattern](#test-structure-pattern)
   - [Test Design Principles](#test-design-principles)
   - [Critical Test Guidelines](#critical-test-guidelines)
@@ -331,8 +332,8 @@ Quick reference index of all patterns. Click pattern name to jump to detailed se
       description: Test data generation
       section: "#autofixture-usage-guidelines"
     substitute:
-      description: Mocking with NSubstitute
-      section: "#critical-test-guidelines"
+      description: Choosing a test double, NSubstitute usage
+      section: "#choosing-a-test-double"
     test_design:
       description: Single responsibility, explicit SUT
       section: "#test-design-principles"
@@ -455,9 +456,13 @@ Quick reference index of all patterns. Click pattern name to jump to detailed se
     sut: "System Under Test - the component being tested."
     gwt: "Given-When-Then test structure. Given=setup, When=action, Then=assertion."
     aaa: "Arrange-Act-Assert - alternative name for GWT."
-    test_double: "Generic term for fake objects (mocks, stubs, fakes, spies)."
-    mock: "Verifies behavior. Records calls and expectations."
+    test_double: "Generic term for objects that replace a dependency in a test (dummies, stubs, spies, mocks, fakes)."
+    dummy: "Fills a required parameter that the test does not depend on."
     stub: "Provides canned responses without verification."
+    spy: "Records calls, the test verifies them after the run."
+    mock: "Verifies calls against expectations defined before the run."
+    fake: "Working, simplified implementation, e.g. an in-memory repository."
+    verified_fake: "Fake that passes the same tests as the real implementation."
     autofixture: "Library for generating test data automatically."
   
   api:
@@ -2233,7 +2238,7 @@ HomeInventory.Tests.Acceptance
     framework: "xUnit"
     bdd: "Reqnroll (SpecFlow successor)"
     living_doc: "Expressium.LivingDoc.ReqnrollPlugin"
-    mocking: "NSubstitute"
+    test_doubles: "NSubstitute, verified fakes (HomeInventory.Tests.Framework)"
     test_data: "AutoFixture"
     assertions: "AwesomeAssertions"
     functional_testing: "OptionalAssertions, ResultAssertions (HomeInventory.Tests.Framework)"
@@ -2398,7 +2403,7 @@ var unitOfWork = _scopeAccessor.GetRequiredContext<IUnitOfWork>();
 - [Scope Accessor Pattern](#scope-accessor-pattern) - Cross-layer dependency management
 - [Endpoint Development](#endpoint-development-carter) - Injecting services in endpoints
 - [Application Services Pattern](#application-services-pattern) - Service implementation patterns
-- [Testing Guidelines](#testing-guidelines) - Mocking dependencies in tests
+- [Testing Guidelines](#testing-guidelines) - Replacing dependencies in tests
 
 ---
 
@@ -3510,9 +3515,9 @@ When creating a new feature module (e.g., "Inventory"):
   create_test_data:
     answer: "Use .New<T>(out var) with AutoFixture"
     section: "#autofixture-usage-guidelines"
-  mock_dependencies:
-    answer: "Use .SubstituteFor<T>(out var) helper"
-    section: "#critical-test-guidelines"
+  replace_dependencies:
+    answer: "Use a verified fake when stored state matters, otherwise the .SubstituteFor<T>(out var) helper"
+    section: "#choosing-a-test-double"
   assert_collections:
     answer: "Use .ContainSingle() not .HaveCount(1)"
     section: "#common-assertions"
@@ -3645,9 +3650,26 @@ dotnet test --project HomeInventory.Tests --coverlet
 - Test edge cases: empty collections, circular dependencies, missing dependencies
 - Verify error handling and validation logic
 - Use AutoFixture for test data generation
-- Mock external dependencies with NSubstitute
+- Replace external dependencies with test doubles, see [Choosing a Test Double](#choosing-a-test-double)
 
 > 📖 **Concrete Failure Examples:** See [Testing Framework Examples](./copilot-examples.md#testing-framework-examples) for detailed examples of common testing mistakes and their solutions.
+
+### Choosing a Test Double
+
+Choose the double by the role it has in the test:
+
+| Role in the test                           | Double        | Use                                             |
+|--------------------------------------------|---------------|-------------------------------------------------|
+| Fills a required parameter                 | Dummy         | NSubstitute                                     |
+| Returns prepared values                    | Stub          | NSubstitute                                     |
+| Call itself is the behavior under test     | Spy           | NSubstitute `Received()` / `DidNotReceive()`    |
+| Stores state that the test reads or checks | Verified fake | Handwritten, in `HomeInventory.Tests.Framework` |
+
+**Verified fakes:**
+- ✅ **Check the stored state, not the calls** - `AddAsync(Arg.Any<User>())` accepts a user with a wrong email
+- ✅ **Run the same tests against the fake and the real implementation** - put them in an abstract class with one derived class per implementation, see `BaseUserRepositoryContractTests`
+- ✅ **Add a missing behavior to the shared tests first**, then to the fake
+- ✅ **Use `FakeUserRepository` as both `IUserRepository` and `IUnitOfWork`** - as in the database, changes are visible only after `SaveChangesAsync`
 
 ### Test Structure Pattern
 
@@ -5107,7 +5129,8 @@ public sealed class [Module]Module : IModule
 | **Null checks**         | `.NotBeNull()` then `.BeOfType<T>()`       | Just `.BeOfType<T>()` (checks null)   |
 | **Single item**         | `.HaveCount(1)`                            | `.ContainSingle()`                    |
 | **Type checking**       | `d.ServiceType.Name.Contains("MyService")` | `d.ServiceType == typeof(MyService)`  |
-| **Mocking**             | `Substitute.For<T>()` in `New()`           | `.SubstituteFor<T>()` helper          |
+| **Substitutes**         | `Substitute.For<T>()` in `New()`           | `.SubstituteFor<T>()` helper          |
+| **Stored state**        | `Received()` on a repository               | Verified fake, check stored state     |
 | **Multiple assertions** | Multiple `.Result()` calls                 | Single `.Result()` with multiple vars |
 | **GWT chains**          | Multiple Given-When-Then in one test       | One chain per test                    |
 | **Lambda body**         | `{ return x; }`                            | Expression-bodied `x`                 |
