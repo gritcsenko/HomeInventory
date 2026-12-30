@@ -10,6 +10,7 @@ using HomeInventory.Domain;
 using HomeInventory.Domain.Primitives;
 using HomeInventory.Domain.UserManagement.Aggregates;
 using HomeInventory.Infrastructure;
+using HomeInventory.Logging;
 using HomeInventory.Modules;
 using HomeInventory.Modules.Interfaces;
 using HomeInventory.Web.Framework;
@@ -33,6 +34,7 @@ public static class AssemblyReferences
     public static IAssemblyReference Contracts { get; } = new BaseAssemblyReference(typeof(LoginRequest));
     public static IAssemblyReference ContractsUserManagement { get; } = new BaseAssemblyReference(typeof(RegisterRequest));
     public static IAssemblyReference ContractsUserManagementValidators { get; } = new BaseAssemblyReference(typeof(ContractsUserManagementValidatorsModule));
+    public static IAssemblyReference Logging { get; } = new BaseAssemblyReference(typeof(ReadableStackTraceEnricher));
     public static IAssemblyReference Modules { get; } = new BaseAssemblyReference(typeof(ModulesHost));
     public static IAssemblyReference ModulesInterfaces { get; } = new BaseAssemblyReference(typeof(IModule));
     public static IAssemblyReference ApplicationUserManagement { get; } = new BaseAssemblyReference(typeof(ApplicationUserManagementModule));
@@ -54,6 +56,7 @@ public static class AssemblyReferences
         [nameof(Contracts)] = Contracts,
         [nameof(ContractsUserManagement)] = ContractsUserManagement,
         [nameof(ContractsUserManagementValidators)] = ContractsUserManagementValidators,
+        [nameof(Logging)] = Logging,
         [nameof(Modules)] = Modules,
         [nameof(ModulesInterfaces)] = ModulesInterfaces,
         [nameof(ApplicationUserManagement)] = ApplicationUserManagement,
