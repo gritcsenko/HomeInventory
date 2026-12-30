@@ -55,21 +55,24 @@ internal static class ObjectExtensions
             },
             (Exception _) => false);
 
-    private static object ConvertTo(this object source, Type targetType, IFormatProvider formatProvider) =>
-        Convert.ChangeType(source, targetType, formatProvider);
+    extension(object source)
+    {
+        private object ConvertTo(Type targetType, IFormatProvider formatProvider) =>
+            Convert.ChangeType(source, targetType, formatProvider);
 
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Minor Code Smell", "S4201:Null checks should not be used with \"is\"", Justification = "Due to https://github.com/dotnet/runtime/issues/47920#issuecomment-774481505")]
-    private static bool IsNumericType(this object obj) =>
-        obj is not null and (
-            int or
-            long or
-            float or
-            double or
-            decimal or
-            sbyte or
-            byte or
-            short or
-            ushort or
-            uint or
-            ulong);
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Minor Code Smell", "S4201:Null checks should not be used with \"is\"", Justification = "Due to https://github.com/dotnet/runtime/issues/47920#issuecomment-774481505")]
+        private bool IsNumericType() =>
+            source is not null and (
+                int or
+                long or
+                float or
+                double or
+                decimal or
+                sbyte or
+                byte or
+                short or
+                ushort or
+                uint or
+                ulong);
+    }
 }
