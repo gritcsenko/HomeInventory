@@ -1,3 +1,4 @@
+using HomeInventory.Contracts;
 using HomeInventory.Web.Authorization.Dynamic;
 using HomeInventory.Web.Framework;
 using Microsoft.AspNetCore.Builder;
@@ -10,7 +11,7 @@ namespace HomeInventory.Web.Modules;
 
 public sealed class PermissionCarterModule : ApiCarterModule
 {
-    protected override string PathPrefix => "/api/permissions";
+    protected override IEnumerable<string> BasePath => Routes.Permissions;
 
     protected override void AddRoutes(RouteGroupBuilder group) =>
         group.MapGet("", GetPermissionsAsync)
