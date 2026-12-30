@@ -2,12 +2,6 @@
   "version": 2,
   "dependencies": {
     "net11.0": {
-      "Ben.Demystifier": {
-        "type": "Direct",
-        "requested": "[0.4.1, )",
-        "resolved": "0.4.1",
-        "contentHash": "axFeEMfmEORy3ipAzOXG/lE+KcNptRbei3F0C4kQCdeiQtW+qJW90K5iIovITGrdLt8AjhNCwk5qLSX9/rFpoA=="
-      },
       "Microsoft.VisualStudio.Azure.Containers.Tools.Targets": {
         "type": "Direct",
         "requested": "[1.23.0, )",
@@ -39,16 +33,6 @@
           "Serilog.Sinks.Console": "6.1.2",
           "Serilog.Sinks.Debug": "3.0.1",
           "Serilog.Sinks.File": "7.0.0"
-        }
-      },
-      "Serilog.Enrichers.Demystifier": {
-        "type": "Direct",
-        "requested": "[1.0.3, )",
-        "resolved": "1.0.3",
-        "contentHash": "+4Kf7eomQs1TMPcsF097g0GqiChpjgNMBf9bFpSjGGijT1q+aDWo9xMcWJjowF1o5zyE6TD6QInzajfo6RkmRw==",
-        "dependencies": {
-          "Ben.Demystifier": "0.4.1",
-          "Serilog": "2.11.0"
         }
       },
       "Serilog.Enrichers.Environment": {
@@ -765,6 +749,13 @@
           "HomeInventory.Infrastructure": "[1.0.0, )",
           "HomeInventory.Infrastructure.Framework": "[1.0.0, )",
           "Microsoft.Build.Tasks.Core": "[18.13.1, )"
+        }
+      },
+      "homeinventory.logging": {
+        "type": "Project",
+        "dependencies": {
+          "HomeInventory.Core": "[1.0.0, )",
+          "Serilog": "[4.4.2, )"
         }
       },
       "homeinventory.modules": {

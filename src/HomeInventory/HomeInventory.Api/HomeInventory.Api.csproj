@@ -13,12 +13,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Ben.Demystifier" />
     <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" />
     <PackageReference Include="MinVer" PrivateAssets="All" />
     <PackageReference Include="Serilog" />
     <PackageReference Include="Serilog.AspNetCore" />
-    <PackageReference Include="Serilog.Enrichers.Demystifier" />
     <PackageReference Include="Serilog.Enrichers.Environment" />
     <PackageReference Include="Serilog.Enrichers.Thread" />
     <PackageReference Include="Serilog.Formatting.Compact" />
@@ -42,6 +40,7 @@
     <ProjectReference Include="..\HomeInventory.Contracts.Validations\HomeInventory.Contracts.Validations.csproj" />
     <ProjectReference Include="..\HomeInventory.Infrastructure.UserManagement\HomeInventory.Infrastructure.UserManagement.csproj" />
     <ProjectReference Include="..\HomeInventory.Infrastructure\HomeInventory.Infrastructure.csproj" />
+    <ProjectReference Include="..\HomeInventory.Logging\HomeInventory.Logging.csproj" />
     <ProjectReference Include="..\HomeInventory.Modules\HomeInventory.Modules.csproj" />
     <ProjectReference Include="..\HomeInventory.Web.UserManagement\HomeInventory.Web.UserManagement.csproj" />
     <ProjectReference Include="..\HomeInventory.Web\HomeInventory.Web.csproj" />

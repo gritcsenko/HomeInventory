@@ -14,6 +14,9 @@
     <Project Path="HomeInventory.Infrastructure.Framework\HomeInventory.Infrastructure.Framework.csproj" />
     <Project Path="HomeInventory.Infrastructure\HomeInventory.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/Logging/">
+    <Project Path="HomeInventory.Logging\HomeInventory.Logging.csproj" />
+  </Folder>
   <Folder Name="/Modules/">
     <Project Path="HomeInventory.Modules.Interfaces\HomeInventory.Modules.Interfaces.csproj" Type="Classic C#" />
     <Project Path="HomeInventory.Modules\HomeInventory.Modules.csproj" Type="Classic C#" />
