@@ -4099,7 +4099,6 @@ New(out var modelStateVar, field1Var, field2Var, (f1, f2) =>  // Note: not 'stat
 
 **When to use Bogus:**
 - AutoFixture builds the objects. Use Bogus inside a customization in `HomeInventory.Tests.Framework` only for members where a realistic value tests more than a random string, e.g. an email address.
-- In a customization, take random values from `fixture.Create<Random>()` or `fixture.CreateFaker()`, not from `new Random()` or `new Faker()`. Then a run with the same `--seed` repeats them.
 
 **Why AutoFixture?**
 - Reduces possibility of "cheating" in production code
