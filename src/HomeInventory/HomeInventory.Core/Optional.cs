@@ -151,6 +151,29 @@ public readonly union Optional<T>(T, None) : IEquatable<Optional<T>>, IReadOnlyC
         };
 
     [Pure]
+    public T Or(Func<T> onNone) =>
+        this.IsSome(out var some) switch
+        {
+            true => some,
+            false => onNone(),
+        };
+
+    [Pure]
+    public T Or(T alternative) =>
+        this.IsSome(out var some) switch
+        {
+            true => some,
+            false => alternative,
+        };
+
+    public T? OrDefault() =>
+        this.IsSome(out var some) switch
+        {
+            true => some,
+            false => default,
+        };
+
+    [Pure]
     public Optional<T> Where(Func<T, bool> predicate) =>
         this.IsSome(out var some) && predicate(some) ? some : None.Default;
 

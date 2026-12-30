@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace HomeInventory.Web.ErrorHandling;
 
@@ -42,9 +43,11 @@ public sealed class WebErrorHandlingModule : BaseModule
     }
 
     private static Task WriteProblemAsync(HttpContext context) =>
-        Results.Problem(detail: GetFeature<IExceptionHandlerPathFeature>(context)?.Error.Message, statusCode: context.Response.StatusCode)
+        Results.Problem(detail: GetDetail(context).OrDefault(), statusCode: context.Response.StatusCode)
             .ExecuteAsync(context);
 
-    private static TFeature? GetFeature<TFeature>(HttpContext context) =>
-      context.Features.Get<TFeature>();
+    private static Optional<string> GetDetail(HttpContext context) =>
+        context.Features.Get<IExceptionHandlerFeature>().NoneIfNull()
+            .Select(f => f.Error.Message)
+            .Where(_ => !context.RequestServices.GetRequiredService<IHostEnvironment>().IsProduction());
 }
