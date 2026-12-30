@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using HomeInventory.Modules.Interfaces;
 using HomeInventory.Web.ErrorHandling.Interfaces;
 using HomeInventory.Web.Framework.Infrastructure;
@@ -26,7 +27,13 @@ public sealed class WebErrorHandlingModule : BaseModule
             .AddTransient<IProblemDetailsFactory>(static sp => sp.GetRequiredService<HomeInventoryProblemDetailsFactory>())
             .AddScoped<ICorrelationIdContainer, CorrelationIdContainer>()
             .AddScoped<CorrelationIdMiddleware>()
-            .Configure<JsonOptions>(static o => o.SerializerOptions.Converters.Add(new DataContractJsonConverter<Error>()));
+            .Configure<JsonOptions>(static o =>
+            {
+                o.SerializerOptions.Converters.Add(new DataContractJsonConverter<Error>());
+                o.SerializerOptions.AllowDuplicateProperties = false;
+                o.SerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow;
+                o.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
+            });
     }
 
     public override async Task BuildAppAsync(IModuleBuildContext context, CancellationToken cancellationToken = default)

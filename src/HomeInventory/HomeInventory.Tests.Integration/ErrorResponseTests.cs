@@ -35,4 +35,19 @@ public sealed class ErrorResponseTests : BaseTest
         var problem = (await response.Content.ReadFromJsonAsync<ProblemDetails>(Cancellation.Token))!;
         problem.Status.Should().Be(StatusCodes.Status400BadRequest);
     }
+
+    [Theory]
+    [InlineData("""{"email":"a@example.test","email":"b@example.test","password":"Passw0rd!x1"}""")]
+    [InlineData("""{"email":"a@example.test","password":"Passw0rd!x1","isAdmin":true}""")]
+    public async Task Api_ReturnsProblem_WhenJsonHasUnexpectedProperty(string json)
+    {
+        using var sut = _appFactory.CreateClient();
+        using var content = new StringContent(json, Encoding.UTF8, MediaTypeNames.Application.Json);
+
+        using var response = await sut.PostAsync(_registerRoute, content, Cancellation.Token);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var problem = (await response.Content.ReadFromJsonAsync<ProblemDetails>(Cancellation.Token))!;
+        problem.Status.Should().Be(StatusCodes.Status400BadRequest);
+    }
 }
