@@ -1,0 +1,34 @@
+name: "Task"
+description: "Describe a specific piece of work"
+type: Task
+assignees: [gritcsenko]
+projects: ["gritcsenko/1"]
+body:
+  - type: textarea
+    id: describe-the-task
+    attributes:
+      label: "What to do"
+      description: "The work to do, as a short list if it has several parts."
+    validations:
+      required: true
+  - type: textarea
+    id: describe-the-reason
+    attributes:
+      label: "Why"
+      description: "What is wrong or missing today, and what gets better when the task is done."
+    validations:
+      required: true
+  - type: textarea
+    id: definition-of-done
+    attributes:
+      label: "Done when"
+      description: "How to tell that the task is complete."
+    validations:
+      required: false
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: "Additional context"
+      description: "Links, examples or anything else that helps with the task."
+    validations:
+      required: false
