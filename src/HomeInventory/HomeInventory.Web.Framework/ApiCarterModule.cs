@@ -9,7 +9,7 @@ public abstract class ApiCarterModule : ICarterModule
 {
     private readonly Lazy<RoutePattern> _lazyGroupPrefix;
 
-    protected ApiCarterModule() => _lazyGroupPrefix = new(() => RoutePatternFactory.Parse($"/{string.Join('/', BasePath)}"));
+    protected ApiCarterModule() => _lazyGroupPrefix = new(() => BasePath.Select(static segment => RoutePatternFactory.Parse(segment)).Aggregate(RoutePatternFactory.Parse(""), RoutePatternFactory.Combine));
 
     protected abstract IEnumerable<string> BasePath { get; }
 
