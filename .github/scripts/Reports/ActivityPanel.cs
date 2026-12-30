@@ -61,7 +61,9 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
             DrawOpenedAndClosed(_left, "Issues", _statistics.Issues, _openedIssueColor, _issueColor),
             DrawOpenedAndClosed(_middle, "Pull Requests", _statistics.PullRequests, _openedPullRequestColor, _pullRequestColor),
             DrawPushes(),
-            DrawIssueTypes(),
+            DrawOpenIssueTypes(),
+            DrawClosedIssueTypes(),
+            DrawMergedAreas(),
             DrawContributors(),
             DrawCoverage(coverageChart)).SansSerif().FontWeight(600);
 
@@ -111,8 +113,23 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
             card.DrawDays(pushes, new(_daysLeft, _daysBottom), DailyCard.BarWidth, _orange));
     }
 
-    private IEnumerable<XElement> DrawIssueTypes() =>
-        new BarsCard(BottomCard(_middle)).Draw("Open Issues by Type", _issueColor, _statistics.TopIssueTypes.Select(static type => new HorizontalBar(type.Name, type.Count, $"{type.Count}", _issueColor)));
+    private IEnumerable<XElement> DrawOpenIssueTypes() =>
+        new BarsCard(BottomCard(_left)).Draw("Open Issues by Type", _issueColor, _statistics.OpenIssueTypes);
+
+    private IEnumerable<XElement> DrawClosedIssueTypes()
+    {
+        var card = BottomCard(_middle);
+        return DrawLast30Days(card, new BarsCard(card).Draw("Closed Issues by Type", _issueColor, _statistics.ClosedIssueTypes));
+    }
+
+    private IEnumerable<XElement> DrawMergedAreas()
+    {
+        var card = BottomCard(_right);
+        return DrawLast30Days(card, new BarsCard(card, barX: 100).Draw("Merged PRs by Area", _pullRequestColor, _statistics.MergedAreas));
+    }
+
+    private static IEnumerable<XElement> DrawLast30Days(Card card, IEnumerable<XElement> content) =>
+        content.Append(card.DrawTextAtRight($"{MonthlyActivity.Days} days", new(10, 23.5), 11, Palette.Text));
 
     private IEnumerable<XElement> DrawContributors()
     {

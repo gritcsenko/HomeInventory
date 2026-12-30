@@ -6,7 +6,9 @@ public sealed record ActivityStatistics(
     OpenedAndClosed Issues,
     OpenedAndClosed PullRequests,
     MonthlyActivity Pushes,
-    IReadOnlyCollection<(string Name, int Count)> TopIssueTypes,
+    IReadOnlyCollection<(string Name, int Count)> OpenIssueTypes,
+    IReadOnlyCollection<(string Name, int Count)> ClosedIssueTypes,
+    IReadOnlyCollection<(string Name, int Count)> MergedAreas,
     IReadOnlyCollection<AccountActivity> Contributors)
 {
     public const int TopNames = 4;
@@ -14,6 +16,7 @@ public sealed record ActivityStatistics(
 
     public static ActivityStatistics Calculate(RepositoryActivity activity, DateTimeOffset now)
     {
+        var monthAgo = now.AddDays(-MonthlyActivity.Days);
         var issues = activity.Issues.Where(static item => !item.IsPullRequest).AsReadOnly();
         var pullRequests = activity.Issues.Where(static item => item.IsPullRequest).AsReadOnly();
         var pushes = activity.Events.Where(static e => e.IsPush).Select(static e => new Contribution(e.Actor, e.Timestamp)).AsReadOnly();
@@ -29,7 +32,9 @@ public sealed record ActivityStatistics(
             Issues: new(issues, now),
             PullRequests: new(pullRequests, now),
             Pushes: new(pushes, now),
-            TopIssueTypes: activity.FindTopIssueTypes(TopNames),
+            OpenIssueTypes: activity.OpenIssues.Where(static item => !item.IsPullRequest).CountByType(TopNames),
+            ClosedIssueTypes: issues.Where(item => item.ClosedAt > monthAgo).CountByType(TopNames),
+            MergedAreas: pullRequests.Where(item => item.MergedAt > monthAgo).CountByArea(TopNames),
             Contributors:
             [
                 .. contributions.FindMostActive(TopAccounts, now)
@@ -38,8 +43,8 @@ public sealed record ActivityStatistics(
 
         Committer CreateCommitter(string login)
         {
-            var users = authors[login];
-            return new(login, users.OfType<CommitUser>().FirstOrDefault()?.AvatarUrl, users.Count());
+            var users = authors[login].AsReadOnly();
+            return new(login, users.OfType<CommitUser>().FirstOrDefault()?.AvatarUrl, users.Count);
         }
     }
 }

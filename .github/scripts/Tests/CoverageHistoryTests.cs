@@ -1,4 +1,3 @@
-using System.Xml.Linq;
 using AwesomeAssertions;
 using HomeInventory.Scripts.Reports;
 using Xunit;

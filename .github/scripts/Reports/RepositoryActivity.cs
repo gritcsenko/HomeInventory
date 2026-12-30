@@ -27,14 +27,4 @@ public sealed record RepositoryActivity(
         from author in commit.Authors.Nodes
         where author.IsCodingAgent
         select new Contribution(new(author.Login, Account.Bot), commit.CommittedDate);
-
-    public IReadOnlyCollection<(string Name, int Count)> FindTopIssueTypes(int count) =>
-    [
-        .. OpenIssues
-            .Where(static item => !item.IsPullRequest)
-            .GroupBy(static item => item.Type?.Name ?? "No type")
-            .LargestFirst()
-            .Take(count)
-            .Select(static issues => (issues.Key, issues.Count())),
-    ];
 }

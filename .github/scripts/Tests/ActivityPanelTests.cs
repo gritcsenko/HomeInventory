@@ -30,7 +30,7 @@ public sealed class ActivityPanelTests
         var firstDay = new DateTimeOffset(2026, 9, 30, 0, 0, 0, TimeSpan.Zero);
         var activity = _nothing with
         {
-            Issues = [new(_ann, firstDay, ClosedAt: null), new(_ann, firstDay.AddTicks(-1), ClosedAt: null), PullRequest(_renovate, 1)],
+            Issues = [new(_ann, firstDay, ClosedAt: null, Labels: []), new(_ann, firstDay.AddTicks(-1), ClosedAt: null, Labels: []), PullRequest(_renovate, 1)],
             Events = [Event(_ann, 2, "push"), Event(_ann, 2, "force_push"), Event(_ann, 2, "pr_merge"), Event(_ann, 2, "merge_queue_merge"), Event(_ann, 2, "branch_creation")],
         };
 
@@ -140,7 +140,7 @@ public sealed class ActivityPanelTests
     public void Draw_Should_CountContributionAsToday_When_ClockOfGitHubIsAhead()
     {
         var midnight = new DateTimeOffset(2026, 12, 30, 0, 0, 0, TimeSpan.Zero);
-        var activity = _nothing with { Issues = [new(_ann, midnight, ClosedAt: null)] };
+        var activity = _nothing with { Issues = [new(_ann, midnight, ClosedAt: null, Labels: [])] };
 
         var actual = Draw(activity, midnight.AddSeconds(-1));
 
@@ -248,14 +248,64 @@ public sealed class ActivityPanelTests
         var actual = Draw(activity);
 
         actual.Should()
-            .Contain("""<text x="284.5" y="340" font-size="14" fill="#4078c0" text-anchor="start">Open Issues by Type</text>""")
-            .And.Contain("""<text x="284.5" y="360" font-size="11" fill="#6e7781" text-anchor="start">Task</text>""")
-            .And.Contain("""<rect x="348.5" y="352" width="124" height="8" rx="1" fill="#4078c0" fill-opacity="0.15" />""")
-            .And.Contain("""<rect x="348.5" y="369" width="62" height="8" rx="1" fill="#4078c0" fill-opacity="1" />""")
-            .And.Contain("""<text x="530.5" y="377" font-size="11" fill="#6e7781" text-anchor="end">2</text>""")
+            .Contain("""<text x="10.5" y="340" font-size="14" fill="#4078c0" text-anchor="start">Open Issues by Type</text>""")
+            .And.Contain("""<text x="10.5" y="360" font-size="11" fill="#6e7781" text-anchor="start">Task</text>""")
+            .And.Contain("""<rect x="74.5" y="352" width="124" height="8" rx="1" fill="#4078c0" fill-opacity="0.15" />""")
+            .And.Contain("""<rect x="74.5" y="369" width="62" height="8" rx="1" fill="#4078c0" fill-opacity="1" />""")
+            .And.Contain("""<text x="256.5" y="377" font-size="11" fill="#6e7781" text-anchor="end">2</text>""")
             .And.Contain("""y="394" font-size="11" fill="#6e7781" text-anchor="start">Bug</text>""")
             .And.Contain("""y="411" font-size="11" fill="#6e7781" text-anchor="start">C</text>""")
             .And.NotContain(">D</text>");
+    }
+
+    [Fact]
+    public void Draw_Should_CountIssuesOfMostCommonTypesClosedInLast30Days()
+    {
+        var bug = Issue(_ann, 90) with { ClosedAt = DaysAgo(29), Type = new("Bug") };
+        var activity = _nothing with { Issues = [bug, bug, bug with { Type = null }, bug with { ClosedAt = DaysAgo(30), Type = new("Task") }, bug with { ClosedAt = null, Type = new("Feature") }, PullRequest(_ann, 1) with { ClosedAt = DaysAgo(1) }] };
+
+        var actual = Draw(activity);
+
+        actual.Should()
+            .Contain("""<text x="284.5" y="340" font-size="14" fill="#4078c0" text-anchor="start">Closed Issues by Type</text>""")
+            .And.Contain("""<text x="530.5" y="340" font-size="11" fill="#6e7781" text-anchor="end">30 days</text>""")
+            .And.Contain("""<text x="284.5" y="360" font-size="11" fill="#6e7781" text-anchor="start">Bug</text>""")
+            .And.Contain("""<text x="530.5" y="360" font-size="11" fill="#6e7781" text-anchor="end">2</text>""")
+            .And.Contain("""<text x="284.5" y="377" font-size="11" fill="#6e7781" text-anchor="start">No type</text>""")
+            .And.Contain("""<text x="530.5" y="377" font-size="11" fill="#6e7781" text-anchor="end">1</text>""")
+            .And.NotContain(">Task<")
+            .And.NotContain(">Feature<");
+    }
+
+    [Fact]
+    public void Draw_Should_CountAreasOfPullRequestsMergedInLast30Days()
+    {
+        var merged = Merged(_ann, 60);
+        var backEnd = merged with { Labels = [new("bug"), new("area | back end")] };
+        var activity = _nothing with
+        {
+            Issues =
+            [
+                backEnd,
+                backEnd with { Labels = [new("area | CI/CD"), new("area | back end")] },
+                merged with { Labels = [new("bug")] },
+                merged with { Labels = [new("area | old")], PullRequest = new(DaysAgo(30)) },
+                PullRequest(_ann, 1) with { Labels = [new("area | open")] },
+                Issue(_ann, 1) with { Labels = [new("area | issue")] },
+            ],
+        };
+
+        var actual = Draw(activity);
+
+        actual.Should()
+            .Contain("""<text x="558.5" y="340" font-size="14" fill="#8250df" text-anchor="start">Merged PRs by Area</text>""")
+            .And.Contain("""<text x="804.5" y="340" font-size="11" fill="#6e7781" text-anchor="end">30 days</text>""")
+            .And.Contain("""<text x="558.5" y="360" font-size="11" fill="#6e7781" text-anchor="start">Back end</text>""")
+            .And.Contain("""<text x="804.5" y="360" font-size="11" fill="#6e7781" text-anchor="end">2</text>""")
+            .And.Contain("""<text x="558.5" y="377" font-size="11" fill="#6e7781" text-anchor="start">CI/CD</text>""")
+            .And.Contain("""<rect x="648.5" y="369" width="49" height="8" rx="1" fill="#8250df" fill-opacity="1" />""")
+            .And.Contain("""<text x="558.5" y="394" font-size="11" fill="#6e7781" text-anchor="start">No area</text>""")
+            .And.NotContainAny(">Old<", ">Open<", ">Issue<");
     }
 
     [Theory]
@@ -388,12 +438,12 @@ public sealed class ActivityPanelTests
 
     private static Issue PullRequest(Account user, int age) => Issue(user, age) with { PullRequest = new(MergedAt: null) };
 
-    private static Issue Issue(Account user, int age) => new(user, DaysAgo(age), ClosedAt: null);
+    private static Issue Issue(Account user, int age) => new(user, DaysAgo(age), ClosedAt: null, Labels: []);
 
     private static RepositoryEvent Event(Account user, int age, string type) => new(user, type, DaysAgo(age));
 
     private static Issue Merged(Account user, int seconds) =>
-        new(user, DaysAgo(1).AddSeconds(-seconds), DaysAgo(1), Type: null, new(DaysAgo(1)));
+        new(user, DaysAgo(1).AddSeconds(-seconds), DaysAgo(1), Labels: [], Type: null, new(DaysAgo(1)));
 
     private static Commit Commit(int age, params IEnumerable<string> authors) =>
         new(DaysAgo(age), new(1), new([.. authors.Select(static name => new CommitAuthor(name, name == _renovate.Login ? null : new(name, new("https://example.com/avatar"))))]));
