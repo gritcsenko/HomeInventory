@@ -41,6 +41,7 @@
     <File Path="..\..\.github\ISSUE_TEMPLATE\FEATURE_REQUEST.yml" />
     <File Path="global.json" />
     <File Path="..\..\README.md" />
+    <File Path="..\..\.github\ISSUE_TEMPLATE\RESEARCH.yml" />
     <File Path="..\..\SECURITY.md" />
   </Folder>
   <Folder Name="/Tests/">
