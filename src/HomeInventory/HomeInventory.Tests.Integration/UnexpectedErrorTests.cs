@@ -2,8 +2,12 @@ using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using HomeInventory.Application.UserManagement.Interfaces;
 using HomeInventory.Contracts.UserManagement;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace HomeInventory.Tests.Integration;
 
@@ -21,11 +25,10 @@ public sealed class UnexpectedErrorTests : BaseTest
     }
 
     [Fact]
-    public async Task Api_HidesExceptionMessage_WhenServiceFails()
+    public async Task Api_HidesExceptionMessage_InProduction()
     {
         var message = Fixture.Create<string>();
-        await using var sut = _appFactory.WithWebHostBuilder(builder => builder
-            .ConfigureTestServices(services => services.AddScoped<IUserService>(_ => throw new InvalidOperationException(message))));
+        await using var sut = CreateSut(Environments.Production, message);
         using var client = sut.CreateClient();
 
         using var response = await client.PostAsJsonAsync(_registerRoute, Fixture.Create<RegisterRequest>(), Cancellation.Token);
@@ -35,4 +38,23 @@ public sealed class UnexpectedErrorTests : BaseTest
         body.Should().NotBeEmpty()
             .And.NotContain(message);
     }
+
+    [Fact]
+    public async Task Api_ReturnsExceptionMessage_InDevelopment()
+    {
+        var message = Fixture.Create<string>();
+        await using var sut = CreateSut(Environments.Development, message);
+        using var client = sut.CreateClient();
+
+        using var response = await client.PostAsJsonAsync(_registerRoute, Fixture.Create<RegisterRequest>(), Cancellation.Token);
+
+        response.StatusCode.Should().Be(HttpStatusCode.InternalServerError);
+        var problem = (await response.Content.ReadFromJsonAsync<ProblemDetails>(Cancellation.Token))!;
+        problem.Detail.Should().Be(message);
+    }
+
+    private WebApplicationFactory<Api.AppBuilder> CreateSut(string environment, string message) =>
+        _appFactory.WithWebHostBuilder(builder => builder
+            .UseEnvironment(environment)
+            .ConfigureTestServices(services => services.AddScoped<IUserService>(_ => throw new InvalidOperationException(message))));
 }

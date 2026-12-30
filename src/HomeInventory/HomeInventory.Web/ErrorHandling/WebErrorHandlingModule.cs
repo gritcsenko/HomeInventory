@@ -3,10 +3,12 @@ using HomeInventory.Web.ErrorHandling.Interfaces;
 using HomeInventory.Web.Framework.Infrastructure;
 using HomeInventory.Web.Middleware;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace HomeInventory.Web.ErrorHandling;
 
@@ -41,6 +43,11 @@ public sealed class WebErrorHandlingModule : BaseModule
     }
 
     private static Task WriteProblemAsync(HttpContext context) =>
-        Results.Problem(statusCode: context.Response.StatusCode)
+        Results.Problem(detail: GetDetail(context), statusCode: context.Response.StatusCode)
             .ExecuteAsync(context);
+
+    private static string? GetDetail(HttpContext context) =>
+        context.RequestServices.GetRequiredService<IHostEnvironment>().IsProduction()
+            ? null
+            : context.Features.Get<IExceptionHandlerFeature>()?.Error.Message;
 }
