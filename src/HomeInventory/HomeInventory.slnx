@@ -44,7 +44,9 @@
     <File Path="..\..\.github\ISSUE_TEMPLATE\FEATURE_REQUEST.yml" />
     <File Path="global.json" />
     <File Path="..\..\README.md" />
+    <File Path="..\..\.github\ISSUE_TEMPLATE\RESEARCH.yml" />
     <File Path="..\..\SECURITY.md" />
+    <File Path="..\..\.github\ISSUE_TEMPLATE\TASK.yml" />
   </Folder>
   <Folder Name="/Tests/">
     <Project Path="HomeInventory.Tests.Acceptance\HomeInventory.Tests.Acceptance.csproj" />
