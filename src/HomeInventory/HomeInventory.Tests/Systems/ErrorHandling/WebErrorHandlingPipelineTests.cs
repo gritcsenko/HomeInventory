@@ -75,6 +75,23 @@ public class WebErrorHandlingPipelineTests : BaseTest
     }
 
     [Fact]
+    public async Task Pipeline_Should_ReturnGeneralProblem_WhenJsonIsRejectedOutsideEndpoint()
+    {
+        var exception = new BadHttpRequestException(Fixture.Create<string>(), new JsonException());
+        await using var app = await CreateAppAsync(Environments.Production);
+        await using var scope = app.Services.CreateAsyncScope();
+        await using var body = new MemoryStream();
+        var context = CreateHttpContext(scope, body);
+        var sut = CreateSut(app, _ => throw exception);
+
+        await sut(context);
+
+        var problem = ReadProblem(body);
+        problem.Status.Should().Be(StatusCodes.Status400BadRequest);
+        problem.Detail.Should().BeNull();
+    }
+
+    [Fact]
     public async Task Pipeline_Should_ReturnProblem_WhenErrorHasNoBody()
     {
         await using var app = await CreateAppAsync(Environments.Production);
