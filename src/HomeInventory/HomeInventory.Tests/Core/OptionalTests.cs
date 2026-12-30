@@ -460,6 +460,72 @@ public sealed class OptionalTests
     }
 
     [Fact]
+    public void Or_ShouldReturnValue_WhenHasValue()
+    {
+        var actual = _some.Or(_other);
+
+        actual.Should().Be(_value);
+    }
+
+    [Fact]
+    public void Or_ShouldReturnAlternative_WhenNone()
+    {
+        var actual = _none.Or(_other);
+
+        actual.Should().Be(_other);
+    }
+
+    [Fact]
+    public void Or_ShouldNotInvokeFactory_WhenHasValue()
+    {
+        var invoked = false;
+
+        var actual = _some.Or(() =>
+        {
+            invoked = true;
+            return _other;
+        });
+
+        using var scope = new AssertionScope();
+        actual.Should().Be(_value);
+        invoked.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Or_ShouldReturnFactoryResult_WhenNone()
+    {
+        var actual = _none.Or(static () => _other);
+
+        actual.Should().Be(_other);
+    }
+
+    [Fact]
+    public void OrDefault_ShouldReturnValue_WhenHasValue()
+    {
+        var actual = _some.OrDefault();
+
+        actual.Should().Be(_value);
+    }
+
+    [Fact]
+    public void OrDefault_ShouldReturnNull_WhenNoneOfReferenceType()
+    {
+        Optional<string> sut = None.Default;
+
+        var actual = sut.OrDefault();
+
+        actual.Should().BeNull();
+    }
+
+    [Fact]
+    public void OrDefault_ShouldReturnDefaultValue_WhenNoneOfValueType()
+    {
+        var actual = _none.OrDefault();
+
+        actual.Should().Be(Guid.Empty);
+    }
+
+    [Fact]
     public void Where_ShouldReturnValue_WhenPredicateIsTrue()
     {
         var actual = _some.Where(static _ => true);
