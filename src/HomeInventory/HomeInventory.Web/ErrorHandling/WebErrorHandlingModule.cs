@@ -8,8 +8,10 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 
 namespace HomeInventory.Web.ErrorHandling;
 
@@ -27,6 +29,7 @@ public sealed class WebErrorHandlingModule : BaseModule
             .AddTransient<IProblemDetailsFactory>(static sp => sp.GetRequiredService<HomeInventoryProblemDetailsFactory>())
             .AddScoped<ICorrelationIdContainer, CorrelationIdContainer>()
             .AddScoped<CorrelationIdMiddleware>()
+            .Configure<RouteHandlerOptions>(static o => o.ThrowOnBadRequest = true)
             .Configure<JsonOptions>(static o =>
             {
                 o.SerializerOptions.Converters.Add(new DataContractJsonConverter<Error>());
@@ -47,13 +50,18 @@ public sealed class WebErrorHandlingModule : BaseModule
         {
             ExceptionHandler = WriteProblemAsync,
             StatusCodeSelector = static exception => exception is BadHttpRequestException badRequest ? badRequest.StatusCode : StatusCodes.Status500InternalServerError,
+            SuppressDiagnosticsCallback = static diagnostics => diagnostics.Exception is BadHttpRequestException,
         });
         context.ApplicationBuilder.UseStatusCodePages(static statusCodeContext => WriteProblemAsync(statusCodeContext.HttpContext));
     }
 
     private static Task WriteProblemAsync(HttpContext context) =>
-        Results.Problem(detail: GetDetail(context).OrDefault(), statusCode: context.Response.StatusCode)
-            .ExecuteAsync(context);
+        CreateProblem(context).ExecuteAsync(context);
+
+    private static IResult CreateProblem(HttpContext context) =>
+        context.Features.Get<IExceptionHandlerFeature>()?.GetInvalidJsonErrors(context.RequestServices.GetRequiredService<IOptions<JsonOptions>>().Value.SerializerOptions) is { Count: > 0 } errors
+            ? Results.Problem(context.RequestServices.GetRequiredService<IProblemDetailsFactory>().ConvertToProblem(errors, context.TraceIdentifier))
+            : Results.Problem(detail: GetDetail(context).OrDefault(), statusCode: context.Response.StatusCode);
 
     private static Optional<string> GetDetail(HttpContext context) =>
         context.Features.Get<IExceptionHandlerFeature>().NoneIfNull()
