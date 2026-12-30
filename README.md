@@ -97,7 +97,7 @@ Stryker.NET tests many mutants in one process, so a mutant can be reported as ki
 
 A flaky test fails and then passes on the same code. When tests fail in the [build](.github/workflows/build.yml), it runs them again and names those that passed the second time. The check still fails.
 
-The [flaky tests workflow](.github/workflows/flaky-tests.yml) runs all tests 5 times every day. You can also start it by hand for any branch. Each run has its own seed, which changes the order of the tests. The summary shows which tests failed with which seed, and the `FlakyTests` artifact has the reports of all runs. To repeat a run, pass its seed:
+The [flaky tests workflow](.github/workflows/flaky-tests.yml) runs all tests 5 times every day. You can also start it by hand for any branch. Each run has its own seed, which changes the order of the tests. The summary shows which tests failed with which seed, and the `FlakyTests` artifact has the reports of all runs. To run the tests in the same order again, pass the seed. The generated test data is new in every run:
 
 ```bash
 cd src/HomeInventory
