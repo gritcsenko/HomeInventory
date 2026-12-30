@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using HomeInventory.Contracts;
 using HomeInventory.Contracts.UserManagement;
+using HomeInventory.Web.Authorization.Dynamic;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 namespace HomeInventory.Tests.Integration;
@@ -31,6 +32,17 @@ public sealed class AccessTokenTests : BaseTest
         using var response = await sut.GetAsync(_permissionsRoute, Cancellation.Token);
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Api_ReturnsReadPermission_ToLoggedInUser()
+    {
+        using var sut = _appFactory.CreateClient();
+        sut.DefaultRequestHeaders.Authorization = await LogInAsync(sut);
+
+        var permissions = await sut.GetFromJsonAsync<IEnumerable<string>>(_permissionsRoute, Cancellation.Token);
+
+        permissions.Should().Contain(nameof(PermissionType.ReadPermission));
     }
 
     [Fact]
