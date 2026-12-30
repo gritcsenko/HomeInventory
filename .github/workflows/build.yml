@@ -198,29 +198,6 @@ jobs:
         if: success() || failure()
         run: cp coverage/coverage.cobertura.*.xml coverage.cobertura.xml
         working-directory: ./src/HomeInventory
-      - name: Code Coverage Summary Report
-        id: report
-        uses: irongut/CodeCoverageSummary@51cc3a756ddcd398d447c044c02cb6aa83fdae95 # v1.3.0
-        with:
-          filename: ./src/HomeInventory/coverage.cobertura.xml
-          badge: true
-          fail_below_min: true
-          format: markdown
-          hide_branch_rate: false
-          hide_complexity: true
-          indicators: true
-          output: both
-          thresholds: "60 80"
-      - name: Add Coverage PR Comment
-        uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe # v4.0.2
-        if: ${{ github.event_name == 'pull_request' && (success() || steps.report.conclusion == 'failure') }}
-        with:
-          header: "Unit test coverage summary"
-          recreate: true
-          path: code-coverage-results.md
-      - name: Write coverage to Job Summary
-        if: ${{ success() || steps.report.conclusion == 'failure' }}
-        run: cat code-coverage-results.md >> "$GITHUB_STEP_SUMMARY"
       - name: Create code coverage report
         uses: danielpalme/ReportGenerator-GitHub-Action@88efc4cb9f41da9b7607cac7859e842453cf97ff # v5.6.5
         if: success() || failure()
@@ -241,10 +218,9 @@ jobs:
           customSettings: "" # Optional custom settings (separated by semicolon). See: https://github.com/danielpalme/ReportGenerator/wiki/Settings.
           toolpath: "reportgeneratortool" # Default directory for installing the dotnet tool.
       - name: Describe coverage
-        if: ${{ success() || steps.report.conclusion == 'failure' }}
         run: dotnet run --file .github/scripts/coverage-overview.cs -- coveragereport/Summary.json coverage-overview.md
       - name: Compare coverage with main
-        if: ${{ github.event_name == 'pull_request' && (success() || steps.report.conclusion == 'failure') }}
+        if: ${{ github.event_name == 'pull_request' }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -268,15 +244,14 @@ jobs:
           } > coverage-changes.md
           cat coverage-changes.md >> "$GITHUB_STEP_SUMMARY"
           cat coverage-changes.md coverage-overview.md > coverage-comment.md
-      - name: Add Coverage PR Comment 2
+      - name: Add Coverage PR Comment
         uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe # v4.0.2
-        if: ${{ github.event_name == 'pull_request' && (success() || steps.report.conclusion == 'failure') }}
+        if: ${{ github.event_name == 'pull_request' }}
         with:
           header: "Detailed"
           recreate: true
           path: coverage-comment.md
-      - name: Write coverage to Job Summary 2
-        if: ${{ success() || steps.report.conclusion == 'failure' }}
+      - name: Write coverage to Job Summary
         run: cat coverage-overview.md >> "$GITHUB_STEP_SUMMARY"
       - name: Upload coverage report artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -286,10 +261,14 @@ jobs:
           path: coveragereport # A file, directory or wildcard pattern that describes what to upload
           if-no-files-found: warn # The desired behavior if no files are found using the provided path.
           retention-days: 90 # Duration after which artifact will expire in days. 0 means using default retention.
-      # The last step, so that the comment and the report are available when it fails.
+      # The last steps, so that the comment and the report are available when they fail.
       - name: Fail when coverage is lowered
-        if: ${{ github.event_name == 'pull_request' && (success() || steps.report.conclusion == 'failure') }}
+        id: coverage-drops
+        if: ${{ github.event_name == 'pull_request' }}
         run: dotnet run --file .github/scripts/coverage-drops.cs -- "$RUNNER_TEMP/base-coverage.json" coveragereport/Summary.json
+      - name: Fail when coverage is below the minimum
+        if: ${{ success() || steps.coverage-drops.conclusion == 'failure' }}
+        run: dotnet run --file .github/scripts/coverage-minimum.cs -- coveragereport/Summary.json 60
 
   intergration-test:
     name: "Integration Test .NET"
