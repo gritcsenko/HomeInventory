@@ -1,0 +1,64 @@
+name: Mutation testing
+
+on:
+  schedule:
+    - cron: "43 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-commits:
+    name: "Check for new commits"
+    permissions:
+      actions: read
+    runs-on: ubuntu-latest
+    outputs:
+      has-new-commits: ${{ steps.tested.outputs.has-new-commits }}
+    steps:
+      - name: Compare with the last successful run
+        id: tested
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tested_sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/mutation-testing.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[].head_sha')
+          if [ "$tested_sha" = "$GITHUB_SHA" ]; then
+            echo "has-new-commits=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::There are no new commits since the last successful run: $tested_sha"
+          else
+            echo "has-new-commits=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  mutation-test:
+    name: "Mutation Test .NET"
+    needs: check-commits
+    if: ${{ github.event_name == 'workflow_dispatch' || needs.check-commits.outputs.has-new-commits == 'true' }}
+    runs-on: ubuntu-latest
+    env:
+      CI: true
+      DOTNET_NOLOGO: true
+      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: "Install .NET SDK"
+        uses: ./.github/actions/setup-dotnet
+      - name: Restore tools
+        run: dotnet tool restore
+        working-directory: ./src/HomeInventory
+      - name: Run Mutation Tests
+        run: dotnet stryker --output "$RUNNER_TEMP/mutation"
+        working-directory: ./src/HomeInventory/HomeInventory.Tests
+      - name: Write mutation score to Job Summary
+        run: cat "$RUNNER_TEMP/mutation/reports/mutation-report.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload mutation report artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: MutationReport
+          path: ${{ runner.temp }}/mutation/reports
+          if-no-files-found: error
+          retention-days: 90
