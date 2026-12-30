@@ -42,87 +42,93 @@ internal class DataContractJsonConverter<T> : JsonConverter<T>
 
 file static class Extensions
 {
-    public static void WriteElement(this Utf8JsonWriter writer, JsonElement element)
+    extension(Utf8JsonWriter writer)
     {
-        switch (element.ValueKind)
+        public void WriteElement(JsonElement element)
         {
-            case JsonValueKind.Object:
-                writer.WriteStartObject();
-                foreach (var property in element.EnumerateObject())
-                {
-                    var camelCaseName = property.Name.ToCamelCase();
-                    writer.WritePropertyName(camelCaseName);
-                    WriteElement(writer, property.Value);
-                }
-                writer.WriteEndObject();
-                break;
-
-            case JsonValueKind.Array:
-                writer.WriteStartArray();
-                foreach (var item in element.EnumerateArray())
-                {
-                    WriteElement(writer, item);
-                }
-                writer.WriteEndArray();
-                break;
-
-            case JsonValueKind.String:
-                writer.WriteStringValue(element.GetString());
-                break;
-
-            case JsonValueKind.Number:
-                if (element.TryGetInt32(out var intValue))
-                {
-                    writer.WriteNumberValue(intValue);
+            switch (element.ValueKind)
+            {
+                case JsonValueKind.Object:
+                    writer.WriteStartObject();
+                    foreach (var property in element.EnumerateObject())
+                    {
+                        var camelCaseName = property.Name.ToCamelCase();
+                        writer.WritePropertyName(camelCaseName);
+                        writer.WriteElement(property.Value);
+                    }
+                    writer.WriteEndObject();
                     break;
-                }
 
-                if (element.TryGetInt64(out var longValue))
-                {
-                    writer.WriteNumberValue(longValue);
+                case JsonValueKind.Array:
+                    writer.WriteStartArray();
+                    foreach (var item in element.EnumerateArray())
+                    {
+                        writer.WriteElement(item);
+                    }
+                    writer.WriteEndArray();
                     break;
-                }
 
-                if (element.TryGetDouble(out var doubleValue))
-                {
-                    writer.WriteNumberValue(doubleValue);
+                case JsonValueKind.String:
+                    writer.WriteStringValue(element.GetString());
                     break;
-                }
 
-                if (element.TryGetDecimal(out var decimalValue))
-                {
-                    writer.WriteNumberValue(decimalValue);
+                case JsonValueKind.Number:
+                    if (element.TryGetInt32(out var intValue))
+                    {
+                        writer.WriteNumberValue(intValue);
+                        break;
+                    }
+
+                    if (element.TryGetInt64(out var longValue))
+                    {
+                        writer.WriteNumberValue(longValue);
+                        break;
+                    }
+
+                    if (element.TryGetDouble(out var doubleValue))
+                    {
+                        writer.WriteNumberValue(doubleValue);
+                        break;
+                    }
+
+                    if (element.TryGetDecimal(out var decimalValue))
+                    {
+                        writer.WriteNumberValue(decimalValue);
+                        break;
+                    }
+
+                    // Fallback: write the raw number value if none of the specific types match
+                    writer.WriteRawValue(element.GetRawText());
                     break;
-                }
 
-                // Fallback: write the raw number value if none of the specific types match
-                writer.WriteRawValue(element.GetRawText());
-                break;
+                case JsonValueKind.True:
+                    writer.WriteBooleanValue(true);
+                    break;
 
-            case JsonValueKind.True:
-                writer.WriteBooleanValue(true);
-                break;
+                case JsonValueKind.False:
+                    writer.WriteBooleanValue(false);
+                    break;
 
-            case JsonValueKind.False:
-                writer.WriteBooleanValue(false);
-                break;
+                case JsonValueKind.Null:
+                    writer.WriteNullValue();
+                    break;
 
-            case JsonValueKind.Null:
-                writer.WriteNullValue();
-                break;
-
-            case JsonValueKind.Undefined:
-            default:
-                break;
+                case JsonValueKind.Undefined:
+                default:
+                    break;
+            }
         }
     }
 
-    public static string SerializeDataContract<T>(this T value)
+    extension<T>(T value)
     {
-        var serializer = new DataContractJsonSerializer(value?.GetType() ?? typeof(T));
+        public string SerializeDataContract()
+        {
+            var serializer = new DataContractJsonSerializer(value?.GetType() ?? typeof(T));
 
-        using var memoryStream = new MemoryStream();
-        serializer.WriteObject(memoryStream, value);
-        return Encoding.UTF8.GetString(memoryStream.ToArray());
+            using var memoryStream = new MemoryStream();
+            serializer.WriteObject(memoryStream, value);
+            return Encoding.UTF8.GetString(memoryStream.ToArray());
+        }
     }
 }

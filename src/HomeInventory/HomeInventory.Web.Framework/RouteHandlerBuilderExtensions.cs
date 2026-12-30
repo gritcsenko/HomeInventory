@@ -10,22 +10,28 @@ namespace HomeInventory.Web.Framework;
 
 public static class RouteHandlerBuilderExtensions
 {
-    public static RouteHandlerBuilder WithValidationOf<T>(this RouteHandlerBuilder builder, Action<ValidationStrategy<T>>? options = null)
+    extension(RouteHandlerBuilder builder)
     {
-        var contextFactory = new ValidationContextFactory<T>(options);
-        return builder.ProducesProblem(StatusCodes.Status400BadRequest).AddEndpointFilterFactory((routeHandlerContext, next) =>
+        public RouteHandlerBuilder WithValidationOf<T>(Action<ValidationStrategy<T>>? options = null)
         {
-            var services = routeHandlerContext.ApplicationServices;
-            var problemDetailsFactory = services.GetRequiredService<IProblemDetailsFactory>();
-            var filter = new ValidationEndpointFilter<T>(contextFactory, problemDetailsFactory);
-            return (context) => filter.InvokeAsync(context, next);
-        });
+            var contextFactory = new ValidationContextFactory<T>(options);
+            return builder.ProducesProblem(StatusCodes.Status400BadRequest).AddEndpointFilterFactory((routeHandlerContext, next) =>
+            {
+                var services = routeHandlerContext.ApplicationServices;
+                var problemDetailsFactory = services.GetRequiredService<IProblemDetailsFactory>();
+                var filter = new ValidationEndpointFilter<T>(contextFactory, problemDetailsFactory);
+                return (context) => filter.InvokeAsync(context, next);
+            });
+        }
     }
 
-    public static IValidator GetValidator<T>(this IServiceProvider services)
+    extension(IServiceProvider services)
     {
-        var locator = services.GetRequiredService<IValidatorLocator>();
-        var validator = locator.GetValidator<T>();
-        return validator;
+        public IValidator GetValidator<T>()
+        {
+            var locator = services.GetRequiredService<IValidatorLocator>();
+            var validator = locator.GetValidator<T>();
+            return validator;
+        }
     }
 }

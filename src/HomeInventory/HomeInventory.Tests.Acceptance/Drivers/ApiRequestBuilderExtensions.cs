@@ -23,14 +23,17 @@ internal static class ApiRequestBuilderExtensions
         }
     }
 
-    private static async ValueTask EnsureSuccessStatusCodeAsync(this HttpResponseMessage result)
+    extension(HttpResponseMessage result)
     {
-        if (result.IsSuccessStatusCode)
+        private async ValueTask EnsureSuccessStatusCodeAsync()
         {
-            return;
-        }
+            if (result.IsSuccessStatusCode)
+            {
+                return;
+            }
 
-        var content = await result.Content.ReadAsStringAsync();
-        throw new HttpRequestException($"Response status code does not indicate success: {(int)result.StatusCode} ({result.ReasonPhrase}). Content: {content}");
+            var content = await result.Content.ReadAsStringAsync();
+            throw new HttpRequestException($"Response status code does not indicate success: {(int)result.StatusCode} ({result.ReasonPhrase}). Content: {content}");
+        }
     }
 }

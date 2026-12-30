@@ -16,9 +16,12 @@ file static class Extensions
 {
     private const int _defaultPriority = 0;
 
-    public static int GetPriority(this IXunitTestCase testCase, int defaultPriority = _defaultPriority)
+    extension(IXunitTestCase testCase)
     {
-        var attribute = testCase.TestMethod.Method.GetCustomAttribute<TestPriorityAttribute>();
-        return attribute?.Priority ?? defaultPriority;
+        public int GetPriority(int defaultPriority = _defaultPriority)
+        {
+            var attribute = testCase.TestMethod.Method.GetCustomAttribute<TestPriorityAttribute>();
+            return attribute?.Priority ?? defaultPriority;
+        }
     }
 }

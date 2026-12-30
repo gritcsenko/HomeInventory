@@ -6,67 +6,79 @@ namespace HomeInventory.Web.ErrorHandling;
 
 internal static class ProblemDetailsExtensions
 {
-    public static ValidationProblemDetails ApplyErrors(this ValidationProblemDetails problemDetails, ModelStateDictionary modelStateDictionary)
+    extension(ValidationProblemDetails problemDetails)
     {
-        problemDetails.Errors = modelStateDictionary.ToErrorDictionary();
-        return problemDetails;
+        public ValidationProblemDetails ApplyErrors(ModelStateDictionary modelStateDictionary)
+        {
+            problemDetails.Errors = modelStateDictionary.ToErrorDictionary();
+            return problemDetails;
+        }
     }
 
-    public static TProblem ApplyProblemDetailsDefaults<TProblem>(this TProblem problemDetails, IDictionary<int, ClientErrorData> clientErrorMapping)
+    extension<TProblem>(TProblem problemDetails)
         where TProblem : ProblemDetails
     {
-        if (clientErrorMapping.TryGetValue(problemDetails.Status.GetValueOrDefault(), out var clientErrorData))
+        public TProblem ApplyProblemDetailsDefaults(IDictionary<int, ClientErrorData> clientErrorMapping)
         {
-            problemDetails.Title ??= clientErrorData.Title;
-            problemDetails.Type ??= clientErrorData.Link;
+            if (clientErrorMapping.TryGetValue(problemDetails.Status.GetValueOrDefault(), out var clientErrorData))
+            {
+                problemDetails.Title ??= clientErrorData.Title;
+                problemDetails.Type ??= clientErrorData.Link;
+            }
+
+            return problemDetails;
         }
 
-        return problemDetails;
-    }
-
-    public static TProblem AddProblemDetailsExtensions<TProblem>(this TProblem problemDetails, string? traceIdentifier = null)
-        where TProblem : ProblemDetails
-    {
-        var traceId = Activity.Current?.Id ?? traceIdentifier;
-        if (traceId != null)
+        public TProblem AddProblemDetailsExtensions(string? traceIdentifier = null)
         {
-            problemDetails.Extensions["traceId"] = traceId;
+            var traceId = Activity.Current?.Id ?? traceIdentifier;
+            if (traceId != null)
+            {
+                problemDetails.Extensions["traceId"] = traceId;
+            }
+
+            return problemDetails;
         }
 
-        return problemDetails;
-    }
-
-    public static TProblem AddProblemDetailsExtensions<TProblem>(this TProblem problemDetails, IReadOnlyCollection<Error> errors)
-        where TProblem : ProblemDetails
-    {
-        problemDetails.Extensions["errorCodes"] = errors.Select(static e => e.GetType().Name).ToArray();
-        problemDetails.Extensions["errors"] = errors.ToArray();
-        return problemDetails;
-    }
-
-    public static TProblem AddProblemsAndStatuses<TProblem>(this TProblem problemDetails, IEnumerable<ProblemDetails> problems)
-        where TProblem : ProblemDetails
-    {
-        problemDetails.Extensions["problems"] = problems.ToArray();
-        return problemDetails;
-    }
-
-    private static Dictionary<string, string[]> ToErrorDictionary(this ModelStateDictionary modelState) =>
-        modelState
-            .Select(static p => (p.Key, Messages: p.Value?.Errors.GetErrorMessages() ?? []))
-            .Where(static x => x.Messages.Length > 0)
-            .ToDictionary(static x => x.Key, static x => x.Messages);
-
-    private static string[] GetErrorMessages(this ModelErrorCollection collection) =>
-        collection switch
+        public TProblem AddProblemDetailsExtensions(IReadOnlyCollection<Error> errors)
         {
-            { Count: 1 } => [collection[0].GetErrorMessage()],
-            not null => [.. collection.Select(static e => e.GetErrorMessage())],
-            _ => [],
-        };
+            problemDetails.Extensions["errorCodes"] = errors.Select(static e => e.GetType().Name).ToArray();
+            problemDetails.Extensions["errors"] = errors.ToArray();
+            return problemDetails;
+        }
 
-    private static string GetErrorMessage(this ModelError error) =>
-        string.IsNullOrEmpty(error.ErrorMessage)
-            ? "The input was not valid."
-            : error.ErrorMessage;
+        public TProblem AddProblemsAndStatuses(IEnumerable<ProblemDetails> problems)
+        {
+            problemDetails.Extensions["problems"] = problems.ToArray();
+            return problemDetails;
+        }
+    }
+
+    extension(ModelStateDictionary modelState)
+    {
+        private Dictionary<string, string[]> ToErrorDictionary() =>
+            modelState
+                .Select(static p => (p.Key, Messages: p.Value?.Errors.GetErrorMessages() ?? []))
+                .Where(static x => x.Messages.Length > 0)
+                .ToDictionary(static x => x.Key, static x => x.Messages);
+    }
+
+    extension(ModelErrorCollection collection)
+    {
+        private string[] GetErrorMessages() =>
+            collection switch
+            {
+                { Count: 1 } => [collection[0].GetErrorMessage()],
+                not null => [.. collection.Select(static e => e.GetErrorMessage())],
+                _ => [],
+            };
+    }
+
+    extension(ModelError error)
+    {
+        private string GetErrorMessage() =>
+            string.IsNullOrEmpty(error.ErrorMessage)
+                ? "The input was not valid."
+                : error.ErrorMessage;
+    }
 }

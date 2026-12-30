@@ -40,5 +40,8 @@ internal sealed class AmountFactory : IAmountFactory
 
 file static class Extensions
 {
-    public static Func<decimal, bool> And(this Func<decimal, bool> left, Func<decimal, bool> right) => x => left(x) && right(x);
+    extension(Func<decimal, bool> left)
+    {
+        public Func<decimal, bool> And(Func<decimal, bool> right) => x => left(x) && right(x);
+    }
 }
