@@ -112,13 +112,21 @@ Renovate also pins the issue and sets its labels. Change the labels in `renovate
 
 ### Alternatives to Abandoned Packages
 
-This table names what to use instead of an abandoned package when it has to be replaced. The linked issue says when that is.
+What to use instead of an abandoned package when it has to be replaced. Each package has one entry, in alphabetical order:
 
-| Package | Alternative | Issue |
-|---------|-------------|-------|
-| [Bogus](https://github.com/bchavez/Bogus) | [Phoney](https://github.com/Quattordici/Phoney) | [#1821](https://github.com/gritcsenko/HomeInventory/issues/1821) |
+- **Issue:** says when to replace the package and why it has not been replaced yet.
+- **Alternatives:** the preferred one first, each with what the switch takes.
 
-Phoney is a separate library, not a fork of Bogus, so replacing Bogus means changing code. Phoney has a [guide for that](https://github.com/Quattordici/Phoney/blob/main/docs/coming-from-bogus.md).
+Remove the entry together with the package.
+
+#### Bogus
+
+**Issue:** [#1821](https://github.com/gritcsenko/HomeInventory/issues/1821)
+
+**Alternatives:**
+
+1. [Phoney](https://github.com/Quattordici/Phoney): a separate library, not a fork, so the code that uses Bogus has to change. See its [migration guide](https://github.com/Quattordici/Phoney/blob/main/docs/coming-from-bogus.md).
+2. Our own generator in `HomeInventory.Tests.Framework`: needs lists of names and words that we maintain.
 
 ### Layer 2: Explicit Transitive Dependency Pinning (Fallback)
 
