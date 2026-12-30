@@ -1,0 +1,33 @@
+name: Repeat failed tests
+description: Run the tests of a project again after a failure and report the tests that passed this time.
+
+inputs:
+  project:
+    description: The test project in src/HomeInventory.
+    required: true
+  category:
+    description: The category of the tests. Leave it out to run all tests of the project.
+    default: ""
+  reports:
+    description: The directory with the TRX report of the failed run, relative to src/HomeInventory.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Repeat tests
+      shell: bash
+      env:
+        PROJECT: ${{ inputs.project }}
+        CATEGORY: ${{ inputs.category }}
+        REPORTS: ${{ inputs.reports }}
+      run: |
+        runs="$RUNNER_TEMP/test-runs"
+        mkdir -p "$runs/first"
+        cp "src/HomeInventory/$REPORTS"/*.trx "$runs/first"
+        (
+          cd src/HomeInventory
+          dotnet test --project "$PROJECT" ${CATEGORY:+--filter-trait "Category=$CATEGORY"} -c Release -v minimal --report-xunit-trx --results-directory "$runs/second"
+        ) || echo "The tests failed again."
+        dotnet run --file .github/scripts/flaky-tests.cs -- "$RUNNER_TEMP/flaky-tests.md" "$runs/first" "$runs/second"
+        cat "$RUNNER_TEMP/flaky-tests.md" >> "$GITHUB_STEP_SUMMARY"

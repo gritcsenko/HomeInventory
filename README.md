@@ -93,6 +93,17 @@ The [mutation testing workflow](.github/workflows/mutation-testing.yml) does the
 
 Stryker.NET tests many mutants in one process, so a mutant can be reported as killed because of an earlier one. The score can be slightly too high.
 
+# How do I find flaky tests?
+
+A flaky test fails and then passes on the same code. When tests fail in the [build](.github/workflows/build.yml), it runs them again and names those that passed the second time. The check still fails.
+
+The [flaky tests workflow](.github/workflows/flaky-tests.yml) runs all tests 5 times every day. You can also start it by hand for any branch. Each run has its own seed, which changes the order of the tests. The summary shows which tests failed with which seed, and the `FlakyTests` artifact has the reports of all runs. To repeat a run, pass its seed:
+
+```bash
+cd src/HomeInventory
+dotnet test -c Release --seed 11
+```
+
 # How do I change the charts and the coverage comment?
 
 C# scripts in [.github/scripts](.github/scripts) draw the activity, build history and code coverage charts of this page, and write the comment with the coverage changes of a pull request. The [build](.github/workflows/build.yml) runs them. It fails the unit test check of a pull request if the total line, branch or method coverage is lower than in `main`. Each script starts with a comment that describes its arguments. The logic is in `Reports` and its tests are in `Tests`.
