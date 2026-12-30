@@ -25,4 +25,15 @@ public sealed class OpenApiDocumentTests : BaseTest
         var responses = document.GetProperty("paths").GetProperty(path).GetProperty(method).GetProperty("responses");
         responses.EnumerateObject().Select(static response => response.Name).Should().BeEquivalentTo(expected);
     }
+
+    [Fact]
+    public async Task Document_DescribesStatus_AsNumber()
+    {
+        using var sut = _appFactory.CreateClient();
+
+        var document = await sut.GetFromJsonAsync<JsonElement>(_documentRoute, Cancellation.Token);
+
+        var status = document.GetProperty("components").GetProperty("schemas").GetProperty("ProblemDetails").GetProperty("properties").GetProperty("status");
+        status.GetProperty("type").Should().BeArrayEqualTo(["null", "integer"]);
+    }
 }
