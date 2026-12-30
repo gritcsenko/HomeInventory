@@ -13,12 +13,3 @@ public sealed record BuildCoverage(DateTimeOffset Time, double Lines, double Bra
             ((double)report.GetAttribute("branch-rate")).ToPercent(),
             report.Descendants("method").Average(static method => (double)method.GetAttribute("line-rate") > 0 ? 1.0 : 0).ToPercent());
 }
-
-file static class Extensions
-{
-    extension(XElement element)
-    {
-        public XAttribute GetAttribute(string name) =>
-            element.Attribute(name) ?? throw new InvalidDataException($"The element {element.Name} has no attribute {name}.");
-    }
-}
