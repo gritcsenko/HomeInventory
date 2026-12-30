@@ -13,6 +13,8 @@ public static class LayerDependencies
         var modules = graph.AddNode(ApplicationLayers.ModulesSdk);
         var domain = graph.AddNode(ApplicationLayers.Domain);
         var application = graph.AddNode(ApplicationLayers.Application);
+        var infrastructure = graph.AddNode(ApplicationLayers.Infrastructure);
+        var web = graph.AddNode(ApplicationLayers.Web);
 
         graph.AddEdge(modules, core, None.Default);
         graph.AddEdge(domain, core, None.Default);
@@ -20,6 +22,14 @@ public static class LayerDependencies
         graph.AddEdge(application, core, None.Default);
         graph.AddEdge(application, domain, None.Default);
         graph.AddEdge(application, modules, None.Default);
+        graph.AddEdge(infrastructure, core, None.Default);
+        graph.AddEdge(infrastructure, modules, None.Default);
+        graph.AddEdge(infrastructure, domain, None.Default);
+        graph.AddEdge(infrastructure, application, None.Default);
+        graph.AddEdge(web, core, None.Default);
+        graph.AddEdge(web, modules, None.Default);
+        graph.AddEdge(web, domain, None.Default);
+        graph.AddEdge(web, application, None.Default);
 
         return graph;
     }
