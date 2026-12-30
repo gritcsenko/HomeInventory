@@ -1,7 +1,14 @@
-﻿using HomeInventory.Application.Cqrs.Commands.Register;
-using HomeInventory.Application.Cqrs.Queries.UserId;
-using HomeInventory.Contracts;
-using HomeInventory.Domain.Errors;
+using System.Diagnostics.CodeAnalysis;
+using HomeInventory.Application.Framework.Messaging;
+using HomeInventory.Application.UserManagement.Interfaces;
+using HomeInventory.Application.UserManagement.Interfaces.Commands;
+using HomeInventory.Application.UserManagement.Interfaces.Queries;
+using HomeInventory.Contracts.UserManagement;
+using HomeInventory.Domain.Primitives;
+using HomeInventory.Domain.UserManagement.Errors;
+using HomeInventory.Domain.UserManagement.Persistence;
+using HomeInventory.Web.Framework.Infrastructure;
+using HomeInventory.Web.UserManagement;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Routing.Patterns;
@@ -9,21 +16,22 @@ using Microsoft.AspNetCore.Routing.Patterns;
 namespace HomeInventory.Tests.Systems.Modules;
 
 [UnitTest]
-public class UserManagementModuleTests() : BaseApiModuleTests<UserManagementModuleTestContext>(t => new(t))
+public class UserManagementModuleTests() : BaseApiModuleTests<UserManagementModuleTestContext>(static t => new(t))
 {
     [Fact]
-    public void AddRoutes_ShouldRegister()
+    public async Task AddRoutes_ShouldRegister()
     {
-        Given
-            .DataSources(out var dataSources)
-            .RouteBuilder(out var routeBuilder, dataSources)
-            .Sut(out var sut);
+        await Given
+            .DataSources(out var dataSourcesVar)
+            .RouteBuilder(out var routeBuilderVar, dataSourcesVar)
+            .InitializeHostAsync();
+        Given.Sut(out var sutVar);
 
         var then = When
-            .Invoked(sut, routeBuilder, (sut, routeBuilder) => sut.AddRoutes(routeBuilder));
+            .Invoked(sutVar, routeBuilderVar, static (sut, routeBuilder) => sut.AddRoutes(routeBuilder));
 
         then
-            .Ensure(sut, dataSources, (module, dataSources) =>
+            .Ensure(sutVar, dataSourcesVar, static (module, dataSources) =>
                 dataSources.Should().ContainSingle()
                     .Which.Endpoints.OfType<RouteEndpoint>().Should().ContainSingle()
                     .Which.Should().HaveRoutePattern(module.GroupPrefix, RoutePatternFactory.Parse("register"))
@@ -33,41 +41,51 @@ public class UserManagementModuleTests() : BaseApiModuleTests<UserManagementModu
     }
 
     [Fact]
+    [SuppressMessage("Non-substitutable member", "NS1004:Argument matcher used with a non-virtual member of a class.")]
     public async Task RegisterAsync_OnSuccess_ReturnsHttp200()
     {
+        await Given
+            .New<RegisterRequest>(out var registerRequestVar)
+            .New<UserIdResult>(out var userIdResultVar)
+            // .Map<RegisterRequest>(out var registerRequestVar).To<RegisterCommand>(out var registerCommandVar)
+            // .Map(registerRequestVar).To<UserIdQuery>(out var userIdQueryVar)
+            // .Map<UserIdResult>(out var userIdResultVar).To<RegisterResponse>(out var registerResponseVar)
+            .SubstituteFor(out IVariable<IUserService> userServiceVar, registerRequestVar, userIdResultVar, (s, r, u) =>
+            {
+                s.RegisterAsync(Arg.Is<RegisterCommand>(c => c != null && c.Email.Value == r.Email && c.Password == r.Password), Cancellation.Token).Returns(None.Default);
+                s.GetUserIdAsync(Arg.Is<UserIdQuery>(q => q != null && q.Email.Value == r.Email), Cancellation.Token).Returns(QueryResult.From(u));
+            })
+            .InitializeHostAsync();
         Given
-            .HttpContext(out var context)
-            .Map<RegisterRequest>(out var registerRequest).To<RegisterCommand>(out var registerCommand)
-            .Map(registerRequest).To<UserIdQuery>(out var userIdQuery)
-            .Map<UserIdResult>(out var userIdResult).To<RegisterResponse>(out var registerResponse)
-            .OnCommandReturnSuccess(registerCommand)
-            .OnQueryReturn(userIdQuery, userIdResult)
-            .Sut(out var sut);
+            .HttpContext(out var contextVar)
+            .Sut(out var sutVar);
 
         var then = await When
-            .InvokedAsync(sut, registerRequest, context, (sut, body, context, ct) => sut.RegisterAsync(body, null!, null!, context, ct));
+            .InvokedAsync(sutVar, registerRequestVar, userServiceVar, contextVar, static (_, body, userService, context, ct) => UserManagementCarterModule.RegisterAsync(body, userService, context.RequestServices.GetRequiredService<IUserRepository>(), context.RequestServices.GetRequiredService<IUnitOfWork>(), context, context.RequestServices.GetRequiredService<IScopeAccessor>(), context.RequestServices.GetRequiredService<IProblemDetailsFactory>(), context.RequestServices.GetRequiredService<ContractsMapper>(), ct));
 
         then
-            .Result(registerResponse, (actual, expected) =>
+            .Result(userIdResultVar, static (actual, expected) =>
                 actual.Result.Should().BeOfType<Ok<RegisterResponse>>()
-                    .Which.Should().HaveValue(expected));
+                    .Which.Should().HaveValue(new(expected.UserId.ToString())));
     }
 
     [Fact]
     public async Task RegisterAsync_OnFailure_ReturnsError()
     {
+        await Given
+            .New<RegisterRequest>(out var registerRequestVar)
+            .New<DuplicateEmailError>(out var errorVar)
+            .SubstituteFor(out IVariable<IUserService> userServiceVar, registerRequestVar, errorVar, (s, r, e) => s.RegisterAsync(Arg.Is<RegisterCommand>(c => c != null && c.Email.Value == r.Email && c.Password == r.Password), Cancellation.Token).Returns(e))
+            .InitializeHostAsync();
         Given
-            .HttpContext(out var context)
-            .Map<RegisterRequest>(out var registerRequest).To<RegisterCommand>(out var registerCommand)
-            .New<DuplicateEmailError>(out var error)
-            .OnCommandReturnError(registerCommand, error)
-            .Sut(out var sut);
+            .HttpContext(out var contextVar)
+            .Sut(out var sutVar);
 
         var then = await When
-            .InvokedAsync(sut, registerRequest, context, (sut, body, context, ct) => sut.RegisterAsync(body, null!, null!, context, ct));
+            .InvokedAsync(sutVar, registerRequestVar, userServiceVar, contextVar, static (_, body, userService, context, ct) => UserManagementCarterModule.RegisterAsync(body, userService, context.RequestServices.GetRequiredService<IUserRepository>(), context.RequestServices.GetRequiredService<IUnitOfWork>(), context, context.RequestServices.GetRequiredService<IScopeAccessor>(), context.RequestServices.GetRequiredService<IProblemDetailsFactory>(), context.RequestServices.GetRequiredService<ContractsMapper>(), ct));
 
         then
-            .Result(error, (actual, error) =>
+            .Result(errorVar, (actual, error) =>
                 actual.Result.Should().BeOfType<ProblemHttpResult>()
                     .Which.ProblemDetails.Should().Match(x => x.Title == error.GetType().Name)
                     .And.Match(x => x.Detail == error.Message));

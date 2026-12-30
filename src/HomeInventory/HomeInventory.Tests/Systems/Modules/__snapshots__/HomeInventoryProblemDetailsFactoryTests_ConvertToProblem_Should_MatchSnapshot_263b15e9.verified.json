@@ -1,0 +1,32 @@
+{
+  "title": "Multiple Problems",
+  "status": 500,
+  "detail": "There were multiple problems that have occurred.",
+  "problems": [
+    {
+      "title": "ValidationError",
+      "status": 400,
+      "detail": "Email is invalid"
+    },
+    {
+      "title": "ConflictError",
+      "status": 409,
+      "detail": "Email is taken"
+    }
+  ],
+  "traceId": "trace-id",
+  "errorCodes": [
+    "ValidationError",
+    "ConflictError"
+  ],
+  "errors": [
+    {
+      "message": "Email is invalid",
+      "type": "ValidationError"
+    },
+    {
+      "message": "Email is taken",
+      "type": "ConflictError"
+    }
+  ]
+}

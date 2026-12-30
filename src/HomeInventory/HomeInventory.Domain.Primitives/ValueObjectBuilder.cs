@@ -1,34 +1,31 @@
-﻿using HomeInventory.Domain.Primitives.Errors;
-using LanguageExt.SomeHelp;
+using HomeInventory.Domain.Primitives.Errors;
 
 namespace HomeInventory.Domain.Primitives;
 
 public abstract class ValueObjectBuilder<TSelf, TObject, TValue> : IValueObjectBuilder<TSelf, TObject, TValue>
     where TSelf : ValueObjectBuilder<TSelf, TObject, TValue>
-    where TObject : notnull, IValueObject<TObject>
+    where TObject : IValueObject<TObject>
     where TValue : notnull
 {
-    private static readonly Seq<Error> _valueNotSpecified = Seq.create(new ValueNotSpecifiedError()).Cast<Error>();
-
-    private Option<TValue> _value = OptionNone.Default;
+    private Optional<TValue> _value = None.Default;
 
     public TSelf WithValue(TValue value)
     {
-        _value = value.ToSome();
+        _value = value;
         return (TSelf)this;
     }
 
-    public Validation<Error, TObject> Build() =>
+    public Result<TObject> Build() =>
         _value
-            .Map(Validate)
-            .Map(validation => validation.Map(ToObject))
-            .Match(static x => x, static () => _valueNotSpecified);
+            .Select(Validate)
+            .Select(validation => validation.Select(ToObject))
+            .IfNone(ValueNotSpecifiedError.Instance);
 
     public void Reset() =>
-        _value = OptionNone.Default;
+        _value = None.Default;
 
     protected abstract TObject ToObject(TValue value);
 
-    protected virtual Validation<Error, TValue> Validate(TValue value) =>
-        value is null ? _valueNotSpecified : value;
+    protected virtual Result<TValue> Validate(TValue? value) =>
+        value is null ? ValueNotSpecifiedError.Instance : value;
 }

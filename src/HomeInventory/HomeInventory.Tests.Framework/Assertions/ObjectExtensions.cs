@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 
 namespace HomeInventory.Tests.Framework.Assertions;
 
@@ -8,12 +8,13 @@ internal static class ObjectExtensions
     {
         if (typeof(T) == typeof(object))
         {
-            return (actual, expected) =>
+            return static (actual, expected) =>
             {
                 if (actual is null && expected is null)
                 {
                     return true;
                 }
+
                 if (actual is null || expected is null)
                 {
                     return false;
@@ -54,23 +55,24 @@ internal static class ObjectExtensions
             },
             (Exception _) => false);
 
-    private static object ConvertTo(this object source, Type targetType, IFormatProvider formatProvider) =>
-        Convert.ChangeType(source, targetType, formatProvider);
-
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Minor Code Smell", "S4201:Null checks should not be used with \"is\"", Justification = "Due to https://github.com/dotnet/runtime/issues/47920#issuecomment-774481505")]
-    private static bool IsNumericType(this object obj)
+    extension(object source)
     {
-        return obj is not null and (
-            int or
-            long or
-            float or
-            double or
-            decimal or
-            sbyte or
-            byte or
-            short or
-            ushort or
-            uint or
-            ulong);
+        private object ConvertTo(Type targetType, IFormatProvider formatProvider) =>
+            Convert.ChangeType(source, targetType, formatProvider);
+
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Minor Code Smell", "S4201:Null checks should not be used with \"is\"", Justification = "Due to https://github.com/dotnet/runtime/issues/47920#issuecomment-774481505")]
+        private bool IsNumericType() =>
+            source is not null and (
+                int or
+                long or
+                float or
+                double or
+                decimal or
+                sbyte or
+                byte or
+                short or
+                ushort or
+                uint or
+                ulong);
     }
 }

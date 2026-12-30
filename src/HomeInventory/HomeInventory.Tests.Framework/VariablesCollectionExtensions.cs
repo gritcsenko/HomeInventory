@@ -1,24 +1,19 @@
-﻿namespace HomeInventory.Tests.Framework;
+using Range = System.Range;
+
+namespace HomeInventory.Tests.Framework;
 
 public static class VariablesCollectionExtensions
 {
-    public static PropertyValue<T> Get<T>(this VariablesContainer collection, IIndexedVariable<T> variable)
-        where T : notnull
+    extension(VariablesContainer collection)
     {
-        var result = collection.TryGet(variable);
-        if (result.IsNone)
-        {
-            throw new InvalidOperationException($"Failed to get {variable.Name} of type {typeof(T)} at index {variable.Index}");
-        }
+        public PropertyValue<T> Get<T>(IIndexedVariable<T> variable) =>
+            collection.TryGet(variable)
+                .ThrowIfNone(() => new InvalidOperationException($"Failed to get {variable.Name} of type {typeof(T)} at index {variable.Index}"));
 
-        return (PropertyValue<T>)result;
+        public IEnumerable<T> GetMany<T>(IVariable<T> variable) =>
+            collection.GetMany(variable, ..);
+
+        public IEnumerable<T> GetMany<T>(IVariable<T> variable, Range range) =>
+            collection.GetAll(variable).ToArray()[range];
     }
-
-    public static IEnumerable<T> GetMany<T>(this VariablesContainer collection, IVariable<T> variable)
-        where T : notnull =>
-        collection.GetMany(variable, ..);
-
-    public static IEnumerable<T> GetMany<T>(this VariablesContainer collection, IVariable<T> variable, Range range)
-        where T : notnull =>
-        collection.GetAll(variable).ToArray()[range];
 }

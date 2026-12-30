@@ -1,16 +1,16 @@
-﻿using HomeInventory.Domain.Events;
 using HomeInventory.Domain.Primitives;
 using HomeInventory.Domain.Primitives.Ids;
-using HomeInventory.Domain.ValueObjects;
+using HomeInventory.Domain.UserManagement.Events;
+using HomeInventory.Domain.UserManagement.ValueObjects;
 
-namespace HomeInventory.Domain.Aggregates;
+namespace HomeInventory.Domain.UserManagement.Aggregates;
 
 public class User(UserId id) : AggregateRoot<User, UserId>(id)
 {
     public required Email Email { get; init; }
 
-    public required string Password { get; init; }
+    public required string PasswordHash { get; init; }
 
-    public void OnUserCreated(IIdSupplier<Ulid> supplier, TimeProvider dateTimeService) =>
-        AddDomainEvent(new UserCreatedDomainEvent(supplier, dateTimeService, this));
+    public void OnUserCreated(IIdSupplier<Ulid> supplier, TimeProvider timeProvider) =>
+        AddDomainEvent(new UserCreatedDomainEvent(supplier, timeProvider, this));
 }

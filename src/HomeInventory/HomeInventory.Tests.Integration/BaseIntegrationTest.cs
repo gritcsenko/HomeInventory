@@ -1,16 +1,14 @@
-﻿using System.Net.Http.Json;
-using Microsoft.AspNetCore.Mvc.Testing;
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
-using Xunit.Abstractions;
 
 namespace HomeInventory.Tests.Integration;
 
 [IntegrationTest]
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1001:Types that own disposable fields should be disposable", Justification = "See InitializeDisposables")]
+[SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "Disposed by BaseTest via AddDisposable and AddAsyncDisposable")]
 public abstract class BaseIntegrationTest : BaseTest
 {
-    private readonly WebApplicationFactory<Program> _appFactory = new();
+    private readonly ApiFactory<Api.AppBuilder> _appFactory = new();
     private readonly HttpClient _client;
     private readonly ITestOutputHelper _testOutputHelper;
 
@@ -27,7 +25,7 @@ public abstract class BaseIntegrationTest : BaseTest
         _appFactory
             .Services
             .GetServices<EndpointDataSource>()
-            .SelectMany(s => s.Endpoints)
+            .SelectMany(static s => s.Endpoints)
             .OfType<RouteEndpoint>();
 
     protected async Task<HttpResponseMessage> PostAsync(string route, JsonContent content)

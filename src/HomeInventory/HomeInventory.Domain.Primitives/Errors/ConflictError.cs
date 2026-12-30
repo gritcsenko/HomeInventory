@@ -1,3 +1,6 @@
-﻿namespace HomeInventory.Domain.Primitives.Errors;
+using System.Runtime.Serialization;
 
-public record ConflictError(string Message) : Exceptional(Message, -1_000_000_003);
+namespace HomeInventory.Domain.Primitives.Errors;
+
+[DataContract]
+public record ConflictError(string Message) : Error(Message);

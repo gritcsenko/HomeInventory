@@ -1,8 +1,8 @@
-﻿using Ardalis.Specification.EntityFrameworkCore;
-using HomeInventory.Domain.Aggregates;
-using HomeInventory.Domain.ValueObjects;
-using HomeInventory.Infrastructure.Persistence;
-using HomeInventory.Infrastructure.Persistence.Models;
+using Ardalis.Specification.EntityFrameworkCore;
+using HomeInventory.Domain.UserManagement.Aggregates;
+using HomeInventory.Domain.UserManagement.ValueObjects;
+using HomeInventory.Infrastructure.UserManagement;
+using HomeInventory.Infrastructure.UserManagement.Models;
 
 namespace HomeInventory.Tests.Systems.Persistence;
 
@@ -19,9 +19,9 @@ public class UserRepositoryTests : BaseRepositoryTest
 
         _user = Fixture.Create<User>();
         _userModel = Fixture.Build<UserModel>()
-            .With(x => x.Id, _user.Id)
-            .With(x => x.Email, _user.Email.Value)
-            .With(x => x.Password, _user.Password)
+            .With(static x => x.Id, _user.Id)
+            .With(static x => x.Email, _user.Email.Value)
+            .With(static x => x.PasswordHash, _user.PasswordHash)
             .Create();
     }
 
@@ -33,7 +33,7 @@ public class UserRepositoryTests : BaseRepositoryTest
         Context.SavedChanges += (_, e) => entitiesSaved += e.EntitiesSavedCount;
 
         await sut.AddAsync(_user, Cancellation.Token);
-        await Context.SaveChangesAsync();
+        await Context.SaveChangesAsync(Cancellation.Token);
 
         entitiesSaved.Should().Be(1);
     }
@@ -42,7 +42,7 @@ public class UserRepositoryTests : BaseRepositoryTest
     public async Task HasAsync_Should_ReturnTrue_WhenUserAdded()
     {
         await Context.Set<UserModel>().AddAsync(_userModel, Cancellation.Token);
-        await Context.SaveChangesAsync();
+        await Context.SaveChangesAsync(Cancellation.Token);
         var sut = CreateSut();
 
         var result = await sut.IsUserHasEmailAsync(_user.Email, Cancellation.Token);
@@ -54,7 +54,7 @@ public class UserRepositoryTests : BaseRepositoryTest
     public async Task FindFirstOrNotFoundAsync_Should_ReturnCorrectUser_WhenUserAdded()
     {
         await Context.Set<UserModel>().AddAsync(_userModel, Cancellation.Token);
-        await Context.SaveChangesAsync();
+        await Context.SaveChangesAsync(Cancellation.Token);
         var sut = CreateSut();
 
         var result = await sut.FindFirstByEmailUserOptionalAsync(_user.Email, Cancellation.Token);
@@ -63,11 +63,11 @@ public class UserRepositoryTests : BaseRepositoryTest
     }
 
     [Fact]
-    public async Task HasPermissionAsync_Should_ReturnTreu_WhenUserAdded()
+    public async Task HasPermissionAsync_Should_ReturnTrue_WhenUserAdded()
     {
         var permission = Fixture.Create<string>();
         await Context.Set<UserModel>().AddAsync(_userModel, Cancellation.Token);
-        await Context.SaveChangesAsync();
+        await Context.SaveChangesAsync(Cancellation.Token);
         var sut = CreateSut();
 
         var result = await sut.HasPermissionAsync(_user.Id, permission, Cancellation.Token);
@@ -75,5 +75,5 @@ public class UserRepositoryTests : BaseRepositoryTest
         result.Should().BeTrue();
     }
 
-    private UserRepository CreateSut() => new(Context, Mapper, SpecificationEvaluator.Default, PersistenceService);
+    private UserRepository CreateSut() => new(Context, SpecificationEvaluator.Default, PersistenceService, new(TimeProvider));
 }

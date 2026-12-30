@@ -1,4 +1,4 @@
-using HomeInventory.Application.Mapping;
+using HomeInventory.Domain.Primitives;
 using HomeInventory.Domain.ValueObjects;
 using HomeInventory.Infrastructure.Persistence.Models;
 
@@ -8,6 +8,9 @@ internal sealed class AmountObjectConverter(IAmountFactory factory) : ObjectConv
 {
     private readonly IAmountFactory _factory = factory;
 
-    public override Validation<Error, Amount> TryConvert(ProductAmountModel source) =>
-        _factory.Create(source.Value, AmountUnit.Parse(source.UnitName));
+    public override Result<Amount> TryConvert(ProductAmountModel source)
+    {
+        var unit = AmountUnit.Parse(source.UnitName);
+        return _factory.Create(source.Value, unit);
+    }
 }

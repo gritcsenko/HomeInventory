@@ -1,10 +1,9 @@
-﻿using Ardalis.Specification.EntityFrameworkCore;
-using AutoMapper;
-using HomeInventory.Domain.Aggregates;
-using HomeInventory.Domain.ValueObjects;
-using HomeInventory.Infrastructure.Persistence;
-using HomeInventory.Infrastructure.Persistence.Models;
-using HomeInventory.Infrastructure.Specifications;
+using Ardalis.Specification.EntityFrameworkCore;
+using HomeInventory.Domain.UserManagement.Aggregates;
+using HomeInventory.Domain.UserManagement.ValueObjects;
+using HomeInventory.Infrastructure.Framework;
+using HomeInventory.Infrastructure.Framework.Specifications;
+using HomeInventory.Infrastructure.UserManagement.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace HomeInventory.Tests.Systems.Persistence;
@@ -12,10 +11,7 @@ namespace HomeInventory.Tests.Systems.Persistence;
 [UnitTest]
 public class RepositoryTests : BaseRepositoryTest
 {
-    public RepositoryTests()
-    {
-        Fixture.CustomizeId<UserId>();
-    }
+    public RepositoryTests() => Fixture.CustomizeId<UserId>();
 
     [Fact]
     public async Task AddAsync_ShouldAdd()
@@ -33,7 +29,7 @@ public class RepositoryTests : BaseRepositoryTest
     [Fact]
     public async Task AddRangeAsync_ShouldAdd()
     {
-        var entities = Fixture.CreateMany<User>();
+        var entities = Fixture.CreateMany<User>().ToArray();
         var sut = CreateSut();
 
         await sut.AddRangeAsync(entities, Cancellation.Token);
@@ -41,6 +37,38 @@ public class RepositoryTests : BaseRepositoryTest
 
         var actual = await Context.Set<UserModel>().ToArrayAsync(Cancellation.Token);
         actual.Should().HaveSameCount(entities);
+    }
+
+    [Fact]
+    public async Task UpdateAsync_ShouldChangeExisting()
+    {
+        var entity = Fixture.Create<User>();
+        var updated = CreateUpdated(entity);
+        var sut = CreateSut();
+        await sut.AddAsync(entity, Cancellation.Token);
+        await Context.SaveChangesAsync(Cancellation.Token);
+
+        await sut.UpdateAsync(updated, Cancellation.Token);
+        await Context.SaveChangesAsync(Cancellation.Token);
+
+        var actual = await Context.Set<UserModel>().ToArrayAsync(Cancellation.Token);
+        actual.Should().ContainSingle().Which.PasswordHash.Should().Be(updated.PasswordHash);
+    }
+
+    [Fact]
+    public async Task UpdateRangeAsync_ShouldChangeExisting()
+    {
+        var entities = Fixture.CreateMany<User>().ToArray();
+        var updated = entities.Select(CreateUpdated).ToArray();
+        var sut = CreateSut();
+        await sut.AddRangeAsync(entities, Cancellation.Token);
+        await Context.SaveChangesAsync(Cancellation.Token);
+
+        await sut.UpdateRangeAsync(updated, Cancellation.Token);
+        await Context.SaveChangesAsync(Cancellation.Token);
+
+        var actual = await Context.Set<UserModel>().ToArrayAsync(Cancellation.Token);
+        actual.Select(static x => x.PasswordHash).Should().BeEquivalentTo(updated.Select(static x => x.PasswordHash));
     }
 
     [Fact]
@@ -61,7 +89,7 @@ public class RepositoryTests : BaseRepositoryTest
     [Fact]
     public async Task DeleteRangeAsync_ShouldRemoveExisting()
     {
-        var entities = Fixture.CreateMany<User>();
+        var entities = Fixture.CreateMany<User>().ToArray();
         var sut = CreateSut();
         await sut.AddRangeAsync(entities, Cancellation.Token);
         await Context.SaveChangesAsync(Cancellation.Token);
@@ -163,9 +191,16 @@ public class RepositoryTests : BaseRepositoryTest
         actual.Should().Be(expectedCount);
     }
 
-    private FakeRepository CreateSut() => new(Context, Mapper, PersistenceService);
+    private User CreateUpdated(User entity) =>
+        new(entity.Id)
+        {
+            Email = entity.Email,
+            PasswordHash = Fixture.Create<string>(),
+        };
 
-    private class FakeRepository(IDatabaseContext context, IMapper mapper, IEventsPersistenceService persistenceService) : Repository<UserModel, User, UserId>(context, mapper, SpecificationEvaluator.Default, persistenceService)
+    private FakeRepository CreateSut() => new(Context, PersistenceService, TimeProvider);
+
+    private class FakeRepository(IDatabaseContext context, IEventsPersistenceService persistenceService, TimeProvider timeProvider) : Repository<UserModel, User, UserId>(context, SpecificationEvaluator.Default, persistenceService, new UserMapper(timeProvider))
     {
     }
 }
