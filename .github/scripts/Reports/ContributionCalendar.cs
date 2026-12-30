@@ -34,11 +34,11 @@ public sealed class ContributionCalendar
 
     public int Total => Days.Sum(static day => day.Count);
 
-    /// <summary>Finds the first day of each month. Leaves out a month that has too few weeks for its name.</summary>
+    /// <summary>Finds the first Sunday of each month, because Sundays are in the top row. Leaves out a month that has too few weeks for its name.</summary>
     public IEnumerable<ContributionDay> FindMonthsToName()
     {
         const int weeksPerName = 3;
-        var months = Days.DistinctBy(static day => day.Date.Month).AsReadOnly();
+        var months = Days.Where(static day => day.Date.DayOfWeek == DayOfWeek.Sunday).DistinctBy(static day => day.Date.Month).AsReadOnly();
         return months
             .Zip(months.Skip(1).Select(static next => next.Week).Append(int.MaxValue))
             .Where(static month => month.Second - month.First.Week >= weeksPerName)

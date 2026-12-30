@@ -57,14 +57,14 @@ public sealed class ActivityPanelTests
     }
 
     [Fact]
-    public void Draw_Should_NameMonthsWithEnoughSpace()
+    public void Draw_Should_NameMonthsAboveTheirFirstSunday()
     {
         var actual = Draw(_nothing);
 
         actual.Should()
-            .Contain("""<text x="674" y="17.5" font-size="9" fill="#6e7781" text-anchor="start">Oct</text>""")
+            .Contain("""<text x="683" y="17.5" font-size="9" fill="#6e7781" text-anchor="start">Oct</text>""")
             .And.Contain("""<text x="719" y="17.5" font-size="9" fill="#6e7781" text-anchor="start">Nov</text>""")
-            .And.Contain("""<text x="755" y="17.5" font-size="9" fill="#6e7781" text-anchor="start">Dec</text>""")
+            .And.Contain("""<text x="764" y="17.5" font-size="9" fill="#6e7781" text-anchor="start">Dec</text>""")
             .And.NotContain(">Sep</text>");
     }
 

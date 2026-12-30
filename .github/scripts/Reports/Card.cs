@@ -63,7 +63,7 @@ public sealed class Card(Position corner, Dimensions size)
         };
     }
 
-    /// <summary>Draws the names of the months above their first weeks.</summary>
+    /// <summary>Draws the names of the months above their first squares in the top row.</summary>
     public IEnumerable<XElement> DrawMonths(ContributionCalendar calendar, Position position) =>
         calendar.FindMonthsToName().Select(day => DrawText($"{day.Date:MMM}", position with { X = position.X + (day.Week * _dayStep) }, 9, Palette.Text));
 
