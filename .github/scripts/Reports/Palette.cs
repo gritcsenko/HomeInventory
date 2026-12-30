@@ -7,6 +7,7 @@ public static class Palette
     public static readonly Color Red = new("#cf222e");
     public static readonly Color Purple = new("#8250df");
     public static readonly Color Pink = new("#bf3989");
+    public static readonly Color Orange = new("#ff7b39");
     public static readonly Color Gray = new("#8c959f");
     public static readonly Color Bots = Gray;
     public static readonly Color Text = new("#6e7781");

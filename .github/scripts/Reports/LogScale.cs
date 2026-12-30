@@ -15,5 +15,5 @@ public sealed class LogScale(double max, double length)
     /// <summary>The values after zero to mark, at almost equal distances from each other.</summary>
     public IEnumerable<int> Marks => _marks.Where(mark => mark <= _max);
 
-    public double GetDistance(double value) => Math.Log2(1 + value) / Math.Log2(1 + _max) * Length;
+    public double GetDistance(double value) => value == 0 ? 0 : Math.Log2(1 + value) / Math.Log2(1 + _max) * Length;
 }

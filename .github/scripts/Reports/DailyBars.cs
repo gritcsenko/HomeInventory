@@ -19,6 +19,9 @@ public sealed class DailyBars(Card card, LogScale scale, double zero, VerticalDi
     private readonly double _zero = zero;
     private readonly VerticalDirection _direction = direction;
 
+    /// <summary>Finds the horizontal position of the middle of a bar.</summary>
+    public static double GetMiddle(int day) => _left + (day * _dayWidth) + ((_dayWidth - 1) / 2);
+
     /// <summary>Draws the bars. The total of a day sets the height of its bar, and people and bots divide the bar by their shares.</summary>
     public IEnumerable<XElement> Draw(MonthlyActivity activity, Color color)
     {

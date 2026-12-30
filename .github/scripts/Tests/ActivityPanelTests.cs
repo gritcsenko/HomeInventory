@@ -269,6 +269,58 @@ public sealed class ActivityPanelTests
     }
 
     [Fact]
+    public void Draw_Should_DrawRunningDifferenceOfOpenedAndClosedIssues()
+    {
+        var closed = Issue(_ann, 40) with { ClosedAt = DaysAgo(28) };
+        var activity = _nothing with { Issues = [Issue(_ann, 0), Issue(_ann, 0), Issue(_renovate, 0), closed] };
+
+        var actual = Draw(activity);
+
+        actual.Should()
+            .Contain("""<text x="58.5" y="226.5" font-size="11" fill="#ff7b39" text-anchor="start">● Running</text>""")
+            .And.Contain("""<polyline points="13.5,269.5 20.5,285 27.5,285 """)
+            .And.Contain(""" 209.5,285 216.5,244.9" fill="none" stroke="#ff7b39" stroke-width="1.5" stroke-linejoin="round" />""");
+    }
+
+    [Fact]
+    public void Draw_Should_FitRunningDifferenceIntoScale()
+    {
+        var activity = _nothing with { Issues = [Issue(_ann, 1), Issue(_ann, 0), Issue(_ann, 0)] };
+
+        var actual = Draw(activity);
+
+        actual.Should()
+            .Contain(""" 209.5,254 216.5,238.5" fill="none" stroke="#ff7b39" """)
+            .And.Contain("""<rect x="206.5" y="254" width="6" height="14.5" rx="1" fill="#54aeff" fill-opacity="1" />""");
+    }
+
+    [Fact]
+    public void Draw_Should_DrawRunningDifferenceAtZero_When_NothingHappened()
+    {
+        var actual = Draw(_nothing);
+
+        actual.Should()
+            .Contain("""<polyline points="13.5,269.5 20.5,269.5 """)
+            .And.NotContain("NaN");
+    }
+
+    [Fact]
+    public void Draw_Should_DrawDailyDifferenceOfDaysWithOpenedOrClosedIssues()
+    {
+        var closed = Issue(_ann, 40) with { ClosedAt = DaysAgo(28) };
+        var openedAndClosed = Issue(_ann, 10) with { ClosedAt = DaysAgo(10) };
+        var activity = _nothing with { Issues = [Issue(_ann, 0), Issue(_ann, 0), Issue(_renovate, 0), openedAndClosed, closed] };
+
+        var actual = XElement.Parse(Draw(activity));
+
+        actual.ToString().Should().Contain("""<text x="10.5" y="226.5" font-size="11" fill="#2da44e" text-anchor="start">● Daily</text>""");
+        actual.Elements().Where(static e => e.Name.LocalName == "circle").Select(static e => e.ToString(SaveOptions.OmitDuplicateNamespaces)).Should().Equal(
+            """<circle cx="20.5" cy="285" r="2" fill="#2da44e" xmlns="http://www.w3.org/2000/svg" />""",
+            """<circle cx="146.5" cy="269.5" r="2" fill="#2da44e" xmlns="http://www.w3.org/2000/svg" />""",
+            """<circle cx="216.5" cy="238.5" r="2" fill="#2da44e" xmlns="http://www.w3.org/2000/svg" />""");
+    }
+
+    [Fact]
     public void Draw_Should_CountOpenIssuesOfMostCommonTypes()
     {
         var bug = Issue(_ann, 90) with { Type = new("Bug") };

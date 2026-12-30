@@ -106,6 +106,11 @@ public sealed class Card(Position corner, Dimensions size)
     public XElement DrawBar(Position position, Dimensions barSize, Color color, double opacity = 1) =>
         Svg.Rectangle(Place(position), barSize).RoundCorners(1).Fill(color).FillOpacity(opacity);
 
+    public XElement DrawDot(Position position, Color color) => Svg.Circle(Place(position), 2).Fill(color);
+
+    public XElement DrawLine(IEnumerable<Position> positions, Color color) =>
+        Svg.Polyline(positions.Select(Place)).NoFill().Stroke(color).StrokeWidth(1.5).RoundJoins();
+
     public XElement DrawImage(XElement image, Position position) => Svg.Group(Place(position), image);
 
     private XElement DrawText(string text, Position position, int size, Color color, TextAnchor anchor) =>

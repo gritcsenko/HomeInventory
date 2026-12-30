@@ -47,7 +47,6 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
     private static readonly Color _pushColor = new("#d1453b");
     private static readonly Color _peopleColor = new("#3f7d3a");
     private static readonly Color _pink = new("#e5399b");
-    private static readonly Color _orange = new("#ff7b39");
 
     private readonly ActivityStatistics _statistics = statistics;
     private readonly IReadOnlyDictionary<string, string> _avatars = avatars;
@@ -102,15 +101,15 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
         var (opened, closed) = activity;
         var card = CreateDailyCard(x);
         return card.Draw(title, closedColor, [($"Opened {opened.Total}", openedColor), ($"Closed {closed.Total}", closedColor), ("Bots", Palette.Bots)],
-            card.DrawUpAndDown(opened, openedColor, closed, closedColor));
+            card.DrawUpAndDown(activity, openedColor, closedColor));
     }
 
     private IEnumerable<XElement> DrawPushes()
     {
         var pushes = _statistics.Pushes;
         var card = CreateDailyCard(_right);
-        return card.Draw("Pushes", _pushColor, [($"People {pushes.People.Sum()}", _orange), ($"Bots {pushes.Bots.Sum()}", Palette.Bots)],
-            card.DrawUp(pushes, _orange));
+        return card.Draw("Pushes", _pushColor, [($"People {pushes.People.Sum()}", Palette.Orange), ($"Bots {pushes.Bots.Sum()}", Palette.Bots)],
+            card.DrawUp(pushes, Palette.Orange));
     }
 
     private IEnumerable<XElement> DrawOpenIssueTypes() =>
