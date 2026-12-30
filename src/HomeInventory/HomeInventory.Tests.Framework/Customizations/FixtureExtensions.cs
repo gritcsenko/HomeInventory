@@ -1,3 +1,4 @@
+using Bogus;
 using HomeInventory.Domain.Primitives.Ids;
 using HomeInventory.Domain.UserManagement.ValueObjects;
 
@@ -5,6 +6,9 @@ namespace HomeInventory.Tests.Framework.Customizations;
 
 public static class FixtureExtensions
 {
+    // 2 and 5 are left out: their fractions, 0.5 and 0.2, are short.
+    private static readonly int[] _primes = [3, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97];
+
     extension(IFixture fixture)
     {
         public IFixture CustomizeId<TId>()
@@ -22,12 +26,21 @@ public static class FixtureExtensions
         public IFixture CustomizeEmail() =>
             fixture
                 .CustomizeUlid()
-                .CustomizeFromFactory<Email, IIdSupplier<Ulid>>(static s => new(s.Supply() + "@email.com"));
+                .CustomizeEmailFromUlid();
 
         public IFixture CustomizeEmail(DateTimeOffset timeStamp, Random? random = null) =>
             fixture
                 .CustomizeUlid(timeStamp, random)
-                .CustomizeFromFactory<Email, IIdSupplier<Ulid>>(static s => new(s.Supply() + "@email.com"));
+                .CustomizeEmailFromUlid();
+
+        /// <summary>
+        /// Generates decimals with a fraction of one over a random prime, which has more digits than a <see cref="double"/> can keep.
+        /// </summary>
+        public IFixture CustomizeDecimal()
+        {
+            var random = new Random();
+            return fixture.CustomizeFromFactory<decimal, int>(whole => whole + (decimal.One / random.Peek(_primes).ThrowIfNone(static () => new InvalidOperationException("No primes"))));
+        }
 
         public IFixture CustomizeFromFactory<TObject>(Func<TObject> createFunc)
         {
@@ -54,7 +67,13 @@ public static class FixtureExtensions
             fixture.Customize(new RegisterRequestCustomization());
 
         public IFixture CustomizeUlid() =>
-            fixture.CustomizeIdSupply(PredictableUlidSupplier.Instance);
+            fixture.CustomizeUlid(TimeProvider.System.GetUtcNow());
+
+        private IFixture CustomizeEmailFromUlid()
+        {
+            var faker = new Faker();
+            return fixture.CustomizeFromFactory<Email, IIdSupplier<Ulid>>(s => new(faker.UniqueEmail(s.Supply().ToString())));
+        }
 
         private IFixture CustomizeUlid(DateTimeOffset timeStamp, Random? random = null) =>
             fixture.CustomizeIdSupply(new PredictableUlidSupplier(timeStamp, random ?? new Random((int)(timeStamp.UtcTicks % int.MaxValue))));
@@ -69,10 +88,6 @@ public static class FixtureExtensions
     {
         private readonly DateTimeOffset _timeStamp = timeStamp;
         private readonly Random _random = random;
-
-        public static DateTimeOffset TimeStamp { get; } = DateTimeOffset.UnixEpoch;
-
-        public static IIdSupplier<Ulid> Instance { get; } = new PredictableUlidSupplier(TimeStamp, new());
 
         public Ulid Supply()
         {

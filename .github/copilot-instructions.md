@@ -4097,6 +4097,9 @@ New(out var modelStateVar, field1Var, field2Var, (f1, f2) =>  // Note: not 'stat
 - The compiler warns about "Type argument specification is redundant" when you use `.New<T>(out IVariable<T> var)`
 - Type inference relies on the declared type of the out parameter or the lambda return type
 
+**When to use Bogus:**
+- AutoFixture builds the objects. Use Bogus inside a customization in `HomeInventory.Tests.Framework` only for members where a realistic value tests more than a random string, e.g. an email address.
+
 **Why AutoFixture?**
 - Reduces possibility of "cheating" in production code
 - Ensures code works with any valid input, not just known test values

@@ -1143,6 +1143,7 @@
         "dependencies": {
           "AutoFixture": "[5.0.0-rc.1, )",
           "AwesomeAssertions": "[9.6.0, )",
+          "Bogus": "[35.6.5, )",
           "DotNetDiag.HealthChecks.UI": "[11.0.6, )",
           "Flurl": "[4.0.0, )",
           "HomeInventory.Contracts": "[1.0.0, )",
@@ -1248,6 +1249,12 @@
         "requested": "[0.4.1, )",
         "resolved": "0.4.1",
         "contentHash": "axFeEMfmEORy3ipAzOXG/lE+KcNptRbei3F0C4kQCdeiQtW+qJW90K5iIovITGrdLt8AjhNCwk5qLSX9/rFpoA=="
+      },
+      "Bogus": {
+        "type": "CentralTransitive",
+        "requested": "[35.6.5, )",
+        "resolved": "35.6.5",
+        "contentHash": "2FGZn+aAVHjmCgClgmGkTDBVZk0zkLvAKGaxEf5JL6b3i9JbHTE4wnuY4vHCuzlCmJdU6VZjgDfHwmYkQF8VAA=="
       },
       "Carter": {
         "type": "CentralTransitive",

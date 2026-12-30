@@ -2,25 +2,6 @@
   "version": 2,
   "dependencies": {
     "net11.0": {
-      "AutoBogus.Conventions": {
-        "type": "Direct",
-        "requested": "[2.13.1, )",
-        "resolved": "2.13.1",
-        "contentHash": "IfPYKwO4dp2fPpleEH81B8Hsfp8bfIwF5BAZdK7hpY4BHhWqsKwnvSuYX1/XLpWaFImvtYGf4Nbkebbnr5KAgw==",
-        "dependencies": {
-          "AutoBogus": "2.13.1"
-        }
-      },
-      "AutoBogus.NSubstitute": {
-        "type": "Direct",
-        "requested": "[2.13.1, )",
-        "resolved": "2.13.1",
-        "contentHash": "t9YX6OV8jV//9UvDDFUv5rYsTRD45eFzbPha+XCACFXHsKLPB9DLH8juGQeP15ESapx/Xjv2Q7NTOHPtZFKjbQ==",
-        "dependencies": {
-          "AutoBogus": "2.13.1",
-          "NSubstitute": "4.2.2"
-        }
-      },
       "AwesomeAssertions.Analyzers": {
         "type": "Direct",
         "requested": "[9.0.8, )",
@@ -164,19 +145,6 @@
           "Microsoft.Extensions.Diagnostics.HealthChecks": "8.0.11",
           "Microsoft.Extensions.Http": "8.0.0"
         }
-      },
-      "AutoBogus": {
-        "type": "Transitive",
-        "resolved": "2.13.1",
-        "contentHash": "9bvwy/Y53M/AWXzYaClv0jU9Xg/Ycyth3cQuUFWZRw5Dv4UsHV00iSrDplcheG6l5mL5SI/eif7X2INhuBvjQw==",
-        "dependencies": {
-          "Bogus": "31.0.3"
-        }
-      },
-      "Bogus": {
-        "type": "Transitive",
-        "resolved": "31.0.3",
-        "contentHash": "CMVbZndfEihsd7A5GgdfMQTNiUzjTTng2IPoTe4J2cyxUaEqCW5M5HO8uGF/Qkq1NL219AbLHX+4dx9MxWDSiA=="
       },
       "Carter.Analyzers": {
         "type": "Transitive",
@@ -1229,6 +1197,7 @@
         "dependencies": {
           "AutoFixture": "[5.0.0-rc.1, )",
           "AwesomeAssertions": "[9.6.0, )",
+          "Bogus": "[35.6.5, )",
           "DotNetDiag.HealthChecks.UI": "[11.0.6, )",
           "Flurl": "[4.0.0, )",
           "HomeInventory.Contracts": "[1.0.0, )",
@@ -1328,6 +1297,12 @@
         "requested": "[0.4.1, )",
         "resolved": "0.4.1",
         "contentHash": "axFeEMfmEORy3ipAzOXG/lE+KcNptRbei3F0C4kQCdeiQtW+qJW90K5iIovITGrdLt8AjhNCwk5qLSX9/rFpoA=="
+      },
+      "Bogus": {
+        "type": "CentralTransitive",
+        "requested": "[35.6.5, )",
+        "resolved": "35.6.5",
+        "contentHash": "2FGZn+aAVHjmCgClgmGkTDBVZk0zkLvAKGaxEf5JL6b3i9JbHTE4wnuY4vHCuzlCmJdU6VZjgDfHwmYkQF8VAA=="
       },
       "Carter": {
         "type": "CentralTransitive",
