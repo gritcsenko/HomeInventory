@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Net.Mail;
 using HomeInventory.Contracts.UserManagement;
 using HomeInventory.Contracts.UserManagement.Validators;
 using HomeInventory.Domain.UserManagement.ValueObjects;
@@ -31,6 +33,17 @@ public class AutoFakerExtensionsTests : BaseTest
         var actual = AutoFaker.Generate<UserId>();
 
         actual.Value.Time.Should().Be(timeStamp);
+    }
+
+    [Fact]
+    public void CustomizeEmail_ShouldUseTimeStamp()
+    {
+        var timeStamp = DateTimeOffset.FromUnixTimeSeconds(AutoFaker.Faker.Random.Int(0));
+        AutoFaker.CustomizeEmail(timeStamp);
+
+        var actual = AutoFaker.Generate<Email>();
+
+        Ulid.Parse(new MailAddress(actual.Value).User, CultureInfo.InvariantCulture).Time.Should().Be(timeStamp);
     }
 
     [Fact]
