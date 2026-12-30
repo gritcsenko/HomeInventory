@@ -4,10 +4,7 @@ namespace HomeInventory.Modules.Interfaces;
 
 public static class ModuleBuildContextExtensions
 {
-    extension(IModuleBuildContext context)
-    {
-        public T GetRequiredService<T>()
-            where T : notnull =>
-            context.ApplicationBuilder.ApplicationServices.GetRequiredService<T>();
-    }
+    public static T GetRequiredService<T>(this IModuleBuildContext context)
+        where T : notnull =>
+        context.ApplicationBuilder.ApplicationServices.GetRequiredService<T>();
 }

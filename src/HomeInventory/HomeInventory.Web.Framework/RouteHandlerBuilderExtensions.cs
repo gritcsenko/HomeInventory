@@ -10,28 +10,22 @@ namespace HomeInventory.Web.Framework;
 
 public static class RouteHandlerBuilderExtensions
 {
-    extension(RouteHandlerBuilder builder)
+    public static RouteHandlerBuilder WithValidationOf<T>(this RouteHandlerBuilder builder, Action<ValidationStrategy<T>>? options = null)
     {
-        public RouteHandlerBuilder WithValidationOf<T>(Action<ValidationStrategy<T>>? options = null)
+        var contextFactory = new ValidationContextFactory<T>(options);
+        return builder.ProducesProblem(StatusCodes.Status400BadRequest).AddEndpointFilterFactory((routeHandlerContext, next) =>
         {
-            var contextFactory = new ValidationContextFactory<T>(options);
-            return builder.ProducesProblem(StatusCodes.Status400BadRequest).AddEndpointFilterFactory((routeHandlerContext, next) =>
-            {
-                var services = routeHandlerContext.ApplicationServices;
-                var problemDetailsFactory = services.GetRequiredService<IProblemDetailsFactory>();
-                var filter = new ValidationEndpointFilter<T>(contextFactory, problemDetailsFactory);
-                return (context) => filter.InvokeAsync(context, next);
-            });
-        }
+            var services = routeHandlerContext.ApplicationServices;
+            var problemDetailsFactory = services.GetRequiredService<IProblemDetailsFactory>();
+            var filter = new ValidationEndpointFilter<T>(contextFactory, problemDetailsFactory);
+            return (context) => filter.InvokeAsync(context, next);
+        });
     }
 
-    extension(IServiceProvider services)
+    public static IValidator GetValidator<T>(this IServiceProvider services)
     {
-        public IValidator GetValidator<T>()
-        {
-            var locator = services.GetRequiredService<IValidatorLocator>();
-            var validator = locator.GetValidator<T>();
-            return validator;
-        }
+        var locator = services.GetRequiredService<IValidatorLocator>();
+        var validator = locator.GetValidator<T>();
+        return validator;
     }
 }

@@ -24,9 +24,6 @@ public static class ProblemDetailsFactoryExtensions
                 });
     }
 
-    extension(ValidationFailure failure)
-    {
-        private ValidationError ToError() =>
-            new(failure.ErrorMessage, failure.AttemptedValue);
-    }
+    private static ValidationError ToError(this ValidationFailure failure) =>
+        new(failure.ErrorMessage, failure.AttemptedValue);
 }

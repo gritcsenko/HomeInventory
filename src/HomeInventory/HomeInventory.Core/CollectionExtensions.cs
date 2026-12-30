@@ -18,16 +18,13 @@ public static class CollectionExtensions
         }
     }
 
-    extension<T>(Stack<T> stack)
+    public static Optional<T> PeekOrNone<T>(this Stack<T> stack)
     {
-        public Optional<T> PeekOrNone()
+        if (stack.TryPeek(out var item))
         {
-            if (stack.TryPeek(out var item))
-            {
-                return item;
-            }
-
-            return None.Default;
+            return item;
         }
+
+        return None.Default;
     }
 }

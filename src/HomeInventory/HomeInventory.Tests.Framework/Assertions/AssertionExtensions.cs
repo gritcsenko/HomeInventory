@@ -11,78 +11,35 @@ namespace HomeInventory.Tests.Framework.Assertions;
 
 public static class AssertionExtensions
 {
-    extension(Ulid actualValue)
-    {
-        public UlidAssertions Should() => new(actualValue, AssertionChain.GetOrCreate());
-    }
+    public static UlidAssertions Should(this Ulid actualValue) => new(actualValue, AssertionChain.GetOrCreate());
 
-    extension(ProblemDetails actualValue)
-    {
-        public ObjectAssertions<ProblemDetails> Should() => new(actualValue, AssertionChain.GetOrCreate());
-    }
+    public static ObjectAssertions<ProblemDetails> Should(this ProblemDetails actualValue) => new(actualValue, AssertionChain.GetOrCreate());
 
-    extension(JsonElement actualValue)
-    {
-        public JsonElementAssertions Should() => new(actualValue, AssertionChain.GetOrCreate());
-    }
+    public static JsonElementAssertions Should(this JsonElement actualValue) => new(actualValue, AssertionChain.GetOrCreate());
 
-    extension(IServiceCollection actualValue)
-    {
-        public ServiceCollectionAssertions Should() => new(actualValue, AssertionChain.GetOrCreate());
-    }
+    public static ServiceCollectionAssertions Should(this IServiceCollection actualValue) => new(actualValue, AssertionChain.GetOrCreate());
 
-    extension<TValue>(Ok<TValue> actualValue)
-    {
-        public OkResultAssertions<TValue> Should() => new(actualValue, AssertionChain.GetOrCreate());
-    }
+    public static OkResultAssertions<TValue> Should<TValue>(this Ok<TValue> actualValue) => new(actualValue, AssertionChain.GetOrCreate());
 
-    extension<T>(Optional<T> actualValue)
-    {
-        public OptionalAssertions<T> Should() => new(actualValue, AssertionChain.GetOrCreate());
-    }
+    public static OptionalAssertions<T> Should<T>(this Optional<T> actualValue) => new(actualValue, AssertionChain.GetOrCreate());
 
-    extension<T>(Result<T> actualValue)
-    {
-        public ResultAssertions<T> Should() => new(actualValue, AssertionChain.GetOrCreate());
-    }
+    public static ResultAssertions<T> Should<T>(this Result<T> actualValue) => new(actualValue, AssertionChain.GetOrCreate());
 
-    extension<T>(IQueryResult<T> actualValue)
-        where T : notnull
-    {
-        public QueryResultAssertions<T> Should() => new(actualValue, AssertionChain.GetOrCreate());
-    }
+    public static QueryResultAssertions<T> Should<T>(this IQueryResult<T> actualValue) where T : notnull => new(actualValue, AssertionChain.GetOrCreate());
 
-    extension(EndpointMetadataCollection actualValue)
-    {
-        public GenericCollectionAssertions<EndpointMetadataCollection, object> Should() => new(actualValue, AssertionChain.GetOrCreate());
-    }
+    public static GenericCollectionAssertions<EndpointMetadataCollection, object> Should(this EndpointMetadataCollection actualValue) => new(actualValue, AssertionChain.GetOrCreate());
 
-    extension(HttpMethodMetadata? actualValue)
-    {
-        public ObjectAssertions<HttpMethodMetadata> Should() => new(actualValue, AssertionChain.GetOrCreate());
-    }
+    public static ObjectAssertions<HttpMethodMetadata> Should(this HttpMethodMetadata? actualValue) => new(actualValue, AssertionChain.GetOrCreate());
 
-    extension(AuthorizeAttribute? actualValue)
-    {
-        public ObjectAssertions<AuthorizeAttribute> Should() => new(actualValue, AssertionChain.GetOrCreate());
-    }
+    public static ObjectAssertions<AuthorizeAttribute> Should(this AuthorizeAttribute? actualValue) => new(actualValue, AssertionChain.GetOrCreate());
 
-    extension(RouteEndpoint actualValue)
-    {
-        public RouteEndpointAssertions Should() => new(actualValue, AssertionChain.GetOrCreate());
-    }
+    public static RouteEndpointAssertions Should(this RouteEndpoint actualValue) => new(actualValue, AssertionChain.GetOrCreate());
 
-    extension(ObjectAssertions assertions)
-    {
-        public AndWhichConstraint<ObjectAssertions, JsonElement> BeJsonElement() =>
-            new(assertions, assertions.BeAssignableTo<JsonElement>().Subject);
-    }
+    public static AndWhichConstraint<ObjectAssertions, JsonElement> BeJsonElement(this ObjectAssertions assertions) =>
+        new(assertions, assertions.BeAssignableTo<JsonElement>().Subject);
 
-    extension(GenericCollectionAssertions<RouteEndpoint> assertions)
-    {
-        public AndWhichConstraint<GenericCollectionAssertions<RouteEndpoint>, RouteEndpoint> ContainEndpoint(string routePattern, string httpMethod) =>
-            assertions.ContainSingle(e =>
-                e.RoutePattern.RawText == routePattern
-                && e.Metadata.OfType<IHttpMethodMetadata>().First().HttpMethods.Contains(httpMethod));
-    }
+    public static AndWhichConstraint<GenericCollectionAssertions<RouteEndpoint>, RouteEndpoint> ContainEndpoint(this GenericCollectionAssertions<RouteEndpoint> assertions, string routePattern, string httpMethod) =>
+        assertions.ContainSingle(e =>
+            e.RoutePattern.RawText == routePattern
+            && e.Metadata.OfType<IHttpMethodMetadata>().First().HttpMethods.Contains(httpMethod));
 }

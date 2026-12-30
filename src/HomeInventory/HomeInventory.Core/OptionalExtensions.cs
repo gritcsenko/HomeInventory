@@ -37,9 +37,6 @@ public static class OptionalExtensions
             optional.IsSome(out var some) && await asyncCondition(some, cancellationToken)
                 ? some
                 : None.Default;
-
-        public Result<T> ErrorIfNone(Error error) =>
-            optional.Select(x => (Result<T>)x).IfNone(error);
     }
 
     extension<T>(Task<Optional<T>> optionalTask)
@@ -79,45 +76,33 @@ public static class OptionalExtensions
         }
     }
 
-    extension<T>(Optional<Optional<T>> optional)
-    {
-        public Optional<T> Flatten() =>
-            optional.SelectMany(Functional.Identity);
-    }
+    public static Optional<T> Flatten<T>(this Optional<Optional<T>> optional) =>
+        optional.SelectMany(Functional.Identity);
 
-    extension<T>(T? value)
-        where T : class
-    {
-        public Optional<T> NoneIfNull() =>
-            value is not null ? value : None.Default;
-    }
+    public static Optional<T> NoneIfNull<T>(this T? value)
+        where T : class =>
+        value is not null ? value : None.Default;
 
-    extension<T>(Optional<Result<T>> option)
-    {
-        public Result<T> ErrorIfNone(Func<Error> errorFactory) =>
-            option.IfNone(() => errorFactory());
-    }
+    public static Result<T> ErrorIfNone<T>(this Optional<Result<T>> option, Func<Error> errorFactory) =>
+        option.IfNone(() => errorFactory());
 
-    extension<T>(T? nullable)
-        where T : struct
-    {
-        public Optional<T> ToOptional() =>
-            nullable is not null ? nullable.Value : None.Default;
-    }
+    public static Result<T> ErrorIfNone<T>(this Optional<T> option, Error error) =>
+        option.Select(x => (Result<T>)x).IfNone(error);
 
-    extension<T>(IEnumerable<T> enumerable)
+    public static Optional<T> ToOptional<T>(this T? nullable)
+        where T : struct =>
+        nullable is not null ? nullable.Value : None.Default;
+
+    public static Optional<T> ToOptional<T>(this IEnumerable<T> enumerable)
     {
-        public Optional<T> ToOptional()
+        using (var enumerator = enumerable.GetEnumerator())
         {
-            using (var enumerator = enumerable.GetEnumerator())
+            if (enumerator.MoveNext())
             {
-                if (enumerator.MoveNext())
-                {
-                    return enumerator.Current;
-                }
+                return enumerator.Current;
             }
-
-            return None.Default;
         }
+
+        return None.Default;
     }
 }

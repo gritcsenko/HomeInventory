@@ -2,16 +2,13 @@ namespace HomeInventory.Core;
 
 public static class StringExtensions
 {
-    extension(string value)
+    public static string ToCamelCase(this string value)
     {
-        public string ToCamelCase()
+        if (string.IsNullOrEmpty(value) || char.IsLower(value[0]))
         {
-            if (string.IsNullOrEmpty(value) || char.IsLower(value[0]))
-            {
-                return value;
-            }
-
-            return char.ToLowerInvariant(value[0]) + value[1..];
+            return value;
         }
+
+        return char.ToLowerInvariant(value[0]) + value[1..];
     }
 }
