@@ -6,6 +6,7 @@ using ArchUnitNET.Fluent.Syntax.Elements.Types;
 using ArchUnitNET.xUnitV3;
 using HomeInventory.Domain.Primitives;
 using HomeInventory.Modules.Interfaces;
+using HomeInventory.Web.Framework;
 using System.Text.RegularExpressions;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;
 
@@ -85,6 +86,15 @@ public class ArchitectureTests
             .Check(ApplicationLayers.Architecture);
 
     [Fact]
+    public void Endpoints_Should_BeSealedAndEndWithCarterModule() =>
+        Classes()
+            .That().AreAssignableTo(typeof(ApiCarterModule))
+            .And().AreNotAbstract()
+            .Should().BeSealed()
+            .AndShould().HaveNameEndingWith("CarterModule")
+            .Check(ApplicationLayers.Architecture);
+
+    [Fact]
     public void Domain_Should_NotDependOnFrameworks() =>
         Types()
             .That().Are(ApplicationLayers.Domain)
@@ -110,6 +120,15 @@ public class ArchitectureTests
         Classes()
             .That().AreAssignableTo(typeof(Error))
             .Should().HaveNameEndingWith("Error")
+            .Check(ApplicationLayers.Architecture);
+
+    [Fact]
+    public void DomainEvents_Should_BeSealedAndEndWithDomainEvent() =>
+        Classes()
+            .That().AreAssignableTo(typeof(DomainEvent))
+            .And().AreNot(typeof(DomainEvent))
+            .Should().BeSealed()
+            .AndShould().HaveNameEndingWith("DomainEvent")
             .Check(ApplicationLayers.Architecture);
 
     [Fact]
