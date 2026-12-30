@@ -11,7 +11,7 @@ namespace HomeInventory.Web.Modules;
 
 public sealed class PermissionCarterModule : ApiCarterModule
 {
-    protected override IEnumerable<string> BasePath => Routes.Permissions;
+    protected override IEnumerable<string> BasePath => PermissionRoutes.Base;
 
     protected override void AddRoutes(RouteGroupBuilder group) =>
         group.MapGet("", GetPermissionsAsync)

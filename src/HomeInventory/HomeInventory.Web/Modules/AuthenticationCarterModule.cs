@@ -15,10 +15,10 @@ namespace HomeInventory.Web.Modules;
 
 public sealed class AuthenticationCarterModule : ApiCarterModule
 {
-    protected override IEnumerable<string> BasePath => Routes.Authentication;
+    protected override IEnumerable<string> BasePath => AuthenticationRoutes.Base;
 
     protected override void AddRoutes(RouteGroupBuilder group) =>
-        group.MapPost(Routes.LogIn, LoginAsync)
+        group.MapPost(AuthenticationRoutes.LogIn, LoginAsync)
             .AllowAnonymous()
             .WithValidationOf<LoginRequest>(static s => s.IncludeAllRuleSets())
             .ProducesProblem(StatusCodes.Status403Forbidden);
