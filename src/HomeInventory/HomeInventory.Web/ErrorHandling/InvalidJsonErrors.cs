@@ -17,13 +17,17 @@ internal static class InvalidJsonErrors
                 .Where(static errors => errors.Count > 0);
 
         private IEnumerable<string> GetMessages(JsonException exception, JsonSerializerOptions options) =>
-            exception.Path is _root
-                ? feature.Endpoint!.GetPropertiesNamedIn(exception.Message, options).Select(static name => $"'{name}' is missing.")
-                : [$"'{exception.Path!.TrimStart('$', '.')}' is not valid."];
-    }
+            exception.Path switch
+            {
+                null or _root => feature.GetPropertiesNamedIn(exception.Message, options).Select(static name => $"'{name}' is missing."),
+                var path => [$"'{path.TrimStart('$', '.')}' is not valid."],
+            };
 
-    private static IEnumerable<string> GetPropertiesNamedIn(this Endpoint endpoint, string message, JsonSerializerOptions options) =>
-        options.GetTypeInfo(endpoint.Metadata.GetRequiredMetadata<IAcceptsMetadata>().RequestType!).Properties
-            .Select(static property => property.Name)
-            .Where(name => message.Contains($"'{name}'", StringComparison.Ordinal));
+        private IEnumerable<string> GetPropertiesNamedIn(string message, JsonSerializerOptions options) =>
+            (feature.Endpoint?.Metadata.GetMetadata<IAcceptsMetadata>()?.RequestType).NoneIfNull()
+                .AsEnumerable()
+                .SelectMany(type => options.GetTypeInfo(type).Properties)
+                .Select(static property => property.Name)
+                .Where(name => message.Contains($"'{name}'", StringComparison.Ordinal));
+    }
 }

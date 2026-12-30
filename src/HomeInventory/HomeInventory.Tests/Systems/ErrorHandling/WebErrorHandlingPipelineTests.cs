@@ -127,6 +127,21 @@ public class WebErrorHandlingPipelineTests : BaseTest
     }
 
     [Fact]
+    public async Task Pipeline_Should_ReturnGeneralProblem_WhenEndpointHasNoJsonContract()
+    {
+        await using var app = await CreateAppAsync(Environments.Production);
+        app.MapGet("/", static string () => throw new BadHttpRequestException("Bad request", new JsonException("Invalid", "$", lineNumber: null, bytePositionInLine: null)));
+        await app.StartAsync(Cancellation.Token);
+        using var sut = app.GetTestClient();
+
+        using var response = await sut.GetAsync(new Uri("/", UriKind.Relative), Cancellation.Token);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        var problem = (await response.Content.ReadFromJsonAsync<ProblemDetails>(Cancellation.Token))!;
+        problem.Detail.Should().BeNull();
+    }
+
+    [Fact]
     public async Task Pipeline_Should_NotLogError_WhenRequestIsBad()
     {
         await using var app = await CreateAppAsync(Environments.Production);
