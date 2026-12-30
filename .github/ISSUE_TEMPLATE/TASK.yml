@@ -7,28 +7,28 @@ body:
   - type: textarea
     id: describe-the-task
     attributes:
-      label: "What to do"
-      description: "The work to do, as a short list if it has several parts."
+      label: "Describe the task"
+      description: "A clear and concise description of the work to do."
     validations:
       required: true
   - type: textarea
     id: describe-the-reason
     attributes:
-      label: "Why"
-      description: "What is wrong or missing today, and what gets better when the task is done."
+      label: "Reason"
+      description: "What is wrong or missing today, and what the task improves."
     validations:
       required: true
   - type: textarea
-    id: definition-of-done
+    id: expected-result
     attributes:
-      label: "Done when"
-      description: "How to tell that the task is complete."
+      label: "Expected result"
+      description: "What must be true when the task is complete."
     validations:
       required: false
   - type: textarea
     id: additional-context
     attributes:
       label: "Additional context"
-      description: "Links, examples or anything else that helps with the task."
+      description: "Add any other context about the task here, such as links or examples."
     validations:
       required: false

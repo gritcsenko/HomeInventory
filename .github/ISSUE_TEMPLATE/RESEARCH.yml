@@ -7,28 +7,28 @@ body:
   - type: textarea
     id: describe-the-research
     attributes:
-      label: "What to evaluate"
-      description: "The tool or approach, with a link to it, and the question that the research should answer."
+      label: "Describe the research"
+      description: "The tool or approach to evaluate, with a link to it, and the question to answer."
     validations:
       required: true
   - type: textarea
     id: describe-the-problem
     attributes:
-      label: "Problem it could solve"
-      description: "What could get better in this project, and how it works today."
+      label: "Problem to solve"
+      description: "What does not work well today, and what the tool or approach could improve."
     validations:
       required: true
   - type: textarea
     id: decision-criteria
     attributes:
-      label: "How to decide"
-      description: "What must be true to adopt it, and what would rule it out."
+      label: "Decision criteria"
+      description: "What would be a reason to adopt it, and what would rule it out."
     validations:
       required: false
   - type: textarea
     id: describe-alternatives
     attributes:
-      label: "Alternatives"
-      description: "Other tools or approaches to compare it with."
+      label: "Alternatives to compare"
+      description: "Other tools or approaches that solve the same problem."
     validations:
       required: false
