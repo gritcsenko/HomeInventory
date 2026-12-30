@@ -6,7 +6,7 @@ using HomeInventory.Scripts.Reports;
 
 // Arguments: the pages of GET /repos/{owner}/{repo}/issues for at least 3 months, the same for all open issues,
 // the pages of GET /repos/{owner}/{repo}/activity for at least 3 months, the pages of commits.graphql for at least 3 months,
-// the chart of coverage-history.cs, the output file.
+// the chart of coverage-history.cs by day, the output file.
 var issues = await GitHubJson.Default.IssueArrayArray.ReadFileAsync(args[0]);
 var openIssues = await GitHubJson.Default.IssueArrayArray.ReadFileAsync(args[1]);
 var events = await GitHubJson.Default.RepositoryEventArrayArray.ReadFileAsync(args[2]);

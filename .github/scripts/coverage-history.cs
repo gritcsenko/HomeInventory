@@ -4,6 +4,12 @@
 using System.Xml.Linq;
 using HomeInventory.Scripts.Reports;
 
-// Arguments: the output file, the Cobertura report of each of the last 25 builds.
-var history = new CoverageHistory(args[1..].Select(static path => BuildCoverage.Parse(XElement.Load(path))));
-await File.WriteAllTextAsync(args[0], history.Draw().ToString());
+// Arguments: "build" for equal steps between builds or "day" for the last 30 days, the output file, the Cobertura report of each build.
+var history = new CoverageHistory(args[2..].Select(static path => BuildCoverage.Parse(XElement.Load(path))));
+var chart = args[0] switch
+{
+    "build" => history.DrawByBuild(),
+    "day" => history.DrawByDay(TimeProvider.System.GetUtcNow()),
+    _ => throw new ArgumentException($"Unknown step: {args[0]}"),
+};
+await File.WriteAllTextAsync(args[1], chart.ToString());

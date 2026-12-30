@@ -542,7 +542,7 @@ jobs:
         run: |
           gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/runs?branch=main&event=push&status=completed&per_page=25" > "$RUNNER_TEMP/runs.json"
           dotnet run --file .github/scripts/build-history.cs -- "$RUNNER_TEMP/runs.json" reports/build-history.svg
-      - name: Draw coverage chart
+      - name: Draw coverage charts
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -550,10 +550,16 @@ jobs:
           mkdir "$RUNNER_TEMP/coverage-history"
           git rev-list --first-parent HEAD > "$RUNNER_TEMP/commits.txt"
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/artifacts?name=CoverageReport&per_page=100" > "$RUNNER_TEMP/artifacts.json"
-          dotnet run --file .github/scripts/coverage-artifacts.cs -- 25 "$RUNNER_TEMP/artifacts.json" "$RUNNER_TEMP/commits.txt" "$RUNNER_TEMP/reports.txt"
-          cut --delimiter=' ' --fields=1 "$RUNNER_TEMP/reports.txt" \
+          dotnet run --file .github/scripts/coverage-artifacts.cs -- 1000 "$RUNNER_TEMP/artifacts.json" "$RUNNER_TEMP/commits.txt" "$RUNNER_TEMP/reports.txt"
+          head --lines=25 "$RUNNER_TEMP/reports.txt" | cut --delimiter=' ' --fields=1 > "$RUNNER_TEMP/build-reports.txt"
+          awk -v since="$(date --utc --date="30 days ago" +%F)" '{ day = $3 >= since ? substr($3, 1, 10) : "before" } !seen[day]++ { print $1 }' "$RUNNER_TEMP/reports.txt" > "$RUNNER_TEMP/day-reports.txt"
+          sort --unique "$RUNNER_TEMP/build-reports.txt" "$RUNNER_TEMP/day-reports.txt" \
             | xargs --max-procs=8 -I{} sh -c "gh api 'repos/$GITHUB_REPOSITORY/actions/artifacts/{}/zip' > '$RUNNER_TEMP/coverage-history/{}.zip' && unzip -p '$RUNNER_TEMP/coverage-history/{}.zip' Cobertura.xml > '$RUNNER_TEMP/coverage-history/{}.xml'"
-          dotnet run --file .github/scripts/coverage-history.cs -- "$RUNNER_TEMP/coverage-history.svg" "$RUNNER_TEMP"/coverage-history/*.xml
+          for by in build day; do
+            mapfile -t reports < <(sed "s|.*|$RUNNER_TEMP/coverage-history/&.xml|" "$RUNNER_TEMP/$by-reports.txt")
+            dotnet run --file .github/scripts/coverage-history.cs -- "$by" "$RUNNER_TEMP/coverage-by-$by.svg" "${reports[@]}"
+          done
+          cp "$RUNNER_TEMP/coverage-by-build.svg" reports/coverage-history.svg
       - name: Add activity panel
         shell: bash
         env:
@@ -569,7 +575,7 @@ jobs:
             "$RUNNER_TEMP/open-issues.json" \
             "$RUNNER_TEMP/activity.json" \
             "$RUNNER_TEMP/commits.json" \
-            "$RUNNER_TEMP/coverage-history.svg" \
+            "$RUNNER_TEMP/coverage-by-day.svg" \
             reports/activity.svg
       - name: Build site
         uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
