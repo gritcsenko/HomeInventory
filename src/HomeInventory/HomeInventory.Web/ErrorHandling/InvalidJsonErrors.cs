@@ -11,10 +11,10 @@ internal static class InvalidJsonErrors
 
     extension(IExceptionHandlerFeature feature)
     {
-        public IReadOnlyCollection<Error> GetInvalidJsonErrors(JsonSerializerOptions options) =>
-            feature.Error is BadHttpRequestException { InnerException: JsonException exception }
-                ? [.. feature.GetMessages(exception, options).Select(static message => new ValidationError(message, Value: null))]
-                : [];
+        public Optional<IReadOnlyCollection<Error>> GetInvalidJsonErrors(JsonSerializerOptions options) =>
+            ((feature.Error as BadHttpRequestException)?.InnerException as JsonException).NoneIfNull()
+                .Select(exception => feature.GetMessages(exception, options).Select<string, Error>(static message => new ValidationError(message, Value: null)).AsReadOnly())
+                .Where(static errors => errors.Count > 0);
 
         private IEnumerable<string> GetMessages(JsonException exception, JsonSerializerOptions options) =>
             exception.Path is _root

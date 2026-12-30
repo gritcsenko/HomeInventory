@@ -63,8 +63,7 @@ public sealed class WebErrorHandlingModule : BaseModule
         var feature = context.Features.Get<IExceptionHandlerFeature>().NoneIfNull();
 
         return feature
-            .Select(f => f.GetInvalidJsonErrors(context.RequestServices.GetRequiredService<IOptions<JsonOptions>>().Value.SerializerOptions))
-            .Where(static errors => errors.Count > 0)
+            .SelectMany(f => f.GetInvalidJsonErrors(context.RequestServices.GetRequiredService<IOptions<JsonOptions>>().Value.SerializerOptions))
             .Select(errors => Results.Problem(context.RequestServices.GetRequiredService<IProblemDetailsFactory>().ConvertToProblem(errors, context.TraceIdentifier)))
             .IfNone(() => Results.Problem(detail: GetDetail(context, feature).OrDefault(), statusCode: context.Response.StatusCode));
     }
