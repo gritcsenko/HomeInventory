@@ -4,6 +4,7 @@
     "config:recommended",
     ":dependencyDashboardApproval"
   ],
+  "minimumReleaseAge": "3 days",
   "dockerfile": {
     "enabled": true
   },
@@ -86,6 +87,25 @@
       "matchPackageNames": [
         "/^Serilog/"
       ]
+    },
+    {
+      "description": "Do not wait for Microsoft container images - their registry has no release timestamps, so updates would be held forever",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "mcr.microsoft.com/**"
+      ],
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "Do not wait for update types that do not support a minimum release age",
+      "matchUpdateTypes": [
+        "pin",
+        "replacement",
+        "rollback"
+      ],
+      "minimumReleaseAge": null
     }
   ]
 }
