@@ -2,7 +2,7 @@ using FluentValidation;
 
 namespace HomeInventory.Contracts.UserManagement.Validators;
 
-public class RegisterRequestValidator : AbstractValidator<RegisterRequest>
+internal sealed class RegisterRequestValidator : AbstractValidator<RegisterRequest>
 {
     public RegisterRequestValidator()
     {

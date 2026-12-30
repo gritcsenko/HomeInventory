@@ -1,5 +1,5 @@
 namespace HomeInventory.Contracts;
 
-public record LoginResponse(
+public sealed record LoginResponse(
     string Id,
     string Token);

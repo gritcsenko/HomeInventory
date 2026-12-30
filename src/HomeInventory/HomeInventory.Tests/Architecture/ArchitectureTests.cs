@@ -52,6 +52,30 @@ public class ArchitectureTests
             .Check(ApplicationLayers.Architecture);
 
     [Fact]
+    public void Services_Should_BeInternalAndSealed() =>
+        Classes()
+            .That().HaveNameEndingWith("Service")
+            .And().AreNotAbstract()
+            .Should().BeInternal()
+            .AndShould().BeSealed()
+            .Check(ApplicationLayers.Architecture);
+
+    [Fact]
+    public void Validators_Should_BeInternalAndSealed() =>
+        Classes()
+            .That().HaveNameEndingWith("Validator")
+            .Should().BeInternal()
+            .AndShould().BeSealed()
+            .Check(ApplicationLayers.Architecture);
+
+    [Fact]
+    public void Messages_Should_BeSealed() =>
+        Classes()
+            .That().HaveNameMatching("(Request|Response|Command|Query)$")
+            .Should().BeSealed()
+            .Check(ApplicationLayers.Architecture);
+
+    [Fact]
     public void Modules_Should_EndWithModule() =>
         Classes()
             .That().AreAssignableTo(typeof(BaseModule))
