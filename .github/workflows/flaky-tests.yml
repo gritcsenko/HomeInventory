@@ -1,0 +1,59 @@
+name: Flaky tests
+
+on:
+  schedule:
+    - cron: "43 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repeat-tests:
+    name: "Repeat Tests .NET"
+    runs-on: ubuntu-latest
+    env:
+      CI: true
+      DOTNET_NOLOGO: true
+      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: "Install .NET SDK"
+        uses: ./.github/actions/setup-dotnet
+      - name: Restore dependencies
+        run: dotnet restore --locked-mode -v minimal
+        working-directory: ./src/HomeInventory
+      - name: Build Release
+        run: dotnet build -c Release -v minimal --nologo --no-restore
+        working-directory: ./src/HomeInventory
+      - name: Run all tests 5 times
+        id: tests
+        # xUnit uses the same seed in every run by default, so each run gets its own.
+        run: |
+          result=0
+          for run in 1 2 3 4 5; do
+            seed="$GITHUB_RUN_NUMBER$run"
+            echo "::group::Seed $seed"
+            dotnet test -c Release --no-build --seed "$seed" --report-xunit-trx --results-directory "$RUNNER_TEMP/flaky-tests/seed-$seed" || result=1
+            echo "::endgroup::"
+          done
+          exit "$result"
+        working-directory: ./src/HomeInventory
+      - name: Report flaky tests
+        if: ${{ success() || (failure() && steps.tests.outcome == 'failure') }}
+        run: |
+          dotnet run --file .github/scripts/flaky-tests.cs -- "$RUNNER_TEMP/flaky-tests.md" "$RUNNER_TEMP"/flaky-tests/seed-*
+          mv "$RUNNER_TEMP/flaky-tests.md" "$RUNNER_TEMP/flaky-tests/"
+          cat "$RUNNER_TEMP/flaky-tests/flaky-tests.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload test reports artifact
+        if: ${{ success() || (failure() && steps.tests.outcome == 'failure') }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: FlakyTests
+          path: ${{ runner.temp }}/flaky-tests
+          if-no-files-found: error
+          retention-days: 90

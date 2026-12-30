@@ -151,6 +151,7 @@ jobs:
         run: dotnet test --project HomeInventory.Tests --filter-trait "Category=Architecture" -c Release -v minimal
         working-directory: ./src/HomeInventory
       - name: Run Unit Tests
+        id: unit-tests
         if: success() || failure()
         run: >
           dotnet test --project HomeInventory.Tests
@@ -161,6 +162,13 @@ jobs:
           --report-xunit-trx
           --results-directory ./coverage
         working-directory: ./src/HomeInventory
+      - name: Repeat failed unit tests
+        if: failure() && steps.unit-tests.outcome == 'failure'
+        uses: ./.github/actions/repeat-failed-tests
+        with:
+          project: HomeInventory.Tests
+          category: Unit
+          reports: coverage
       - name: Run Script Tests
         if: success() || failure()
         run: >
@@ -322,8 +330,16 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-nuget-
       - name: Run Integration Tests
-        run: dotnet test --project HomeInventory.Tests.Integration --filter-trait "Category=Integration" -c Release -v minimal
+        id: integration-tests
+        run: dotnet test --project HomeInventory.Tests.Integration --filter-trait "Category=Integration" -c Release -v minimal --report-xunit-trx --results-directory ./Integration
         working-directory: ./src/HomeInventory
+      - name: Repeat failed integration tests
+        if: failure() && steps.integration-tests.outcome == 'failure'
+        uses: ./.github/actions/repeat-failed-tests
+        with:
+          project: HomeInventory.Tests.Integration
+          category: Integration
+          reports: Integration
 
   acceptance-test:
     name: "Acceptance Test .NET"
@@ -364,6 +380,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-nuget-
       - name: Run Acceptance Tests
+        id: acceptance-tests
         run: dotnet test --project HomeInventory.Tests.Acceptance -c Release -v minimal --report-xunit-trx --report-xunit-trx-filename AcceptanceTestResults.trx --results-directory ./Acceptance
         working-directory: ./src/HomeInventory
       - name: Publish Reqnroll Test Results
@@ -374,6 +391,13 @@ jobs:
           path: ./src/HomeInventory/HomeInventory.Tests.Acceptance/bin/Release/*/LivingDoc.html
           if-no-files-found: error
           retention-days: 90
+      # The second run replaces LivingDoc.html, so this step comes after the upload.
+      - name: Repeat failed acceptance tests
+        if: failure() && steps.acceptance-tests.outcome == 'failure'
+        uses: ./.github/actions/repeat-failed-tests
+        with:
+          project: HomeInventory.Tests.Acceptance
+          reports: Acceptance
 
   container-test:
     name: "Container Test"
