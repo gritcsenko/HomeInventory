@@ -13,7 +13,7 @@ public static class RouteHandlerBuilderExtensions
     public static RouteHandlerBuilder WithValidationOf<T>(this RouteHandlerBuilder builder, Action<ValidationStrategy<T>>? options = null)
     {
         var contextFactory = new ValidationContextFactory<T>(options);
-        return builder.AddEndpointFilterFactory((routeHandlerContext, next) =>
+        return builder.ProducesProblem(StatusCodes.Status400BadRequest).AddEndpointFilterFactory((routeHandlerContext, next) =>
         {
             var services = routeHandlerContext.ApplicationServices;
             var problemDetailsFactory = services.GetRequiredService<IProblemDetailsFactory>();

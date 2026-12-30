@@ -4868,7 +4868,7 @@ docker-compose up
 3. **Health Checks**: Implement health checks for all critical dependencies
 4. **API Versioning**: Not used (Asp.Versioning removed); add explicitly if multiple API versions are needed
 5. **Authentication**: JWT bearer token authentication for secured endpoints
-6. **OpenAPI**: All endpoints documented and accessible via Swagger UI
+6. **OpenAPI**: All endpoints documented and accessible via Scalar
 7. **Docker**: Application is containerized and can run in Docker/Kubernetes
 8. **Feature Flags**: Use `Microsoft.FeatureManagement` for toggling features
 

@@ -22,6 +22,17 @@ public sealed class CoverageChanges(CoverageReport before, CoverageReport after)
         .. DescribeAssemblies(),
     ];
 
+    /// <summary>Describes each total that is lower than before, even if the difference is too small to be visible in the table.</summary>
+    public IEnumerable<string> FindDrops() =>
+        from total in new[]
+        {
+            (Name: "Line", Old: _before.Summary.Lines, Current: _after.Summary.Lines),
+            (Name: "Branch", Old: _before.Summary.Branches, Current: _after.Summary.Branches),
+            (Name: "Method", Old: _before.Summary.Methods, Current: _after.Summary.Methods),
+        }
+        where total.Current.IsLowerThan(total.Old)
+        select $"{total.Name} coverage is lower than in main: {total.Current} instead of {total.Old}.";
+
     private IEnumerable<string> DescribeAssemblies()
     {
         var old = _before.Coverage.Assemblies.ToDictionary(static assembly => assembly.Name);
