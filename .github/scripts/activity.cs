@@ -21,5 +21,5 @@ var activity = new RepositoryActivity(
 var statistics = ActivityStatistics.Calculate(activity, TimeProvider.System.GetUtcNow());
 
 using var client = new HttpClient();
-var avatars = await new AvatarDownloader(client).DownloadAsync(statistics.TopCommitters);
+var avatars = await new AvatarDownloader(client).DownloadAsync(statistics.Contributors.Select(static contributor => contributor.Committer));
 await File.WriteAllTextAsync(args[5], new ActivityPanel(statistics, avatars).Draw(coverageChart).ToString());

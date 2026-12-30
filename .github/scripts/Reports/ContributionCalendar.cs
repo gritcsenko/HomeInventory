@@ -34,6 +34,8 @@ public sealed class ContributionCalendar
 
     public int Total => Days.Sum(static day => day.Count);
 
+    public bool Includes(DateTimeOffset time) => DateOnly.FromDateTime(time.UtcDateTime) >= Days.First().Date;
+
     /// <summary>Finds the first Sunday of each month, because Sundays are in the top row. Leaves out a month that has too few weeks for its name.</summary>
     public IEnumerable<ContributionDay> FindMonthsToName()
     {
