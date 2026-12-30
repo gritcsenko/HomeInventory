@@ -2,7 +2,11 @@ namespace HomeInventory.Tests.Framework.Http;
 
 public static class ApiRoutes
 {
-    public static IEnumerable<string> Register { get; } = ["api", "users", "manage", "register"];
+    public const string RegisterSegment = "register";
+
+    public static IEnumerable<string> UserManagement { get; } = ["api", "users", "manage"];
+
+    public static IEnumerable<string> Register { get; } = [.. UserManagement, RegisterSegment];
 
     public static IEnumerable<string> LogIn { get; } = ["api", "authentication", "login"];
 

@@ -2,9 +2,9 @@ using HomeInventory.Tests.Framework.Http;
 
 namespace HomeInventory.Tests.Acceptance.Drivers;
 
-internal abstract class ApiDriver(HttpClient client)
+internal abstract class ApiDriver(HttpClient client, params IEnumerable<string> basePath)
 {
-    private readonly HttpClient _client = client;
+    private readonly ApiRequest _baseRequest = client.Request(basePath);
 
-    protected ApiRequest CreateRequest(IEnumerable<string> route) => _client.Request(route);
+    protected ApiRequest CreateRequest(string path) => _baseRequest.AppendPathSegment(path);
 }
