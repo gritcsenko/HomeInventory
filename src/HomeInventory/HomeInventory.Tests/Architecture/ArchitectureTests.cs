@@ -6,6 +6,7 @@ using ArchUnitNET.Fluent.Syntax.Elements.Types;
 using ArchUnitNET.xUnitV3;
 using HomeInventory.Domain.Primitives;
 using HomeInventory.Modules.Interfaces;
+using HomeInventory.Web.Framework;
 using System.Text.RegularExpressions;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;
 
@@ -82,6 +83,15 @@ public class ArchitectureTests
             .And().AreNotAbstract()
             .Should().BeSealed()
             .AndShould().HaveNameEndingWith("Module")
+            .Check(ApplicationLayers.Architecture);
+
+    [Fact]
+    public void Endpoints_Should_BeSealedAndEndWithCarterModule() =>
+        Classes()
+            .That().AreAssignableTo(typeof(ApiCarterModule))
+            .And().AreNotAbstract()
+            .Should().BeSealed()
+            .AndShould().HaveNameEndingWith("CarterModule")
             .Check(ApplicationLayers.Architecture);
 
     [Fact]

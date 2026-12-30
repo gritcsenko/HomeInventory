@@ -57,7 +57,7 @@ public class AuthenticationModuleTests() : BaseApiModuleTests<AuthenticationModu
             .InitializeHostAsync();
 
         var then = await When
-            .InvokedAsync(sutVar, loginRequestVar, userServiceVar, contextVar, static (_, body, userService, context, ct) => AuthenticationModule.LoginAsync(body, userService, context.RequestServices.GetRequiredService<IUserRepository>(), context.RequestServices.GetRequiredService<IUnitOfWork>(), context, context.RequestServices.GetRequiredService<IProblemDetailsFactory>(), context.RequestServices.GetRequiredService<IScopeAccessor>(), context.RequestServices.GetRequiredService<ContractsMapper>(), ct));
+            .InvokedAsync(sutVar, loginRequestVar, userServiceVar, contextVar, static (_, body, userService, context, ct) => AuthenticationCarterModule.LoginAsync(body, userService, context.RequestServices.GetRequiredService<IUserRepository>(), context.RequestServices.GetRequiredService<IUnitOfWork>(), context, context.RequestServices.GetRequiredService<IProblemDetailsFactory>(), context.RequestServices.GetRequiredService<IScopeAccessor>(), context.RequestServices.GetRequiredService<ContractsMapper>(), ct));
 
         then
             .Result(authenticateResultVar, static (actual, expected) =>
@@ -80,7 +80,7 @@ public class AuthenticationModuleTests() : BaseApiModuleTests<AuthenticationModu
             .InitializeHostAsync();
 
         var then = await When
-            .InvokedAsync(sutVar, loginRequestVar, userServiceVar, contextVar, static (_, body, userService, context, ct) => AuthenticationModule.LoginAsync(body, userService, context.RequestServices.GetRequiredService<IUserRepository>(), context.RequestServices.GetRequiredService<IUnitOfWork>(), context, context.RequestServices.GetRequiredService<IProblemDetailsFactory>(), context.RequestServices.GetRequiredService<IScopeAccessor>(), context.RequestServices.GetRequiredService<ContractsMapper>(), ct));
+            .InvokedAsync(sutVar, loginRequestVar, userServiceVar, contextVar, static (_, body, userService, context, ct) => AuthenticationCarterModule.LoginAsync(body, userService, context.RequestServices.GetRequiredService<IUserRepository>(), context.RequestServices.GetRequiredService<IUnitOfWork>(), context, context.RequestServices.GetRequiredService<IProblemDetailsFactory>(), context.RequestServices.GetRequiredService<IScopeAccessor>(), context.RequestServices.GetRequiredService<ContractsMapper>(), ct));
 
         then
             .Result(errorVar, (actual, error) =>
