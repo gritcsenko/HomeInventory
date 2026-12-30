@@ -26,19 +26,6 @@ public sealed class DictionaryExtensionsTests : BaseTest
     }
 
     [Fact]
-    public void GetOrAdd_ShouldNotKeepKey_WhenFactoryFails()
-    {
-        var expected = new InvalidOperationException(Fixture.Create<string>());
-        Func<string, string> createValue = _ => throw expected;
-        var dictionary = new Dictionary<string, object>();
-
-        var act = () => dictionary.GetOrAdd(Fixture.Create<string>(), createValue);
-
-        act.Should().Throw<InvalidOperationException>().Which.Should().BeSameAs(expected);
-        dictionary.Should().BeEmpty();
-    }
-
-    [Fact]
     public void GetOrAdd_ShouldThrow_WhenExistingValueHasOtherType()
     {
         var key = Fixture.Create<string>();

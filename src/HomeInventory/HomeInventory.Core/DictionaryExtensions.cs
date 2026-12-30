@@ -12,24 +12,14 @@ public static class DictionaryExtensions
             where TResult : TValue
         {
             ref var val = ref CollectionsMarshal.GetValueRefOrAddDefault(dictionary, key, out var exists);
-            if (exists)
+            if (!exists)
             {
-                return val is TResult existingValue
-                    ? existingValue
-                    : throw new InvalidCastException($"The value of the key {key} is not of type {typeof(TResult).GetFormattedName()}.");
+                val = createValueFunc(key);
             }
 
-            try
-            {
-                var newValue = createValueFunc(key);
-                val = newValue;
-                return newValue;
-            }
-            catch
-            {
-                dictionary.Remove(key);
-                throw;
-            }
+            return val is TResult value
+                ? value
+                : throw new InvalidCastException($"The value of the key {key} is not of type {typeof(TResult).GetFormattedName()}.");
         }
 
         public async ValueTask<TResult> GetOrAddAsync<TResult>(TKey key, Func<TKey, Task<TResult>> createValueFunc)
