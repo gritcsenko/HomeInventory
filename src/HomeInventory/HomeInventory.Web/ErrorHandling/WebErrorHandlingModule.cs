@@ -43,11 +43,11 @@ public sealed class WebErrorHandlingModule : BaseModule
     }
 
     private static Task WriteProblemAsync(HttpContext context) =>
-        Results.Problem(detail: GetDetail(context), statusCode: context.Response.StatusCode)
+        Results.Problem(detail: GetDetail(context).OrDefault(), statusCode: context.Response.StatusCode)
             .ExecuteAsync(context);
 
-    private static string? GetDetail(HttpContext context) =>
-        context.RequestServices.GetRequiredService<IHostEnvironment>().IsProduction()
-            ? null
-            : context.Features.Get<IExceptionHandlerFeature>()?.Error.Message;
+    private static Optional<string> GetDetail(HttpContext context) =>
+        context.Features.Get<IExceptionHandlerFeature>().NoneIfNull()
+            .Select(f => f.Error.Message)
+            .Where(_ => context.RequestServices.GetRequiredService<IHostEnvironment>().IsProduction());
 }
