@@ -1,5 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Security.Cryptography;
+using System.Text;
 using HomeInventory.Tests.Framework.Attributes;
+using Xunit.Sdk;
 
 namespace HomeInventory.Tests.Framework;
 
@@ -9,7 +12,7 @@ public abstract class BaseTest : IAsyncLifetime
 {
     private readonly List<IAsyncDisposable> _asyncDisposables = [];
     private readonly Lazy<CancellationImplementation> _lazyCancellation = new(static () => new());
-    private readonly Lazy<IFixture> _lazyFixture = new(static () => new Fixture());
+    private readonly Lazy<IFixture> _lazyFixture = new(CreateFixture);
     private readonly Lazy<TimeProvider> _lazyDateTime = new(static () => new FixedTimeProvider(TimeProvider.System));
 
     [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "AddDisposable always disposes the object later.")]
@@ -36,6 +39,23 @@ public abstract class BaseTest : IAsyncLifetime
     protected void AddDisposable(IDisposable disposable) => AddAsyncDisposable(disposable.ToAsyncDisposable());
 
     protected void AddAsyncDisposable(IAsyncDisposable disposable) => _asyncDisposables.Add(disposable);
+
+    private static Fixture CreateFixture()
+    {
+        var fixture = new Fixture();
+        fixture.Inject(CreateRandom());
+        return fixture;
+    }
+
+    /// <summary>
+    /// Creates a random that repeats its values when the test runs again with the same <c>--seed</c>. The test name makes the values differ between tests.
+    /// </summary>
+    private static Random CreateRandom()
+    {
+        var test = TestContext.Current.Test ?? throw new InvalidOperationException("The fixture is used outside of a test");
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(test.TestDisplayName));
+        return new(Randomizer.Seed ^ BitConverter.ToInt32(hash));
+    }
 }
 
 public abstract class BaseTest<TGiven> : BaseTest

@@ -1,4 +1,3 @@
-using Bogus;
 using HomeInventory.Domain.Primitives.Ids;
 using HomeInventory.Domain.UserManagement.ValueObjects;
 
@@ -38,7 +37,7 @@ public static class FixtureExtensions
         /// </summary>
         public IFixture CustomizeDecimal()
         {
-            var random = new Random();
+            var random = fixture.Create<Random>();
             return fixture.CustomizeFromFactory<decimal, int>(whole => whole + (decimal.One / random.Peek(_primes).ThrowIfNone(static () => new InvalidOperationException("No primes"))));
         }
 
@@ -67,11 +66,11 @@ public static class FixtureExtensions
             fixture.Customize(new RegisterRequestCustomization());
 
         public IFixture CustomizeUlid() =>
-            fixture.CustomizeUlid(TimeProvider.System.GetUtcNow());
+            fixture.CustomizeUlid(TimeProvider.System.GetUtcNow(), fixture.Create<Random>());
 
         private IFixture CustomizeEmailFromUlid()
         {
-            var faker = new Faker();
+            var faker = fixture.CreateFaker();
             return fixture.CustomizeFromFactory<Email, IIdSupplier<Ulid>>(s => new(faker.UniqueEmail(s.Supply().ToString())));
         }
 
