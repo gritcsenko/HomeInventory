@@ -32,6 +32,16 @@ public class FixtureExtensionsTests : BaseTest
     }
 
     [Fact]
+    public void CustomizeDecimal_ShouldGenerateMoreDigits_ThanDoubleKeeps()
+    {
+        Fixture.CustomizeDecimal();
+
+        var actual = Fixture.Create<decimal>();
+
+        actual.Should().NotBe((decimal)(double)actual);
+    }
+
+    [Fact]
     public void CustomizeEmail_ShouldUseTimeStamp()
     {
         var timeStamp = DateTimeOffset.FromUnixTimeSeconds(Fixture.Create<int>());

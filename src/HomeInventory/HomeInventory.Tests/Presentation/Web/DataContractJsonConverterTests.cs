@@ -221,7 +221,7 @@ public sealed class DataContractJsonConverterTests() : BaseTest<DataContractJson
     public void Write_Should_SerializeDecimalNumber()
     {
         Given
-            .New(out var decimalValueVar, static () => decimal.One / 3)
+            .New<decimal>(out var decimalValueVar)
             .New(out var testDataVar, decimalValueVar, static decimalValue => new TestDataContractWithDecimal
             {
                 DecimalValue = decimalValue,
@@ -361,9 +361,12 @@ public sealed class DataContractJsonConverterTests() : BaseTest<DataContractJson
     }
 }
 
-public sealed class DataContractJsonConverterTestsGivenContext(BaseTest test)
-    : GivenContext<DataContractJsonConverterTestsGivenContext, JsonConverter<TestDataContract>>(test)
+public sealed class DataContractJsonConverterTestsGivenContext : GivenContext<DataContractJsonConverterTestsGivenContext, JsonConverter<TestDataContract>>
 {
+    public DataContractJsonConverterTestsGivenContext(BaseTest test)
+        : base(test) =>
+        test.Fixture.CustomizeDecimal();
+
     protected override JsonConverter<TestDataContract> CreateSut() => new DataContractJsonConverter<TestDataContract>();
 
     public DataContractJsonConverterTestsGivenContext WithOptions(
