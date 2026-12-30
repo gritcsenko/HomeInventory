@@ -2,8 +2,20 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended",
-    ":dependencyDashboardApproval"
+    ":dependencyDashboardApproval",
+    "abandonments:recommended",
+    ":configMigration",
+    "helpers:pinGitHubActionDigests",
+    "docker:pinDigests"
   ],
+  "dependencyDashboard": {
+    "osvVulnerabilitySummary": "all",
+    "pinned": true,
+    "labels": [
+      "dependencies",
+      "maintenance"
+    ]
+  },
   "minimumReleaseAge": "3 days",
   "dockerfile": {
     "enabled": true
