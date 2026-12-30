@@ -336,6 +336,10 @@ jobs:
           path: coveragereport # A file, directory or wildcard pattern that describes what to upload
           if-no-files-found: warn # The desired behavior if no files are found using the provided path.
           retention-days: 90 # Duration after which artifact will expire in days. 0 means using default retention.
+      # The last step, so that the comment and the report are available when it fails.
+      - name: Fail when coverage is lowered
+        if: ${{ github.event_name == 'pull_request' && (success() || steps.report.conclusion == 'failure') }}
+        run: dotnet run --file .github/scripts/coverage-drops.cs -- "$RUNNER_TEMP/base-coverage.json" coveragereport/Summary.json
 
   intergration-test:
     name: "Integration Test .NET"

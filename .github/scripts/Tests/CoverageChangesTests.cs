@@ -71,6 +71,52 @@ public sealed class CoverageChangesTests
     }
 
     [Fact]
+    public void FindDrops_Should_FindDropOfLinesThatRoundingHides()
+    {
+        var before = CountsReport(lines: new(2000, 2100), branches: new(8, 10), methods: new(9, 10));
+        var after = CountsReport(lines: new(2000, 2101), branches: new(8, 10), methods: new(9, 10));
+
+        var actual = new CoverageChanges(before, after).FindDrops();
+
+        actual.Should().Equal("Line coverage is lower than in main: 2000 of 2101 instead of 2000 of 2100.");
+    }
+
+    [Fact]
+    public void FindDrops_Should_FindDropOfBranchesAndMethods()
+    {
+        var before = CountsReport(lines: new(9, 10), branches: new(8, 10), methods: new(9, 10));
+        var after = CountsReport(lines: new(9, 10), branches: new(7, 10), methods: new(8, 9));
+
+        var actual = new CoverageChanges(before, after).FindDrops();
+
+        actual.Should().Equal(
+            "Branch coverage is lower than in main: 7 of 10 instead of 8 of 10.",
+            "Method coverage is lower than in main: 8 of 9 instead of 9 of 10.");
+    }
+
+    [Fact]
+    public void FindDrops_Should_FindNothingWhenCoverageIsSameOrHigher()
+    {
+        var before = CountsReport(lines: new(9, 10), branches: new(8, 10), methods: new(9, 10));
+        var after = CountsReport(lines: new(18, 20), branches: new(9, 10), methods: new(10, 11));
+
+        var actual = new CoverageChanges(before, after).FindDrops();
+
+        actual.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void FindDrops_Should_FindNothingWhenThereIsNothingToCover()
+    {
+        var before = CountsReport(lines: new(9, 10), branches: new(8, 10), methods: new(0, 0));
+        var after = CountsReport(lines: new(9, 10), branches: new(0, 0), methods: new(1, 2));
+
+        var actual = new CoverageChanges(before, after).FindDrops();
+
+        actual.Should().BeEmpty();
+    }
+
+    [Fact]
     public void Parse_Should_ReadReportOfReportGenerator()
     {
         const string json = """
@@ -101,4 +147,7 @@ public sealed class CoverageChangesTests
 
     private static CoverageReport Report(double lines, double? branches, double? methods, params AssemblyCoverage[] assemblies) =>
         new(new(default, "Cobertura", 0, 0, 0, 0, 0, 0, 0, lines, 0, 0, branches, 0, 0, methods), new(assemblies));
+
+    private static CoverageReport CountsReport(CoverageCount lines, CoverageCount branches, CoverageCount methods) =>
+        new(new(default, "Cobertura", 0, 0, 0, lines.Covered, 0, lines.Total, 0, 0, branches.Covered, branches.Total, 0, methods.Covered, methods.Total, 0), new([]));
 }

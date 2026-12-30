@@ -16,4 +16,11 @@ public sealed record CoverageSummary(
     double? BranchCoverage,
     int CoveredMethods,
     int TotalMethods,
-    double? MethodCoverage);
+    double? MethodCoverage)
+{
+    public CoverageCount Lines => new(CoveredLines, CoverableLines);
+
+    public CoverageCount Branches => new(CoveredBranches, TotalBranches);
+
+    public CoverageCount Methods => new(CoveredMethods, TotalMethods);
+}
