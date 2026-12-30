@@ -31,7 +31,7 @@ public class CorrelationIdContainerTests : BaseTest
     public void SetExisting_Should_UpdateCorrelationId()
     {
         var sut = new CorrelationIdContainer();
-        var expected = Fixture.Create<string>();
+        var expected = AutoFaker.Generate<string>();
 
         sut.SetExisting(expected);
 

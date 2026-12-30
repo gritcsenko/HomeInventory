@@ -19,7 +19,7 @@ public sealed class AccessTokenTests : BaseTest
 
     public AccessTokenTests()
     {
-        Fixture.CustomizeRegisterRequest();
+        AutoFaker.CustomizeRegisterRequest();
         AddAsyncDisposable(_appFactory);
     }
 
@@ -70,7 +70,7 @@ public sealed class AccessTokenTests : BaseTest
 
     private async Task<AuthenticationHeaderValue> LogInAsync(HttpClient client)
     {
-        var user = Fixture.Create<RegisterRequest>();
+        var user = AutoFaker.Generate<RegisterRequest>();
         using var registered = await client.PostAsJsonAsync(_registerRoute, user, Cancellation.Token);
         registered.EnsureSuccessStatusCode();
         using var loggedIn = await client.PostAsJsonAsync(_loginRoute, new LoginRequest(user.Email, user.Password), Cancellation.Token);

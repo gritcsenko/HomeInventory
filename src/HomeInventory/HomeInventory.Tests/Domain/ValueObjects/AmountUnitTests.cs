@@ -38,7 +38,7 @@ public class AmountUnitTests : BaseTest
     [Fact]
     public void CreatedScaledShouldContainSuppliedId()
     {
-        var scale = Fixture.Create<decimal>();
+        var scale = AutoFaker.Generate<decimal>();
         var expected = Ulid.NewUlid();
         var supplier = Substitute.For<IIdSupplier<Ulid>>();
         supplier.Supply().Returns(expected);

@@ -54,7 +54,7 @@ public class CorrelationIdMiddlewareTests : BaseTest
     [Fact]
     public async Task InvokeAsync_Should_SetCorrelationIdFromHeaders()
     {
-        var expectedId = Fixture.Create<string>();
+        var expectedId = AutoFaker.Generate<string>();
         _httpContext.Features.Get<IHttpRequestFeature>()!.Headers[HeaderNames.CorrelationId] = expectedId;
         static Task next(HttpContext ctx) => Task.CompletedTask;
         var sut = CreateSut();

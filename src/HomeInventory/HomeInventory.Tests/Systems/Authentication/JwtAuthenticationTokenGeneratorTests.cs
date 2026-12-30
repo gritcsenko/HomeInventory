@@ -19,20 +19,20 @@ public class JwtAuthenticationTokenGeneratorTests : BaseTest
 
     public JwtAuthenticationTokenGeneratorTests()
     {
-        Fixture.CustomizeId<UserId>();
-        Fixture.CustomizeEmail();
-        _options = Fixture.Build<JwtOptions>()
-                .With(static x => x.Expiry, TimeSpan.FromSeconds(Fixture.Create<int>()))
-                .With(static x => x.Algorithm, SecurityAlgorithms.HmacSha256)
-                .Create();
+        AutoFaker.CustomizeId<UserId>();
+        AutoFaker.CustomizeEmail();
+        _options = AutoFaker.For<JwtOptions>()
+                .RuleFor(static x => x.Expiry, TimeSpan.FromSeconds(AutoFaker.Faker.Random.Int(1, 3600)))
+                .RuleFor(static x => x.Algorithm, SecurityAlgorithms.HmacSha256)
+                .Generate();
         _expectedHeader = new(_options.CreateSigningCredentials());
-        _user = Fixture.Create<User>();
+        _user = AutoFaker.Generate<User>();
     }
 
     [Fact]
     public async Task GenerateTokenAsync_Should_GenerateCorrectTokenString()
     {
-        var jti = Fixture.Create<string>();
+        var jti = AutoFaker.Generate<string>();
         _jtiGenerator.GenerateNew().Returns(jti);
         var sut = CreateSut();
         var validFrom = DateTime.GetUtcNow().DropSubSeconds().UtcDateTime;

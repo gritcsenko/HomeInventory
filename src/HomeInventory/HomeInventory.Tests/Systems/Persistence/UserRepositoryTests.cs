@@ -14,15 +14,15 @@ public class UserRepositoryTests : BaseRepositoryTest
 
     public UserRepositoryTests()
     {
-        Fixture.CustomizeId<UserId>();
-        Fixture.CustomizeEmail();
+        AutoFaker.CustomizeId<UserId>();
+        AutoFaker.CustomizeEmail();
 
-        _user = Fixture.Create<User>();
-        _userModel = Fixture.Build<UserModel>()
-            .With(static x => x.Id, _user.Id)
-            .With(static x => x.Email, _user.Email.Value)
-            .With(static x => x.PasswordHash, _user.PasswordHash)
-            .Create();
+        _user = AutoFaker.Generate<User>();
+        _userModel = AutoFaker.For<UserModel>()
+            .RuleFor(static x => x.Id, _user.Id)
+            .RuleFor(static x => x.Email, _user.Email.Value)
+            .RuleFor(static x => x.PasswordHash, _user.PasswordHash)
+            .Generate();
     }
 
     [Fact]
@@ -65,7 +65,7 @@ public class UserRepositoryTests : BaseRepositoryTest
     [Fact]
     public async Task HasPermissionAsync_Should_ReturnTrue_WhenUserAdded()
     {
-        var permission = Fixture.Create<string>();
+        var permission = AutoFaker.Generate<string>();
         await Context.Set<UserModel>().AddAsync(_userModel, Cancellation.Token);
         await Context.SaveChangesAsync(Cancellation.Token);
         var sut = CreateSut();

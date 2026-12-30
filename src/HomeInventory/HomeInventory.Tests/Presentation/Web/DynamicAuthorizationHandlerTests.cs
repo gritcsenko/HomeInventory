@@ -199,7 +199,7 @@ public sealed class DynamicAuthorizationHandlerTests() : BaseTest<DynamicAuthori
 public sealed class DynamicAuthorizationHandlerTestsGivenContext(BaseTest test) : GivenContext<DynamicAuthorizationHandlerTestsGivenContext, DynamicAuthorizationHandler>(test)
 {
     public DynamicAuthorizationHandlerTestsGivenContext Endpoint(out IVariable<Endpoint> variable, [CallerArgumentExpression(nameof(variable))] string? name = null) =>
-        New(out variable, 1, name);
+        New(out variable, () => new(requestDelegate: null, EndpointMetadataCollection.Empty, Create<string>()), name: name);
 
     public DynamicAuthorizationHandlerTestsGivenContext HttpContext(out IVariable<HttpContext?> variable, [CallerArgumentExpression(nameof(variable))] string? name = null) =>
         New(out variable, static () =>
@@ -245,7 +245,7 @@ public sealed class DynamicAuthorizationHandlerTestsGivenContext(BaseTest test) 
         }, name: name);
 
     public DynamicAuthorizationHandlerTestsGivenContext Requirement(out IVariable<DynamicPermissionRequirement> variable, int count = 1, [CallerArgumentExpression(nameof(variable))] string? name = null) =>
-        New(out variable, count, name);
+        New(out variable, static () => new(static _ => []), count, name);
 
     public DynamicAuthorizationHandlerTestsGivenContext Requirement(out IVariable<DynamicPermissionRequirement> variable, IVariable<Endpoint> endpointVariable, IVariable<PermissionType> permissionVariable, [CallerArgumentExpression(nameof(variable))] string? name = null) =>
         New(out variable, endpointVariable, permissionVariable, (endpoint, permission) => new(e => e == endpoint ? [permission] : []), 1, name);

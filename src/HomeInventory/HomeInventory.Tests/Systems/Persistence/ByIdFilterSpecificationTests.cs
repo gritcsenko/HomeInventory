@@ -13,16 +13,16 @@ public class ByIdFilterSpecificationTests : BaseDatabaseContextTest
 
     public ByIdFilterSpecificationTests()
     {
-        Fixture.CustomizeId<UserId>();
-        _id = Fixture.Create<UserId>();
+        AutoFaker.CustomizeId<UserId>();
+        _id = AutoFaker.Generate<UserId>();
     }
 
     [Fact]
     public void Should_SatisfyWithCorrectId()
     {
-        var user = Fixture.Build<UserModel>()
-            .With(static m => m.Id, _id)
-            .Create();
+        var user = AutoFaker.For<UserModel>()
+            .RuleFor(static m => m.Id, _id)
+            .Generate();
         var query = new[] { user }.AsQueryable();
         var sut = CreateSut();
 
@@ -34,7 +34,7 @@ public class ByIdFilterSpecificationTests : BaseDatabaseContextTest
     [Fact]
     public void Should_NotSatisfyWithWrongId()
     {
-        var user = Fixture.Create<UserModel>();
+        var user = AutoFaker.Generate<UserModel>();
         var query = new[] { user }.AsQueryable();
         var sut = CreateSut();
 
@@ -46,9 +46,9 @@ public class ByIdFilterSpecificationTests : BaseDatabaseContextTest
     [Fact]
     public async Task ExecuteAsync_Should_SatisfyWithCorrectId()
     {
-        var user = Fixture.Build<UserModel>()
-            .With(static m => m.Id, _id)
-            .Create();
+        var user = AutoFaker.For<UserModel>()
+            .RuleFor(static m => m.Id, _id)
+            .Generate();
         await Context.Set<UserModel>().AddAsync(user, Cancellation.Token);
         await Context.SaveChangesAsync(Cancellation.Token);
         var sut = CreateSut();
@@ -61,7 +61,7 @@ public class ByIdFilterSpecificationTests : BaseDatabaseContextTest
     [Fact]
     public async Task ExecuteAsync_Should_NotSatisfyWithWrongId()
     {
-        var user = Fixture.Create<UserModel>();
+        var user = AutoFaker.Generate<UserModel>();
         await Context.Set<UserModel>().AddAsync(user, Cancellation.Token);
         await Context.SaveChangesAsync(Cancellation.Token);
         var sut = CreateSut();

@@ -27,7 +27,7 @@ public class WebErrorHandlingPipelineTests : BaseTest
     [Fact]
     public async Task Pipeline_Should_HideExceptionMessage_InProduction()
     {
-        var exception = new InvalidOperationException(Fixture.Create<string>());
+        var exception = new InvalidOperationException(AutoFaker.Generate<string>());
         await using var app = await CreateAppAsync(Environments.Production);
         await using var scope = app.Services.CreateAsyncScope();
         await using var body = new MemoryStream();
@@ -44,7 +44,7 @@ public class WebErrorHandlingPipelineTests : BaseTest
     [Fact]
     public async Task Pipeline_Should_ReturnExceptionMessage_InDevelopment()
     {
-        var exception = new InvalidOperationException(Fixture.Create<string>());
+        var exception = new InvalidOperationException(AutoFaker.Generate<string>());
         await using var app = await CreateAppAsync(Environments.Development);
         await using var scope = app.Services.CreateAsyncScope();
         await using var body = new MemoryStream();
@@ -61,7 +61,7 @@ public class WebErrorHandlingPipelineTests : BaseTest
     [Fact]
     public async Task Pipeline_Should_KeepStatusCode_WhenRequestIsBad()
     {
-        var exception = new BadHttpRequestException(Fixture.Create<string>(), StatusCodes.Status413PayloadTooLarge);
+        var exception = new BadHttpRequestException(AutoFaker.Generate<string>(), StatusCodes.Status413PayloadTooLarge);
         await using var app = await CreateAppAsync(Environments.Production);
         await using var scope = app.Services.CreateAsyncScope();
         await using var body = new MemoryStream();
@@ -77,7 +77,7 @@ public class WebErrorHandlingPipelineTests : BaseTest
     [Fact]
     public async Task Pipeline_Should_ReturnGeneralProblem_WhenJsonIsRejectedOutsideEndpoint()
     {
-        var exception = new BadHttpRequestException(Fixture.Create<string>(), new JsonException());
+        var exception = new BadHttpRequestException(AutoFaker.Generate<string>(), new JsonException());
         await using var app = await CreateAppAsync(Environments.Production);
         await using var scope = app.Services.CreateAsyncScope();
         await using var body = new MemoryStream();
@@ -175,7 +175,7 @@ public class WebErrorHandlingPipelineTests : BaseTest
     [Fact]
     public async Task Pipeline_Should_LogError_WhenExceptionIsUnexpected()
     {
-        var exception = new InvalidOperationException(Fixture.Create<string>());
+        var exception = new InvalidOperationException(AutoFaker.Generate<string>());
         await using var app = await CreateAppAsync(Environments.Production);
         app.MapGet("/", string () => throw exception);
         await app.StartAsync(Cancellation.Token);

@@ -94,6 +94,11 @@
           "Microsoft.Extensions.Http": "8.0.0"
         }
       },
+      "Bogus": {
+        "type": "Transitive",
+        "resolved": "35.6.5",
+        "contentHash": "2FGZn+aAVHjmCgClgmGkTDBVZk0zkLvAKGaxEf5JL6b3i9JbHTE4wnuY4vHCuzlCmJdU6VZjgDfHwmYkQF8VAA=="
+      },
       "Carter.Analyzers": {
         "type": "Transitive",
         "resolved": "11.0.0",
@@ -153,11 +158,6 @@
           "AngleSharp": "1.9.1",
           "Cucumber.Messages": "34.2.1"
         }
-      },
-      "Fare": {
-        "type": "Transitive",
-        "resolved": "2.2.2",
-        "contentHash": "DSwNX78zWZtgI7F5O+llezBtZxX9Fp/yr2jZJ4WxBEAdm7gI3wsO+/a/E54QusBAF9z8icv9bmyfWEwKlWdaTg=="
       },
       "Fractions": {
         "type": "Transitive",
@@ -787,6 +787,75 @@
           "Serilog": "4.4.2"
         }
       },
+      "Soenneker.Atomics.ValueLazys": {
+        "type": "Transitive",
+        "resolved": "11.0.54",
+        "contentHash": "4E2jdVdVOUa9JibpLT4Cxg81/tCmXsCiXN87AtH37JSJMdv//80BbeTc6aGe/yK0GqOP1XtkEF1Os53eqVP8hw==",
+        "dependencies": {
+          "Soenneker.Atomics.ValueLocks": "11.0.32"
+        }
+      },
+      "Soenneker.Atomics.ValueLocks": {
+        "type": "Transitive",
+        "resolved": "11.0.32",
+        "contentHash": "WoWyyY5djhwmjzWBqCRiW6qOXozGyZ1gurVihrr+B5RNhytiuCzFyxykmaMzdeuESpuSMsRKCmlgOcuPlQ38nw=="
+      },
+      "Soenneker.Atomics.ValueNullableLazys": {
+        "type": "Transitive",
+        "resolved": "11.0.56",
+        "contentHash": "MX9llbmmL5fGujzcVfDXxlHBy4G1UQhpvJ5VhzjMr3OF4X+9B/zEoBQwDAYxJMGwmF/U2KflJIxNBgZJtXDv9Q==",
+        "dependencies": {
+          "Soenneker.Atomics.ValueLocks": "11.0.32"
+        }
+      },
+      "Soenneker.Extensions.FieldInfo": {
+        "type": "Transitive",
+        "resolved": "11.0.101",
+        "contentHash": "6K9PcBNDeoyO7nHb7RAEFPHiehHR1N2u7CpECnviEFzqvnDxGG1wOwYl3cMv1DhSNpZGlrZF4fSC/dHC65/c3Q=="
+      },
+      "Soenneker.Extensions.MemberInfo": {
+        "type": "Transitive",
+        "resolved": "11.0.96",
+        "contentHash": "iV85ytu0Qd8zN4wTt4SSUzZ935kvnbl5b2ooI1RDdHh//ssE0zHPeS8jnQFJHwxcU047wPxT/36OVz2B816AQw=="
+      },
+      "Soenneker.Extensions.MethodInfo": {
+        "type": "Transitive",
+        "resolved": "11.0.393",
+        "contentHash": "+eQhP1b0TQz/4dv5baYSGDnnnkGFqSxiqrZRy0BmEaxMWeln0oubmeWNyh55QEE3nrMkmvNSIjh7ewBtEhTWgw=="
+      },
+      "Soenneker.Extensions.Spans.Readonly.ParameterInfos": {
+        "type": "Transitive",
+        "resolved": "11.0.41",
+        "contentHash": "kfAKQdfCisDe5IHX4iNm5pDrCXJNxLNxSqdR7d6QY4gKXA8y4UWK2uPf40jEZBeI39xU1ZDmBB2jpeLa91wV3w=="
+      },
+      "Soenneker.Extensions.Spans.Readonly.Types": {
+        "type": "Transitive",
+        "resolved": "11.0.44",
+        "contentHash": "gcPlaWGaiGQy0bqwc6CyIfmj4a88e5Uro8c9kBFRl4sM7sxMO1F32/gDOeol3WhTNPDrfeYDDmI65MHZZ998kQ=="
+      },
+      "Soenneker.Gen.Reflection": {
+        "type": "Transitive",
+        "resolved": "11.0.83",
+        "contentHash": "VZGMM09xM9NTXvyrd/Ma2Dt9/EAEzMroosYaT+57NMJWJz3eYFu2eeeIU59ScuADdHmF1QrETo+mG267gOS+Lg=="
+      },
+      "Soenneker.Reflection.Cache": {
+        "type": "Transitive",
+        "resolved": "11.0.804",
+        "contentHash": "AY2e1QMDGq8dU5vI6r2cnpkzhYgJAEVxfEHdCXq9+o5z36o6r9Hlttp5U+KBKXKZAPhjUo7luQ+XibHEsCHFmA==",
+        "dependencies": {
+          "Soenneker.Atomics.ValueLazys": "11.0.54",
+          "Soenneker.Atomics.ValueNullableLazys": "11.0.56",
+          "Soenneker.Extensions.MethodInfo": "11.0.393",
+          "Soenneker.Extensions.Spans.Readonly.ParameterInfos": "11.0.41",
+          "Soenneker.Extensions.Spans.Readonly.Types": "11.0.44",
+          "Soenneker.Utils.LazyBools": "11.0.38"
+        }
+      },
+      "Soenneker.Utils.LazyBools": {
+        "type": "Transitive",
+        "resolved": "11.0.38",
+        "contentHash": "9fXHb9s+ju/PNFyotRpaqm8pqGKBOiqKlvvaZs24aLljLNGIViGzDJrC6fxyWfvj6mtkfcvJPeu4UXIh84zhxw=="
+      },
       "StreamJsonRpc": {
         "type": "Transitive",
         "resolved": "2.25.29",
@@ -1141,7 +1210,6 @@
       "homeinventory.tests.framework": {
         "type": "Project",
         "dependencies": {
-          "AutoFixture": "[5.0.0-rc.1, )",
           "AwesomeAssertions": "[9.6.0, )",
           "DotNetDiag.HealthChecks.UI": "[11.0.6, )",
           "Flurl": "[4.0.0, )",
@@ -1154,6 +1222,7 @@
           "HomeInventory.Infrastructure.UserManagement": "[1.0.0, )",
           "Microsoft.AspNetCore.Mvc.Testing": "[11.0.1, )",
           "NSubstitute": "[6.2.0, )",
+          "Soenneker.Utils.AutoBogus": "[11.0.1069, )",
           "xunit.v3.extensibility.core": "[4.0.4, )"
         }
       },
@@ -1220,15 +1289,6 @@
           "Ardalis.Specification": "10.0.0",
           "Microsoft.EntityFrameworkCore": "11.0.0",
           "Microsoft.EntityFrameworkCore.Relational": "11.0.0"
-        }
-      },
-      "AutoFixture": {
-        "type": "CentralTransitive",
-        "requested": "[5.0.0-rc.1, )",
-        "resolved": "5.0.0-rc.1",
-        "contentHash": "pZZ3co8BQOwuLJ/IEmpfjV/vz0qxiY9+UZOaE7MSw4+AxULCMmGiiqX8DVi7+WlfTZRIXDAxGrI0/oWBiJEn3g==",
-        "dependencies": {
-          "Fare": "[2.2.2, 3.0.0)"
         }
       },
       "AwesomeAssertions": {
@@ -1710,6 +1770,19 @@
         "contentHash": "qqLAP6BHLoOLsrwC/zsAFu/D60EyCUNyeYKtXkfF1nP6wVcJIlWRrE8hSZhpjeRrHgpL53lB+BSd1iKgITJ6AA==",
         "dependencies": {
           "Serilog": "4.4.2"
+        }
+      },
+      "Soenneker.Utils.AutoBogus": {
+        "type": "CentralTransitive",
+        "requested": "[11.0.1069, )",
+        "resolved": "11.0.1069",
+        "contentHash": "IGluz5ywjuZF5bdBEYgCZMnEa73wdylwSVxzisYgIiWnPp+imgYvaeaWCEXTzq076+rvFt9r3+mASttWIJ2CBw==",
+        "dependencies": {
+          "Bogus": "35.6.5",
+          "Soenneker.Extensions.FieldInfo": "11.0.101",
+          "Soenneker.Extensions.MemberInfo": "11.0.96",
+          "Soenneker.Gen.Reflection": "11.0.83",
+          "Soenneker.Reflection.Cache": "11.0.804"
         }
       },
       "System.IdentityModel.Tokens.Jwt": {

@@ -44,31 +44,15 @@ internal class InternalAmountValueObjectConverterTests() : BaseTest<AmountValueO
 internal sealed class AmountValueObjectConverterTestsGivenContext : GivenContext<AmountValueObjectConverterTestsGivenContext, AmountObjectConverter, IAmountFactory>
 {
     public AmountValueObjectConverterTestsGivenContext(BaseTest test)
-        : base(test) =>
-        Customize<AmountUnitCustomization>()
-            .Customize<ProductAmountModelCustomization>()
-            .Customize<AmountCustomization>();
+        : base(test)
+    {
+        var random = new Random();
+        var units = EnumerationItemsCollection.CreateFor<AmountUnit>();
+        test.AutoFaker
+            .CustomizeFromFactory(() => random.Peek(units).ThrowIfNone(() => new InvalidOperationException("No units")))
+            .CustomizeFromFactory<ProductAmountModel, decimal, AmountUnit>(static (value, unit) => new() { Value = value, UnitName = unit.Name })
+            .CustomizeFromFactory<Amount, decimal, AmountUnit>(static (value, unit) => new(value, unit));
+    }
 
     protected override AmountObjectConverter CreateSut(IAmountFactory factory) => new(factory);
-
-    private sealed class ProductAmountModelCustomization : ICustomization
-    {
-        public void Customize(IFixture fixture) =>
-            fixture.Customize<ProductAmountModel>(static c => c
-                .With<string, AmountUnit>(static m => m.UnitName, static u => u.Name));
-    }
-    private sealed class AmountUnitCustomization : ICustomization
-    {
-        public void Customize(IFixture fixture)
-        {
-            var rnd = new Random();
-            var items = EnumerationItemsCollection.CreateFor<AmountUnit>();
-            fixture.Customize<AmountUnit>(c => c.FromFactory(() => rnd.Peek(items).ThrowIfNone(() => new InvalidOperationException("No units"))));
-        }
-    }
-
-    private sealed class AmountCustomization : ICustomization
-    {
-        public void Customize(IFixture fixture) => fixture.Customize<Amount>(static c => c.FromFactory<decimal, AmountUnit>(static (v, u) => new(v, u)));
-    }
 }

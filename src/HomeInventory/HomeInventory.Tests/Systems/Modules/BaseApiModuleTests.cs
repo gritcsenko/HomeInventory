@@ -7,7 +7,7 @@ public abstract class BaseApiModuleTests<TGiven> : BaseTest<TGiven>
 {
     protected BaseApiModuleTests(Func<BaseTest, TGiven> createGiven)
         : base(createGiven) =>
-        Fixture
+        AutoFaker
             .CustomizeId<UserId>()
             .CustomizeEmail();
 }

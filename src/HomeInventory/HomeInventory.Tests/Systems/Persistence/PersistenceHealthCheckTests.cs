@@ -16,14 +16,14 @@ public class PersistenceHealthCheckTests : BaseTest
         var options = DbContextFactory.CreateInMemoryOptions<DatabaseContext>();
         var context = factory.CreateInMemory(DateTime, options);
         var database = Substitute.For<DatabaseFacade>(context);
-        var providerName = Fixture.Create<string>();
+        var providerName = AutoFaker.Generate<string>();
         database.ProviderName.Returns(providerName);
         context.Database.Returns(database);
         database.CanConnectAsync(Cancellation.Token).Returns(true);
         var sut = new PersistenceHealthCheck(context);
         var healthContext = new HealthCheckContext
         {
-            Registration = new(Fixture.Create<string>(), Substitute.For<IHealthCheck>(), HealthStatus.Degraded, []),
+            Registration = new(AutoFaker.Generate<string>(), Substitute.For<IHealthCheck>(), HealthStatus.Degraded, []),
         };
 
         var result = await sut.CheckHealthAsync(healthContext, Cancellation.Token);
@@ -40,7 +40,7 @@ public class PersistenceHealthCheckTests : BaseTest
         var factory = new DbContextFactory(new SubstitutionDbContextFactory());
         var context = factory.CreateInMemory<DatabaseContext>(DateTime);
         var database = Substitute.For<DatabaseFacade>(context);
-        var providerName = Fixture.Create<string>();
+        var providerName = AutoFaker.Generate<string>();
         var failureStatus = HealthStatus.Degraded;
         database.ProviderName.Returns(providerName);
         context.Database.Returns(database);
@@ -48,7 +48,7 @@ public class PersistenceHealthCheckTests : BaseTest
         var sut = new PersistenceHealthCheck(context);
         var healthContext = new HealthCheckContext
         {
-            Registration = new(Fixture.Create<string>(), Substitute.For<IHealthCheck>(), failureStatus, []),
+            Registration = new(AutoFaker.Generate<string>(), Substitute.For<IHealthCheck>(), failureStatus, []),
         };
 
         var result = await sut.CheckHealthAsync(healthContext, Cancellation.Token);
@@ -65,7 +65,7 @@ public class PersistenceHealthCheckTests : BaseTest
         var factory = new DbContextFactory(new SubstitutionDbContextFactory());
         var context = factory.CreateInMemory<DatabaseContext>(DateTime);
         var database = Substitute.For<DatabaseFacade>(context);
-        var providerName = Fixture.Create<string>();
+        var providerName = AutoFaker.Generate<string>();
         var failureStatus = HealthStatus.Degraded;
         database.ProviderName.Returns(providerName);
         context.Database.Returns(database);
@@ -73,7 +73,7 @@ public class PersistenceHealthCheckTests : BaseTest
         var sut = new PersistenceHealthCheck(context);
         var healthContext = new HealthCheckContext
         {
-            Registration = new(Fixture.Create<string>(), Substitute.For<IHealthCheck>(), failureStatus, []),
+            Registration = new(AutoFaker.Generate<string>(), Substitute.For<IHealthCheck>(), failureStatus, []),
         };
 
         var result = await sut.CheckHealthAsync(healthContext, Cancellation.Token);

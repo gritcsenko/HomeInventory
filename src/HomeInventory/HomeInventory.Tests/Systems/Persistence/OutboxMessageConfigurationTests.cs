@@ -15,7 +15,7 @@ public class OutboxMessageConfigurationTests : BaseTest
     private static readonly PolymorphicDomainEventTypeResolver _typeResolver = new([new DomainEventJsonTypeInfo(typeof(UserCreatedDomainEvent)),
     ]);
 
-    public OutboxMessageConfigurationTests() => Fixture.CustomizeId<UserId>();
+    public OutboxMessageConfigurationTests() => AutoFaker.CustomizeId<UserId>();
 
     [Fact]
     public void UserModel_Should_HavePrimaryKey()
@@ -48,7 +48,7 @@ public class OutboxMessageConfigurationTests : BaseTest
         property.Should().NotBeNull();
         var converter = property.GetValueConverter();
         converter.Should().NotBeNull();
-        var text = converter.ConvertToProvider(new UserCreatedDomainEvent(IdSuppliers.Ulid, DateTime, Fixture.Create<User>()));
+        var text = converter.ConvertToProvider(new UserCreatedDomainEvent(IdSuppliers.Ulid, DateTime, AutoFaker.Generate<User>()));
         text.Should().NotBeNull();
     }
 

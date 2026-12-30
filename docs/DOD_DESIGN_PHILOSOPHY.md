@@ -157,7 +157,7 @@ The updated DOD focuses on **6 unchanging categories**:
 **Copilot Instructions detail:** "Use FluentValidation in HomeInventory.Contracts.[Module].Validators"
 
 **PR Template says:** "My tests follow the project's testing patterns"
-**Copilot Instructions detail:** "Use BaseTest<TGivenContext> with Given-When-Then, AutoFixture for data, .BeSome() for Optional<T>"
+**Copilot Instructions detail:** "Use BaseTest<TGivenContext> with Given-When-Then, AutoBogus for data, .BeSome() for Optional<T>"
 
 ### Why This Separation Matters
 
@@ -218,7 +218,7 @@ When stack changes:
 - [ ] .BeSome() / .BeNone() for assertions
 
 ✅ Testing
-- [ ] AutoFixture used for test data
+- [ ] AutoBogus used for test data
 - [ ] Sut(out var sutVar) pattern
 - [ ] .ContainSingle() not .HaveCount(1)
 ```

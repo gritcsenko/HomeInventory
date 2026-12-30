@@ -11,7 +11,7 @@ public class AmountFactoryTests : BaseTest
     {
         var sut = CreateSut();
         var value = 0m;
-        var unknownUnit = AmountUnit.Create(MeasurementType.Area, IdSuppliers.Ulid, Fixture.Create<string>());
+        var unknownUnit = AmountUnit.Create(MeasurementType.Area, IdSuppliers.Ulid, AutoFaker.Generate<string>());
 
         var result = sut.Create(value, unknownUnit);
 
@@ -26,7 +26,7 @@ public class AmountFactoryTests : BaseTest
     {
         var sut = CreateSut();
         var value = 0m;
-        var unknownUnit = AmountUnit.Create(MeasurementType.Create(IdSuppliers.Ulid, Fixture.Create<string>()), IdSuppliers.Ulid, Fixture.Create<string>());
+        var unknownUnit = AmountUnit.Create(MeasurementType.Create(IdSuppliers.Ulid, AutoFaker.Generate<string>()), IdSuppliers.Ulid, AutoFaker.Generate<string>());
 
         var result = sut.Create(value, unknownUnit);
 

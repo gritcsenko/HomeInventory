@@ -189,7 +189,7 @@ public sealed class EntityTestsGivenContext : GivenContext<EntityTestsGivenConte
 {
     public EntityTestsGivenContext(BaseTest test)
         : base(test) =>
-        test.Fixture.CustomizeUlid();
+        test.AutoFaker.CustomizeUlid();
 
     internal EntityTestsGivenContext Id(out IVariable<TestEntityId> id, int count = 1) => New(out id, CreateTestEntityId, count);
 

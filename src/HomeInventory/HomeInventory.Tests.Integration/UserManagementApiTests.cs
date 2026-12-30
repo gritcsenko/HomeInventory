@@ -19,8 +19,8 @@ public sealed class UserManagementApiTests : BaseIntegrationTest
     public UserManagementApiTests(ITestOutputHelper testOutputHelper)
         : base(testOutputHelper)
     {
-        Fixture.CustomizeRegisterRequest();
-        var request = Fixture.Create<RegisterRequest>();
+        AutoFaker.CustomizeRegisterRequest();
+        var request = AutoFaker.Generate<RegisterRequest>();
         _content = JsonContent.Create(request);
         AddDisposable(_content);
     }

@@ -10,15 +10,15 @@ public class UserHasEmailSpecificationTests : BaseTest
 {
     private readonly SpecificationEvaluator _evaluator = SpecificationEvaluator.Default;
 
-    public UserHasEmailSpecificationTests() => Fixture.CustomizeId<UserId>();
+    public UserHasEmailSpecificationTests() => AutoFaker.CustomizeId<UserId>();
 
     [Fact]
     public void Should_SatisfyWithCorrectEmail()
     {
-        var email = Fixture.Create<string>();
-        var user = Fixture.Build<UserModel>()
-            .With(static x => x.Email, email)
-            .Create();
+        var email = AutoFaker.Generate<string>();
+        var user = AutoFaker.For<UserModel>()
+            .RuleFor(static x => x.Email, email)
+            .Generate();
         var query = new[] { user }.AsQueryable();
         var sut = new UserHasEmailSpecification(new(email));
 
@@ -30,11 +30,11 @@ public class UserHasEmailSpecificationTests : BaseTest
     [Fact]
     public void Should_NotSatisfyWithWrongEmail()
     {
-        var query = Fixture.Build<UserModel>()
-            .With(static x => x.Email, Fixture.Create<string>())
-            .CreateMany()
+        var query = AutoFaker.For<UserModel>()
+            .RuleFor(static x => x.Email, AutoFaker.Generate<string>())
+            .Generate(3)
             .AsQueryable();
-        var sut = new UserHasEmailSpecification(new(Fixture.Create<string>()));
+        var sut = new UserHasEmailSpecification(new(AutoFaker.Generate<string>()));
 
         var actual = _evaluator.GetQuery(query, sut).Any();
 
