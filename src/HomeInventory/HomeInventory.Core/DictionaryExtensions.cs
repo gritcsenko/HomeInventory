@@ -6,6 +6,7 @@ public static class DictionaryExtensions
 {
     extension<TKey, TValue>(Dictionary<TKey, TValue> dictionary)
         where TKey : notnull
+        where TValue : notnull
     {
         public TResult GetOrAdd<TResult>(TKey key, Func<TKey, TResult> createValueFunc)
             where TResult : TValue
@@ -15,7 +16,10 @@ public static class DictionaryExtensions
             {
                 val = createValueFunc(key);
             }
-            return (TResult)val!;
+
+            return val is TResult value
+                ? value
+                : throw new InvalidCastException($"The value of the key {key} is not of type {typeof(TResult).GetFormattedName()}.");
         }
 
         public async ValueTask<TResult> GetOrAddAsync<TResult>(TKey key, Func<TKey, Task<TResult>> createValueFunc)
@@ -24,7 +28,7 @@ public static class DictionaryExtensions
             // Cannot use CollectionsMarshal with async due to ref variables not crossing await boundaries
             if (dictionary.TryGetValue(key, out var existingValue))
             {
-                return (TResult)existingValue!;
+                return (TResult)existingValue;
             }
 
             var newValue = await createValueFunc(key);
