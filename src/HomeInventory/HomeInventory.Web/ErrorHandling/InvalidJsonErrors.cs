@@ -15,19 +15,18 @@ internal static class InvalidJsonErrors
             feature switch
             {
                 { Error: BadHttpRequestException { InnerException: JsonException { Path: _root } exception }, Endpoint: { } endpoint } =>
-                    [.. endpoint.GetMissingProperties(exception, options).Select(static name => new ValidationError($"'{name}' is missing.", Value: null))],
+                    [.. endpoint.GetPropertiesNamedIn(exception.Message, options).Select(static name => new ValidationError($"'{name}' is missing.", Value: null))],
                 { Error: BadHttpRequestException { InnerException: JsonException { Path: { } path and not _root } } } =>
                     [new ValidationError($"'{path.TrimStart('$', '.')}' is not valid.", Value: null)],
                 _ => [],
             };
     }
 
-    // JsonException names missing properties only in its message.
-    private static IEnumerable<string> GetMissingProperties(this Endpoint endpoint, JsonException exception, JsonSerializerOptions options) =>
+    private static IEnumerable<string> GetPropertiesNamedIn(this Endpoint endpoint, string message, JsonSerializerOptions options) =>
         endpoint.Metadata.OfType<IAcceptsMetadata>()
             .Select(static metadata => metadata.RequestType)
             .OfType<Type>()
             .SelectMany(type => options.GetTypeInfo(type).Properties)
             .Select(static property => property.Name)
-            .Where(name => exception.Message.Contains($"'{name}'", StringComparison.Ordinal));
+            .Where(name => message.Contains($"'{name}'", StringComparison.Ordinal));
 }
