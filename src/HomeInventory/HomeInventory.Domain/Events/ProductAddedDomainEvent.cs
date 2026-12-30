@@ -4,9 +4,9 @@ using HomeInventory.Domain.Primitives.Ids;
 
 namespace HomeInventory.Domain.Events;
 
-public record ProductRemovedEvent : DomainEvent
+public sealed record ProductAddedDomainEvent : DomainEvent
 {
-    public ProductRemovedEvent(IIdSupplier<Ulid> supplier, TimeProvider dateTimeService, Product product)
+    public ProductAddedDomainEvent(IIdSupplier<Ulid> supplier, TimeProvider dateTimeService, Product product)
         : base(supplier, dateTimeService) =>
         Product = product;
 
