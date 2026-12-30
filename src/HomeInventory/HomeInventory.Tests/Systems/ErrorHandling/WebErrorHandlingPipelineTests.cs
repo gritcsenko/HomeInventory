@@ -92,24 +92,15 @@ public class WebErrorHandlingPipelineTests : BaseTest
         ReadProblem(body).Status.Should().Be(StatusCodes.Status404NotFound);
     }
 
-    [Fact]
-    public async Task JsonOptions_Should_RejectNull_ForNonNullableProperty()
+    [Theory]
+    [InlineData("""{"email":"a@example.test","password":null}""")]
+    [InlineData("""{"email":"a@example.test"}""")]
+    public async Task JsonOptions_Should_RejectNullOrMissingProperty(string json)
     {
         await using var app = await CreateAppAsync(Environments.Production);
         var sut = app.Services.GetRequiredService<IOptions<JsonOptions>>().Value.SerializerOptions;
 
-        var act = () => JsonSerializer.Deserialize<LoginRequest>("""{"email":"a@example.test","password":null}""", sut);
-
-        act.Should().Throw<JsonException>();
-    }
-
-    [Fact]
-    public async Task JsonOptions_Should_RejectMissingProperty()
-    {
-        await using var app = await CreateAppAsync(Environments.Production);
-        var sut = app.Services.GetRequiredService<IOptions<JsonOptions>>().Value.SerializerOptions;
-
-        var act = () => JsonSerializer.Deserialize<LoginRequest>("""{"email":"a@example.test"}""", sut);
+        var act = () => JsonSerializer.Deserialize<LoginRequest>(json, sut);
 
         act.Should().Throw<JsonException>();
     }

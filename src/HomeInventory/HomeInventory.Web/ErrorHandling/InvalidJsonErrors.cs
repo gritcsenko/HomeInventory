@@ -12,21 +12,18 @@ internal static class InvalidJsonErrors
     extension(IExceptionHandlerFeature feature)
     {
         public IReadOnlyCollection<Error> GetInvalidJsonErrors(JsonSerializerOptions options) =>
-            feature switch
-            {
-                { Error: BadHttpRequestException { InnerException: JsonException { Path: _root } exception }, Endpoint: { } endpoint } =>
-                    [.. endpoint.GetPropertiesNamedIn(exception.Message, options).Select(static name => new ValidationError($"'{name}' is missing.", Value: null))],
-                { Error: BadHttpRequestException { InnerException: JsonException { Path: { } path and not _root } } } =>
-                    [new ValidationError($"'{path.TrimStart('$', '.')}' is not valid.", Value: null)],
-                _ => [],
-            };
+            feature.Error is BadHttpRequestException { InnerException: JsonException exception }
+                ? [.. feature.GetMessages(exception, options).Select(static message => new ValidationError(message, Value: null))]
+                : [];
+
+        private IEnumerable<string> GetMessages(JsonException exception, JsonSerializerOptions options) =>
+            exception.Path is _root
+                ? feature.Endpoint!.GetPropertiesNamedIn(exception.Message, options).Select(static name => $"'{name}' is missing.")
+                : [$"'{exception.Path!.TrimStart('$', '.')}' is not valid."];
     }
 
     private static IEnumerable<string> GetPropertiesNamedIn(this Endpoint endpoint, string message, JsonSerializerOptions options) =>
-        endpoint.Metadata.OfType<IAcceptsMetadata>()
-            .Select(static metadata => metadata.RequestType)
-            .OfType<Type>()
-            .SelectMany(type => options.GetTypeInfo(type).Properties)
+        options.GetTypeInfo(endpoint.Metadata.GetRequiredMetadata<IAcceptsMetadata>().RequestType!).Properties
             .Select(static property => property.Name)
             .Where(name => message.Contains($"'{name}'", StringComparison.Ordinal));
 }

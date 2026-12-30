@@ -58,13 +58,19 @@ public sealed class WebErrorHandlingModule : BaseModule
     private static Task WriteProblemAsync(HttpContext context) =>
         CreateProblem(context).ExecuteAsync(context);
 
-    private static IResult CreateProblem(HttpContext context) =>
-        context.Features.Get<IExceptionHandlerFeature>()?.GetInvalidJsonErrors(context.RequestServices.GetRequiredService<IOptions<JsonOptions>>().Value.SerializerOptions) is { Count: > 0 } errors
-            ? Results.Problem(context.RequestServices.GetRequiredService<IProblemDetailsFactory>().ConvertToProblem(errors, context.TraceIdentifier))
-            : Results.Problem(detail: GetDetail(context).OrDefault(), statusCode: context.Response.StatusCode);
+    private static IResult CreateProblem(HttpContext context)
+    {
+        var feature = context.Features.Get<IExceptionHandlerFeature>().NoneIfNull();
 
-    private static Optional<string> GetDetail(HttpContext context) =>
-        context.Features.Get<IExceptionHandlerFeature>().NoneIfNull()
-            .Select(f => f.Error.Message)
+        return feature
+            .Select(f => f.GetInvalidJsonErrors(context.RequestServices.GetRequiredService<IOptions<JsonOptions>>().Value.SerializerOptions))
+            .Where(static errors => errors.Count > 0)
+            .Select(errors => Results.Problem(context.RequestServices.GetRequiredService<IProblemDetailsFactory>().ConvertToProblem(errors, context.TraceIdentifier)))
+            .IfNone(() => Results.Problem(detail: GetDetail(context, feature).OrDefault(), statusCode: context.Response.StatusCode));
+    }
+
+    private static Optional<string> GetDetail(HttpContext context, Optional<IExceptionHandlerFeature> feature) =>
+        feature
+            .Select(static f => f.Error.Message)
             .Where(_ => !context.RequestServices.GetRequiredService<IHostEnvironment>().IsProduction());
 }
