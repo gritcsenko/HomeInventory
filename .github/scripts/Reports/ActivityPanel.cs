@@ -22,16 +22,13 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
     private const double _wideWidth = _right + _narrowWidth - _left;
 
     private const double _contributionsHeight = 96;
-    private const double _comparisonHeight = 70;
-    private const double _dailyHeight = 120;
     private const double _barsHeight = BarsCard.HeaderHeight + (ActivityStatistics.TopNames * BarsCard.RowHeight);
     private const double _contributorsHeight = 132;
     private const double _coverageHeight = _chartTop + CoverageChart.Height + 7.5;
 
     private const double _contributionsTop = _border;
-    private const double _comparisonsTop = _contributionsTop + _contributionsHeight + _rowGap;
-    private const double _dailyTop = _comparisonsTop + _comparisonHeight + _rowGap;
-    private const double _barsTop = _dailyTop + _dailyHeight + _rowGap;
+    private const double _dailyTop = _contributionsTop + _contributionsHeight + _rowGap;
+    private const double _barsTop = _dailyTop + DailyCard.Height + _rowGap;
     private const double _contributorsTop = _barsTop + _barsHeight + _rowGap;
     private const double _coverageTop = _contributorsTop + _contributorsHeight + _rowGap;
 
@@ -39,8 +36,6 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
     private const double _chartLeft = 4.5;
     private const double _chartTop = 32.5;
     private const double _calendarTop = 24.5;
-    private const double _daysLeft = 13;
-    private const double _daysBottom = _dailyHeight - 1;
 
     private static readonly Color _issueColor = new("#4078c0");
     private static readonly Color _openedIssueColor = new("#54aeff");
@@ -49,18 +44,14 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
     private static readonly Color _pushColor = new("#d1453b");
     private static readonly Color _peopleColor = new("#3f7d3a");
     private static readonly Color _pink = new("#e5399b");
-    private static readonly Color _orange = new("#ff7b39");
 
     private readonly ActivityStatistics _statistics = statistics;
     private readonly IReadOnlyDictionary<string, string> _avatars = avatars;
 
-    /// <param name="coverageChart">The code coverage of the last 30 days.</param>
+    /// <param name="coverageChart">The code coverage of the last 3 months.</param>
     public XElement Draw(XElement coverageChart) =>
         Svg.Create(new(_left + _wideWidth + _border, _coverageTop + _coverageHeight + _border), "Repository activity",
             DrawContributions(),
-            DrawComparison(_statistics.Issues.Ratio, _left, "Opened/Closed Issue Ratio", _issueColor),
-            DrawComparison(_statistics.PullRequests.Opened.Comparison, _middle, "Pull Requests Opened", _pullRequestColor),
-            DrawComparison(_statistics.Pushes.Comparison, _right, "Pushes", _pushColor),
             DrawOpenedAndClosed(_left, "Issues", _statistics.Issues, _openedIssueColor, _issueColor),
             DrawOpenedAndClosed(_middle, "Pull Requests", _statistics.PullRequests, _openedPullRequestColor, _pullRequestColor),
             DrawPushes(),
@@ -84,36 +75,20 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
         ]);
     }
 
-    private static IEnumerable<XElement> DrawComparison(Comparison comparison, double x, string title, Color color)
-    {
-        var (sign, arrow, trendColor) = comparison.Change switch
-        {
-            > 0 => ("+", "↑ ", Palette.Green),
-            < 0 => ("", "↓ ", Palette.Red),
-            _ => ("", "", Palette.Text),
-        };
-        var percent = comparison.ChangeInPercent is { } value ? $" ({value}%)" : "";
-        var card = NarrowCard(new(x, _comparisonsTop), _comparisonHeight);
-        return card.Draw($"{comparison.Current} {title}", new(10, 24), color,
-            card.DrawText($"{sign}{comparison.Change}{percent}", new(10, 55), 12, Palette.Text),
-            card.DrawTextAtRight($"{arrow}vs previous 30 days", new(10, 55), 12, trendColor));
-    }
-
     private static IEnumerable<XElement> DrawOpenedAndClosed(double x, string title, OpenedAndClosed activity, Color openedColor, Color closedColor)
     {
-        const double openedWidth = 4;
         var (opened, closed) = activity;
-        var card = CreateDailyCard(x, Math.Max(opened.All.Max(), closed.All.Max()));
-        return card.Draw(title, closedColor, [($"Opened {opened.Total}", openedColor), ($"Closed {closed.Total}", closedColor), ("Bots", Palette.Bots)],
-            [.. card.DrawDays(opened, new(_daysLeft, _daysBottom), openedWidth, openedColor), .. card.DrawDays(closed, new(_daysLeft + openedWidth, _daysBottom), DailyCard.BarWidth - openedWidth, closedColor)]);
+        var card = CreateDailyCard(x);
+        return card.Draw(title, closedColor, [("● Opened", opened.Comparison, openedColor), ("● Closed", closed.Comparison, closedColor)],
+            card.DrawUpAndDown(activity, openedColor, closedColor));
     }
 
     private IEnumerable<XElement> DrawPushes()
     {
         var pushes = _statistics.Pushes;
-        var card = CreateDailyCard(_right, pushes.All.Max());
-        return card.Draw("Pushes", _pushColor, [($"People {pushes.People.Sum()}", _orange), ($"Bots {pushes.Bots.Sum()}", Palette.Bots)],
-            card.DrawDays(pushes, new(_daysLeft, _daysBottom), DailyCard.BarWidth, _orange));
+        var card = CreateDailyCard(_right);
+        return card.Draw("Pushes", _pushColor, [("● People", pushes.PeopleComparison, Palette.Orange), ("● Bots", pushes.BotsComparison, Palette.Bots), ("Total", pushes.Comparison, Palette.Text)],
+            card.DrawUp(pushes, Palette.Orange));
     }
 
     private IEnumerable<XElement> DrawOpenIssueTypes() =>
@@ -181,13 +156,13 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
     private static IEnumerable<XElement> DrawCoverage(XElement chart)
     {
         var card = WideCard(_coverageTop, _coverageHeight);
-        return card.Draw("Code Coverage in the Last 30 Days", new(_wideTitleX, 23.5), _peopleColor,
+        return card.Draw($"Code Coverage in the Last {ContributionCalendar.Months} Months", new(_wideTitleX, 23.5), _peopleColor,
             card.DrawImage(chart, new(_chartLeft, _chartTop)));
     }
 
     private static Card WideCard(double y, double height) => new(new(_left, y), new(_wideWidth, height));
 
-    private static DailyCard CreateDailyCard(double x, int max) => new(NarrowCard(new(x, _dailyTop), _dailyHeight), max);
+    private static DailyCard CreateDailyCard(double x) => new(NarrowCard(new(x, _dailyTop), DailyCard.Height));
 
     private static Card BottomCard(double x) => NarrowCard(new(x, _barsTop), _barsHeight);
 

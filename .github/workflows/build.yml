@@ -552,7 +552,7 @@ jobs:
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/artifacts?name=CoverageReport&per_page=100" > "$RUNNER_TEMP/artifacts.json"
           dotnet run --file .github/scripts/coverage-artifacts.cs -- 1000 "$RUNNER_TEMP/artifacts.json" "$RUNNER_TEMP/commits.txt" "$RUNNER_TEMP/reports.txt"
           head --lines=25 "$RUNNER_TEMP/reports.txt" | cut --delimiter=' ' --fields=1 > "$RUNNER_TEMP/build-reports.txt"
-          awk -v since="$(date --utc --date="30 days ago" +%F)" '{ day = $3 >= since ? substr($3, 1, 10) : "before" } !seen[day]++ { print $1 }' "$RUNNER_TEMP/reports.txt" > "$RUNNER_TEMP/day-reports.txt"
+          awk -v since="$(date --utc --date="4 months ago" +%F)" '{ day = $3 >= since ? substr($3, 1, 10) : "before" } !seen[day]++ { print $1 }' "$RUNNER_TEMP/reports.txt" > "$RUNNER_TEMP/day-reports.txt"
           sort --unique "$RUNNER_TEMP/build-reports.txt" "$RUNNER_TEMP/day-reports.txt" \
             | xargs --max-procs=8 -I{} sh -c "gh api 'repos/$GITHUB_REPOSITORY/actions/artifacts/{}/zip' > '$RUNNER_TEMP/coverage-history/{}.zip' && unzip -p '$RUNNER_TEMP/coverage-history/{}.zip' Cobertura.xml > '$RUNNER_TEMP/coverage-history/{}.xml'"
           for by in build day; do

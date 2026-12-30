@@ -13,7 +13,7 @@ public sealed class ContributionCalendar
     public ContributionCalendar(IEnumerable<Contribution> contributions, DateTimeOffset now)
     {
         var today = DateOnly.FromDateTime(now.UtcDateTime);
-        var firstDay = today.AddMonths(-Months).AddDays(1);
+        var firstDay = GetFirstDay(today);
         var usersByDay = contributions.ToLookup(contribution => GetDay(contribution.Time), static contribution => contribution.User);
 
         Days =
@@ -33,6 +33,8 @@ public sealed class ContributionCalendar
     public IReadOnlyCollection<ContributionDay> Days { get; }
 
     public int Total => Days.Sum(static day => day.Count);
+
+    public static DateOnly GetFirstDay(DateOnly today) => today.AddMonths(-Months).AddDays(1);
 
     public bool Includes(DateTimeOffset time) => DateOnly.FromDateTime(time.UtcDateTime) >= Days.First().Date;
 
