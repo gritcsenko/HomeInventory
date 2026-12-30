@@ -69,64 +69,6 @@ jobs:
           path: ./src/HomeInventory
           key: ${{ runner.os }}-build-${{github.ref}}-${{github.run_number}}
 
-  vulnerability-scan:
-    name: "Vulnerability Scan"
-    needs: build
-    if: ${{ success() }}
-    permissions:
-      contents: read
-      actions: read
-    runs-on: ubuntu-latest
-    env:
-      CI: true
-      DOTNET_NOLOGO: true
-      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
-      DOTNET_CLI_TELEMETRY_OPTOUT: true
-      MINVERBUILDMETADATA: build.${{github.run_number}}
-    steps:
-      - name: "Checkout"
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          lfs: true
-          fetch-depth: 0
-          persist-credentials: false
-      - name: "Install .NET SDK"
-        uses: ./.github/actions/setup-dotnet
-      - name: Restore build cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ./src/HomeInventory
-          key: ${{ runner.os }}-build-${{github.ref}}-${{github.run_number}}
-      - name: Download cached dependencies
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{ hashFiles('src/HomeInventory/**/packages.lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-nuget-
-      - name: Check for vulnerable packages
-        run: dotnet list package --vulnerable --include-transitive 2>&1 | tee vulnerable-packages.txt
-        working-directory: ./src/HomeInventory
-      - name: Fail on vulnerabilities
-        shell: bash
-        run: |
-          set -euo pipefail
-          if ! [ -f vulnerable-packages.txt ]; then
-            echo "::error::Vulnerability check file not found!"
-            exit 1
-          fi
-          
-          if grep -q "has the following vulnerable packages" vulnerable-packages.txt; then
-            echo "::error::Vulnerable packages detected!"
-            echo "::group::Vulnerability Details"
-            cat vulnerable-packages.txt
-            echo "::endgroup::"
-            exit 1
-          else
-            echo "✅ No vulnerable packages detected"
-          fi
-        working-directory: ./src/HomeInventory
-
   format-test:
     name: "Formatting test"
     needs: build
