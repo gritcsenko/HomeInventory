@@ -18,7 +18,7 @@ HomeInventory is a web API and has no user interface of its own. People use thes
 | [Code coverage report](https://gritcsenko.github.io/HomeInventory/reports/coverage/) | In [ReportGenerator](https://github.com/danielpalme/ReportGenerator) |
 | [Acceptance test report](https://gritcsenko.github.io/HomeInventory/reports/acceptance/) | In Expressium LivingDoc, which generates it |
 | API reference page of a running API | In [Scalar](https://github.com/scalar/scalar) |
-| Health check page of a running API | In [AspNetCore.Diagnostics.HealthChecks](https://github.com/Xabaril/AspNetCore.Diagnostics.HealthChecks) |
+| Health check page of a running API | In [DotNetDiag HealthChecks](https://github.com/DotNetDiag/HealthChecks) |
 
 Report a barrier in any of these parts here. Some barriers can only be fixed in the other project.
 
