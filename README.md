@@ -8,6 +8,7 @@ Inventory management for home
 
 [![CI Build](https://github.com/gritcsenko/HomeInventory/actions/workflows/build.yml/badge.svg)](https://github.com/gritcsenko/HomeInventory/actions/workflows/build.yml?query=branch%3Amain)
 [![Code coverage](https://gritcsenko.github.io/HomeInventory/reports/coverage/badge_combined.svg)](https://gritcsenko.github.io/HomeInventory/reports/coverage/)
+[![Mutation testing](https://github.com/gritcsenko/HomeInventory/actions/workflows/mutation-testing.yml/badge.svg)](https://github.com/gritcsenko/HomeInventory/actions/workflows/mutation-testing.yml?query=branch%3Amain)
 [![CodeQL](https://github.com/gritcsenko/HomeInventory/workflows/CodeQL/badge.svg)](https://github.com/gritcsenko/HomeInventory/actions?query=workflow%3ACodeQL)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/gritcsenko/HomeInventory/badge)](https://scorecard.dev/viewer/?uri=github.com/gritcsenko/HomeInventory)
 [![Scorecard findings](https://img.shields.io/badge/Scorecard-open_findings-informational?logo=github)](https://github.com/gritcsenko/HomeInventory/security/code-scanning?query=is%3Aopen+branch%3Amain+tool%3AScorecard)
@@ -77,6 +78,20 @@ dotnet run --project HomeInventory.Api
 ```
 
 In other environments, set the `JwtOptions__Secret` environment variable.
+
+# How do I run mutation tests?
+
+[Stryker.NET](https://stryker-mutator.io/docs/stryker-net/introduction/) makes small changes (mutants) in `HomeInventory.Core` and runs the unit tests against each one. A mutant that survives shows code that no test checks. To run it:
+
+```bash
+cd src/HomeInventory/HomeInventory.Tests
+dotnet tool restore
+dotnet stryker
+```
+
+The [mutation testing workflow](.github/workflows/mutation-testing.yml) does the same every day when `main` has new commits. You can also start it by hand for any branch. The summary of the run shows the score of each file, and the `MutationReport` artifact shows each mutant. A low score does not fail the run.
+
+Stryker.NET tests many mutants in one process, so a mutant can be reported as killed because of an earlier one. The score can be slightly too high.
 
 # How do I change the charts and the coverage comment?
 
