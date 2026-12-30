@@ -1,6 +1,6 @@
 using System.Net.Http.Headers;
 using System.Text.Json;
-using Throw;
+using HomeInventory.Tests.Framework;
 
 namespace HomeInventory.Tests.Acceptance.Drivers;
 
@@ -19,7 +19,7 @@ internal static class ApiRequestBuilderExtensions
             await result.EnsureSuccessStatusCodeAsync();
 
             var body = await result.Content.ReadFromJsonAsync<TResponse>();
-            return body.ThrowIfNull().Value;
+            return body.ThrowIfNull();
         }
     }
 
