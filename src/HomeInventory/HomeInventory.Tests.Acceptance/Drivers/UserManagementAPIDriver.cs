@@ -4,7 +4,7 @@ using Xunit;
 
 namespace HomeInventory.Tests.Acceptance.Drivers;
 
-internal sealed class UserManagementApiDriver(HttpClient client) : ApiDriver(client, "/api/users/manage"), IUserManagementApiDriver
+internal sealed class UserManagementApiDriver(HttpClient client) : ApiDriver(client, "api", "users", "manage"), IUserManagementApiDriver
 {
     public async ValueTask<RegisterResponse> RegisterAsync(RegisterRequest requestBody) =>
         await CreateRequest("register")
