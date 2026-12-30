@@ -38,8 +38,8 @@ public static class FixtureExtensions
         /// </summary>
         public IFixture CustomizeDecimal()
         {
-            var faker = new Faker();
-            return fixture.CustomizeFromFactory<decimal, int>(whole => whole + (decimal.One / faker.PickRandom(_primes)));
+            var random = new Random();
+            return fixture.CustomizeFromFactory<decimal, int>(whole => whole + (decimal.One / random.Peek(_primes).ThrowIfNone(static () => new InvalidOperationException("No primes"))));
         }
 
         public IFixture CustomizeFromFactory<TObject>(Func<TObject> createFunc)
