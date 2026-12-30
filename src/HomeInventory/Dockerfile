@@ -24,6 +24,8 @@ FROM build AS publish
 RUN dotnet publish "HomeInventory.Api.csproj" -c Release --no-restore -o /app/publish -p:UseAppHost=false -p:PublishProfile=
 
 FROM base AS final
+LABEL org.opencontainers.image.title="HomeInventory"
+LABEL org.opencontainers.image.description="Inventory management for home"
 WORKDIR /app
 COPY --from=publish /app/publish .
 ENTRYPOINT ["dotnet", "HomeInventory.Api.dll"]

@@ -2,12 +2,15 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
+    <Version>0.0.1-alpha1</Version>
+    <Title>HomeInventory</Title>
+    <Description>Inventory management for home</Description>
     <UserSecretsId>abc8e7e8-eab5-4b38-8be1-62a2270484f4</UserSecretsId>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
     <PublishProfile>DefaultContainer</PublishProfile>
     <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:11.0</ContainerBaseImage>
     <!--<ContainerRegistry>registry.mycorp.com:1234</ContainerRegistry>-->
-    <ContainerImageTags>0.0.1-alpha1;latest</ContainerImageTags>
+    <ContainerImageTags>$(Version);latest</ContainerImageTags>
     <DockerComposeProjectPath>..\docker-compose.dcproj</DockerComposeProjectPath>
   </PropertyGroup>
 
