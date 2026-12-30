@@ -188,7 +188,7 @@ These package groups must be updated together because they share transitive depe
 **Reason:** Tight coupling between core and EF Core implementation.
 
 ### 7. Health Checks
-- All `AspNetCore.HealthChecks.*` packages
+- All `DotNetDiag.HealthChecks.*` packages
 
 **Reason:** Related packages from same ecosystem.
 

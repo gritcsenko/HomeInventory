@@ -78,7 +78,7 @@
       "groupName": "Health Checks",
       "description": "Group health check packages",
       "matchPackageNames": [
-        "/^AspNetCore\\.HealthChecks\\./"
+        "/^DotNetDiag\\.HealthChecks\\./"
       ]
     },
     {
