@@ -8,16 +8,15 @@ namespace HomeInventory.Tests.Framework.Customizations;
 public class FixtureExtensionsTests : BaseTest
 {
     [Fact]
-    public void CustomizeUlid_GeneratesDistinctUlidsAtUnixEpoch()
+    public void CustomizeUlid_ShouldGenerateDistinctUlids_AtCurrentTime()
     {
+        var start = DateTime.GetUtcNow().DropSubSeconds();
         Fixture.CustomizeUlid();
 
-        var first = Fixture.Create<Ulid>();
-        var second = Fixture.Create<Ulid>();
+        var actual = Fixture.CreateMany<Ulid>().ToArray();
 
-        first.ToString().Should().StartWith("0000000000");
-        second.ToString().Should().StartWith("0000000000");
-        second.Should().NotBe(first);
+        actual.Should().OnlyHaveUniqueItems()
+            .And.AllSatisfy(x => x.Time.Should().BeOnOrAfter(start).And.BeOnOrBefore(TimeProvider.System.GetUtcNow()));
     }
 
     [Fact]

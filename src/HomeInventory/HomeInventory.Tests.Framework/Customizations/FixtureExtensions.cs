@@ -67,7 +67,7 @@ public static class FixtureExtensions
             fixture.Customize(new RegisterRequestCustomization());
 
         public IFixture CustomizeUlid() =>
-            fixture.CustomizeIdSupply(PredictableUlidSupplier.Instance);
+            fixture.CustomizeUlid(TimeProvider.System.GetUtcNow());
 
         private IFixture CustomizeEmailFromUlid()
         {
@@ -88,10 +88,6 @@ public static class FixtureExtensions
     {
         private readonly DateTimeOffset _timeStamp = timeStamp;
         private readonly Random _random = random;
-
-        public static DateTimeOffset TimeStamp { get; } = DateTimeOffset.UnixEpoch;
-
-        public static IIdSupplier<Ulid> Instance { get; } = new PredictableUlidSupplier(TimeStamp, new());
 
         public Ulid Supply()
         {
