@@ -12,7 +12,6 @@ namespace HomeInventory.Tests.Integration;
 [SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "Disposed by BaseTest via AddDisposable")]
 public sealed class UserManagementApiTests : BaseIntegrationTest
 {
-    private const string _registerRoute = "/api/users/manage/register";
     private readonly JsonContent _content;
 
     public UserManagementApiTests(ITestOutputHelper testOutputHelper)
@@ -31,7 +30,7 @@ public sealed class UserManagementApiTests : BaseIntegrationTest
         var endpoints = GetEndpoints();
 
         using var scope = new AssertionScope();
-        endpoints.Should().ContainEndpoint(_registerRoute, HttpMethods.Post)
+        endpoints.Should().ContainEndpoint(Request(ApiRoutes.Register).Path, HttpMethods.Post)
             .Which.Metadata.Should().ContainSingle(static x => x is AllowAnonymousAttribute);
     }
 
@@ -39,7 +38,7 @@ public sealed class UserManagementApiTests : BaseIntegrationTest
     [TestPriority(2)]
     public async Task Register_ReturnsSuccess()
     {
-        using var response = await Request(_registerRoute).PostAsync(_content, Cancellation.Token);
+        using var response = await Request(ApiRoutes.Register).PostAsync(_content, Cancellation.Token);
         var body = await response.GetJsonAsync<RegisterResponse>(Cancellation.Token);
 
         using var scope = new AssertionScope();
@@ -52,8 +51,8 @@ public sealed class UserManagementApiTests : BaseIntegrationTest
     [TestPriority(3)]
     public async Task RegisterSameTwice_ReturnsFailure()
     {
-        using var registered = await Request(_registerRoute).PostAsync(_content, Cancellation.Token);
-        using var response = await Request(_registerRoute).AllowAnyHttpStatus().PostAsync(_content, Cancellation.Token);
+        using var registered = await Request(ApiRoutes.Register).PostAsync(_content, Cancellation.Token);
+        using var response = await Request(ApiRoutes.Register).AllowAnyHttpStatus().PostAsync(_content, Cancellation.Token);
         // ReSharper disable once UnusedVariable
 #pragma warning disable S1481
         var text = await response.GetStringAsync(Cancellation.Token);

@@ -8,7 +8,6 @@ namespace HomeInventory.Tests.Integration;
 [SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "Disposed by BaseTest via AddAsyncDisposable")]
 public sealed class OpenApiDocumentTests : BaseTest
 {
-    private const string _documentRoute = "/openapi/v1.json";
     private readonly ApiFactory<Api.AppBuilder> _appFactory = new();
 
     public OpenApiDocumentTests() => AddAsyncDisposable(_appFactory);
@@ -21,7 +20,7 @@ public sealed class OpenApiDocumentTests : BaseTest
     {
         using var sut = _appFactory.CreateClient();
 
-        var document = await sut.Request(_documentRoute).GetAsync(Cancellation.Token).ReceiveJson<JsonElement>(Cancellation.Token);
+        var document = await sut.Request(ApiRoutes.OpenApiDocument).GetAsync(Cancellation.Token).ReceiveJson<JsonElement>(Cancellation.Token);
 
         var responses = document.GetProperty("paths").GetProperty(path).GetProperty(method).GetProperty("responses");
         responses.EnumerateObject().Select(static response => response.Name).Should().BeEquivalentTo(expected);
@@ -32,7 +31,7 @@ public sealed class OpenApiDocumentTests : BaseTest
     {
         using var sut = _appFactory.CreateClient();
 
-        var document = await sut.Request(_documentRoute).GetAsync(Cancellation.Token).ReceiveJson<JsonElement>(Cancellation.Token);
+        var document = await sut.Request(ApiRoutes.OpenApiDocument).GetAsync(Cancellation.Token).ReceiveJson<JsonElement>(Cancellation.Token);
 
         var status = document.GetProperty("components").GetProperty("schemas").GetProperty("ProblemDetails").GetProperty("properties").GetProperty("status");
         status.GetProperty("type").Should().BeArrayEqualTo(["null", "integer"]);

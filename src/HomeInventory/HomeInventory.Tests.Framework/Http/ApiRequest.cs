@@ -17,6 +17,8 @@ public sealed class ApiRequest
 
     private ApiRequest(State state) => _state = state;
 
+    public string Path => _state.Path;
+
     public ApiRequest AppendPathSegment(string segment) => AppendPathSegments(segment);
 
     public ApiRequest AppendPathSegments(params IEnumerable<string> segments) =>

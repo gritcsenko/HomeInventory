@@ -260,4 +260,14 @@ public sealed class ApiRequestTests : BaseTest
         _handler.Method.Should().Be(HttpMethod.Head);
         _handler.Bodies.Should().BeEmpty();
     }
+
+    [Fact]
+    public void Path_ShouldJoinSegments_WithoutQuery()
+    {
+        var sut = _client.Request("api", "items").SetQueryParam("page", 1);
+
+        var actual = sut.Path;
+
+        actual.Should().Be("/api/items");
+    }
 }

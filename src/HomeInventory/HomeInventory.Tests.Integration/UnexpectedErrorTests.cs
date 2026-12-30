@@ -16,7 +16,6 @@ namespace HomeInventory.Tests.Integration;
 [SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "Disposed by BaseTest via AddAsyncDisposable")]
 public sealed class UnexpectedErrorTests : BaseTest
 {
-    private const string _registerRoute = "/api/users/manage/register";
     private readonly ApiFactory<Api.AppBuilder> _appFactory = new();
 
     public UnexpectedErrorTests()
@@ -32,7 +31,7 @@ public sealed class UnexpectedErrorTests : BaseTest
         await using var sut = CreateSut(Environments.Production, message);
         using var client = sut.CreateClient();
 
-        using var response = await client.Request(_registerRoute).AllowAnyHttpStatus().PostJsonAsync(Fixture.Create<RegisterRequest>(), Cancellation.Token);
+        using var response = await client.Request(ApiRoutes.Register).AllowAnyHttpStatus().PostJsonAsync(Fixture.Create<RegisterRequest>(), Cancellation.Token);
 
         response.StatusCode.Should().Be(HttpStatusCode.InternalServerError);
         var body = await response.GetStringAsync(Cancellation.Token);
@@ -47,7 +46,7 @@ public sealed class UnexpectedErrorTests : BaseTest
         await using var sut = CreateSut(Environments.Development, message);
         using var client = sut.CreateClient();
 
-        using var response = await client.Request(_registerRoute).AllowAnyHttpStatus().PostJsonAsync(Fixture.Create<RegisterRequest>(), Cancellation.Token);
+        using var response = await client.Request(ApiRoutes.Register).AllowAnyHttpStatus().PostJsonAsync(Fixture.Create<RegisterRequest>(), Cancellation.Token);
 
         response.StatusCode.Should().Be(HttpStatusCode.InternalServerError);
         var problem = await response.GetJsonAsync<ProblemDetails>(Cancellation.Token);
