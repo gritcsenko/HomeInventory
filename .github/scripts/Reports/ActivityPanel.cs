@@ -22,16 +22,13 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
     private const double _wideWidth = _right + _narrowWidth - _left;
 
     private const double _contributionsHeight = 96;
-    private const double _comparisonHeight = 70;
-    private const double _dailyHeight = 120;
     private const double _barsHeight = BarsCard.HeaderHeight + (ActivityStatistics.TopNames * BarsCard.RowHeight);
     private const double _contributorsHeight = 132;
     private const double _coverageHeight = _chartTop + CoverageChart.Height + 7.5;
 
     private const double _contributionsTop = _border;
-    private const double _comparisonsTop = _contributionsTop + _contributionsHeight + _rowGap;
-    private const double _dailyTop = _comparisonsTop + _comparisonHeight + _rowGap;
-    private const double _barsTop = _dailyTop + _dailyHeight + _rowGap;
+    private const double _dailyTop = _contributionsTop + _contributionsHeight + _rowGap;
+    private const double _barsTop = _dailyTop + DailyCard.Height + _rowGap;
     private const double _contributorsTop = _barsTop + _barsHeight + _rowGap;
     private const double _coverageTop = _contributorsTop + _contributorsHeight + _rowGap;
 
@@ -55,9 +52,6 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
     public XElement Draw(XElement coverageChart) =>
         Svg.Create(new(_left + _wideWidth + _border, _coverageTop + _coverageHeight + _border), "Repository activity",
             DrawContributions(),
-            DrawComparison(_statistics.Issues.Ratio, _left, "Opened/Closed Issue Ratio", _issueColor),
-            DrawComparison(_statistics.PullRequests.Opened.Comparison, _middle, "Pull Requests Opened", _pullRequestColor),
-            DrawComparison(_statistics.Pushes.Comparison, _right, "Pushes", _pushColor),
             DrawOpenedAndClosed(_left, "Issues", _statistics.Issues, _openedIssueColor, _issueColor),
             DrawOpenedAndClosed(_middle, "Pull Requests", _statistics.PullRequests, _openedPullRequestColor, _pullRequestColor),
             DrawPushes(),
@@ -81,26 +75,11 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
         ]);
     }
 
-    private static IEnumerable<XElement> DrawComparison(Comparison comparison, double x, string title, Color color)
-    {
-        var (sign, arrow, trendColor) = comparison.Change switch
-        {
-            > 0 => ("+", "↑ ", Palette.Green),
-            < 0 => ("", "↓ ", Palette.Red),
-            _ => ("", "", Palette.Text),
-        };
-        var percent = comparison.ChangeInPercent is { } value ? $" ({value}%)" : "";
-        var card = NarrowCard(new(x, _comparisonsTop), _comparisonHeight);
-        return card.Draw($"{comparison.Current} {title}", new(10, 24), color,
-            card.DrawText($"{sign}{comparison.Change}{percent}", new(10, 55), 12, Palette.Text),
-            card.DrawTextAtRight($"{arrow}vs previous 30 days", new(10, 55), 12, trendColor));
-    }
-
     private static IEnumerable<XElement> DrawOpenedAndClosed(double x, string title, OpenedAndClosed activity, Color openedColor, Color closedColor)
     {
         var (opened, closed) = activity;
         var card = CreateDailyCard(x);
-        return card.Draw(title, closedColor, [($"Opened {opened.Total}", openedColor), ($"Closed {closed.Total}", closedColor), ("Bots", Palette.Bots)],
+        return card.Draw(title, closedColor, [("● Opened", opened.Comparison, openedColor), ("● Closed", closed.Comparison, closedColor)],
             card.DrawUpAndDown(activity, openedColor, closedColor));
     }
 
@@ -108,7 +87,7 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
     {
         var pushes = _statistics.Pushes;
         var card = CreateDailyCard(_right);
-        return card.Draw("Pushes", _pushColor, [($"People {pushes.People.Sum()}", Palette.Orange), ($"Bots {pushes.Bots.Sum()}", Palette.Bots)],
+        return card.Draw("Pushes", _pushColor, [("● People", pushes.PeopleComparison, Palette.Orange), ("● Bots", pushes.BotsComparison, Palette.Bots), ("Total", pushes.Comparison, Palette.Text)],
             card.DrawUp(pushes, Palette.Orange));
     }
 
@@ -183,7 +162,7 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
 
     private static Card WideCard(double y, double height) => new(new(_left, y), new(_wideWidth, height));
 
-    private static DailyCard CreateDailyCard(double x) => new(NarrowCard(new(x, _dailyTop), _dailyHeight));
+    private static DailyCard CreateDailyCard(double x) => new(NarrowCard(new(x, _dailyTop), DailyCard.Height));
 
     private static Card BottomCard(double x) => NarrowCard(new(x, _barsTop), _barsHeight);
 

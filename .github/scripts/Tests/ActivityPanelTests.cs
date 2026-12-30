@@ -147,68 +147,76 @@ public sealed class ActivityPanelTests
 
         actual.Should()
             .Contain(">1 Contributions</text>")
-            .And.Contain("● Opened 1</text>");
+            .And.Contain("""<text x="96.5" y="145.5" font-size="11" fill="#54aeff" text-anchor="end">1</text>""");
     }
 
     [Theory]
-    [InlineData(3, 2, "+1 (50%)", "↑ vs previous 30 days", "#2da44e")]
-    [InlineData(1, 4, "-3 (-75%)", "↓ vs previous 30 days", "#cf222e")]
-    [InlineData(2, 3, "-1 (-33.3%)", "↓ vs previous 30 days", "#cf222e")]
-    [InlineData(2, 2, "0 (0%)", "vs previous 30 days", "#6e7781")]
-    [InlineData(2, 0, "+2", "↑ vs previous 30 days", "#2da44e")]
-    public void Draw_Should_ComparePullRequestsWithPrevious30Days(int current, int previous, string change, string trend, string color)
+    [InlineData(3, 2, "↑ +1 (50%)", "#2da44e")]
+    [InlineData(1, 4, "↓ -3 (-75%)", "#cf222e")]
+    [InlineData(2, 3, "↓ -1 (-33.3%)", "#cf222e")]
+    [InlineData(2, 2, "0 (0%)", "#6e7781")]
+    [InlineData(2, 0, "↑ +2", "#2da44e")]
+    public void Draw_Should_CompareOpenedPullRequestsWithPrevious30Days(int current, int previous, string change, string color)
     {
         var activity = _nothing with { Issues = [.. Enumerable.Repeat(PullRequest(_ann, 1), current), .. Enumerable.Repeat(PullRequest(_ann, 59), previous), PullRequest(_ann, 60), Issue(_ann, 1)] };
 
         var actual = Draw(activity);
 
         actual.Should()
-            .Contain($"""<text x="284.5" y="130.5" font-size="14" fill="#8250df" text-anchor="start">{current} Pull Requests Opened</text>""")
-            .And.Contain($"""<text x="284.5" y="161.5" font-size="12" fill="#6e7781" text-anchor="start">{change}</text>""")
-            .And.Contain($"""<text x="530.5" y="161.5" font-size="12" fill="{color}" text-anchor="end">{trend}</text>""");
+            .Contain("""<text x="284.5" y="128.5" font-size="14" fill="#8250df" text-anchor="start">Pull Requests</text>""")
+            .And.Contain("""<text x="530.5" y="128.5" font-size="11" fill="#6e7781" text-anchor="end">vs previous 30 days</text>""")
+            .And.Contain("""<text x="284.5" y="145.5" font-size="11" fill="#d65cff" text-anchor="start">● Opened</text>""")
+            .And.Contain($"""<text x="370.5" y="145.5" font-size="11" fill="#d65cff" text-anchor="end">{current}</text>""")
+            .And.Contain($"""<text x="530.5" y="145.5" font-size="11" fill="{color}" text-anchor="end">{change}</text>""");
     }
 
     [Fact]
-    public void Draw_Should_CompareRatioOfOpenedToClosedIssues()
+    public void Draw_Should_CompareClosedIssuesWithPrevious30Days()
     {
         var closed = Issue(_ann, 50) with { ClosedAt = DaysAgo(1) };
-        var activity = _nothing with { Issues = [closed, closed, closed, Issue(_ann, 1), Issue(_ann, 1), PullRequest(_ann, 1)] };
+        var activity = _nothing with { Issues = [closed, closed, closed, closed with { ClosedAt = DaysAgo(31) }, Issue(_ann, 1), PullRequest(_ann, 1) with { ClosedAt = DaysAgo(1) }] };
 
         var actual = Draw(activity);
 
         actual.Should()
-            .Contain("""<text x="10.5" y="130.5" font-size="14" fill="#4078c0" text-anchor="start">0.67 Opened/Closed Issue Ratio</text>""")
-            .And.Contain("""<text x="10.5" y="161.5" font-size="12" fill="#6e7781" text-anchor="start">+0.67</text>""");
+            .Contain("""<text x="10.5" y="159.5" font-size="11" fill="#4078c0" text-anchor="start">● Closed</text>""")
+            .And.Contain("""<text x="96.5" y="159.5" font-size="11" fill="#4078c0" text-anchor="end">3</text>""")
+            .And.Contain("""<text x="256.5" y="159.5" font-size="11" fill="#2da44e" text-anchor="end">↑ +2 (200%)</text>""");
     }
 
     [Fact]
-    public void Draw_Should_ComparePushesWithPrevious30Days()
+    public void Draw_Should_ComparePushesOfPeopleAndBotsWithPrevious30Days()
     {
-        var activity = _nothing with { Events = [Event(_ann, 1, "push"), Event(_renovate, 1, "push"), Event(_ann, 31, "push")] };
+        var activity = _nothing with { Events = [Event(_ann, 1, "push"), Event(_ann, 1, "push"), Event(_ann, 1, "push"), Event(_renovate, 1, "push"), Event(_ann, 31, "push"), Event(_renovate, 31, "push"), Event(_renovate, 31, "push")] };
 
         var actual = Draw(activity);
 
         actual.Should()
-            .Contain("""<text x="558.5" y="130.5" font-size="14" fill="#d1453b" text-anchor="start">2 Pushes</text>""")
-            .And.Contain("""<text x="558.5" y="161.5" font-size="12" fill="#6e7781" text-anchor="start">+1 (100%)</text>""");
+            .Contain("""<text x="558.5" y="128.5" font-size="14" fill="#d1453b" text-anchor="start">Pushes</text>""")
+            .And.Contain("""<text x="558.5" y="145.5" font-size="11" fill="#ff7b39" text-anchor="start">● People</text>""")
+            .And.Contain("""<text x="644.5" y="145.5" font-size="11" fill="#ff7b39" text-anchor="end">3</text>""")
+            .And.Contain("""<text x="804.5" y="145.5" font-size="11" fill="#2da44e" text-anchor="end">↑ +2 (200%)</text>""")
+            .And.Contain("""<text x="558.5" y="159.5" font-size="11" fill="#8c959f" text-anchor="start">● Bots</text>""")
+            .And.Contain("""<text x="644.5" y="159.5" font-size="11" fill="#8c959f" text-anchor="end">1</text>""")
+            .And.Contain("""<text x="804.5" y="159.5" font-size="11" fill="#cf222e" text-anchor="end">↓ -1 (-50%)</text>""")
+            .And.Contain("""<text x="558.5" y="173.5" font-size="11" fill="#6e7781" text-anchor="start">Total</text>""")
+            .And.Contain("""<text x="644.5" y="173.5" font-size="11" fill="#6e7781" text-anchor="end">4</text>""")
+            .And.Contain("""<text x="804.5" y="173.5" font-size="11" fill="#2da44e" text-anchor="end">↑ +1 (33.3%)</text>""");
     }
 
     [Fact]
     public void Draw_Should_DrawOpenedIssuesUpAndClosedIssuesDownOnLogScale()
     {
         var closed = Issue(_ann, 40) with { ClosedAt = DaysAgo(28) };
-        var activity = _nothing with { Issues = [Issue(_ann, 0), Issue(_ann, 0), Issue(_renovate, 0), closed] };
+        var activity = _nothing with { Issues = [.. Enumerable.Repeat(Issue(_ann, 0), 5), Issue(_renovate, 0), Issue(_renovate, 0), closed] };
 
         var actual = Draw(activity);
 
         actual.Should()
-            .Contain("""<text x="10.5" y="210.5" font-size="14" fill="#4078c0" text-anchor="start">Issues</text>""")
-            .And.Contain("""<text x="256.5" y="202.5" font-size="11" fill="#54aeff" text-anchor="end">● Opened 3</text>""")
-            .And.Contain("""<text x="256.5" y="216.5" font-size="11" fill="#4078c0" text-anchor="end">● Closed 1</text>""")
-            .And.Contain("""<text x="256.5" y="230.5" font-size="11" fill="#8c959f" text-anchor="end">● Bots</text>""")
-            .And.Contain("""<rect x="213.5" y="248.5" width="6" height="20" rx="1" fill="#54aeff" fill-opacity="1" />""")
-            .And.Contain("""<rect x="213.5" y="238.5" width="6" height="10" rx="1" fill="#8c959f" fill-opacity="1" />""")
-            .And.Contain("""<rect x="17.5" y="270.5" width="6" height="14.5" rx="1" fill="#4078c0" fill-opacity="1" />""")
+            .Contain("""<text x="10.5" y="128.5" font-size="14" fill="#4078c0" text-anchor="start">Issues</text>""")
+            .And.Contain("""<rect x="213.5" y="202.5" width="6" height="40" rx="1" fill="#54aeff" fill-opacity="1" />""")
+            .And.Contain("""<rect x="213.5" y="186.5" width="6" height="16" rx="1" fill="#8c959f" fill-opacity="1" />""")
+            .And.Contain("""<rect x="17.5" y="244.5" width="6" height="18" rx="1" fill="#4078c0" fill-opacity="1" />""")
             .And.NotContain("""height="0" """);
     }
 
@@ -221,23 +229,20 @@ public sealed class ActivityPanelTests
         var actual = Draw(activity);
 
         actual.Should()
-            .Contain("""<text x="530.5" y="202.5" font-size="11" fill="#d65cff" text-anchor="end">● Opened 2</text>""")
-            .And.Contain("""<text x="530.5" y="216.5" font-size="11" fill="#8250df" text-anchor="end">● Closed 1</text>""");
+            .Contain("""<text x="370.5" y="145.5" font-size="11" fill="#d65cff" text-anchor="end">2</text>""")
+            .And.Contain("""<text x="370.5" y="159.5" font-size="11" fill="#8250df" text-anchor="end">1</text>""");
     }
 
     [Fact]
     public void Draw_Should_DivideDailyPushesBetweenPeopleAndBotsOnLogScale()
     {
-        var activity = _nothing with { Events = [Event(_ann, 0, "push"), Event(_renovate, 0, "push"), Event(_renovate, 0, "push")] };
+        var activity = _nothing with { Events = [Event(_ann, 0, "push"), Event(_renovate, 0, "push"), Event(_renovate, 0, "push"), Event(_renovate, 0, "push")] };
 
         var actual = Draw(activity);
 
         actual.Should()
-            .Contain("""<text x="558.5" y="210.5" font-size="14" fill="#d1453b" text-anchor="start">Pushes</text>""")
-            .And.Contain("""<text x="804.5" y="202.5" font-size="11" fill="#ff7b39" text-anchor="end">● People 1</text>""")
-            .And.Contain("""<text x="804.5" y="216.5" font-size="11" fill="#8c959f" text-anchor="end">● Bots 2</text>""")
-            .And.Contain("""<rect x="761.5" y="278.5" width="6" height="20" rx="1" fill="#ff7b39" fill-opacity="1" />""")
-            .And.Contain("""<rect x="761.5" y="238.5" width="6" height="40" rx="1" fill="#8c959f" fill-opacity="1" />""");
+            .Contain("""<rect x="761.5" y="270.5" width="6" height="28" rx="1" fill="#ff7b39" fill-opacity="1" />""")
+            .And.Contain("""<rect x="761.5" y="186.5" width="6" height="84" rx="1" fill="#8c959f" fill-opacity="1" />""");
     }
 
     [Fact]
@@ -248,24 +253,36 @@ public sealed class ActivityPanelTests
         var actual = Draw(activity);
 
         actual.Should()
-            .Contain("""<rect x="10.5" y="269" width="216.5" height="1" rx="1" fill="#8c959f" fill-opacity="0.5" />""")
-            .And.Contain("""<text x="230" y="272.5" font-size="9" fill="#6e7781" text-anchor="start">0</text>""")
-            .And.Contain("""<rect x="223" y="238.5" width="1" height="31" rx="1" fill="#8c959f" fill-opacity="0.5" />""")
-            .And.Contain("""<rect x="223" y="253.5" width="4" height="1" rx="1" fill="#8c959f" fill-opacity="1" />""")
-            .And.Contain("""<text x="230" y="257" font-size="9" fill="#6e7781" text-anchor="start">1</text>""")
-            .And.Contain("""<rect x="223" y="269.5" width="1" height="31" rx="1" fill="#8c959f" fill-opacity="0.5" />""")
+            .Contain("""<rect x="10.5" y="243" width="216.5" height="1" rx="1" fill="#8c959f" fill-opacity="0.5" />""")
+            .And.Contain("""<text x="230" y="246.5" font-size="9" fill="#6e7781" text-anchor="start">0</text>""")
+            .And.Contain("""<rect x="223" y="186.5" width="1" height="57" rx="1" fill="#8c959f" fill-opacity="0.5" />""")
+            .And.Contain("""<rect x="223" y="214.5" width="4" height="1" rx="1" fill="#8c959f" fill-opacity="1" />""")
+            .And.Contain("""<text x="230" y="218" font-size="9" fill="#6e7781" text-anchor="start">1</text>""")
+            .And.Contain("""<rect x="223" y="243.5" width="1" height="57" rx="1" fill="#8c959f" fill-opacity="0.5" />""")
             .And.Contain("""<text x="230" y="303.5" font-size="9" fill="#6e7781" text-anchor="start">3</text>""");
     }
 
     [Fact]
     public void Draw_Should_LeaveOutNumbersOfDailyMarksThatAreTooClose()
     {
-        var activity = _nothing with { Issues = [.. Enumerable.Repeat(Issue(_ann, 0), 31)] };
+        var activity = _nothing with { Issues = [.. Enumerable.Repeat(Issue(_ann, 0), 150)] };
 
         var actual = XElement.Parse(Draw(activity));
 
-        actual.Elements().Where(static e => e.Attribute("x")?.Value == "230").Select(static e => e.Value).Should().Equal("0", "3", "10", "30", "3", "10", "30");
-        actual.Elements().Count(static e => e.Attribute("x")?.Value == "223" && e.Attribute("width")?.Value == "4").Should().Be(8);
+        actual.Elements().Where(static e => e.Attribute("x")?.Value == "230").Select(static e => e.Value).Should().Equal("0", "3", "10", "30", "100", "3", "10", "30", "100");
+        actual.Elements().Count(static e => e.Attribute("x")?.Value == "223" && e.Attribute("width")?.Value == "4").Should().Be(10);
+    }
+
+    [Fact]
+    public void Draw_Should_NameBotsAndDifferencesUnderNumbersOfIssues()
+    {
+        var actual = Draw(_nothing);
+
+        actual.Should()
+            .Contain("""<text x="10.5" y="173.5" font-size="11" fill="#8c959f" text-anchor="start">● Bots</text>""")
+            .And.Contain("""<text x="85.5" y="173.5" font-size="11" fill="#6e7781" text-anchor="start">Difference:</text>""")
+            .And.Contain("""<text x="150.5" y="173.5" font-size="11" fill="#2da44e" text-anchor="start">● Daily</text>""")
+            .And.Contain("""<text x="256.5" y="173.5" font-size="11" fill="#ff7b39" text-anchor="end">● Running</text>""");
     }
 
     [Fact]
@@ -277,9 +294,8 @@ public sealed class ActivityPanelTests
         var actual = Draw(activity);
 
         actual.Should()
-            .Contain("""<text x="58.5" y="226.5" font-size="11" fill="#ff7b39" text-anchor="start">● Running</text>""")
-            .And.Contain("""<polyline points="13.5,269.5 20.5,285 27.5,285 """)
-            .And.Contain(""" 209.5,285 216.5,244.9" fill="none" stroke="#ff7b39" stroke-width="1.5" stroke-linejoin="round" />""");
+            .Contain("""<polyline points="13.5,243.5 20.5,272 27.5,272 """)
+            .And.Contain(""" 209.5,272 216.5,198.3" fill="none" stroke="#ff7b39" stroke-width="1.5" stroke-linejoin="round" />""");
     }
 
     [Fact]
@@ -290,8 +306,8 @@ public sealed class ActivityPanelTests
         var actual = Draw(activity);
 
         actual.Should()
-            .Contain(""" 209.5,254 216.5,238.5" fill="none" stroke="#ff7b39" """)
-            .And.Contain("""<rect x="206.5" y="254" width="6" height="14.5" rx="1" fill="#54aeff" fill-opacity="1" />""");
+            .Contain(""" 209.5,215 216.5,186.5" fill="none" stroke="#ff7b39" """)
+            .And.Contain("""<rect x="206.5" y="215" width="6" height="27.5" rx="1" fill="#54aeff" fill-opacity="1" />""");
     }
 
     [Fact]
@@ -300,7 +316,7 @@ public sealed class ActivityPanelTests
         var actual = Draw(_nothing);
 
         actual.Should()
-            .Contain("""<polyline points="13.5,269.5 20.5,269.5 """)
+            .Contain("""<polyline points="13.5,243.5 20.5,243.5 """)
             .And.NotContain("NaN");
     }
 
@@ -313,11 +329,10 @@ public sealed class ActivityPanelTests
 
         var actual = XElement.Parse(Draw(activity));
 
-        actual.ToString().Should().Contain("""<text x="10.5" y="226.5" font-size="11" fill="#2da44e" text-anchor="start">● Daily</text>""");
         actual.Elements().Where(static e => e.Name.LocalName == "circle").Select(static e => e.ToString(SaveOptions.OmitDuplicateNamespaces)).Should().Equal(
-            """<circle cx="20.5" cy="285" r="2" fill="#2da44e" xmlns="http://www.w3.org/2000/svg" />""",
-            """<circle cx="146.5" cy="269.5" r="2" fill="#2da44e" xmlns="http://www.w3.org/2000/svg" />""",
-            """<circle cx="216.5" cy="238.5" r="2" fill="#2da44e" xmlns="http://www.w3.org/2000/svg" />""");
+            """<circle cx="20.5" cy="272" r="2" fill="#2da44e" xmlns="http://www.w3.org/2000/svg" />""",
+            """<circle cx="146.5" cy="243.5" r="2" fill="#2da44e" xmlns="http://www.w3.org/2000/svg" />""",
+            """<circle cx="216.5" cy="186.5" r="2" fill="#2da44e" xmlns="http://www.w3.org/2000/svg" />""");
     }
 
     [Fact]

@@ -2,22 +2,27 @@ using System.Xml.Linq;
 
 namespace HomeInventory.Scripts.Reports;
 
-/// <summary>Draws a legend and bars for each of the last 30 days on a card.</summary>
+/// <summary>Draws the totals of the last 30 days and bars for each day on a card.</summary>
 /// <param name="card">The card to draw on.</param>
 public sealed class DailyCard(Card card)
 {
-    private const double _firstLegendY = 16;
-    private const double _legendLineHeight = 14;
-    private const int _legendLines = 3;
-    private const double _barsTop = _firstLegendY + ((_legendLines - 1) * _legendLineHeight) + 8;
-    private const double _barsBottom = 114;
+    public const double Height = 200;
+
+    private const double _titleY = 22;
+    private const double _firstRowY = _titleY + 17;
+    private const double _rowHeight = 14;
+    private const int _rows = 3;
+    private const double _barsTop = _firstRowY + ((_rows - 1) * _rowHeight) + 13;
+    private const double _barsBottom = Height - 6;
 
     private readonly Card _card = card;
 
-    public IEnumerable<XElement> Draw(string title, Color color, IEnumerable<(string Name, Color Color)> legend, params IEnumerable<XElement> days) =>
-        _card.Draw(title, new(10, 24), color,
+    /// <summary>Draws a row for each number, with its change from the 30 days before, and then the days.</summary>
+    public IEnumerable<XElement> Draw(string title, Color color, IEnumerable<(string Name, Comparison Comparison, Color Color)> rows, params IEnumerable<XElement> days) =>
+        _card.Draw(title, new(10, _titleY), color,
         [
-            .. legend.Select((item, index) => _card.DrawTextAtRight($"● {item.Name}", new(10, _firstLegendY + (index * _legendLineHeight)), 11, item.Color)),
+            _card.DrawTextAtRight($"vs previous {MonthlyActivity.Days} days", new(10, _titleY), 11, Palette.Text),
+            .. rows.SelectMany((row, index) => DrawRow(row.Name, row.Comparison, row.Color, _firstRowY + (index * _rowHeight))),
             .. days,
         ]);
 
@@ -35,7 +40,7 @@ public sealed class DailyCard(Card card)
     {
         const double height = (_barsBottom - _barsTop) / 2;
         const double zero = _barsTop + height;
-        const double differencesY = 40;
+        const double legendY = _firstRowY + ((_rows - 1) * _rowHeight);
         var (opened, closed) = activity;
         var max = opened.All.Concat(closed.All).Concat(activity.RunningDifferences.Select(Math.Abs)).Max();
         var scale = new LogScale(max, height);
@@ -48,8 +53,10 @@ public sealed class DailyCard(Card card)
             .. closedBars.DrawAxis(),
             .. openedBars.Draw(opened, openedColor),
             .. closedBars.Draw(closed, closedColor),
-            _card.DrawText("● Daily", new(10, differencesY), 11, Palette.Green),
-            _card.DrawText("● Running", new(58, differencesY), 11, Palette.Orange),
+            _card.DrawText("● Bots", new(10, legendY), 11, Palette.Bots),
+            _card.DrawText("Difference:", new(85, legendY), 11, Palette.Text),
+            _card.DrawText("● Daily", new(150, legendY), 11, Palette.Green),
+            _card.DrawTextAtRight("● Running", new(10, legendY), 11, Palette.Orange),
             _card.DrawLine(activity.RunningDifferences.Select(Place), Palette.Orange),
             .. DrawDailyDifferences(),
         ];
@@ -67,5 +74,22 @@ public sealed class DailyCard(Card card)
 
         Position Place(int difference, int day) =>
             new(DailyBars.GetMiddle(day), (zero - (Math.Sign(difference) * scale.GetDistance(Math.Abs(difference)))).RoundTo(10));
+    }
+
+    private IEnumerable<XElement> DrawRow(string name, Comparison comparison, Color color, double y)
+    {
+        var (prefix, trendColor) = comparison.Change switch
+        {
+            > 0 => ("↑ +", Palette.Green),
+            < 0 => ("↓ ", Palette.Red),
+            _ => ("", Palette.Text),
+        };
+        var percent = comparison.ChangeInPercent is { } value ? $" ({value}%)" : "";
+        return
+        [
+            _card.DrawText(name, new(10, y), 11, color),
+            _card.DrawTextAtRight($"{comparison.Current}", new(_card.Width - 96, y), 11, color),
+            _card.DrawTextAtRight($"{prefix}{comparison.Change}{percent}", new(10, y), 11, trendColor),
+        ];
     }
 }
