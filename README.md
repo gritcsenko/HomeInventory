@@ -80,7 +80,7 @@ In other environments, set the `JwtOptions__Secret` environment variable.
 
 # How do I change the charts and the coverage comment?
 
-C# scripts in [.github/scripts](.github/scripts) draw the activity, build history and code coverage charts of this page, and write the comment with the coverage changes of a pull request. The [build](.github/workflows/build.yml) runs them. Each script starts with a comment that describes its arguments. The logic is in `Reports` and its tests are in `Tests`.
+C# scripts in [.github/scripts](.github/scripts) draw the activity, build history and code coverage charts of this page, and write the comment with the coverage changes of a pull request. The [build](.github/workflows/build.yml) runs them. It fails the unit test check of a pull request if the total line, branch or method coverage is lower than in `main`. Each script starts with a comment that describes its arguments. The logic is in `Reports` and its tests are in `Tests`.
 
 To edit and test them in an IDE, open the solution and use the `HomeInventory.Scripts` project. To run the tests without an IDE:
 
