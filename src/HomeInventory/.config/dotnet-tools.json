@@ -2,12 +2,6 @@
   "version": 1,
   "isRoot": true,
   "tools": {
-    "coveralls.net": {
-      "version": "4.0.1",
-      "commands": [
-        "csmacnz.Coveralls"
-      ]
-    },
     "dotnet-stryker": {
       "version": "5.2.0",
       "commands": [
