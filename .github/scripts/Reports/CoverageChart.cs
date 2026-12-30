@@ -7,10 +7,11 @@ public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IRe
 {
     public const double Height = _tickLabelY + 6;
 
+    /// <summary>The width of the labels on both sides of the lines.</summary>
+    public const double LabelsWidth = _left + 106;
+
     private const double _left = 84;
-    private const double _labelsWidth = _left + 106;
     private const double _markLabelX = 32;
-    private const double _axisNameX = 7;
     private const double _baselineShift = 4;
     private const int _bold = 600;
     private const int _fontSize = 11;
@@ -32,10 +33,10 @@ public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IRe
     {
         var last = _points.Last();
         var latest = last.Build;
-        return Svg.Create(new(_width + _labelsWidth, Height), $"Lines {latest.Lines}%, branches {latest.Branches}%, methods {latest.Methods}%",
+        return Svg.Create(new(_width + LabelsWidth, Height), $"Lines {latest.Lines}%, branches {latest.Branches}%, methods {latest.Methods}%",
             _scale.Tens.SelectMany(DrawMark),
             _ticks.SelectMany(DrawTick),
-            DrawText("Builds ago", new(_axisNameX, _tickLabelY), TextAnchor.Start),
+            DrawText("UTC", new(_markLabelX, _tickLabelY), TextAnchor.End),
             _series.SelectMany(DrawLine),
             DrawLabels(_points.First(), -8, TextAnchor.End, static (_, percent) => $"{percent}%"),
             DrawLabels(last, 8, TextAnchor.Start, static (name, percent) => $"{name} {percent}%")).SansSerif().FontSize(_fontSize);

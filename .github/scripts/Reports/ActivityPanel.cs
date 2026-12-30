@@ -7,6 +7,9 @@ namespace HomeInventory.Scripts.Reports;
 /// <param name="avatars">The pictures of the contributors by login, as data URIs.</param>
 public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictionary<string, string> avatars)
 {
+    /// <summary>The width that the coverage chart has on its card.</summary>
+    public const double CoverageChartWidth = _wideWidth - _chartLeft - 10.5;
+
     // The middle of a border that is one pixel wide. It keeps the borders of the cards sharp.
     private const double _border = 0.5;
     private const double _columnGap = 8;
@@ -51,7 +54,7 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
     private readonly ActivityStatistics _statistics = statistics;
     private readonly IReadOnlyDictionary<string, string> _avatars = avatars;
 
-    /// <param name="coverageChart">The code coverage of the last builds.</param>
+    /// <param name="coverageChart">The code coverage of the last 30 days.</param>
     public XElement Draw(XElement coverageChart) =>
         Svg.Create(new(_left + _wideWidth + _border, _coverageTop + _coverageHeight + _border), "Repository activity",
             DrawContributions(),
@@ -178,7 +181,7 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
     private static IEnumerable<XElement> DrawCoverage(XElement chart)
     {
         var card = WideCard(_coverageTop, _coverageHeight);
-        return card.Draw($"Code Coverage of the Last {CoverageHistory.Builds} Builds", new(_wideTitleX, 23.5), _peopleColor,
+        return card.Draw("Code Coverage in the Last 30 Days", new(_wideTitleX, 23.5), _peopleColor,
             card.DrawImage(chart, new(_chartLeft, _chartTop)));
     }
 

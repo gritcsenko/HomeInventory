@@ -428,7 +428,7 @@ public sealed class ActivityPanelTests
         var group = actual.Elements().Last();
         group.Should().HaveAttributeWithValue("transform", "translate(5 611)");
         group.Elements().Should().ContainSingle().Which.Should().BeEquivalentTo(chart);
-        actual.ToString().Should().Contain("""<text x="12" y="602" font-size="14" fill="#3f7d3a" text-anchor="start">Code Coverage of the Last 25 Builds</text>""");
+        actual.ToString().Should().Contain("""<text x="12" y="602" font-size="14" fill="#3f7d3a" text-anchor="start">Code Coverage in the Last 30 Days</text>""");
     }
 
     private static string Draw(RepositoryActivity activity, params IEnumerable<(string Login, string Picture)> avatars) => Draw(activity, _now, avatars);
