@@ -375,6 +375,108 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+  container-test:
+    name: "Container Test"
+    needs: build
+    if: ${{ success() }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["publish", "dockerfile"]
+    env:
+      CI: true
+      DOTNET_NOLOGO: true
+      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+      MINVERBUILDMETADATA: build.${{github.run_number}}
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          lfs: true
+          fetch-depth: 0
+          persist-credentials: false
+      - name: "Install .NET SDK"
+        uses: ./.github/actions/setup-dotnet
+      - name: Download cached dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          # Look to see if there is a cache hit for the corresponding requirements file
+          key: ${{ runner.os }}-nuget-${{ hashFiles('src/HomeInventory/**/packages.lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Restore dependencies
+        run: dotnet restore HomeInventory.Api --locked-mode -v minimal
+        working-directory: ./src/HomeInventory
+      - name: Read version
+        id: version
+        shell: bash
+        run: |
+          version="$(dotnet msbuild HomeInventory.Api -target:MinVer -getProperty:Version)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+        working-directory: ./src/HomeInventory
+      - name: Build image with dotnet publish
+        if: matrix.image == 'publish'
+        run: dotnet publish HomeInventory.Api -c Release -v minimal
+        working-directory: ./src/HomeInventory
+      - name: Build image with Dockerfile
+        if: matrix.image == 'dockerfile'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: docker build --build-arg VERSION --tag "homeinventory-api:$VERSION" --tag homeinventory-api .
+        working-directory: ./src/HomeInventory
+      - name: Check version
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          label="$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.version"}}' "homeinventory-api:$VERSION")"
+          echo "The version label is $label, expected $VERSION"
+          test "$label" = "$VERSION"
+      - name: Start container
+        run: |
+          JwtOptions__Secret="$(openssl rand -base64 32)"
+          export JwtOptions__Secret
+          docker run --detach --name api --publish 80:80 --env JwtOptions__Secret homeinventory-api
+      - name: Wait for the startup message in the console
+        timeout-minutes: 2
+        shell: bash
+        run: grep --max-count=1 "Application started" <(docker logs --follow api 2>&1)
+      - name: Check health
+        shell: bash
+        run: |
+          status="$(curl --silent --show-error --output /dev/stderr --write-out '%{http_code}' http://localhost/health)"
+          echo "GET /health returned $status"
+          test "$status" = 200
+      - name: Check that the app user cannot write to /app
+        if: matrix.image == 'publish'
+        shell: bash
+        run: |
+          user="$(docker exec api id --user --name)"
+          echo "The container runs as $user"
+          test "$user" = app
+          docker exec api test ! -w /app
+      # Serilog reports no error when it cannot write the file. Stopping the container writes the remaining events.
+      - name: Check log file
+        shell: bash
+        run: |
+          docker stop api
+          docker cp api:/home/app/logs "$RUNNER_TEMP/logs"
+          cat "$RUNNER_TEMP"/logs/log-????????.json > "$RUNNER_TEMP/events.json"
+          test -s "$RUNNER_TEMP/events.json"
+          machine="$(docker inspect --format '{{.Config.Hostname}}' api)"
+          if grep --invert-match --fixed-strings "\"MachineName\":\"$machine\"" "$RUNNER_TEMP/events.json"; then
+            echo "::error::These events in the log file do not have the machine name $machine"
+            exit 1
+          fi
+      - name: Show console of the container
+        if: failure()
+        run: docker logs api
+
   build-site:
     name: "Build report site"
     needs: [build, unit-test, acceptance-test]
