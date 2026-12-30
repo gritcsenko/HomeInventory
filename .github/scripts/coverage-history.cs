@@ -4,7 +4,7 @@
 using System.Xml.Linq;
 using HomeInventory.Scripts.Reports;
 
-// Arguments: "build" for equal steps between builds or "day" for the last 30 days, the output file, the Cobertura report of each build.
+// Arguments: "build" for equal steps between builds or "day" for the last 3 months, the output file, the Cobertura report of each build.
 var history = new CoverageHistory(args[2..].Select(static path => BuildCoverage.Parse(XElement.Load(path))));
 var chart = args[0] switch
 {
