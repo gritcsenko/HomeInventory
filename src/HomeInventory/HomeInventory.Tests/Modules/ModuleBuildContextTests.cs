@@ -44,4 +44,26 @@ public class ModuleBuildContextTests() : BaseTest<ModuleBuildContextTestsGivenCo
         then
             .Ensure(nextVar, static next => next.DidNotReceiveWithAnyArgs().BuildAppAsync(null!));
     }
+
+    [Fact]
+    public async Task BuildAppAsync_Should_StartNextModule_WhenPreviousFinishes()
+    {
+        Given
+            .New<SubjectApp>(out var appVar, () => new())
+            .New<TaskCompletionSource>(out var previousVar, () => new())
+            .SubstituteFor<IModule, TaskCompletionSource>(out var unfinishedVar, previousVar, static (m, previous) => m.BuildAppAsync(Arg.Any<IModuleBuildContext>(), Arg.Any<CancellationToken>()).Returns(previous.Task))
+            .SubstituteFor<IModule>(out var nextVar)
+            .Sut(out var sutVar, appVar)
+            .New(out var buildingVar, sutVar, unfinishedVar, nextVar, static (sut, unfinished, next) => sut.BuildAppAsync([unfinished, next]));
+
+        var then = await When
+            .InvokedAsync(previousVar, buildingVar, static (previous, building, _) =>
+            {
+                previous.SetResult();
+                return building;
+            });
+
+        then
+            .Ensure(nextVar, static next => next.ReceivedWithAnyArgs(1).BuildAppAsync(null!));
+    }
 }

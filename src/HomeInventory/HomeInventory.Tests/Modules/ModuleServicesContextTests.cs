@@ -65,6 +65,27 @@ public sealed class ModuleServicesContextTests() : BaseTest<ModuleServicesContex
         then
             .Ensure(nextVar, static next => next.DidNotReceiveWithAnyArgs().AddServicesAsync(null!));
     }
+
+    [Fact]
+    public async Task AddServicesAsync_ShouldStartNextModule_WhenPreviousFinishes()
+    {
+        Given
+            .New<TaskCompletionSource>(out var previousVar, static () => new())
+            .SubstituteFor<IModule, TaskCompletionSource>(out var unfinishedVar, previousVar, static (m, previous) => m.AddServicesAsync(Arg.Any<IModuleServicesContext>(), Arg.Any<CancellationToken>()).Returns(previous.Task))
+            .SubstituteFor<IModule>(out var nextVar)
+            .Sut(out var sutVar, unfinishedVar, nextVar)
+            .New(out var addingVar, sutVar, static sut => sut.AddServicesAsync());
+
+        var then = await When
+            .InvokedAsync(previousVar, addingVar, static (previous, adding, _) =>
+            {
+                previous.SetResult();
+                return adding;
+            });
+
+        then
+            .Ensure(nextVar, static next => next.ReceivedWithAnyArgs(1).AddServicesAsync(null!));
+    }
 }
 
 public sealed class ModuleServicesContextTestsGivenContext(BaseTest test) : GivenContext<ModuleServicesContextTestsGivenContext>(test)
