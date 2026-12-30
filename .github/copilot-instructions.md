@@ -619,7 +619,7 @@ What am I testing?
 ├─ End-to-end user scenarios?
 │   └─ Acceptance Test (Reqnroll/BDD)
 └─ Architecture compliance?
-    └─ Architecture Test (ArchUnit/NetArchTest)
+    └─ Architecture Test (ArchUnitNET)
 ```
 
 #### Error Handling Strategy
@@ -2242,7 +2242,7 @@ HomeInventory.Tests.Acceptance
     test_data: "AutoFixture"
     assertions: "AwesomeAssertions"
     functional_testing: "OptionalAssertions, ResultAssertions (HomeInventory.Tests.Framework)"
-    architecture: "TngTech.ArchUnitNET, NetArchTest.Rules"
+    architecture: "TngTech.ArchUnitNET"
 ```
 
 ## Development Workflow & Best Practices
