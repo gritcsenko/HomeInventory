@@ -85,17 +85,27 @@ public sealed class CoverageHistoryTests
     }
 
     [Fact]
-    public void DrawByBuild_Should_ShowTimeOfEverySixthBuild()
+    public void DrawByBuild_Should_CountEverySixthBuildBackFromLatest()
     {
-        var builds = Enumerable.Range(0, 7).Select(static hour => new BuildCoverage(_now.AddHours(hour), 90, 80, 85));
+        var builds = Enumerable.Range(0, 8).Select(static hour => new BuildCoverage(_now.AddHours(hour), 90, 80, 85));
 
         var actual = new CoverageHistory(builds).DrawByBuild();
 
-        actual.Elements().Count(static e => e.Attribute("y2")?.Value == "94").Should().Be(7);
+        actual.Elements().Count(static e => e.Attribute("y2")?.Value == "94").Should().Be(8);
         actual.Elements().Where(static e => e.Attribute("y")?.Value == "114").Select(static e => e.ToString(SaveOptions.OmitDuplicateNamespaces)).Should().Equal(
-            """<text x="84" y="114" fill="#6e7781" text-anchor="middle" font-weight="400" xmlns="http://www.w3.org/2000/svg">Dec 29, 10:00</text>""",
-            """<text x="204" y="114" fill="#6e7781" text-anchor="middle" font-weight="400" xmlns="http://www.w3.org/2000/svg">Dec 29, 16:00</text>""",
-            """<text x="32" y="114" fill="#6e7781" text-anchor="end" font-weight="400" xmlns="http://www.w3.org/2000/svg">UTC</text>""");
+            """<text x="104" y="114" fill="#6e7781" text-anchor="middle" font-weight="400" xmlns="http://www.w3.org/2000/svg">6</text>""",
+            """<text x="224" y="114" fill="#6e7781" text-anchor="middle" font-weight="400" xmlns="http://www.w3.org/2000/svg">Latest</text>""",
+            """<text x="62" y="114" fill="#6e7781" text-anchor="end" font-weight="400" xmlns="http://www.w3.org/2000/svg">Builds ago</text>""");
+    }
+
+    [Fact]
+    public void DrawByDay_Should_NameTimeZone()
+    {
+        var build = new BuildCoverage(_now, 90, 80, 85);
+
+        var actual = new CoverageHistory([build]).DrawByDay(_now).ToString();
+
+        actual.Should().Contain("""<text x="32" y="114" fill="#6e7781" text-anchor="end" font-weight="400">UTC</text>""");
     }
 
     [Fact]

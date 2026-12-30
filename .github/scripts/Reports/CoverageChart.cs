@@ -3,7 +3,7 @@ using System.Xml.Linq;
 namespace HomeInventory.Scripts.Reports;
 
 /// <summary>A line chart of line, branch and method coverage. The horizontal positions start at the left end of the lines.</summary>
-public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IReadOnlyCollection<CoverageTick> ticks, double width)
+public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IReadOnlyCollection<CoverageTick> ticks, double width, CoverageAxis axis)
 {
     public const double Height = _tickLabelY + 6;
 
@@ -27,6 +27,7 @@ public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IRe
     private readonly IReadOnlyCollection<CoveragePoint> _points = points;
     private readonly IReadOnlyCollection<CoverageTick> _ticks = ticks;
     private readonly double _width = width;
+    private readonly CoverageAxis _axis = axis;
     private readonly PercentScale _scale = new([.. points.SelectMany(static point => _series.Select(series => series.Percent(point.Build)))]);
 
     public XElement Draw()
@@ -36,7 +37,7 @@ public sealed class CoverageChart(IReadOnlyCollection<CoveragePoint> points, IRe
         return Svg.Create(new(_width + LabelsWidth, Height), $"Lines {latest.Lines}%, branches {latest.Branches}%, methods {latest.Methods}%",
             _scale.Tens.SelectMany(DrawMark),
             _ticks.SelectMany(DrawTick),
-            DrawText("UTC", new(_markLabelX, _tickLabelY), TextAnchor.End),
+            DrawText(_axis.Name, new(_axis.Right, _tickLabelY), TextAnchor.End),
             _series.SelectMany(DrawLine),
             DrawLabels(_points.First(), -8, TextAnchor.End, static (_, percent) => $"{percent}%"),
             DrawLabels(last, 8, TextAnchor.Start, static (name, percent) => $"{name} {percent}%")).SansSerif().FontSize(_fontSize);

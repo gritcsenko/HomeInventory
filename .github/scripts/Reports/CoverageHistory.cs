@@ -12,10 +12,19 @@ public sealed class CoverageHistory(IEnumerable<BuildCoverage> builds)
     {
         const double step = 20;
         const int buildsPerLabel = 6;
+        var latest = _oldestFirst.Count - 1;
         return new CoverageChart(
             [.. _oldestFirst.Select(static (build, index) => new CoveragePoint(index * step, build))],
-            [.. _oldestFirst.Select(static (build, index) => new CoverageTick(index * step, index % buildsPerLabel == 0 ? $"{build.Time:MMM d, HH:mm}" : null))],
-            (_oldestFirst.Count - 1) * step).Draw();
+            [.. _oldestFirst.Select((_, index) => new CoverageTick(index * step, FormatLabel(latest - index)))],
+            latest * step,
+            new("Builds ago", 62)).Draw();
+
+        static string? FormatLabel(int buildsAgo) => buildsAgo switch
+        {
+            0 => "Latest",
+            _ when buildsAgo % buildsPerLabel == 0 => $"{buildsAgo}",
+            _ => null,
+        };
     }
 
     /// <summary>Draws the last 30 days for the activity panel. A day without a build has the coverage of the last build before it.</summary>
@@ -32,6 +41,7 @@ public sealed class CoverageHistory(IEnumerable<BuildCoverage> builds)
                    select new CoveragePoint(day * step, build),
             ],
             [.. days.Select(day => new CoverageTick(day * step, (lastDay - day) % daysPerLabel == 0 ? $"{now.AddDays(day - lastDay):MMM d}" : null))],
-            lastDay * step).Draw();
+            lastDay * step,
+            new("UTC", 32)).Draw();
     }
 }
