@@ -48,7 +48,7 @@ public sealed class PermissionModuleTests() : BaseApiModuleTests<PermissionModul
             .Sut(out var sutVar);
 
         var then = await When
-            .InvokedAsync(sutVar, permissionListVar, static (_, permissionList, ct) => PermissionModule.GetPermissionsAsync(permissionList, ct));
+            .InvokedAsync(sutVar, permissionListVar, static (_, permissionList, ct) => PermissionCarterModule.GetPermissionsAsync(permissionList, ct));
 
         then.Result(permissionsVar, static (ok, permissions) => ok.Value.Should().BeEquivalentTo(permissions.Select(x => x.ToString())));
     }

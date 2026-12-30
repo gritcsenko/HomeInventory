@@ -15,7 +15,7 @@ using HomeInventory.Application.UserManagement.Interfaces;
 namespace HomeInventory.Web.UserManagement;
 
 [SuppressMessage("ReSharper", "ClassNeverInstantiated.Global")]
-public class UserManagementCarterModule : ApiCarterModule
+public sealed class UserManagementCarterModule : ApiCarterModule
 {
     protected override string PathPrefix => "/api/users/manage";
 

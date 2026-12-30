@@ -15,7 +15,7 @@ using Microsoft.Extensions.Logging;
 
 namespace HomeInventory.Application.UserManagement;
 
-internal class UserService(IAuthenticationTokenGenerator tokenGenerator, IPasswordHasher hasher, IScopeAccessor scopeAccessor, TimeProvider timeProvider, IIdSupplier<Ulid> eventIdSupplier, ILogger<UserService> logger) : IUserService
+internal sealed class UserService(IAuthenticationTokenGenerator tokenGenerator, IPasswordHasher hasher, IScopeAccessor scopeAccessor, TimeProvider timeProvider, IIdSupplier<Ulid> eventIdSupplier, ILogger<UserService> logger) : IUserService
 {
     private readonly IAuthenticationTokenGenerator _tokenGenerator = tokenGenerator;
     private readonly IPasswordHasher _hasher = hasher;

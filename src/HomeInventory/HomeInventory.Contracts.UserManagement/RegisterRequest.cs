@@ -1,5 +1,5 @@
 namespace HomeInventory.Contracts.UserManagement;
 
-public record RegisterRequest(
+public sealed record RegisterRequest(
     string Email,
     string Password);

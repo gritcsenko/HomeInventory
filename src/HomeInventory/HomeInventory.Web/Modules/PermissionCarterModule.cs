@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Routing;
 
 namespace HomeInventory.Web.Modules;
 
-public class PermissionModule : ApiCarterModule
+public sealed class PermissionCarterModule : ApiCarterModule
 {
     protected override string PathPrefix => "/api/permissions";
 
