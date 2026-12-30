@@ -18,16 +18,20 @@ public sealed class UnexpectedErrorTests : BaseTest
     private static readonly Uri _registerRoute = new("/api/users/manage/register", UriKind.Relative);
     private readonly ApiFactory<Api.AppBuilder> _appFactory = new();
 
-    public UnexpectedErrorTests() => AddAsyncDisposable(_appFactory);
+    public UnexpectedErrorTests()
+    {
+        Fixture.CustomizeRegisterRequest();
+        AddAsyncDisposable(_appFactory);
+    }
 
     [Fact]
     public async Task Api_HidesExceptionMessage_InProduction()
     {
-        var message = AutoFaker.Generate<string>();
+        var message = Fixture.Create<string>();
         await using var sut = CreateSut(Environments.Production, message);
         using var client = sut.CreateClient();
 
-        using var response = await client.PostAsJsonAsync(_registerRoute, AutoFaker.Generate<RegisterRequest>(), Cancellation.Token);
+        using var response = await client.PostAsJsonAsync(_registerRoute, Fixture.Create<RegisterRequest>(), Cancellation.Token);
 
         response.StatusCode.Should().Be(HttpStatusCode.InternalServerError);
         var body = await response.Content.ReadAsStringAsync(Cancellation.Token);
@@ -38,11 +42,11 @@ public sealed class UnexpectedErrorTests : BaseTest
     [Fact]
     public async Task Api_ReturnsExceptionMessage_InDevelopment()
     {
-        var message = AutoFaker.Generate<string>();
+        var message = Fixture.Create<string>();
         await using var sut = CreateSut(Environments.Development, message);
         using var client = sut.CreateClient();
 
-        using var response = await client.PostAsJsonAsync(_registerRoute, AutoFaker.Generate<RegisterRequest>(), Cancellation.Token);
+        using var response = await client.PostAsJsonAsync(_registerRoute, Fixture.Create<RegisterRequest>(), Cancellation.Token);
 
         response.StatusCode.Should().Be(HttpStatusCode.InternalServerError);
         var problem = (await response.Content.ReadFromJsonAsync<ProblemDetails>(Cancellation.Token))!;

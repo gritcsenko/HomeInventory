@@ -35,5 +35,5 @@ public abstract class BaseModuleTestGivenContext<TGiven, TModule>(BaseTest<TGive
 
     protected virtual IMetricsBuilder CreateMetrics() => Substitute.For<IMetricsBuilder>();
 
-    protected virtual IFeatureManager CreateFeatureManager() => Create<IFeatureManager>();
+    protected virtual IFeatureManager CreateFeatureManager() => Substitute.For<IFeatureManager>();
 }

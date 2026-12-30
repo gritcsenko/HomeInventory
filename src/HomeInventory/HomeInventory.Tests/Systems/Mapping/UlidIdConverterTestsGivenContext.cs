@@ -6,7 +6,7 @@ public sealed class UlidIdConverterTestsGivenContext : GivenContext<UlidIdConver
 {
     public UlidIdConverterTestsGivenContext(BaseTest test)
         : base(test) =>
-        test.AutoFaker.CustomizeUlid();
+        test.Fixture.CustomizeUlid();
 
     internal UlidIdConverterTestsGivenContext Empty(out IVariable<Ulid> empty) =>
         New(out empty, static () => Ulid.Empty);

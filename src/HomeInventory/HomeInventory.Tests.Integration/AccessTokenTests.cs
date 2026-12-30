@@ -17,7 +17,11 @@ public sealed class AccessTokenTests : BaseTest
     private static readonly Uri _permissionsRoute = new("/api/permissions", UriKind.Relative);
     private readonly ApiFactory<Api.AppBuilder> _appFactory = new();
 
-    public AccessTokenTests() => AddAsyncDisposable(_appFactory);
+    public AccessTokenTests()
+    {
+        Fixture.CustomizeRegisterRequest();
+        AddAsyncDisposable(_appFactory);
+    }
 
     [Fact]
     public async Task Api_AcceptsToken_OfLoggedInUser()
@@ -66,7 +70,7 @@ public sealed class AccessTokenTests : BaseTest
 
     private async Task<AuthenticationHeaderValue> LogInAsync(HttpClient client)
     {
-        var user = AutoFaker.Generate<RegisterRequest>();
+        var user = Fixture.Create<RegisterRequest>();
         using var registered = await client.PostAsJsonAsync(_registerRoute, user, Cancellation.Token);
         registered.EnsureSuccessStatusCode();
         using var loggedIn = await client.PostAsJsonAsync(_loginRoute, new LoginRequest(user.Email, user.Password), Cancellation.Token);

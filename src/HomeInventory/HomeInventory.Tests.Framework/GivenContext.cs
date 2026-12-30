@@ -1,6 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
-using Soenneker.Utils.AutoBogus.Abstract;
 
 namespace HomeInventory.Tests.Framework;
 
@@ -8,9 +7,13 @@ namespace HomeInventory.Tests.Framework;
 public class GivenContext<TContext>(BaseTest test) : BaseContext(new())
     where TContext : GivenContext<TContext>
 {
-    private readonly IAutoFaker _autoFaker = test.AutoFaker;
+    private readonly IFixture _fixture = test.Fixture;
 
     protected TContext This => (TContext)this;
+
+    protected TContext Customize<TCustomization>()
+        where TCustomization : ICustomization, new() =>
+        Customize(new TCustomization());
 
     public TContext Null<T>(out IVariable<T?> variable, int count = 1, [CallerArgumentExpression(nameof(variable))] string? name = null) =>
         New(out variable, () => default, count, name);
@@ -79,13 +82,19 @@ public class GivenContext<TContext>(BaseTest test) : BaseContext(new())
         return This;
     }
 
-    protected T Create<T>() => _autoFaker.Generate<T>();
+    protected T Create<T>() => _fixture.Create<T>();
 
-    protected IEnumerable<T> CreateMany<T>(int count) => _autoFaker.Generate<T>(count);
+    protected IEnumerable<T> CreateMany<T>(int count) => _fixture.CreateMany<T>(count);
 
     [SuppressMessage("Minor Code Smell", "S2325:Methods and properties that don't access instance data should be static", Justification = "False positive")]
     protected TContext New<T>(out IVariable<T> variable, Func<int, T> create, int count = 1, [CallerArgumentExpression(nameof(variable))] string? name = null) =>
         New(out variable, () => Enumerable.Range(0, count).Select(create), name);
+
+    private TContext Customize(ICustomization customization)
+    {
+        _fixture.Customize(customization);
+        return This;
+    }
 
     private TContext Add<T>(IVariable<T> variable, Func<IEnumerable<T>> createValues)
     {

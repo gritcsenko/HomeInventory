@@ -8,7 +8,7 @@ public class ServiceDescriptorExtensionsTests : BaseTest
     [Fact]
     public void GetInstance_ShouldReturnFromImplementationInstance()
     {
-        var expected = AutoFaker.Generate<object>();
+        var expected = Fixture.Create<object>();
         var descriptor = ServiceDescriptor.Singleton(expected.GetType(), expected);
 
         var actual = ServiceDescriptorExtensions.GetInstance(descriptor, _serviceProvider);
@@ -19,7 +19,7 @@ public class ServiceDescriptorExtensionsTests : BaseTest
     [Fact]
     public void GetInstance_ShouldReturnFromImplementationFactory()
     {
-        var expected = AutoFaker.Generate<object>();
+        var expected = Fixture.Create<object>();
         var descriptor = ServiceDescriptor.Singleton(expected.GetType(), sp =>
         {
             sp.Should().BeSameAs(_serviceProvider);

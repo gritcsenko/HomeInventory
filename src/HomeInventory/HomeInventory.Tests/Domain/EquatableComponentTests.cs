@@ -97,7 +97,7 @@ public sealed class EquatableComponentTestsGivenContext : GivenContext<Equatable
 {
     public EquatableComponentTestsGivenContext(BaseTest test)
         : base(test) =>
-        test.AutoFaker.CustomizeUlid();
+        test.Fixture.CustomizeUlid();
 
     public EquatableComponentTestsGivenContext Sut(out IVariable<EquatableComponent<string>> sut, int count = 1, [CallerArgumentExpression(nameof(sut))] string? name = null) =>
         Sut(out sut, new Variable<Ulid>("none"), count, name);

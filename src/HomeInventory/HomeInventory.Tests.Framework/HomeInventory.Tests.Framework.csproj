@@ -5,18 +5,18 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="AutoFixture" />
     <PackageReference Include="AwesomeAssertions" />
     <PackageReference Include="AwesomeAssertions.Analyzers">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <PackageReference Include="Bogus" />
     <PackageReference Include="DotNetDiag.HealthChecks.UI" />
     <PackageReference Include="Flurl" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="NSubstitute" />
     <PackageReference Include="NSubstitute.Analyzers.CSharp" PrivateAssets="All" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
-    <PackageReference Include="Soenneker.Utils.AutoBogus" />
-    <PackageReference Include="Soenneker.Utils.AutoBogus.NSubstitute" />
     <PackageReference Include="xunit.v3.extensibility.core" />
   </ItemGroup>
 

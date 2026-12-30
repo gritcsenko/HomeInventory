@@ -1,3 +1,4 @@
+global using AutoFixture;
 global using AwesomeAssertions;
 global using AwesomeAssertions.Execution;
 global using HomeInventory.Tests.Framework;

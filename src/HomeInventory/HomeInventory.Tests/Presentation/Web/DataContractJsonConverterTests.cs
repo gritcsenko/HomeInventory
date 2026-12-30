@@ -221,7 +221,7 @@ public sealed class DataContractJsonConverterTests() : BaseTest<DataContractJson
     public void Write_Should_SerializeDecimalNumber()
     {
         Given
-            .New<decimal>(out var decimalValueVar)
+            .New(out var decimalValueVar, static () => decimal.One / 3)
             .New(out var testDataVar, decimalValueVar, static decimalValue => new TestDataContractWithDecimal
             {
                 DecimalValue = decimalValue,

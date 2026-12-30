@@ -1,7 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
 using HomeInventory.Tests.Framework.Attributes;
-using HomeInventory.Tests.Framework.Customizations;
-using Soenneker.Utils.AutoBogus.Abstract;
 
 namespace HomeInventory.Tests.Framework;
 
@@ -11,13 +9,13 @@ public abstract class BaseTest : IAsyncLifetime
 {
     private readonly List<IAsyncDisposable> _asyncDisposables = [];
     private readonly Lazy<CancellationImplementation> _lazyCancellation = new(static () => new());
-    private readonly Lazy<IAutoFaker> _lazyAutoFaker = new(static () => new AutoFaker().CustomizeConventions());
+    private readonly Lazy<IFixture> _lazyFixture = new(static () => new Fixture());
     private readonly Lazy<TimeProvider> _lazyDateTime = new(static () => new FixedTimeProvider(TimeProvider.System));
 
     [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "AddDisposable always disposes the object later.")]
     protected BaseTest() => AddDisposable(_lazyCancellation.ToDisposable());
 
-    protected internal IAutoFaker AutoFaker => _lazyAutoFaker.Value;
+    protected internal IFixture Fixture => _lazyFixture.Value;
 
     protected ICancellation Cancellation => _lazyCancellation.Value;
 

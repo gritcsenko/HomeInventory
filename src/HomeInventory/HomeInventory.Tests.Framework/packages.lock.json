@@ -2,6 +2,15 @@
   "version": 2,
   "dependencies": {
     "net11.0": {
+      "AutoFixture": {
+        "type": "Direct",
+        "requested": "[5.0.0-rc.1, )",
+        "resolved": "5.0.0-rc.1",
+        "contentHash": "pZZ3co8BQOwuLJ/IEmpfjV/vz0qxiY9+UZOaE7MSw4+AxULCMmGiiqX8DVi7+WlfTZRIXDAxGrI0/oWBiJEn3g==",
+        "dependencies": {
+          "Fare": "[2.2.2, 3.0.0)"
+        }
+      },
       "AwesomeAssertions": {
         "type": "Direct",
         "requested": "[9.6.0, )",
@@ -13,6 +22,12 @@
         "requested": "[9.0.8, )",
         "resolved": "9.0.8",
         "contentHash": "rjDBIQk8NA16LusDMh0XH1M9kZCwWdmP89pqLiv7caRzx+w68xAXUd0Za6ojwcDrEC+HSRPNBN8BFW1GnGTC7g=="
+      },
+      "Bogus": {
+        "type": "Direct",
+        "requested": "[35.6.5, )",
+        "resolved": "35.6.5",
+        "contentHash": "2FGZn+aAVHjmCgClgmGkTDBVZk0zkLvAKGaxEf5JL6b3i9JbHTE4wnuY4vHCuzlCmJdU6VZjgDfHwmYkQF8VAA=="
       },
       "DotNetDiag.HealthChecks.UI": {
         "type": "Direct",
@@ -57,29 +72,6 @@
         "resolved": "1.0.17",
         "contentHash": "Pwz0MD7CAM/G/fvJjM3ceOfI+S0IgjanHcK7evwyrW9qAWUG8fgiEXYfSX1/s3h2JUNDOw6ik0G8zp+RT61Y1g=="
       },
-      "Soenneker.Utils.AutoBogus": {
-        "type": "Direct",
-        "requested": "[11.0.1069, )",
-        "resolved": "11.0.1069",
-        "contentHash": "IGluz5ywjuZF5bdBEYgCZMnEa73wdylwSVxzisYgIiWnPp+imgYvaeaWCEXTzq076+rvFt9r3+mASttWIJ2CBw==",
-        "dependencies": {
-          "Bogus": "35.6.5",
-          "Soenneker.Extensions.FieldInfo": "11.0.101",
-          "Soenneker.Extensions.MemberInfo": "11.0.96",
-          "Soenneker.Gen.Reflection": "11.0.83",
-          "Soenneker.Reflection.Cache": "11.0.804"
-        }
-      },
-      "Soenneker.Utils.AutoBogus.NSubstitute": {
-        "type": "Direct",
-        "requested": "[11.0.921, )",
-        "resolved": "11.0.921",
-        "contentHash": "cz1msLDccmJHXgjDcI3DhtCYNQ4cS1aESb9tXUGXylgvy+wXgpbO4RYolkOQbGclVgpi9TWaG/5PSB+VAfH/fA==",
-        "dependencies": {
-          "NSubstitute": "6.2.0",
-          "Soenneker.Utils.AutoBogus": "11.0.1069"
-        }
-      },
       "SonarAnalyzer.CSharp": {
         "type": "Direct",
         "requested": "[10.38.0.16364, )",
@@ -94,11 +86,6 @@
         "dependencies": {
           "xunit.v3.common": "[4.0.4]"
         }
-      },
-      "Bogus": {
-        "type": "Transitive",
-        "resolved": "35.6.5",
-        "contentHash": "2FGZn+aAVHjmCgClgmGkTDBVZk0zkLvAKGaxEf5JL6b3i9JbHTE4wnuY4vHCuzlCmJdU6VZjgDfHwmYkQF8VAA=="
       },
       "Castle.Core": {
         "type": "Transitive",
@@ -124,6 +111,11 @@
           "DotNetDiag.HealthChecks.UI.Core": "11.0.6",
           "Microsoft.EntityFrameworkCore": "11.0.1"
         }
+      },
+      "Fare": {
+        "type": "Transitive",
+        "resolved": "2.2.2",
+        "contentHash": "DSwNX78zWZtgI7F5O+llezBtZxX9Fp/yr2jZJ4WxBEAdm7gI3wsO+/a/E54QusBAF9z8icv9bmyfWEwKlWdaTg=="
       },
       "Fractions": {
         "type": "Transitive",
@@ -415,75 +407,6 @@
         "dependencies": {
           "System.CodeDom": "6.0.0"
         }
-      },
-      "Soenneker.Atomics.ValueLazys": {
-        "type": "Transitive",
-        "resolved": "11.0.54",
-        "contentHash": "4E2jdVdVOUa9JibpLT4Cxg81/tCmXsCiXN87AtH37JSJMdv//80BbeTc6aGe/yK0GqOP1XtkEF1Os53eqVP8hw==",
-        "dependencies": {
-          "Soenneker.Atomics.ValueLocks": "11.0.32"
-        }
-      },
-      "Soenneker.Atomics.ValueLocks": {
-        "type": "Transitive",
-        "resolved": "11.0.32",
-        "contentHash": "WoWyyY5djhwmjzWBqCRiW6qOXozGyZ1gurVihrr+B5RNhytiuCzFyxykmaMzdeuESpuSMsRKCmlgOcuPlQ38nw=="
-      },
-      "Soenneker.Atomics.ValueNullableLazys": {
-        "type": "Transitive",
-        "resolved": "11.0.56",
-        "contentHash": "MX9llbmmL5fGujzcVfDXxlHBy4G1UQhpvJ5VhzjMr3OF4X+9B/zEoBQwDAYxJMGwmF/U2KflJIxNBgZJtXDv9Q==",
-        "dependencies": {
-          "Soenneker.Atomics.ValueLocks": "11.0.32"
-        }
-      },
-      "Soenneker.Extensions.FieldInfo": {
-        "type": "Transitive",
-        "resolved": "11.0.101",
-        "contentHash": "6K9PcBNDeoyO7nHb7RAEFPHiehHR1N2u7CpECnviEFzqvnDxGG1wOwYl3cMv1DhSNpZGlrZF4fSC/dHC65/c3Q=="
-      },
-      "Soenneker.Extensions.MemberInfo": {
-        "type": "Transitive",
-        "resolved": "11.0.96",
-        "contentHash": "iV85ytu0Qd8zN4wTt4SSUzZ935kvnbl5b2ooI1RDdHh//ssE0zHPeS8jnQFJHwxcU047wPxT/36OVz2B816AQw=="
-      },
-      "Soenneker.Extensions.MethodInfo": {
-        "type": "Transitive",
-        "resolved": "11.0.393",
-        "contentHash": "+eQhP1b0TQz/4dv5baYSGDnnnkGFqSxiqrZRy0BmEaxMWeln0oubmeWNyh55QEE3nrMkmvNSIjh7ewBtEhTWgw=="
-      },
-      "Soenneker.Extensions.Spans.Readonly.ParameterInfos": {
-        "type": "Transitive",
-        "resolved": "11.0.41",
-        "contentHash": "kfAKQdfCisDe5IHX4iNm5pDrCXJNxLNxSqdR7d6QY4gKXA8y4UWK2uPf40jEZBeI39xU1ZDmBB2jpeLa91wV3w=="
-      },
-      "Soenneker.Extensions.Spans.Readonly.Types": {
-        "type": "Transitive",
-        "resolved": "11.0.44",
-        "contentHash": "gcPlaWGaiGQy0bqwc6CyIfmj4a88e5Uro8c9kBFRl4sM7sxMO1F32/gDOeol3WhTNPDrfeYDDmI65MHZZ998kQ=="
-      },
-      "Soenneker.Gen.Reflection": {
-        "type": "Transitive",
-        "resolved": "11.0.83",
-        "contentHash": "VZGMM09xM9NTXvyrd/Ma2Dt9/EAEzMroosYaT+57NMJWJz3eYFu2eeeIU59ScuADdHmF1QrETo+mG267gOS+Lg=="
-      },
-      "Soenneker.Reflection.Cache": {
-        "type": "Transitive",
-        "resolved": "11.0.804",
-        "contentHash": "AY2e1QMDGq8dU5vI6r2cnpkzhYgJAEVxfEHdCXq9+o5z36o6r9Hlttp5U+KBKXKZAPhjUo7luQ+XibHEsCHFmA==",
-        "dependencies": {
-          "Soenneker.Atomics.ValueLazys": "11.0.54",
-          "Soenneker.Atomics.ValueNullableLazys": "11.0.56",
-          "Soenneker.Extensions.MethodInfo": "11.0.393",
-          "Soenneker.Extensions.Spans.Readonly.ParameterInfos": "11.0.41",
-          "Soenneker.Extensions.Spans.Readonly.Types": "11.0.44",
-          "Soenneker.Utils.LazyBools": "11.0.38"
-        }
-      },
-      "Soenneker.Utils.LazyBools": {
-        "type": "Transitive",
-        "resolved": "11.0.38",
-        "contentHash": "9fXHb9s+ju/PNFyotRpaqm8pqGKBOiqKlvvaZs24aLljLNGIViGzDJrC6fxyWfvj6mtkfcvJPeu4UXIh84zhxw=="
       },
       "System.CodeDom": {
         "type": "Transitive",

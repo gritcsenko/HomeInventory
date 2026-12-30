@@ -36,9 +36,9 @@ public class TypeExtensionsTests : BaseTest
     [Fact]
     public void GetFieldsOfType_Should_ReturnValues()
     {
-        E.f1 = AutoFaker.Generate<E>();
-        E.f2 = AutoFaker.Generate<E>();
-        E._f3 = AutoFaker.Generate<E>();
+        E.f1 = Fixture.Create<E>();
+        E.f2 = Fixture.Create<E>();
+        E._f3 = Fixture.Create<E>();
         var type = typeof(E);
 
         var actual = type.GetFieldValuesOfType<E>().ToArray();

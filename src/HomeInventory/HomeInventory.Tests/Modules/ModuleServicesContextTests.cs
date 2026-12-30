@@ -104,9 +104,9 @@ public sealed class ModuleServicesContextTestsGivenContext(BaseTest test) : Give
         IVariable<IServiceCollection> servicesVar) =>
         New(out sutVar, servicesVar, services =>
         {
-            var config = Create<IConfiguration>();
+            var config = Substitute.For<IConfiguration>();
             var metrics = Substitute.For<IMetricsBuilder>();
-            var fm = Create<IFeatureManager>();
+            var fm = Substitute.For<IFeatureManager>();
             var modules = Array.Empty<IModule>();
             return new(services, config, metrics, fm, modules);
         });
@@ -118,7 +118,7 @@ public sealed class ModuleServicesContextTestsGivenContext(BaseTest test) : Give
         {
             var services = new ServiceCollection();
             var metrics = Substitute.For<IMetricsBuilder>();
-            var fm = Create<IFeatureManager>();
+            var fm = Substitute.For<IFeatureManager>();
             var modules = Array.Empty<IModule>();
             return new(services, config, metrics, fm, modules);
         });
@@ -129,8 +129,8 @@ public sealed class ModuleServicesContextTestsGivenContext(BaseTest test) : Give
         New(out sutVar, metricsVar, metrics =>
         {
             var services = new ServiceCollection();
-            var config = Create<IConfiguration>();
-            var fm = Create<IFeatureManager>();
+            var config = Substitute.For<IConfiguration>();
+            var fm = Substitute.For<IFeatureManager>();
             var modules = Array.Empty<IModule>();
             return new(services, config, metrics, fm, modules);
         });
@@ -139,12 +139,12 @@ public sealed class ModuleServicesContextTestsGivenContext(BaseTest test) : Give
         out IVariable<ModuleServicesContext> sutVar,
         IVariable<IModule> firstVar,
         IVariable<IModule> secondVar) =>
-        New(out sutVar, firstVar, secondVar, (first, second) =>
+        New(out sutVar, firstVar, secondVar, static (first, second) =>
         {
             var services = new ServiceCollection();
-            var config = Create<IConfiguration>();
+            var config = Substitute.For<IConfiguration>();
             var metrics = Substitute.For<IMetricsBuilder>();
-            var fm = Create<IFeatureManager>();
+            var fm = Substitute.For<IFeatureManager>();
             return new(services, config, metrics, fm, [first, second]);
         });
 }

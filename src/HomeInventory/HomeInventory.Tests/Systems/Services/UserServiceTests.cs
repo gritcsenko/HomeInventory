@@ -26,10 +26,10 @@ public class UserServiceTests : BaseTest
 
     public UserServiceTests()
     {
-        AutoFaker.CustomizeId<UserId>();
-        AutoFaker.CustomizeEmail();
-        AutoFaker.CustomizeUlid();
-        _user = AutoFaker.Generate<User>();
+        Fixture.CustomizeId<UserId>();
+        Fixture.CustomizeEmail();
+        Fixture.CustomizeUlid();
+        _user = Fixture.Create<User>();
 
         AddDisposable(_scopeAccessor.GetScope<IUserRepository>().Set(_userRepository));
         AddDisposable(_scopeAccessor.GetScope<IUnitOfWork>().Set(_userRepository));
@@ -44,7 +44,7 @@ public class UserServiceTests : BaseTest
     {
         // Given
         var query = new AuthenticateQuery(_user.Email, _user.PasswordHash);
-        var token = AutoFaker.Generate<string>();
+        var token = Fixture.Create<string>();
 
         await SaveUserAsync(_user);
         _tokenGenerator.GenerateTokenAsync(_user, Cancellation.Token).Returns(token);
@@ -66,7 +66,7 @@ public class UserServiceTests : BaseTest
     public async Task AuthenticateAsync_OnNotFound_ReturnsError()
     {
         // Given
-        var query = AutoFaker.Generate<AuthenticateQuery>();
+        var query = Fixture.Create<AuthenticateQuery>();
 
         var sut = CreateSut();
 
@@ -86,7 +86,7 @@ public class UserServiceTests : BaseTest
     public async Task AuthenticateAsync_OnBadPassword_ReturnsError()
     {
         // Given
-        var query = new AuthenticateQuery(_user.Email, AutoFaker.Generate<string>());
+        var query = new AuthenticateQuery(_user.Email, Fixture.Create<string>());
         await SaveUserAsync(_user);
 
         var sut = CreateSut();
@@ -129,7 +129,7 @@ public class UserServiceTests : BaseTest
     public async Task GetUserIdAsync_OnNotFound_ReturnsError()
     {
         // Given
-        var query = AutoFaker.Generate<UserIdQuery>();
+        var query = Fixture.Create<UserIdQuery>();
 
         var sut = CreateSut();
 
@@ -167,7 +167,7 @@ public class UserServiceTests : BaseTest
     {
         // Given
         var command = CreateRegisterCommand();
-        var passwordHash = AutoFaker.Generate<string>();
+        var passwordHash = Fixture.Create<string>();
         _hasher.HashAsync(command.Password, Cancellation.Token).Returns(passwordHash);
 
         var sut = CreateSut();
@@ -188,7 +188,7 @@ public class UserServiceTests : BaseTest
     {
         // Given
         await SaveUserAsync(_user);
-        var command = new RegisterCommand(_user.Email, AutoFaker.Generate<string>());
+        var command = new RegisterCommand(_user.Email, Fixture.Create<string>());
 
         var sut = CreateSut();
 
@@ -204,7 +204,7 @@ public class UserServiceTests : BaseTest
     {
         // Given
         await SaveUserAsync(_user);
-        var command = new RegisterCommand(_user.Email, AutoFaker.Generate<string>());
+        var command = new RegisterCommand(_user.Email, Fixture.Create<string>());
 
         var sut = CreateSut();
 
@@ -223,8 +223,8 @@ public class UserServiceTests : BaseTest
 
     private RegisterCommand CreateRegisterCommand()
     {
-        AutoFaker.CustomizeFromFactory<RegisterCommand, Email, IIdSupplier<Ulid>>(static (e, s) => new(e, s.Supply().ToString()));
-        return AutoFaker.Generate<RegisterCommand>();
+        Fixture.CustomizeFromFactory<RegisterCommand, Email, IIdSupplier<Ulid>>(static (e, s) => new(e, s.Supply().ToString()));
+        return Fixture.Create<RegisterCommand>();
     }
 
     private async Task SaveUserAsync(User user)

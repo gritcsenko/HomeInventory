@@ -37,8 +37,8 @@ public sealed class SectionPathTests() : BaseTest<SectionPathTestsGivenContext>(
     [Fact]
     public void GetParentOptional_Should_ReturnParent_WhenPathIsNested()
     {
-        var parent = new SectionPath(AutoFaker.Generate<string>());
-        var sut = SectionPath.Divide(parent, AutoFaker.Generate<string>());
+        var parent = new SectionPath(Fixture.Create<string>());
+        var sut = SectionPath.Divide(parent, Fixture.Create<string>());
 
         var actual = sut.GetParentOptional();
 
@@ -48,7 +48,7 @@ public sealed class SectionPathTests() : BaseTest<SectionPathTestsGivenContext>(
     [Fact]
     public void GetParentOptional_Should_ReturnNone_WhenPathIsRoot()
     {
-        var sut = new SectionPath(AutoFaker.Generate<string>());
+        var sut = new SectionPath(Fixture.Create<string>());
 
         var actual = sut.GetParentOptional();
 

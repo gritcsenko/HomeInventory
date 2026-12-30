@@ -30,13 +30,13 @@ public class HomeInventoryProblemDetailsFactoryTests : BaseTest
 
     public HomeInventoryProblemDetailsFactoryTests()
     {
-        AutoFaker.CustomizeApiBehaviorOptions();
-        _options = AutoFaker.Generate<ApiBehaviorOptions>();
-        _title = AutoFaker.Generate<string>();
-        _type = AutoFaker.Generate<string>();
-        _detail = AutoFaker.Generate<string>();
-        _instance = AutoFaker.Generate<string>();
-        _state = new();
+        Fixture.Customize(new ApiBehaviorOptionsCustomization());
+        _options = Fixture.Create<ApiBehaviorOptions>();
+        _title = Fixture.Create<string>();
+        _type = Fixture.Create<string>();
+        _detail = Fixture.Create<string>();
+        _instance = Fixture.Create<string>();
+        _state = Fixture.Create<ModelStateDictionary>();
     }
 
     [Fact]
@@ -102,7 +102,7 @@ public class HomeInventoryProblemDetailsFactoryTests : BaseTest
     public void CreateProblemDetails_Should_SetTraceIdentifierFromContextWhenNoCurrentActivity()
     {
         var sut = CreateSut();
-        var id = AutoFaker.Generate<string>();
+        var id = Fixture.Create<string>();
         _context.TraceIdentifier = id;
 
         var details = sut.CreateProblemDetails(_context);
@@ -128,8 +128,8 @@ public class HomeInventoryProblemDetailsFactoryTests : BaseTest
     public void ConvertToProblem_Should_Convert_When_SingleError()
     {
         var sut = CreateSut();
-        var expectedDetail = AutoFaker.Generate<string>();
-        var error = new ValidationError(expectedDetail, AutoFaker.Generate<object>());
+        var expectedDetail = Fixture.Create<string>();
+        var error = new ValidationError(expectedDetail, Fixture.Create<object>());
         var metadata = new Dictionary<string, object?>
         {
             ["errorCodes"] = new[] { error.GetType().Name },
@@ -158,8 +158,8 @@ public class HomeInventoryProblemDetailsFactoryTests : BaseTest
     public void ConvertToProblem_Should_Convert_When_MultipleDifferentErrors()
     {
         var sut = CreateSut();
-        var messages = AutoFaker.Generate<string>(2).ToArray();
-        var metadata = AutoFaker.Generate<Dictionary<string, object>>();
+        var messages = Fixture.CreateMany<string>(2).ToArray();
+        var metadata = Fixture.Create<Dictionary<string, object?>>();
         var errors = new Error[] { new ValidationError(messages[0], metadata), new ConflictError(messages[1]) };
         var expectedStatus = (int)_mapping.GetDefaultError();
 
@@ -191,8 +191,8 @@ public class HomeInventoryProblemDetailsFactoryTests : BaseTest
     public void ConvertToProblem_Should_ConvertWithCorrectStatus_When_MultipleSimilarErrors()
     {
         var sut = CreateSut();
-        var messages = AutoFaker.Generate<string>(2).ToArray();
-        var metadata = AutoFaker.Generate<Dictionary<string, object>>();
+        var messages = Fixture.CreateMany<string>(2).ToArray();
+        var metadata = Fixture.Create<Dictionary<string, object?>>();
         var errors = new Error[] { new ValidationError(messages[0], metadata), new ValidationError(messages[1], null!) };
         var expectedStatus = (int)_mapping.GetError(errors[0].GetType());
 
@@ -217,8 +217,8 @@ public class HomeInventoryProblemDetailsFactoryTests : BaseTest
     {
         var sut = CreateSut();
         var state = new ModelStateDictionary();
-        var key = AutoFaker.Generate<string>();
-        var errorMessage = AutoFaker.Generate<string>();
+        var key = Fixture.Create<string>();
+        var errorMessage = Fixture.Create<string>();
         state.AddModelError(key, errorMessage);
         var statusCode = StatusCodes.Status402PaymentRequired;
 
@@ -240,7 +240,7 @@ public class HomeInventoryProblemDetailsFactoryTests : BaseTest
         var sut = CreateSut();
         var statusCode = StatusCodes.Status402PaymentRequired;
         var title = new HttpValidationProblemDetails().Title;
-        _options.ClientErrorMapping[statusCode] = new() { Title = AutoFaker.Generate<string>(), Link = _type };
+        _options.ClientErrorMapping[statusCode] = new() { Title = Fixture.Create<string>(), Link = _type };
 
         var details = sut.CreateValidationProblemDetails(_context, _state, statusCode, title: null, type: null);
 
@@ -271,7 +271,7 @@ public class HomeInventoryProblemDetailsFactoryTests : BaseTest
     public void CreateValidationProblemDetails_Should_SetTraceIdentifierFromContextWhenNoCurrentActivity()
     {
         var sut = CreateSut();
-        var id = AutoFaker.Generate<string>();
+        var id = Fixture.Create<string>();
         _context.TraceIdentifier = id;
 
         var details = sut.CreateValidationProblemDetails(_context, _state);

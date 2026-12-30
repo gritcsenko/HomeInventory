@@ -11,12 +11,12 @@ namespace HomeInventory.Tests.Systems.Persistence;
 [UnitTest]
 public class RepositoryTests : BaseRepositoryTest
 {
-    public RepositoryTests() => AutoFaker.CustomizeId<UserId>();
+    public RepositoryTests() => Fixture.CustomizeId<UserId>();
 
     [Fact]
     public async Task AddAsync_ShouldAdd()
     {
-        var entity = AutoFaker.Generate<User>();
+        var entity = Fixture.Create<User>();
         var sut = CreateSut();
 
         await sut.AddAsync(entity, Cancellation.Token);
@@ -29,7 +29,7 @@ public class RepositoryTests : BaseRepositoryTest
     [Fact]
     public async Task AddRangeAsync_ShouldAdd()
     {
-        var entities = AutoFaker.Generate<User>(3).ToArray();
+        var entities = Fixture.CreateMany<User>().ToArray();
         var sut = CreateSut();
 
         await sut.AddRangeAsync(entities, Cancellation.Token);
@@ -42,7 +42,7 @@ public class RepositoryTests : BaseRepositoryTest
     [Fact]
     public async Task UpdateAsync_ShouldChangeExisting()
     {
-        var entity = AutoFaker.Generate<User>();
+        var entity = Fixture.Create<User>();
         var updated = CreateUpdated(entity);
         var sut = CreateSut();
         await sut.AddAsync(entity, Cancellation.Token);
@@ -58,7 +58,7 @@ public class RepositoryTests : BaseRepositoryTest
     [Fact]
     public async Task UpdateRangeAsync_ShouldChangeExisting()
     {
-        var entities = AutoFaker.Generate<User>(3).ToArray();
+        var entities = Fixture.CreateMany<User>().ToArray();
         var updated = entities.Select(CreateUpdated).ToArray();
         var sut = CreateSut();
         await sut.AddRangeAsync(entities, Cancellation.Token);
@@ -74,7 +74,7 @@ public class RepositoryTests : BaseRepositoryTest
     [Fact]
     public async Task DeleteAsync_ShouldRemoveExisting()
     {
-        var entity = AutoFaker.Generate<User>();
+        var entity = Fixture.Create<User>();
         var sut = CreateSut();
         await sut.AddAsync(entity, Cancellation.Token);
         await Context.SaveChangesAsync(Cancellation.Token);
@@ -89,7 +89,7 @@ public class RepositoryTests : BaseRepositoryTest
     [Fact]
     public async Task DeleteRangeAsync_ShouldRemoveExisting()
     {
-        var entities = AutoFaker.Generate<User>(3).ToArray();
+        var entities = Fixture.CreateMany<User>().ToArray();
         var sut = CreateSut();
         await sut.AddRangeAsync(entities, Cancellation.Token);
         await Context.SaveChangesAsync(Cancellation.Token);
@@ -104,7 +104,7 @@ public class RepositoryTests : BaseRepositoryTest
     [Fact]
     public async Task FindFirstOptionalAsync_ShouldFindExisting()
     {
-        var entity = AutoFaker.Generate<User>();
+        var entity = Fixture.Create<User>();
         var sut = CreateSut();
         await sut.AddAsync(entity, Cancellation.Token);
         await Context.SaveChangesAsync(Cancellation.Token);
@@ -117,7 +117,7 @@ public class RepositoryTests : BaseRepositoryTest
     [Fact]
     public async Task FindFirstOptionalAsync_ShouldNotFindNonExisting()
     {
-        var id = AutoFaker.Generate<UserId>();
+        var id = Fixture.Create<UserId>();
         var sut = CreateSut();
 
         var actual = await sut.FindFirstOptionAsync(new ByIdFilterSpecification<UserModel, UserId>(id), Cancellation.Token);
@@ -128,7 +128,7 @@ public class RepositoryTests : BaseRepositoryTest
     [Fact]
     public async Task HasAsync_ShouldFindExisting()
     {
-        var entity = AutoFaker.Generate<User>();
+        var entity = Fixture.Create<User>();
         var sut = CreateSut();
         await sut.AddAsync(entity, Cancellation.Token);
         await Context.SaveChangesAsync(Cancellation.Token);
@@ -141,7 +141,7 @@ public class RepositoryTests : BaseRepositoryTest
     [Fact]
     public async Task GetAllAsync_ShouldReturnExpected()
     {
-        var model = AutoFaker.Generate<UserModel>();
+        var model = Fixture.Create<UserModel>();
         var sut = CreateSut();
         await Context.Set<UserModel>().AddAsync(model, Cancellation.Token);
         await Context.SaveChangesAsync(Cancellation.Token);
@@ -164,7 +164,7 @@ public class RepositoryTests : BaseRepositoryTest
     [Fact]
     public async Task AnyAsync_ShouldReturnTrue_WhenModelsStored()
     {
-        var model = AutoFaker.Generate<UserModel>();
+        var model = Fixture.Create<UserModel>();
         var sut = CreateSut();
         await Context.Set<UserModel>().AddAsync(model, Cancellation.Token);
         await Context.SaveChangesAsync(Cancellation.Token);
@@ -181,7 +181,7 @@ public class RepositoryTests : BaseRepositoryTest
     [InlineData(3)]
     public async Task CountAsync_ShouldReturnCorrectCount(int expectedCount)
     {
-        var models = AutoFaker.Generate<UserModel>(expectedCount);
+        var models = Fixture.CreateMany<UserModel>(expectedCount);
         var sut = CreateSut();
         await Context.Set<UserModel>().AddRangeAsync(models, Cancellation.Token);
         await Context.SaveChangesAsync(Cancellation.Token);
@@ -195,7 +195,7 @@ public class RepositoryTests : BaseRepositoryTest
         new(entity.Id)
         {
             Email = entity.Email,
-            PasswordHash = AutoFaker.Generate<string>(),
+            PasswordHash = Fixture.Create<string>(),
         };
 
     private FakeRepository CreateSut() => new(Context, PersistenceService, TimeProvider);

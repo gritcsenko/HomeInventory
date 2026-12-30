@@ -1,4 +1,4 @@
-global using Soenneker.Utils.AutoBogus;
+global using AutoFixture;
 global using AwesomeAssertions;
 global using AwesomeAssertions.Collections;
 global using AwesomeAssertions.Execution;

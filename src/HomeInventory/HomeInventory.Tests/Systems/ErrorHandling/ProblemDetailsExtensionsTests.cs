@@ -80,7 +80,7 @@ public class ProblemDetailsExtensionsTests() : BaseTest<ProblemDetailsExtensions
     {
         Given
             .New<ValidationProblemDetails>(out var problemDetailsVar)
-            .New<ModelStateDictionary>(out var modelStateVar, static () => new());
+            .New<ModelStateDictionary>(out var modelStateVar);
 
         var then = When
             .Invoked(problemDetailsVar, modelStateVar, static (pd, ms) => pd.ApplyErrors(ms));

@@ -41,7 +41,7 @@
   - [Test Structure Pattern](#test-structure-pattern)
   - [Test Design Principles](#test-design-principles)
   - [Critical Test Guidelines](#critical-test-guidelines)
-  - [AutoBogus Usage Guidelines](#autobogus-usage-guidelines)
+  - [AutoFixture Usage Guidelines](#autofixture-usage-guidelines)
   - [Common Test Anti-Patterns Reference](#common-test-anti-patterns-reference)
   - [Common Assertions](#common-assertions)
   - [Code Quality Warnings to Avoid](#code-quality-warnings-to-avoid)
@@ -328,9 +328,9 @@ Quick reference index of all patterns. Click pattern name to jump to detailed se
     given_when_then:
       description: Test structure with BaseTest
       section: "#test-structure-pattern"
-    autobogus:
+    autofixture:
       description: Test data generation
-      section: "#autobogus-usage-guidelines"
+      section: "#autofixture-usage-guidelines"
     substitute:
       description: Choosing a test double, NSubstitute usage
       section: "#choosing-a-test-double"
@@ -463,7 +463,7 @@ Quick reference index of all patterns. Click pattern name to jump to detailed se
     mock: "Verifies calls against expectations defined before the run."
     fake: "Working, simplified implementation, e.g. an in-memory repository."
     verified_fake: "Fake that passes the same tests as the real implementation."
-    autobogus: "Library for generating test data automatically."
+    autofixture: "Library for generating test data automatically."
   
   api:
     dto: "Data Transfer Object - carries data between processes."
@@ -2239,7 +2239,7 @@ HomeInventory.Tests.Acceptance
     bdd: "Reqnroll (SpecFlow successor)"
     living_doc: "Expressium.LivingDoc.ReqnrollPlugin"
     test_doubles: "NSubstitute, verified fakes (HomeInventory.Tests.Framework)"
-    test_data: "AutoBogus"
+    test_data: "AutoFixture"
     assertions: "AwesomeAssertions"
     functional_testing: "OptionalAssertions, ResultAssertions (HomeInventory.Tests.Framework)"
     architecture: "TngTech.ArchUnitNET, NetArchTest.Rules"
@@ -3513,8 +3513,8 @@ When creating a new feature module (e.g., "Inventory"):
     answer: "Use BaseTest<TGivenContext> with Given-When-Then"
     section: "#test-structure-pattern"
   create_test_data:
-    answer: "Use .New<T>(out var) with AutoBogus"
-    section: "#autobogus-usage-guidelines"
+    answer: "Use .New<T>(out var) with AutoFixture"
+    section: "#autofixture-usage-guidelines"
   replace_dependencies:
     answer: "Use a verified fake when stored state matters, otherwise the .SubstituteFor<T>(out var) helper"
     section: "#choosing-a-test-double"
@@ -3564,7 +3564,7 @@ When creating a new feature module (e.g., "Inventory"):
 **Related Topics:**
 - [Failed Code Edits](#failed-code-edits---investigation--prevention) - Learn from past mistakes
 - [Code Quality Warnings](#code-quality-warnings-to-avoid) - IDE warnings to fix
-- [AutoBogus Usage](#autobogus-usage-guidelines) - Test data generation patterns
+- [AutoFixture Usage](#autofixture-usage-guidelines) - Test data generation patterns
 
 ---
 
@@ -3649,7 +3649,7 @@ dotnet test --project HomeInventory.Tests --coverlet
 - Focus on public API and business logic, not framework plumbing
 - Test edge cases: empty collections, circular dependencies, missing dependencies
 - Verify error handling and validation logic
-- Use AutoBogus for test data generation
+- Use AutoFixture for test data generation
 - Replace external dependencies with test doubles, see [Choosing a Test Double](#choosing-a-test-double)
 
 > 📖 **Concrete Failure Examples:** See [Testing Framework Examples](./copilot-examples.md#testing-framework-examples) for detailed examples of common testing mistakes and their solutions.
@@ -3684,7 +3684,7 @@ public class MyFeatureTests() : BaseTest<MyFeatureTestsGivenContext>(static t =>
     {
         Given
             .New<SomeType>(out var variable1)
-            .New<string>(out var inputVar);  // ✅ AutoBogus generates value
+            .New<string>(out var inputVar);  // ✅ AutoFixture generates value
 
         var then = When
             .Invoked(variable1, inputVar, static (v1, input) => v1.Method(input));
@@ -3764,7 +3764,7 @@ When testing module dependencies:
 8. Verify the resolved dependency is the base module
 
 **Test Data:**
-- Use AutoBogus to generate test data - avoid hardcoded literals
+- Use AutoFixture to generate test data - avoid hardcoded literals
 - Only create variables (with `New`) for values that need to be asserted
 - Use `Create<T>()` for intermediate values that don't need assertions
 - Use `SubstituteFor()` helper instead of direct `Substitute.For<T>()` calls
@@ -3814,8 +3814,8 @@ When testing module dependencies:
 - ✅ **Use unique PARAMETER names in GivenContext helper methods** - `CallerArgumentExpression` captures the PARAMETER name (e.g., `out var moduleVar`), NOT the calling variable name. If two methods both use `out IVariable<IModule> moduleVar`, they'll collide in VariablesContainer. Use `out IVariable<IModule> baseModule` and `out IVariable<IModule> dependentModule` instead
 - ✅ Use `var then = When.Invoked(...);` followed by `then.Result(...)` on separate lines
 - ✅ Define all test data in `Given` section using `.New<T>(out var variable)`
-- ✅ Use AutoBogus to generate test data - avoid hardcoded literals/constants
-- ✅ **Avoid hardcoded literals in tests** - use AutoBogus-generated values or variables
+- ✅ Use AutoFixture to generate test data - avoid hardcoded literals/constants
+- ✅ **Avoid hardcoded literals in tests** - use AutoFixture-generated values or variables
 - ✅ Use `static` lambdas wherever possible for performance
 - ✅ Use AwesomeAssertions fluent syntax (`.Should()`)
 - ✅ Use `ContainSingleSingleton<T>()`, `ContainTransient<T>()`, `ContainScoped<T>()` for service collection assertions
@@ -3842,20 +3842,20 @@ When testing module dependencies:
 **DON'T:**
 - ❌ **Use block body `{ }` for lambdas with single statement** - triggers IDE0053 warning
 - ❌ **Create variables only to create other variables** - pollutes test context; use `Create<T>()` instead
-- ❌ **Use hardcoded literals in tests** - use AutoBogus or variables instead of `"test"`, `false`, `0`, etc.
+- ❌ **Use hardcoded literals in tests** - use AutoFixture or variables instead of `"test"`, `false`, `0`, etc.
 - ❌ Create local variables in test methods (except for `then`)
 - ❌ Capture local variables in `Invoked` or `Result` lambdas
 - ❌ Chain `When.Invoked(...).Result(...)` without the `then` variable
 - ❌ Use `Contain(d => d.ServiceType == typeof(T) && d.Lifetime == ...)` - use `ContainTransient<T>()` instead
 - ❌ Add comments explaining what test does - test name should be self-documenting
-- ❌ Duplicate literal values across tests - use AutoBogus or define in `Given` section
-- ❌ Hardcode string literals, numbers, or constants in factory functions - use `AutoFaker.Generate<T>()` or parameters
+- ❌ Duplicate literal values across tests - use AutoFixture or define in `Given` section
+- ❌ Hardcode string literals, numbers, or constants in factory functions - use `Fixture.Create<T>()` or parameters
 - ❌ Use `ContainKey(...)` then access dictionary - use `.ContainKey(...).WhoseValue.Should()...` pattern
 - ❌ Write module tests with only `.NotBeNullOrEmpty()` - verify specific services
 - ❌ **Repeat Given-When-Then chains in a single test** - restructure test or split into multiple tests
 - ❌ **Use `Substitute.For<T>()` directly in `New()`** - use `.SubstituteFor()` helper instead
 - ❌ **Use `.New<T>(out var sut, static () => new())` for SUT** - use `Sut(out var sutVar)` method instead
-- ❌ **Use factory method in New when not needed** - prefer `.New<T>(out var variable)` for simple AutoBogus generation
+- ❌ **Use factory method in New when not needed** - prefer `.New<T>(out var variable)` for simple AutoFixture generation
 - ❌ **Put test setup in `Invoked` lambdas** - keep them simple, only invoke the method under test
 - ❌ **Use identity lambdas like `(x) => x` in Invoked** - these don't test behavior, only return inputs unchanged
 - ❌ **Add comments about corner cases in factory methods** - code should be self-documenting
@@ -3870,9 +3870,9 @@ When testing module dependencies:
 - ❌ **Create expected values from actual method calls** - expected must come from Given, not from invoking the same method being tested
 - ❌ **Test static immutable properties multiple times** - one value assertion is enough for strings/immutable types
 
-### AutoBogus Usage Guidelines
+### AutoFixture Usage Guidelines
 
-**Using AutoBogus for Test Data:**
+**Using AutoFixture for Test Data:**
 
 The `New` method in `GivenContext` is designed to infer types automatically in most cases, eliminating the need to specify generic type parameters explicitly:
 
@@ -3882,7 +3882,7 @@ Given
     .New(out IVariable<string> fieldVar)      // Type inferred from IVariable<string>
     .New(out IVariable<int> statusVar);       // Type inferred from IVariable<int>
 
-// ✅ GOOD - AutoBogus generates values with out var (requires type argument)
+// ✅ GOOD - AutoFixture generates values with out var (requires type argument)
 Given
     .New<string>(out var fieldVar)    // Type argument required with 'out var'
     .New<int>(out var statusVar);      // Type argument required with 'out var'
@@ -3944,7 +3944,7 @@ Given
 - Type inference works when the lambda return type is explicit
 - **Avoid creating variables only to create other variables** - use `Create<T>()` instead to avoid context pollution
 - **Every `New` call adds a variable to test context** - only create variables that need to be referenced in assertions
-- Use `.New<T>(out var)` when AutoBogus can generate the type directly AND you need to reference it
+- Use `.New<T>(out var)` when AutoFixture can generate the type directly AND you need to reference it
 - **You can add new overloads to `GivenContext<T>` if you need more than 3 parameters** - extend the framework as needed
 - Remove `static` from lambda when using `Create<T>()` method from base class
 
@@ -4097,14 +4097,10 @@ New(out var modelStateVar, field1Var, field2Var, (f1, f2) =>  // Note: not 'stat
 - The compiler warns about "Type argument specification is redundant" when you use `.New<T>(out IVariable<T> var)`
 - Type inference relies on the declared type of the out parameter or the lambda return type
 
-**What AutoBogus generates:**
-- Strings follow the member name: `Email`, `Password`, `Issuer`, `Audience`, `Title` and `Detail` get realistic values. All other strings are GUIDs. Add new names to `CustomizeConventions` in `AutoFakerExtensions`.
-- Interfaces, except collections, are NSubstitute substitutes, also as constructor parameters and members of generated types.
-- AutoBogus also fills the properties of a substitute. Use `SubstituteFor()` when that is not possible, e.g. for `IMetricsBuilder`, which has a service collection.
-- Abstract classes are `null`. Use `SubstituteFor()` for them.
+**When to use Bogus:**
+- AutoFixture builds the objects. Use Bogus inside a customization in `HomeInventory.Tests.Framework` only for members where a realistic value tests more than a random string, e.g. an email address.
 
-**Why AutoBogus?**
-- Realistic values pass validation rules, so tests need no hand-made emails or passwords
+**Why AutoFixture?**
 - Reduces possibility of "cheating" in production code
 - Ensures code works with any valid input, not just known test values
 - Makes tests more robust and less brittle
@@ -4128,15 +4124,15 @@ public void MyTest()
 }
 ```
 
-**✅ GOOD - Proper pattern with AutoBogus:**
+**✅ GOOD - Proper pattern with AutoFixture:**
 ```csharp
 [Fact]
 public void Method_WithValidData_ReturnsTrue()
 {
     Given
         .New<MyClass>(out var sut)
-        .New<string>(out var dataVar)      // ✅ AutoBogus generates string
-        .New<int>(out var statusVar);      // ✅ AutoBogus generates int
+        .New<string>(out var dataVar)      // ✅ AutoFixture generates string
+        .New<int>(out var statusVar);      // ✅ AutoFixture generates int
 
     var then = When
         .Invoked(sut, dataVar, statusVar, static (s, data, status) => s.Method(data, status));  // ✅ No capturing
@@ -4374,7 +4370,7 @@ Given
     });
 ```
 
-**✅ GOOD - Use AutoBogus-generated values:**
+**✅ GOOD - Use AutoFixture-generated values:**
 ```csharp
 Given
     .New<bool>(out var isFailedVar)
@@ -4446,10 +4442,10 @@ Given
     .New<string>(out var nameVar, static () => "John Doe");  // ❌ Hardcoded in factory
 ```
 
-**✅ GOOD - Let AutoBogus generate:**
+**✅ GOOD - Let AutoFixture generate:**
 ```csharp
 Given
-    .New<string>(out var nameVar);  // ✅ AutoBogus generates random string
+    .New<string>(out var nameVar);  // ✅ AutoFixture generates random string
 ```
 
 **❌ BAD - Test setup in Invoked lambda:**
@@ -4630,7 +4626,7 @@ protected override void EnsureRegistered(IServiceCollection services) =>
     
     hardcoded_literals:
       wrong: "\"test\", false, 0"
-      correct: "AutoBogus variables"
+      correct: "AutoFixture variables"
       reason: "Reduces robustness"
     
     multiple_result:
@@ -4731,7 +4727,7 @@ public async Task AsyncMethod_Scenario_ExpectedResult()
 {
     await Given
         .New<MyClass>(out var sutVar)
-        .New<string>(out var dataVar)  // ✅ AutoBogus generates value
+        .New<string>(out var dataVar)  // ✅ AutoFixture generates value
         .InitializeAsync();  // If async setup needed
 
     var then = await When
@@ -5237,7 +5233,7 @@ When reviewing code or providing feedback on pull requests, check for these crit
 - All new code has tests
 - Tests follow Given-When-Then pattern
 - Expression-bodied lambdas in test assertions
-- AutoBogus used (no hardcoded test data)
+- AutoFixture used (no hardcoded test data)
 - `.WhoseValue` pattern for dictionary assertions
 - `ContainTransient/Scoped/Singleton<T>()` for service assertions
 - No local variables in tests (except `then`)
@@ -5376,7 +5372,7 @@ When providing review feedback:
 
 **Test Issue:**
 ```
-❌ **Test Issue**: This test uses hardcoded strings instead of AutoBogus.
+❌ **Test Issue**: This test uses hardcoded strings instead of AutoFixture.
 
 **Why**: Hardcoded test data can lead to tests that pass with specific values but fail in production.
 

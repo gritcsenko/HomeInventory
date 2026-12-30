@@ -10,7 +10,7 @@ public class JwtBearerOptionsSetupTests : BaseTest
     [Fact]
     public void Configure_Should_SetupOptions()
     {
-        var jwtOptions = AutoFaker.Generate<JwtOptions>();
+        var jwtOptions = Fixture.Create<JwtOptions>();
         var sut = new JwtBearerOptionsSetup(Options.Create(jwtOptions));
         var bearerOptions = new JwtBearerOptions();
 
@@ -33,11 +33,11 @@ public class JwtBearerOptionsSetupTests : BaseTest
     [Fact]
     public void Configure_Should_KeepOptions_OfAnotherScheme()
     {
-        var sut = new JwtBearerOptionsSetup(Options.Create(AutoFaker.Generate<JwtOptions>()));
+        var sut = new JwtBearerOptionsSetup(Options.Create(Fixture.Create<JwtOptions>()));
         var bearerOptions = new JwtBearerOptions();
         var expected = bearerOptions.TokenValidationParameters;
 
-        sut.Configure(AutoFaker.Generate<string>(), bearerOptions);
+        sut.Configure(Fixture.Create<string>(), bearerOptions);
 
         bearerOptions.TokenValidationParameters.Should().BeSameAs(expected);
     }
@@ -45,7 +45,7 @@ public class JwtBearerOptionsSetupTests : BaseTest
     [Fact]
     public void Configure_Should_KeepOptions_WithoutScheme()
     {
-        var sut = new JwtBearerOptionsSetup(Options.Create(AutoFaker.Generate<JwtOptions>()));
+        var sut = new JwtBearerOptionsSetup(Options.Create(Fixture.Create<JwtOptions>()));
         var bearerOptions = new JwtBearerOptions();
         var expected = bearerOptions.TokenValidationParameters;
 

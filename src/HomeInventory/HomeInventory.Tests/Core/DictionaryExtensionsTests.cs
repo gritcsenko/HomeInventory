@@ -6,8 +6,8 @@ public sealed class DictionaryExtensionsTests : BaseTest
     [Fact]
     public void GetValueOrNone_ShouldReturnValue_WhenKeyExists()
     {
-        var key = AutoFaker.Generate<string>();
-        var expected = AutoFaker.Generate<Guid>();
+        var key = Fixture.Create<string>();
+        var expected = Fixture.Create<Guid>();
         IReadOnlyDictionary<string, Guid> dictionary = new Dictionary<string, Guid> { [key] = expected };
 
         var actual = dictionary.GetValueOrNone(key);
@@ -18,9 +18,9 @@ public sealed class DictionaryExtensionsTests : BaseTest
     [Fact]
     public void GetValueOrNone_ShouldReturnNone_WhenKeyIsMissing()
     {
-        IReadOnlyDictionary<string, Guid> dictionary = new Dictionary<string, Guid> { [AutoFaker.Generate<string>()] = AutoFaker.Generate<Guid>() };
+        IReadOnlyDictionary<string, Guid> dictionary = new Dictionary<string, Guid> { [Fixture.Create<string>()] = Fixture.Create<Guid>() };
 
-        var actual = dictionary.GetValueOrNone(AutoFaker.Generate<string>());
+        var actual = dictionary.GetValueOrNone(Fixture.Create<string>());
 
         actual.Should().BeNone();
     }
@@ -28,8 +28,8 @@ public sealed class DictionaryExtensionsTests : BaseTest
     [Fact]
     public void GetOrAdd_ShouldThrow_WhenExistingValueHasOtherType()
     {
-        var key = AutoFaker.Generate<string>();
-        var dictionary = new Dictionary<string, object> { [key] = AutoFaker.Generate<Guid>() };
+        var key = Fixture.Create<string>();
+        var dictionary = new Dictionary<string, object> { [key] = Fixture.Create<Guid>() };
 
         var act = () => dictionary.GetOrAdd(key, static _ => string.Empty);
 
@@ -39,8 +39,8 @@ public sealed class DictionaryExtensionsTests : BaseTest
     [Fact]
     public void GetOrAdd_ShouldReturnExistingValue_WhenKeyExists()
     {
-        var key = AutoFaker.Generate<string>();
-        var expected = AutoFaker.Generate<string>();
+        var key = Fixture.Create<string>();
+        var expected = Fixture.Create<string>();
         var dictionary = new Dictionary<string, object> { [key] = expected };
 
         var actual = dictionary.GetOrAdd(key, static _ => string.Empty);
@@ -51,8 +51,8 @@ public sealed class DictionaryExtensionsTests : BaseTest
     [Fact]
     public void GetOrAdd_ShouldAddValue_WhenKeyIsMissing()
     {
-        var key = AutoFaker.Generate<string>();
-        var expected = AutoFaker.Generate<string>();
+        var key = Fixture.Create<string>();
+        var expected = Fixture.Create<string>();
         var dictionary = new Dictionary<string, object>();
 
         var actual = dictionary.GetOrAdd(key, _ => expected);
@@ -64,8 +64,8 @@ public sealed class DictionaryExtensionsTests : BaseTest
     [Fact]
     public async Task GetOrAddAsync_ShouldThrow_WhenExistingValueHasOtherType()
     {
-        var key = AutoFaker.Generate<string>();
-        var dictionary = new Dictionary<string, object> { [key] = AutoFaker.Generate<Guid>() };
+        var key = Fixture.Create<string>();
+        var dictionary = new Dictionary<string, object> { [key] = Fixture.Create<Guid>() };
 
         var act = async () => await dictionary.GetOrAddAsync(key, static _ => Task.FromResult(string.Empty));
 
@@ -75,8 +75,8 @@ public sealed class DictionaryExtensionsTests : BaseTest
     [Fact]
     public async Task GetOrAddAsync_ShouldReturnExistingValue_WhenKeyExists()
     {
-        var key = AutoFaker.Generate<string>();
-        var expected = AutoFaker.Generate<string>();
+        var key = Fixture.Create<string>();
+        var expected = Fixture.Create<string>();
         var dictionary = new Dictionary<string, object> { [key] = expected };
 
         var actual = await dictionary.GetOrAddAsync(key, static _ => Task.FromResult(string.Empty));
@@ -87,8 +87,8 @@ public sealed class DictionaryExtensionsTests : BaseTest
     [Fact]
     public async Task GetOrAddAsync_ShouldAddValue_WhenKeyIsMissing()
     {
-        var key = AutoFaker.Generate<string>();
-        var expected = AutoFaker.Generate<string>();
+        var key = Fixture.Create<string>();
+        var expected = Fixture.Create<string>();
         var dictionary = new Dictionary<string, object>();
 
         var actual = await dictionary.GetOrAddAsync(key, _ => Task.FromResult(expected));

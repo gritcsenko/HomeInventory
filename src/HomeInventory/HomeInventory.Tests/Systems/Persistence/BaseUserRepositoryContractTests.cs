@@ -13,8 +13,8 @@ public abstract class BaseUserRepositoryContractTests : BaseTest
 
     protected BaseUserRepositoryContractTests(Func<BaseUserRepositoryContractTests, (IUserRepository Repository, IUnitOfWork UnitOfWork)> createSut)
     {
-        AutoFaker.CustomizeId<UserId>();
-        AutoFaker.CustomizeEmail();
+        Fixture.CustomizeId<UserId>();
+        Fixture.CustomizeEmail();
         (_sut, _unitOfWork) = createSut(this);
     }
 
@@ -32,7 +32,7 @@ public abstract class BaseUserRepositoryContractTests : BaseTest
     public async Task IsUserHasEmailAsync_ShouldReturnFalse_WhenOnlyOtherUserSaved()
     {
         await SaveNewUserAsync();
-        var email = AutoFaker.Generate<Email>();
+        var email = Fixture.Create<Email>();
 
         var actual = await _sut.IsUserHasEmailAsync(email, Cancellation.Token);
 
@@ -42,7 +42,7 @@ public abstract class BaseUserRepositoryContractTests : BaseTest
     [Fact]
     public async Task IsUserHasEmailAsync_ShouldReturnFalse_WhenAddedUserNotSaved()
     {
-        var user = AutoFaker.Generate<User>();
+        var user = Fixture.Create<User>();
         await _sut.AddAsync(user, Cancellation.Token);
 
         var actual = await _sut.IsUserHasEmailAsync(user.Email, Cancellation.Token);
@@ -64,7 +64,7 @@ public abstract class BaseUserRepositoryContractTests : BaseTest
     public async Task FindFirstByEmailUserOptionalAsync_ShouldReturnNone_WhenOnlyOtherUserSaved()
     {
         await SaveNewUserAsync();
-        var email = AutoFaker.Generate<Email>();
+        var email = Fixture.Create<Email>();
 
         var actual = await _sut.FindFirstByEmailUserOptionalAsync(email, Cancellation.Token);
 
@@ -75,7 +75,7 @@ public abstract class BaseUserRepositoryContractTests : BaseTest
     public async Task HasPermissionAsync_ShouldReturnTrue_WhenUserSaved()
     {
         var user = await SaveNewUserAsync();
-        var permission = AutoFaker.Generate<string>();
+        var permission = Fixture.Create<string>();
 
         var actual = await _sut.HasPermissionAsync(user.Id, permission, Cancellation.Token);
 
@@ -86,8 +86,8 @@ public abstract class BaseUserRepositoryContractTests : BaseTest
     public async Task HasPermissionAsync_ShouldReturnFalse_WhenOnlyOtherUserSaved()
     {
         await SaveNewUserAsync();
-        var userId = AutoFaker.Generate<UserId>();
-        var permission = AutoFaker.Generate<string>();
+        var userId = Fixture.Create<UserId>();
+        var permission = Fixture.Create<string>();
 
         var actual = await _sut.HasPermissionAsync(userId, permission, Cancellation.Token);
 
@@ -193,7 +193,7 @@ public abstract class BaseUserRepositoryContractTests : BaseTest
     [Fact]
     public async Task SaveChangesAsync_ShouldReturnNumberOfChanges_WhenUsersAdded()
     {
-        var users = AutoFaker.Generate<User>(3).ToArray();
+        var users = Fixture.CreateMany<User>().ToArray();
         await _sut.AddRangeAsync(users, Cancellation.Token);
 
         var actual = await _unitOfWork.SaveChangesAsync(Cancellation.Token);
@@ -225,7 +225,7 @@ public abstract class BaseUserRepositoryContractTests : BaseTest
     [Fact]
     public async Task SaveChangesAsync_ShouldThrow_WhenUpdatedUserNeverSaved()
     {
-        await _sut.UpdateAsync(AutoFaker.Generate<User>(), Cancellation.Token);
+        await _sut.UpdateAsync(Fixture.Create<User>(), Cancellation.Token);
 
         var act = () => _unitOfWork.SaveChangesAsync(Cancellation.Token);
 
@@ -235,7 +235,7 @@ public abstract class BaseUserRepositoryContractTests : BaseTest
     [Fact]
     public async Task SaveChangesAsync_ShouldThrow_WhenDeletedUserNeverSaved()
     {
-        await _sut.DeleteAsync(AutoFaker.Generate<User>(), Cancellation.Token);
+        await _sut.DeleteAsync(Fixture.Create<User>(), Cancellation.Token);
 
         var act = () => _unitOfWork.SaveChangesAsync(Cancellation.Token);
 
@@ -244,7 +244,7 @@ public abstract class BaseUserRepositoryContractTests : BaseTest
 
     private async Task<User> SaveNewUserAsync()
     {
-        var user = AutoFaker.Generate<User>();
+        var user = Fixture.Create<User>();
         await _sut.AddAsync(user, Cancellation.Token);
         await _unitOfWork.SaveChangesAsync(Cancellation.Token);
         return user;
@@ -252,7 +252,7 @@ public abstract class BaseUserRepositoryContractTests : BaseTest
 
     private async Task<IReadOnlyCollection<User>> SaveNewUsersAsync()
     {
-        var users = AutoFaker.Generate<User>(3).ToArray();
+        var users = Fixture.CreateMany<User>().ToArray();
         await _sut.AddRangeAsync(users, Cancellation.Token);
         await _unitOfWork.SaveChangesAsync(Cancellation.Token);
         return users;
@@ -264,7 +264,7 @@ public abstract class BaseUserRepositoryContractTests : BaseTest
     private User CreateUpdated(User user) =>
         new(user.Id)
         {
-            Email = AutoFaker.Generate<Email>(),
-            PasswordHash = AutoFaker.Generate<string>(),
+            Email = Fixture.Create<Email>(),
+            PasswordHash = Fixture.Create<string>(),
         };
 }

@@ -11,7 +11,7 @@ public sealed class CollectionExtensionsTests : BaseTest
         // Given
         var collection = new CollectionSubject<Guid>();
 
-        CollectionExtensions.AddRange(collection, [AutoFaker.Generate<Guid>()]);
+        CollectionExtensions.AddRange(collection, [Fixture.Create<Guid>()]);
 
         collection.IsAddCalled.Should().BeFalse();
     }
@@ -21,7 +21,7 @@ public sealed class CollectionExtensionsTests : BaseTest
     {
         // Given
         var collection = Substitute.For<ICollection<Guid>>();
-        var item = AutoFaker.Generate<Guid>();
+        var item = Fixture.Create<Guid>();
 
         CollectionExtensions.AddRange(collection, [item]);
 
@@ -31,8 +31,8 @@ public sealed class CollectionExtensionsTests : BaseTest
     [Fact]
     public void PeekOrNone_ShouldReturnTop_WhenStackIsNotEmpty()
     {
-        var expected = AutoFaker.Generate<Guid>();
-        var stack = new Stack<Guid>([AutoFaker.Generate<Guid>(), expected]);
+        var expected = Fixture.Create<Guid>();
+        var stack = new Stack<Guid>([Fixture.Create<Guid>(), expected]);
 
         var actual = stack.PeekOrNone();
 

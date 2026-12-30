@@ -14,7 +14,7 @@ public class ReflectionMethodsTests : BaseTest
     [Fact]
     public void CreateInstance_ShouldCreate_When_PublicCtorAndArg()
     {
-        var arg = AutoFaker.Generate<object>();
+        var arg = Fixture.Create<object>();
 
         var actual = ReflectionMethods.CreateInstance<PublicTestSubject>(arg);
 
@@ -32,7 +32,7 @@ public class ReflectionMethodsTests : BaseTest
     [Fact]
     public void CreateInstance_ShouldCreate_When_InternalCtorAndArg()
     {
-        var arg = AutoFaker.Generate<object>();
+        var arg = Fixture.Create<object>();
 
         var actual = ReflectionMethods.CreateInstance<InternalTestSubject>(arg);
 
