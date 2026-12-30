@@ -12,43 +12,43 @@ internal static class ProblemDetailsExtensions
         return problemDetails;
     }
 
-    public static TProblem ApplyProblemDetailsDefaults<TProblem>(this TProblem problemDetails, IDictionary<int, ClientErrorData> clientErrorMapping)
+    extension<TProblem>(TProblem problemDetails)
         where TProblem : ProblemDetails
     {
-        if (clientErrorMapping.TryGetValue(problemDetails.Status.GetValueOrDefault(), out var clientErrorData))
+        public TProblem ApplyProblemDetailsDefaults(IDictionary<int, ClientErrorData> clientErrorMapping)
         {
-            problemDetails.Title ??= clientErrorData.Title;
-            problemDetails.Type ??= clientErrorData.Link;
+            if (clientErrorMapping.TryGetValue(problemDetails.Status.GetValueOrDefault(), out var clientErrorData))
+            {
+                problemDetails.Title ??= clientErrorData.Title;
+                problemDetails.Type ??= clientErrorData.Link;
+            }
+
+            return problemDetails;
         }
 
-        return problemDetails;
-    }
-
-    public static TProblem AddProblemDetailsExtensions<TProblem>(this TProblem problemDetails, string? traceIdentifier = null)
-        where TProblem : ProblemDetails
-    {
-        var traceId = Activity.Current?.Id ?? traceIdentifier;
-        if (traceId != null)
+        public TProblem AddProblemDetailsExtensions(string? traceIdentifier = null)
         {
-            problemDetails.Extensions["traceId"] = traceId;
+            var traceId = Activity.Current?.Id ?? traceIdentifier;
+            if (traceId != null)
+            {
+                problemDetails.Extensions["traceId"] = traceId;
+            }
+
+            return problemDetails;
         }
 
-        return problemDetails;
-    }
+        public TProblem AddProblemDetailsExtensions(IReadOnlyCollection<Error> errors)
+        {
+            problemDetails.Extensions["errorCodes"] = errors.Select(static e => e.GetType().Name).ToArray();
+            problemDetails.Extensions["errors"] = errors.ToArray();
+            return problemDetails;
+        }
 
-    public static TProblem AddProblemDetailsExtensions<TProblem>(this TProblem problemDetails, IReadOnlyCollection<Error> errors)
-        where TProblem : ProblemDetails
-    {
-        problemDetails.Extensions["errorCodes"] = errors.Select(static e => e.GetType().Name).ToArray();
-        problemDetails.Extensions["errors"] = errors.ToArray();
-        return problemDetails;
-    }
-
-    public static TProblem AddProblemsAndStatuses<TProblem>(this TProblem problemDetails, IEnumerable<ProblemDetails> problems)
-        where TProblem : ProblemDetails
-    {
-        problemDetails.Extensions["problems"] = problems.ToArray();
-        return problemDetails;
+        public TProblem AddProblemsAndStatuses(IEnumerable<ProblemDetails> problems)
+        {
+            problemDetails.Extensions["problems"] = problems.ToArray();
+            return problemDetails;
+        }
     }
 
     private static Dictionary<string, string[]> ToErrorDictionary(this ModelStateDictionary modelState) =>

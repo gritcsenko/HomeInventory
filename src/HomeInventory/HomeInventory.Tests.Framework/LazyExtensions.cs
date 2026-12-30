@@ -4,16 +4,18 @@ namespace HomeInventory.Tests.Framework;
 
 public static class LazyExtensions
 {
-    public static IDisposable ToDisposable<TDisposable>(this Lazy<TDisposable> lazy)
-        where TDisposable : IDisposable =>
-        Disposable.Create(lazy.DisposeIfCreated);
-
-    private static void DisposeIfCreated<T>(this Lazy<T> lazy)
-        where T : IDisposable
+    extension<TDisposable>(Lazy<TDisposable> lazy)
+        where TDisposable : IDisposable
     {
-        if (lazy.IsValueCreated)
+        public IDisposable ToDisposable() =>
+            Disposable.Create(lazy.DisposeIfCreated);
+
+        private void DisposeIfCreated()
         {
-            lazy.Value.Dispose();
+            if (lazy.IsValueCreated)
+            {
+                lazy.Value.Dispose();
+            }
         }
     }
 }
