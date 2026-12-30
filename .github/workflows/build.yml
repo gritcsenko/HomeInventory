@@ -400,10 +400,8 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: "Install .NET SDK"
-        if: matrix.image == 'publish'
         uses: ./.github/actions/setup-dotnet
       - name: Download cached dependencies
-        if: matrix.image == 'publish'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.nuget/packages
@@ -411,14 +409,34 @@ jobs:
           key: ${{ runner.os }}-nuget-${{ hashFiles('src/HomeInventory/**/packages.lock.json') }}
           restore-keys: |
             ${{ runner.os }}-nuget-
+      - name: Restore dependencies
+        run: dotnet restore HomeInventory.Api --locked-mode -v minimal
+        working-directory: ./src/HomeInventory
+      - name: Read version
+        id: version
+        shell: bash
+        run: |
+          version="$(dotnet msbuild HomeInventory.Api -target:MinVer -getProperty:Version)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+        working-directory: ./src/HomeInventory
       - name: Build image with dotnet publish
         if: matrix.image == 'publish'
         run: dotnet publish HomeInventory.Api -c Release -v minimal
         working-directory: ./src/HomeInventory
       - name: Build image with Dockerfile
         if: matrix.image == 'dockerfile'
-        run: docker build --tag homeinventory-api .
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: docker build --build-arg VERSION --tag "homeinventory-api:$VERSION" --tag homeinventory-api .
         working-directory: ./src/HomeInventory
+      - name: Check version
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          label="$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.version"}}' "homeinventory-api:$VERSION")"
+          echo "The version label is $label, expected $VERSION"
+          test "$label" = "$VERSION"
       - name: Start container
         run: |
           JwtOptions__Secret="$(openssl rand -base64 32)"
