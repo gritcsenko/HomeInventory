@@ -15,7 +15,6 @@
     <PackageVersion Include="Ardalis.Specification" Version="10.0.0" />
     <PackageVersion Include="Ardalis.Specification.EntityFrameworkCore" Version="10.0.0" />
     <PackageVersion Include="BCrypt.Net-Next" Version="4.2.0" />
-    <PackageVersion Include="Ben.Demystifier" Version="0.4.1" />
     <PackageVersion Include="Carter" Version="11.0.0" />
     <PackageVersion Include="DotNetDiag.HealthChecks.ApplicationStatus" Version="11.0.6" />
     <PackageVersion Include="DotNetDiag.HealthChecks.System" Version="11.0.6" />
@@ -34,7 +33,6 @@
     <PackageVersion Include="Scrutor" Version="7.0.0" />
     <PackageVersion Include="Serilog" Version="4.4.2" />
     <PackageVersion Include="Serilog.AspNetCore" Version="11.0.1" />
-    <PackageVersion Include="Serilog.Enrichers.Demystifier" Version="1.0.3" />
     <PackageVersion Include="Serilog.Enrichers.Environment" Version="3.0.1" />
     <PackageVersion Include="Serilog.Enrichers.Thread" Version="4.0.0" />
     <PackageVersion Include="Serilog.Formatting.Compact" Version="3.1.0" />

@@ -3346,7 +3346,7 @@ public sealed class MyCarterModule : ApiCarterModule
 ### Logging
 
 1. **Use Serilog** with structured logging
-2. **Log context enrichment**: Thread, demystified stack traces
+2. **Log context enrichment**: Thread, readable stack traces (`HomeInventory.Logging`)
 3. **Bootstrap logger**: Created in `LoggingModule.CreateBootstrapLogger()`
 4. **Configuration**: See `appsettings.json` for Serilog settings
 

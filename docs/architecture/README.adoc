@@ -40,6 +40,10 @@ All projects are in link:../../src/HomeInventory[src/HomeInventory]. This docume
 |`Infrastructure`, `Infrastructure.Framework`, `Infrastructure.UserManagement`
 |Database, repositories, outbox and password hashing
 
+|Logging
+|`Logging`
+|Makes the stack traces in the logs readable
+
 |Modules SDK
 |`Modules`, `Modules.Interfaces`
 |Module contract and the host that loads modules
@@ -72,6 +76,7 @@ graph TD
     Infrastructure["Infrastructure"]
     InfrastructureFramework["Infrastructure.Framework"]
     InfrastructureUserManagement["Infrastructure.UserManagement"]
+    Logging["Logging"]
     Modules["Modules"]
     ModulesInterfaces["Modules.Interfaces"]
     Web["Web"]
@@ -81,6 +86,7 @@ graph TD
     Api --> ContractsUserManagementValidators
     Api --> ContractsValidations
     Api --> InfrastructureUserManagement
+    Api --> Logging
     Api --> Modules
     Api --> Web
     Api --> WebUserManagement
@@ -104,6 +110,7 @@ graph TD
     Infrastructure --> InfrastructureFramework
     InfrastructureFramework --> DomainPrimitives
     InfrastructureUserManagement --> Infrastructure
+    Logging --> Core
     Modules --> Core
     Modules --> ModulesInterfaces
     Web --> Application

@@ -20,6 +20,7 @@ public sealed class ArchitectureExpectedDependenciesTheoryData : TheoryData<stri
         [nameof(AssemblyReferences.Contracts)] = AssemblyReferences.Contracts,
         [nameof(AssemblyReferences.ContractsUserManagement)] = AssemblyReferences.ContractsUserManagement,
         [nameof(AssemblyReferences.ContractsUserManagementValidators)] = AssemblyReferences.ContractsUserManagementValidators,
+        [nameof(AssemblyReferences.Logging)] = AssemblyReferences.Logging,
         [nameof(AssemblyReferences.Modules)] = AssemblyReferences.Modules,
         [nameof(AssemblyReferences.ModulesInterfaces)] = AssemblyReferences.ModulesInterfaces,
         [nameof(AssemblyReferences.ApplicationUserManagement)] = AssemblyReferences.ApplicationUserManagement,
@@ -53,6 +54,10 @@ public sealed class ArchitectureExpectedDependenciesTheoryData : TheoryData<stri
         [
             contractsUserManagement,
             AssemblyReferences.WebFramework,
+            AssemblyReferences.Core,
+        ]);
+        Add(AssemblyReferences.Logging,
+        [
             AssemblyReferences.Core,
         ]);
         Add(contracts, []);
@@ -114,6 +119,7 @@ public sealed class ArchitectureExpectedDependenciesTheoryData : TheoryData<stri
             AssemblyReferences.ContractValidations,
             AssemblyReferences.Domain,
             AssemblyReferences.DomainPrimitives,
+            AssemblyReferences.Logging,
             AssemblyReferences.Core,
             modules,
             modulesInterfaces,
