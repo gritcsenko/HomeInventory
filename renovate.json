@@ -3,7 +3,10 @@
   "extends": [
     "config:recommended",
     ":dependencyDashboardApproval",
-    "abandonments:recommended"
+    "abandonments:recommended",
+    ":configMigration",
+    "helpers:pinGitHubActionDigests",
+    "docker:pinDigests"
   ],
   "dependencyDashboard": {
     "osvVulnerabilitySummary": "all",

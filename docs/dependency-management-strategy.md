@@ -93,6 +93,14 @@ Two separate PRs:
 - Images from `mcr.microsoft.com` do not wait, because that registry has no release timestamps and Renovate would hold their updates forever.
 - Pins, replacements and rollbacks do not wait, because Renovate does not support a minimum release age for them.
 
+### Pinning by Hash
+
+A tag such as `v7` or `11.0` can be moved to different content, a hash cannot. Renovate therefore offers to pin every GitHub Action (`helpers:pinGitHubActionDigests`) and container image (`docker:pinDigests`) that has no hash yet, and updates the hashes later.
+
+### Renovate Configuration
+
+When Renovate renames or replaces a setting, it opens a pull request that updates `renovate.json` (`:configMigration`).
+
 ### Dependency Dashboard
 
 Renovate keeps the [Dependency Dashboard](https://github.com/gritcsenko/HomeInventory/issues/4) issue up to date. Besides the updates, it lists:
