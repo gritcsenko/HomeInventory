@@ -138,7 +138,7 @@ sequenceDiagram
     ModulesHost->>Module: BuildAppAsync
 ----
 
-A module comes before the modules that it depends on. The host starts the modules in this order but does not wait for one to finish before it starts the next, so a module must not rely on the finished work of another.
+A module comes after the modules that it depends on. The host waits for each module to finish before it starts the next, so a module can rely on the finished work of its dependencies.
 
 === User registration
 

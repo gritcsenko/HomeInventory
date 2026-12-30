@@ -50,6 +50,42 @@ public sealed class ModuleServicesContextTests() : BaseTest<ModuleServicesContex
         then
             .Result(metricsVar, static (result, expected) => result.Should().BeSameAs(expected));
     }
+
+    [Fact]
+    public void AddServicesAsync_ShouldNotStartNextModule_UntilPreviousFinishes()
+    {
+        Given
+            .SubstituteFor<IModule>(out var unfinishedVar, static m => m.AddServicesAsync(Arg.Any<IModuleServicesContext>(), Arg.Any<CancellationToken>()).Returns(new TaskCompletionSource().Task))
+            .SubstituteFor<IModule>(out var nextVar)
+            .Sut(out var sutVar, unfinishedVar, nextVar);
+
+        var then = When
+            .Invoked(sutVar, static sut => sut.AddServicesAsync());
+
+        then
+            .Ensure(nextVar, static next => next.DidNotReceiveWithAnyArgs().AddServicesAsync(null!));
+    }
+
+    [Fact]
+    public async Task AddServicesAsync_ShouldStartNextModule_WhenPreviousFinishes()
+    {
+        Given
+            .New<TaskCompletionSource>(out var previousVar, static () => new())
+            .SubstituteFor<IModule, TaskCompletionSource>(out var unfinishedVar, previousVar, static (m, previous) => m.AddServicesAsync(Arg.Any<IModuleServicesContext>(), Arg.Any<CancellationToken>()).Returns(previous.Task))
+            .SubstituteFor<IModule>(out var nextVar)
+            .Sut(out var sutVar, unfinishedVar, nextVar)
+            .New(out var addingVar, sutVar, static sut => sut.AddServicesAsync());
+
+        var then = await When
+            .InvokedAsync(previousVar, addingVar, static (previous, adding, _) =>
+            {
+                previous.SetResult();
+                return adding;
+            });
+
+        then
+            .Ensure(nextVar, static next => next.ReceivedWithAnyArgs(1).AddServicesAsync(null!));
+    }
 }
 
 public sealed class ModuleServicesContextTestsGivenContext(BaseTest test) : GivenContext<ModuleServicesContextTestsGivenContext>(test)
@@ -98,5 +134,17 @@ public sealed class ModuleServicesContextTestsGivenContext(BaseTest test) : Give
             var modules = Array.Empty<IModule>();
             return new(services, config, metrics, fm, modules);
         });
-}
 
+    public ModuleServicesContextTestsGivenContext Sut(
+        out IVariable<ModuleServicesContext> sutVar,
+        IVariable<IModule> firstVar,
+        IVariable<IModule> secondVar) =>
+        New(out sutVar, firstVar, secondVar, static (first, second) =>
+        {
+            var services = new ServiceCollection();
+            var config = Substitute.For<IConfiguration>();
+            var metrics = Substitute.For<IMetricsBuilder>();
+            var fm = Substitute.For<IFeatureManager>();
+            return new(services, config, metrics, fm, [first, second]);
+        });
+}

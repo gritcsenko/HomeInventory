@@ -39,6 +39,23 @@ public sealed class ModuleMetadataCollectionTests() : BaseTest<ModuleMetadataCol
         then
             .Result(static graph => graph.Nodes.Should().BeEmpty());
     }
+
+    [Fact]
+    public async Task CreateDependencyGraphAsync_ShouldPlaceDependency_BeforeDependentModule()
+    {
+        Given
+            .Module(out var dependency)
+            .DependentModule(out var dependentModule)
+            .Sut(out var sutVar, dependentModule, dependency)
+            .AllowAll(out var allowedToLoadVar);
+
+        var then = await When
+            .InvokedAsync(sutVar, allowedToLoadVar, static (sut, allowedToLoad, ct) => sut.CreateDependencyGraphAsync(allowedToLoad, ct));
+
+        then
+            .Result(dependency, dependentModule, static (graph, expectedFirst, expectedSecond) =>
+                graph.KahnTopologicalSort().Select(static n => n.Value.Module).Should().Equal(expectedFirst, expectedSecond));
+    }
 }
 
 public sealed class ModuleMetadataCollectionTestsGivenContext(BaseTest test) : GivenContext<ModuleMetadataCollectionTestsGivenContext>(test)
@@ -60,6 +77,9 @@ public sealed class ModuleMetadataCollectionTestsGivenContext(BaseTest test) : G
     public ModuleMetadataCollectionTestsGivenContext AllowAllExcept<TModule>(out IVariable<Func<ModuleMetadata, CancellationToken, Task<bool>>> allowedToLoad)
         where TModule : IModule =>
         New(out allowedToLoad, static () => static (metadata, _) => Task.FromResult(metadata.ModuleType != typeof(TModule)));
+
+    public ModuleMetadataCollectionTestsGivenContext AllowAll(out IVariable<Func<ModuleMetadata, CancellationToken, Task<bool>>> allowedToLoad) =>
+        New(out allowedToLoad, static () => static (_, _) => Task.FromResult(true));
 
     internal ModuleMetadataCollectionTestsGivenContext Sut(
         out IVariable<ModuleMetadataCollection> sut,
