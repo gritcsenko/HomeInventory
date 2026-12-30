@@ -33,6 +33,8 @@ public sealed class WebErrorHandlingModule : BaseModule
                 o.SerializerOptions.AllowDuplicateProperties = false;
                 o.SerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow;
                 o.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
+                o.SerializerOptions.RespectNullableAnnotations = true;
+                o.SerializerOptions.RespectRequiredConstructorParameters = true;
             });
     }
 

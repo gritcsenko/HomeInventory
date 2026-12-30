@@ -1,4 +1,5 @@
 using System.Text.Json;
+using HomeInventory.Contracts;
 using HomeInventory.Modules;
 using HomeInventory.Web.ErrorHandling;
 using Microsoft.AspNetCore.Builder;
@@ -6,7 +7,9 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Diagnostics.Metrics;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 using Microsoft.FeatureManagement;
+using JsonOptions = Microsoft.AspNetCore.Http.Json.JsonOptions;
 
 namespace HomeInventory.Tests.Systems.ErrorHandling;
 
@@ -79,6 +82,28 @@ public class WebErrorHandlingPipelineTests : BaseTest
         await sut(context);
 
         ReadProblem(body).Status.Should().Be(StatusCodes.Status404NotFound);
+    }
+
+    [Fact]
+    public async Task JsonOptions_Should_RejectNull_ForNonNullableProperty()
+    {
+        await using var app = await CreateAppAsync(Environments.Production);
+        var sut = app.Services.GetRequiredService<IOptions<JsonOptions>>().Value.SerializerOptions;
+
+        var act = () => JsonSerializer.Deserialize<LoginRequest>("""{"email":"a@example.test","password":null}""", sut);
+
+        act.Should().Throw<JsonException>();
+    }
+
+    [Fact]
+    public async Task JsonOptions_Should_RejectMissingProperty()
+    {
+        await using var app = await CreateAppAsync(Environments.Production);
+        var sut = app.Services.GetRequiredService<IOptions<JsonOptions>>().Value.SerializerOptions;
+
+        var act = () => JsonSerializer.Deserialize<LoginRequest>("""{"email":"a@example.test"}""", sut);
+
+        act.Should().Throw<JsonException>();
     }
 
     private async Task<WebApplication> CreateAppAsync(string environment)
