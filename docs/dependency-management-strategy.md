@@ -112,11 +112,11 @@ Renovate also pins the issue and sets its labels. Change the labels in `renovate
 
 ### Alternatives to Abandoned Packages
 
-These packages are on the abandoned list, but we keep them for now. The table names what to use instead when one has to be replaced.
+This table names what to use instead of an abandoned package when it has to be replaced. The linked issue says when that is.
 
-| Package | Alternative | Why it stays for now | Replace it when |
-|---------|-------------|----------------------|-----------------|
-| [Bogus](https://github.com/bchavez/Bogus) | [Phoney](https://github.com/Quattordici/Phoney) | It works on .NET 11, has no dependencies and is used only in `HomeInventory.Tests.Framework`. Phoney is new (first released in October 2026) and has one maintainer. | See [#1821](https://github.com/gritcsenko/HomeInventory/issues/1821) |
+| Package | Alternative | Issue |
+|---------|-------------|-------|
+| [Bogus](https://github.com/bchavez/Bogus) | [Phoney](https://github.com/Quattordici/Phoney) | [#1821](https://github.com/gritcsenko/HomeInventory/issues/1821) |
 
 Phoney is a separate library, not a fork of Bogus, so replacing Bogus means changing code. Phoney has a [guide for that](https://github.com/Quattordici/Phoney/blob/main/docs/coming-from-bogus.md).
 
