@@ -20,7 +20,7 @@ public sealed class ActivityPanelTests
         var actual = Draw(_nothing);
 
         actual.Should()
-            .StartWith("""<svg xmlns="http://www.w3.org/2000/svg" width="815" height="809" role="img" aria-label="Repository activity" font-family="sans-serif" font-weight="600">""")
+            .StartWith("""<svg xmlns="http://www.w3.org/2000/svg" width="815" height="739" role="img" aria-label="Repository activity" font-family="sans-serif" font-weight="600">""")
             .And.Contain("<title>Repository activity</title>");
     }
 
@@ -30,7 +30,7 @@ public sealed class ActivityPanelTests
         var firstDay = new DateTimeOffset(2026, 9, 30, 0, 0, 0, TimeSpan.Zero);
         var activity = _nothing with
         {
-            Issues = [new(_ann, firstDay, ClosedAt: null), new(_ann, firstDay.AddTicks(-1), ClosedAt: null), PullRequest(_renovate, 1)],
+            Issues = [new(_ann, firstDay, ClosedAt: null, Labels: []), new(_ann, firstDay.AddTicks(-1), ClosedAt: null, Labels: []), PullRequest(_renovate, 1)],
             Events = [Event(_ann, 2, "push"), Event(_ann, 2, "force_push"), Event(_ann, 2, "pr_merge"), Event(_ann, 2, "merge_queue_merge"), Event(_ann, 2, "branch_creation")],
         };
 
@@ -140,7 +140,7 @@ public sealed class ActivityPanelTests
     public void Draw_Should_CountContributionAsToday_When_ClockOfGitHubIsAhead()
     {
         var midnight = new DateTimeOffset(2026, 12, 30, 0, 0, 0, TimeSpan.Zero);
-        var activity = _nothing with { Issues = [new(_ann, midnight, ClosedAt: null)] };
+        var activity = _nothing with { Issues = [new(_ann, midnight, ClosedAt: null, Labels: [])] };
 
         var actual = Draw(activity, midnight.AddSeconds(-1));
 
@@ -248,14 +248,64 @@ public sealed class ActivityPanelTests
         var actual = Draw(activity);
 
         actual.Should()
-            .Contain("""<text x="284.5" y="340" font-size="14" fill="#4078c0" text-anchor="start">Open Issues by Type</text>""")
-            .And.Contain("""<text x="284.5" y="360" font-size="11" fill="#6e7781" text-anchor="start">Task</text>""")
-            .And.Contain("""<rect x="348.5" y="352" width="124" height="8" rx="1" fill="#4078c0" fill-opacity="0.15" />""")
-            .And.Contain("""<rect x="348.5" y="369" width="62" height="8" rx="1" fill="#4078c0" fill-opacity="1" />""")
-            .And.Contain("""<text x="530.5" y="377" font-size="11" fill="#6e7781" text-anchor="end">2</text>""")
+            .Contain("""<text x="10.5" y="340" font-size="14" fill="#4078c0" text-anchor="start">Open Issues by Type</text>""")
+            .And.Contain("""<text x="10.5" y="360" font-size="11" fill="#6e7781" text-anchor="start">Task</text>""")
+            .And.Contain("""<rect x="74.5" y="352" width="124" height="8" rx="1" fill="#4078c0" fill-opacity="0.15" />""")
+            .And.Contain("""<rect x="74.5" y="369" width="62" height="8" rx="1" fill="#4078c0" fill-opacity="1" />""")
+            .And.Contain("""<text x="256.5" y="377" font-size="11" fill="#6e7781" text-anchor="end">2</text>""")
             .And.Contain("""y="394" font-size="11" fill="#6e7781" text-anchor="start">Bug</text>""")
             .And.Contain("""y="411" font-size="11" fill="#6e7781" text-anchor="start">C</text>""")
             .And.NotContain(">D</text>");
+    }
+
+    [Fact]
+    public void Draw_Should_CountIssuesOfMostCommonTypesClosedInLast30Days()
+    {
+        var bug = Issue(_ann, 90) with { ClosedAt = DaysAgo(29), Type = new("Bug") };
+        var activity = _nothing with { Issues = [bug, bug, bug with { Type = null }, bug with { ClosedAt = DaysAgo(30), Type = new("Task") }, bug with { ClosedAt = null, Type = new("Feature") }, PullRequest(_ann, 1) with { ClosedAt = DaysAgo(1) }] };
+
+        var actual = Draw(activity);
+
+        actual.Should()
+            .Contain("""<text x="284.5" y="340" font-size="14" fill="#4078c0" text-anchor="start">Closed Issues by Type</text>""")
+            .And.Contain("""<text x="530.5" y="340" font-size="11" fill="#6e7781" text-anchor="end">30 days</text>""")
+            .And.Contain("""<text x="284.5" y="360" font-size="11" fill="#6e7781" text-anchor="start">Bug</text>""")
+            .And.Contain("""<text x="530.5" y="360" font-size="11" fill="#6e7781" text-anchor="end">2</text>""")
+            .And.Contain("""<text x="284.5" y="377" font-size="11" fill="#6e7781" text-anchor="start">No type</text>""")
+            .And.Contain("""<text x="530.5" y="377" font-size="11" fill="#6e7781" text-anchor="end">1</text>""")
+            .And.NotContain(">Task<")
+            .And.NotContain(">Feature<");
+    }
+
+    [Fact]
+    public void Draw_Should_CountAreasOfPullRequestsMergedInLast30Days()
+    {
+        var merged = Merged(_ann, 60);
+        var backEnd = merged with { Labels = [new("bug"), new("area | back end")] };
+        var activity = _nothing with
+        {
+            Issues =
+            [
+                backEnd,
+                backEnd with { Labels = [new("area | CI/CD"), new("area | back end")] },
+                merged with { Labels = [new("bug")] },
+                merged with { Labels = [new("area | old")], PullRequest = new(DaysAgo(30)) },
+                PullRequest(_ann, 1) with { Labels = [new("area | open")] },
+                Issue(_ann, 1) with { Labels = [new("area | issue")] },
+            ],
+        };
+
+        var actual = Draw(activity);
+
+        actual.Should()
+            .Contain("""<text x="558.5" y="340" font-size="14" fill="#8250df" text-anchor="start">Merged PRs by Area</text>""")
+            .And.Contain("""<text x="804.5" y="340" font-size="11" fill="#6e7781" text-anchor="end">30 days</text>""")
+            .And.Contain("""<text x="558.5" y="360" font-size="11" fill="#6e7781" text-anchor="start">Back end</text>""")
+            .And.Contain("""<text x="804.5" y="360" font-size="11" fill="#6e7781" text-anchor="end">2</text>""")
+            .And.Contain("""<text x="558.5" y="377" font-size="11" fill="#6e7781" text-anchor="start">CI/CD</text>""")
+            .And.Contain("""<rect x="648.5" y="369" width="49" height="8" rx="1" fill="#8250df" fill-opacity="1" />""")
+            .And.Contain("""<text x="558.5" y="394" font-size="11" fill="#6e7781" text-anchor="start">No area</text>""")
+            .And.NotContainAny(">Old<", ">Open<", ">Issue<");
     }
 
     [Theory]
@@ -263,16 +313,28 @@ public sealed class ActivityPanelTests
     [InlineData(3600, "1h 0m")]
     [InlineData(86_340, "23h 59m")]
     [InlineData(90_000, "1d 1h")]
-    public void Draw_Should_ShowMedianTimeToMerge(int seconds, string expected)
+    public void Draw_Should_ShowMedianTimeToMergeOfContributor(int seconds, string expected)
     {
-        var activity = _nothing with { Issues = [Merged(_ann, 1), Merged(_ann, seconds), Merged(_ann, 900_000), Merged(_ann, 900_000) with { PullRequest = new(DaysAgo(30)) }, Merged(_renovate, seconds / 2)] };
+        var beforeFirstDay = new DateTimeOffset(2026, 9, 29, 23, 59, 59, TimeSpan.Zero);
+        var slow = Merged(_ann, 900_000);
+        var activity = _nothing with { Issues = [Merged(_ann, 1), Merged(_ann, seconds), slow, slow with { PullRequest = new(beforeFirstDay) }, Merged(_renovate, 60)] };
 
         var actual = Draw(activity);
 
         actual.Should()
-            .Contain("""<text x="558.5" y="340" font-size="14" fill="#8250df" text-anchor="start">Median Time to Merge</text>""")
-            .And.Contain($"""y="360" font-size="11" fill="#6e7781" text-anchor="end">{expected}</text>""")
-            .And.Contain("""<rect x="622.5" y="369" width="62" height="8" rx="1" fill="#8c959f" fill-opacity="1" />""");
+            .Contain("""<text x="12" y="556.5" font-size="11" fill="#6e7781" text-anchor="start">Median time to merge</text>""")
+            .And.Contain($"""<text x="160" y="556.5" font-size="11" fill="#6e7781" text-anchor="start">{expected}</text>""")
+            .And.Contain("""<text x="290" y="556.5" font-size="11" fill="#6e7781" text-anchor="start">1m 0s</text>""");
+    }
+
+    [Fact]
+    public void Draw_Should_ShowDash_When_ContributorHasNoMergedPullRequests()
+    {
+        var activity = _nothing with { Issues = [PullRequest(_ann, 1)] };
+
+        var actual = Draw(activity);
+
+        actual.Should().Contain("""<text x="160" y="556.5" font-size="11" fill="#6e7781" text-anchor="start">–</text>""");
     }
 
     [Fact]
@@ -282,50 +344,31 @@ public sealed class ActivityPanelTests
 
         var actual = Draw(activity);
 
-        actual.Should().Contain("""y="360" font-size="11" fill="#6e7781" text-anchor="end">3m 0s</text>""");
+        actual.Should().Contain("""<text x="160" y="556.5" font-size="11" fill="#6e7781" text-anchor="start">3m 0s</text>""");
     }
 
     [Fact]
-    public void Draw_Should_ShowTopCommittersWithAvatars()
+    public void Draw_Should_ShowFiveMostActiveContributorsWithPeopleFirst()
     {
-        var activity = _nothing with
-        {
-            Commits = [Commit(1, "ann"), Commit(1, "claude", "ann"), Commit(1, "No Account"), Commit(1, "ann") with { Parents = new(2) }, Commit(30, "claude")],
-        };
-
-        var actual = Draw(activity, ("claude", "data:image/png;base64,AA=="));
-
-        actual.Should()
-            .Contain("""<text x="10.5" y="340" font-size="14" fill="#3f7d3a" text-anchor="start">Top Committers</text>""")
-            .And.Contain("""<text x="28.5" y="360" font-size="11" fill="#6e7781" text-anchor="start">ann</text>""")
-            .And.Contain("""<text x="256.5" y="360" font-size="11" fill="#6e7781" text-anchor="end">2</text>""")
-            .And.Contain("""<rect x="112.5" y="369" width="43" height="8" rx="1" fill="#2da44e" fill-opacity="1" />""")
-            .And.Contain("""y="377" font-size="11" fill="#6e7781" text-anchor="start">No Account</text>""")
-            .And.Contain("""<image x="10.5" y="383" width="14" height="14" href="data:image/png;base64,AA==" style="clip-path: circle(50%)" />""");
-    }
-
-    [Fact]
-    public void Draw_Should_ShowDaysOfFiveTopContributors()
-    {
-        var accounts = Enumerable.Range(1, 6).Select(static i => new Account($"user{i}", "User")).AsReadOnly();
-        var activity = _nothing with { Issues = [.. accounts.SelectMany(static (account, index) => Enumerable.Repeat(Issue(account, 0), 6 - index)), Issue(accounts.First(), 60), Issue(_renovate, 0), Issue(_ann, 100)] };
+        var people = Enumerable.Range(1, 5).Select(static i => new Account($"user{i}", "User")).AsReadOnly();
+        var activity = _nothing with { Issues = [.. people.Prepend(_renovate).SelectMany(static (account, index) => Enumerable.Repeat(Issue(account, 0), 6 - index)), Issue(people.First(), 60), Issue(_ann, 100)] };
 
         var actual = Draw(activity);
 
         actual.Should()
-            .Contain("""<rect x="0.5" y="436.5" width="814" height="96" """)
-            .And.Contain("""<text x="12" y="466" font-size="14" fill="#3f7d3a" text-anchor="start">Top Contributors</text>""")
+            .Contain("""<text x="12" y="466" font-size="14" fill="#3f7d3a" text-anchor="start">Contributors</text>""")
             .And.Contain("""<text x="12" y="484" font-size="12" fill="#6e7781" text-anchor="start">in the last 3 months</text>""")
-            .And.Contain("""<text x="172" y="453.5" font-size="11" fill="#6e7781" text-anchor="start">user1</text>""")
-            .And.Contain("""<text x="692" y="453.5" font-size="11" fill="#6e7781" text-anchor="start">user5</text>""")
+            .And.Contain("""<text x="190" y="453.5" font-size="11" fill="#6e7781" text-anchor="start">user1</text>""")
+            .And.Contain("""<text x="580" y="453.5" font-size="11" fill="#6e7781" text-anchor="start">user4</text>""")
+            .And.Contain("""<text x="710" y="453.5" font-size="11" fill="#6e7781" text-anchor="start">renovate[bot]</text>""")
             .And.Contain("""<rect x="196" y="506" width="8" height="8" rx="1" fill="#8c959f" fill-opacity="0.4" />""")
             .And.Contain("""<rect x="277" y="479" width="8" height="8" rx="1" fill="#8c959f" fill-opacity="0.6" />""")
-            .And.NotContain("user6")
-            .And.NotContain("""y="453.5" font-size="11" fill="#6e7781" text-anchor="start">renovate[bot]""");
+            .And.NotContain("user5")
+            .And.NotContain(">ann<");
     }
 
     [Fact]
-    public void Draw_Should_CountCommitsOfCodingAgentsAsActivityOfBots()
+    public void Draw_Should_CountCommitsOfCodingAgentsAsContributions()
     {
         var activity = _nothing with
         {
@@ -336,14 +379,43 @@ public sealed class ActivityPanelTests
         var actual = Draw(activity);
 
         actual.Should()
-            .Contain("""<text x="12" y="572" font-size="14" fill="#6e7781" text-anchor="start">Bots</text>""")
-            .And.Contain("""<rect x="160" y="551" width="8" height="8" rx="1" fill="#c94d04" fill-opacity="1" />""")
-            .And.Contain("""<text x="172" y="559.5" font-size="11" fill="#6e7781" text-anchor="start">claude</text>""")
-            .And.Contain("""<rect x="290" y="551" width="8" height="8" rx="1" fill="#af258d" fill-opacity="1" />""")
-            .And.Contain("""<text x="302" y="559.5" font-size="11" fill="#6e7781" text-anchor="start">Copilot</text>""")
-            .And.Contain("""<text x="432" y="559.5" font-size="11" fill="#6e7781" text-anchor="start">renovate[bot]</text>""")
-            .And.NotContain("""<text x="562" y="559.5" """)
+            .Contain("""<rect x="290" y="445" width="8" height="8" rx="1" fill="#c94d04" fill-opacity="1" />""")
+            .And.Contain("""<text x="320" y="453.5" font-size="11" fill="#6e7781" text-anchor="start">claude</text>""")
+            .And.Contain("""<rect x="420" y="445" width="8" height="8" rx="1" fill="#af258d" fill-opacity="1" />""")
+            .And.Contain("""<text x="450" y="453.5" font-size="11" fill="#6e7781" text-anchor="start">Copilot</text>""")
+            .And.Contain("""<text x="580" y="453.5" font-size="11" fill="#6e7781" text-anchor="start">renovate[bot]</text>""")
             .And.Contain(">7 Contributions<");
+    }
+
+    [Fact]
+    public void Draw_Should_CountCommitsOfContributorsInLast3Months()
+    {
+        var firstDay = new DateTimeOffset(2026, 9, 30, 0, 0, 0, TimeSpan.Zero);
+        var commit = Commit(1, "ann");
+        var activity = _nothing with
+        {
+            Issues = [Issue(_ann, 1), Issue(_renovate, 1)],
+            Commits = [commit, Commit(1, "claude", "ann"), Commit(1, "renovate[bot]"), commit with { Parents = new(2) }, commit with { CommittedDate = firstDay }, commit with { CommittedDate = firstDay.AddTicks(-1) }],
+        };
+
+        var actual = Draw(activity);
+
+        actual.Should()
+            .Contain("""<text x="160" y="540.5" font-size="11" fill="#6e7781" text-anchor="start">3 commits</text>""")
+            .And.Contain("""<text x="290" y="540.5" font-size="11" fill="#6e7781" text-anchor="start">1 commits</text>""")
+            .And.Contain("""<text x="420" y="540.5" font-size="11" fill="#6e7781" text-anchor="start">1 commits</text>""");
+    }
+
+    [Fact]
+    public void Draw_Should_ShowPicturesOfContributors()
+    {
+        var activity = _nothing with { Commits = [Commit(1, "claude")] };
+
+        var actual = Draw(activity, ("claude", "data:image/png;base64,AA=="));
+
+        actual.Should()
+            .Contain("""<image x="172" y="442" width="14" height="14" href="data:image/png;base64,AA==" style="clip-path: circle(50%)" />""")
+            .And.Contain("""<text x="190" y="453.5" font-size="11" fill="#6e7781" text-anchor="start">claude</text>""");
     }
 
     [Fact]
@@ -354,9 +426,9 @@ public sealed class ActivityPanelTests
         var actual = new ActivityPanel(ActivityStatistics.Calculate(_nothing, _now), new Dictionary<string, string>()).Draw(chart);
 
         var group = actual.Elements().Last();
-        group.Should().HaveAttributeWithValue("transform", "translate(5 681)");
+        group.Should().HaveAttributeWithValue("transform", "translate(5 611)");
         group.Elements().Should().ContainSingle().Which.Should().BeEquivalentTo(chart);
-        actual.ToString().Should().Contain("""<text x="12" y="672" font-size="14" fill="#3f7d3a" text-anchor="start">Code Coverage in the Last 30 Days</text>""");
+        actual.ToString().Should().Contain("""<text x="12" y="602" font-size="14" fill="#3f7d3a" text-anchor="start">Code Coverage of the Last 25 Builds</text>""");
     }
 
     private static string Draw(RepositoryActivity activity, params IEnumerable<(string Login, string Picture)> avatars) => Draw(activity, _now, avatars);
@@ -366,15 +438,15 @@ public sealed class ActivityPanelTests
 
     private static Issue PullRequest(Account user, int age) => Issue(user, age) with { PullRequest = new(MergedAt: null) };
 
-    private static Issue Issue(Account user, int age) => new(user, DaysAgo(age), ClosedAt: null);
+    private static Issue Issue(Account user, int age) => new(user, DaysAgo(age), ClosedAt: null, Labels: []);
 
     private static RepositoryEvent Event(Account user, int age, string type) => new(user, type, DaysAgo(age));
 
     private static Issue Merged(Account user, int seconds) =>
-        new(user, DaysAgo(1).AddSeconds(-seconds), DaysAgo(1), Type: null, new(DaysAgo(1)));
+        new(user, DaysAgo(1).AddSeconds(-seconds), DaysAgo(1), Labels: [], Type: null, new(DaysAgo(1)));
 
     private static Commit Commit(int age, params IEnumerable<string> authors) =>
-        new(DaysAgo(age), new(1), new([.. authors.Select(static name => new CommitAuthor(name, name.Contains(' ', StringComparison.Ordinal) ? null : new(name, new("https://example.com/avatar"))))]));
+        new(DaysAgo(age), new(1), new([.. authors.Select(static name => new CommitAuthor(name, name == _renovate.Login ? null : new(name, new("https://example.com/avatar"))))]));
 
     private static DateTimeOffset DaysAgo(int age) => _now.AddDays(-age).AddMinutes(-1);
 }

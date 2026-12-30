@@ -11,16 +11,14 @@ public sealed record RepositoryActivity(
     IReadOnlyCollection<RepositoryEvent> Events,
     IReadOnlyCollection<Commit> Commits)
 {
-    public IReadOnlyCollection<Committer> FindTopCommitters(int count, DateTimeOffset since) =>
-    [
-        .. Commits
-            .Where(commit => !commit.IsMerge && commit.CommittedDate > since)
-            .SelectMany(static commit => commit.Authors.Nodes)
-            .GroupBy(static author => author.Login, static author => author.User)
-            .LargestFirst()
-            .Take(count)
-            .Select(static users => new Committer(users.Key, users.OfType<CommitUser>().FirstOrDefault()?.AvatarUrl, users.Count())),
-    ];
+    /// <summary>Finds the authors of the commits on the days of a calendar, by login. An author has one entry for each commit.</summary>
+    public ILookup<string, CommitUser?> FindAuthors(ContributionCalendar calendar) =>
+    (
+        from commit in Commits
+        where !commit.IsMerge && calendar.Includes(commit.CommittedDate)
+        from author in commit.Authors.Nodes
+        select author
+    ).ToLookup(static author => author.Login, static author => author.User);
 
     /// <summary>Finds the commits of coding agents, as contributions of bots.</summary>
     public IEnumerable<Contribution> FindCommitsOfCodingAgents() =>
@@ -29,14 +27,4 @@ public sealed record RepositoryActivity(
         from author in commit.Authors.Nodes
         where author.IsCodingAgent
         select new Contribution(new(author.Login, Account.Bot), commit.CommittedDate);
-
-    public IReadOnlyCollection<(string Name, int Count)> FindTopIssueTypes(int count) =>
-    [
-        .. OpenIssues
-            .Where(static item => !item.IsPullRequest)
-            .GroupBy(static item => item.Type?.Name ?? "No type")
-            .LargestFirst()
-            .Take(count)
-            .Select(static issues => (issues.Key, issues.Count())),
-    ];
 }
