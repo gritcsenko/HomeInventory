@@ -14,7 +14,9 @@ public class PermissionModule : ApiCarterModule
 
     protected override void AddRoutes(RouteGroupBuilder group) =>
         group.MapGet("", GetPermissionsAsync)
-            .RequireDynamicAuthorization(PermissionType.ReadPermission);
+            .RequireDynamicAuthorization(PermissionType.ReadPermission)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden);
 
     public static Task<Ok<IEnumerable<string>>> GetPermissionsAsync([FromServices] PermissionList list, CancellationToken cancellationToken = default)
         => Task.FromResult(TypedResults.Ok(list.Select(static p => p.ToString())));
