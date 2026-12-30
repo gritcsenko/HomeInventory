@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Mime;
 using System.Text;
 using System.Text.Json;
+using HomeInventory.Tests.Framework.Http;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -17,7 +18,7 @@ namespace HomeInventory.Tests.Integration;
 [SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "Disposed by BaseTest via AddAsyncDisposable")]
 public sealed class ErrorResponseTests : BaseTest
 {
-    private static readonly Uri _registerRoute = new("/api/users/manage/register", UriKind.Relative);
+    private const string _registerRoute = "/api/users/manage/register";
     private readonly ApiFactory<Api.AppBuilder> _appFactory = new();
 
     public ErrorResponseTests() => AddAsyncDisposable(_appFactory);
@@ -32,10 +33,10 @@ public sealed class ErrorResponseTests : BaseTest
         using var client = sut.CreateClient();
         using var content = new StringContent("{", Encoding.UTF8, MediaTypeNames.Application.Json);
 
-        using var response = await client.PostAsync(_registerRoute, content, Cancellation.Token);
+        using var response = await client.Request(_registerRoute).AllowAnyHttpStatus().PostAsync(content, Cancellation.Token);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        var problem = (await response.Content.ReadFromJsonAsync<ProblemDetails>(Cancellation.Token))!;
+        var problem = await response.GetJsonAsync<ProblemDetails>(Cancellation.Token);
         problem.Status.Should().Be(StatusCodes.Status400BadRequest);
     }
 
@@ -47,10 +48,10 @@ public sealed class ErrorResponseTests : BaseTest
         using var sut = _appFactory.CreateClient();
         using var content = new StringContent(json, Encoding.UTF8, MediaTypeNames.Application.Json);
 
-        using var response = await sut.PostAsync(_registerRoute, content, Cancellation.Token);
+        using var response = await sut.Request(_registerRoute).AllowAnyHttpStatus().PostAsync(content, Cancellation.Token);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        var problem = (await response.Content.ReadFromJsonAsync<ProblemDetails>(Cancellation.Token))!;
+        var problem = await response.GetJsonAsync<ProblemDetails>(Cancellation.Token);
         problem.Status.Should().Be(StatusCodes.Status400BadRequest);
     }
 
@@ -64,10 +65,10 @@ public sealed class ErrorResponseTests : BaseTest
         using var client = sut.CreateClient();
         using var content = new StringContent(json, Encoding.UTF8, MediaTypeNames.Application.Json);
 
-        using var response = await client.PostAsync(_registerRoute, content, Cancellation.Token);
+        using var response = await client.Request(_registerRoute).AllowAnyHttpStatus().PostAsync(content, Cancellation.Token);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(Cancellation.Token);
+        var problem = await response.GetJsonAsync<JsonElement>(Cancellation.Token);
         problem.GetProperty("errors").EnumerateArray().Select(static error => error.GetProperty("message").GetString()).Should().BeEquivalentTo(expected);
     }
 }

@@ -1,13 +1,13 @@
-using Flurl;
 using HomeInventory.Contracts.UserManagement;
-using Microsoft.AspNetCore.TestHost;
+using HomeInventory.Tests.Framework.Http;
+using Xunit;
 
 namespace HomeInventory.Tests.Acceptance.Drivers;
 
-internal sealed class UserManagementApiDriver(TestServer server) : ApiDriver(server, string.Empty.AppendPathSegments("api", "users", "manage")), IUserManagementApiDriver
+internal sealed class UserManagementApiDriver(HttpClient client) : ApiDriver(client, "/api/users/manage"), IUserManagementApiDriver
 {
     public async ValueTask<RegisterResponse> RegisterAsync(RegisterRequest requestBody) =>
-        await CreatePostRequest("register")
-            .WithJsonBody(requestBody)
-            .SendAsync<RegisterResponse>();
+        await CreateRequest("register")
+            .PostJsonAsync(requestBody, TestContext.Current.CancellationToken)
+            .ReceiveJson<RegisterResponse>(TestContext.Current.CancellationToken);
 }

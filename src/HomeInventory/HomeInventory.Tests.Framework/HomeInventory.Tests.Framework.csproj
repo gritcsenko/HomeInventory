@@ -13,7 +13,6 @@
     </PackageReference>
     <PackageReference Include="Bogus" />
     <PackageReference Include="DotNetDiag.HealthChecks.UI" />
-    <PackageReference Include="Flurl" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="NSubstitute" />
     <PackageReference Include="NSubstitute.Analyzers.CSharp" PrivateAssets="All" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />

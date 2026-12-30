@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
+using HomeInventory.Tests.Framework.Http;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -41,14 +42,14 @@ public sealed class FileLoggingTests : BaseTest
     [Fact]
     public async Task Api_WritesOnlyItsOwnRequests_WhenAnotherHostRuns()
     {
-        var ownRequest = new Uri("/own-request", UriKind.Relative);
-        var otherRequest = new Uri("/other-request", UriKind.Relative);
+        const string ownRequest = "/own-request";
+        const string otherRequest = "/other-request";
         await using var sut = new FileLoggingApiFactory();
         using var client = sut.CreateClient();
         using var otherClient = _appFactory.CreateClient();
-        using var otherResponse = await otherClient.GetAsync(otherRequest, Cancellation.Token);
+        using var otherResponse = await otherClient.Request(otherRequest).AllowAnyHttpStatus().GetAsync(Cancellation.Token);
 
-        using var response = await client.GetAsync(ownRequest, Cancellation.Token);
+        using var response = await client.Request(ownRequest).AllowAnyHttpStatus().GetAsync(Cancellation.Token);
 
         await StopAndFlushAsync(sut);
         var events = await ReadEventsAsync();
@@ -70,9 +71,9 @@ public sealed class FileLoggingTests : BaseTest
         return [.. lines.Select(static line => JsonSerializer.Deserialize<JsonElement>(line))];
     }
 
-    private static IEnumerable<string?> GetSources(IEnumerable<JsonElement> events, Uri request) =>
+    private static IEnumerable<string?> GetSources(IEnumerable<JsonElement> events, string request) =>
         events
-            .Where(e => e.TryGetProperty("RequestPath", out var path) && path.GetString() == request.OriginalString)
+            .Where(e => e.TryGetProperty("RequestPath", out var path) && path.GetString() == request)
             .Select(static e => e.GetProperty("SourceContext").GetString());
 
     private sealed class FileLoggingApiFactory : ApiFactory<Api.AppBuilder>
