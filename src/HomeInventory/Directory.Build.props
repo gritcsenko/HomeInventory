@@ -24,6 +24,7 @@
     <IsTestsProject>false</IsTestsProject>
     <IsTestsProject Condition="$(MSBuildProjectName.Contains('Tests')) AND '$(IsCsProject)' == 'true'">true</IsTestsProject>
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
   </PropertyGroup>
 
   <ItemGroup>

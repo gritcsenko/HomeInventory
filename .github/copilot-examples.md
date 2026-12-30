@@ -343,13 +343,13 @@
   correct_pattern: |
     # build.yml
     jobs:
-      vulnerability-scan:  # Separate workflow for .NET stuff
+      build:  # Separate workflow for .NET stuff
         env:
           CI: true
         steps:
           - uses: actions/checkout@v6
           - uses: actions/setup-dotnet@v5
-          - run: dotnet list package --vulnerable
+          - run: dotnet restore --locked-mode  # NuGet Audit checks the packages
     
     # scorecard.yml
     jobs:

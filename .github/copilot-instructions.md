@@ -1760,8 +1760,8 @@ When `publish_results: true` is set, the workflow has **FIVE restrictions**:
 4. **NO `run` steps** - ONLY steps with `uses` are allowed
 5. **NO other job with `id-token: write`** in the same workflow (e.g., a GitHub Pages deployment)
 
-**Solution Pattern:** Split security scanning into TWO separate workflows:
-- `vulnerability-scan` job in `build.yml`: Can use .NET setup, cache, env vars, shell scripts
+**Solution Pattern:** Keep the Scorecard apart from the jobs that need .NET:
+- `build` job in `build.yml`: Checks packages for vulnerabilities during restore. Can use .NET setup, cache, env vars, shell scripts
 - `scorecard` job in its own `scorecard.yml`: ONLY checkout + Scorecard action + SARIF upload
 
 > 📖 **Full Examples:** See [OpenSSF Scorecard Restrictions](./copilot-examples.md#openssf-scorecard-restrictions) for complete YAML examples.
@@ -1825,8 +1825,8 @@ Error: The workflow is not valid. .github/workflows/build.yml (Line 23): The wor
 Two workflows implement two levels of security validation:
 
 1. **Vulnerable Packages Check** (Blocking):
-   - Fails workflow if any NuGet packages have known CVEs
-   - Uses `dotnet list package --vulnerable`
+   - Fails the `build` job if any NuGet package, direct or transitive, has a known vulnerability
+   - Uses NuGet Audit, which runs during `dotnet restore`; `TreatWarningsAsErrors` turns its `NU1901`-`NU1904` warnings into errors
    - Blocks merge until vulnerabilities are resolved
 
 2. **OpenSSF Scorecard Check** (Informational, `scorecard.yml`):
