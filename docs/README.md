@@ -4,7 +4,7 @@ To build and run the application, see the [main README](../README.md).
 
 ## Architecture
 
-- [Architecture](architecture/README.adoc): layers, modules, request flow and persistence
+- [Architecture](architecture/README.adoc): structure, startup, request flow and shared concepts
 
 ## Features
 

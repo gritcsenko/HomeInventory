@@ -1,10 +1,16 @@
 = Architecture
 
+This page follows the structure of the https://arc42.org[arc42] template and contains only the sections that have content.
+
+== Solution Strategy
+
 HomeInventory is a modular monolith: one deployable API that is composed of modules. The code is split into layers, and a feature such as user management has its own projects in each layer.
+
+== Building Block View
 
 All projects are in link:../../src/HomeInventory[src/HomeInventory]. This document omits the `HomeInventory.` prefix of project names.
 
-== Layers
+=== Layers
 
 [cols="1,3,4"]
 |===
@@ -43,7 +49,7 @@ All projects are in link:../../src/HomeInventory[src/HomeInventory]. This docume
 |Types without domain knowledge, such as `Optional`, `Result` and `DirectedAcyclicGraph`
 |===
 
-== Project dependencies
+=== Project dependencies
 
 An arrow points from a project to a project that it references. The diagram omits the test projects and the references that also follow from a longer path.
 
@@ -111,16 +117,7 @@ graph TD
 
 link:../../src/HomeInventory/HomeInventory.Tests/Architecture[Architecture tests] check the dependencies between the layers.
 
-== Modules
-
-A module registers the services of one part of the application and adds that part to the request pipeline. It implements link:../../src/HomeInventory/HomeInventory.Modules.Interfaces/IModule.cs[`IModule`], usually by deriving from link:../../src/HomeInventory/HomeInventory.Modules.Interfaces/BaseModule.cs[`BaseModule`]:
-
-* `DependsOn<TModule>()` declares a dependency on another module.
-* `Flag` is the feature flag of the module. A module is enabled by default.
-* `AddServicesAsync` registers services.
-* `BuildAppAsync` adds middleware and endpoints.
-
-Modules with endpoints or validators derive from link:../../src/HomeInventory/HomeInventory.Web.Framework/BaseModuleWithCarter.cs[`BaseModuleWithCarter`], which registers them with https://github.com/CarterCommunity/Carter[Carter].
+== Runtime View
 
 === Startup
 
@@ -143,13 +140,7 @@ sequenceDiagram
 
 A module comes before the modules that it depends on. The host starts the modules in this order but does not wait for one to finish before it starts the next, so a module must not rely on the finished work of another.
 
-=== Adding a module
-
-. Create a sealed class whose name ends with `Module` and derive it from `BaseModule` or `BaseModuleWithCarter`.
-. Declare the modules it needs with `DependsOn<TModule>()` in the constructor.
-. Add it to `ApplicationModules`.
-
-== Request flow
+=== User registration
 
 link:../features/user-registration.md[User registration] shows how the layers work together:
 
@@ -183,12 +174,41 @@ sequenceDiagram
     end
 ----
 
-* The endpoint shares the repository and the unit of work with the service through link:../../src/HomeInventory/HomeInventory.Core/IScopeAccessor.cs[`IScopeAccessor`].
-* Use cases return a `Result` or an `IQueryResult` with an `Error` instead of throwing. link:../../src/HomeInventory/HomeInventory.Web/ErrorHandling/ErrorMappingBuilder.cs[`ErrorMappingBuilder`] defines the HTTP status code of each error type.
+== Cross-cutting Concepts
 
-== Persistence
+=== Modules
 
-* link:../../src/HomeInventory/HomeInventory.Infrastructure/Persistence/DatabaseContext.cs[`DatabaseContext`] uses the in-memory provider of Entity Framework Core. The data is lost when the application stops.
+A module registers the services of one part of the application and adds that part to the request pipeline. It implements link:../../src/HomeInventory/HomeInventory.Modules.Interfaces/IModule.cs[`IModule`], usually by deriving from link:../../src/HomeInventory/HomeInventory.Modules.Interfaces/BaseModule.cs[`BaseModule`]:
+
+* `DependsOn<TModule>()` declares a dependency on another module.
+* `Flag` is the feature flag of the module. A module is enabled by default.
+* `AddServicesAsync` registers services.
+* `BuildAppAsync` adds middleware and endpoints.
+
+Modules with endpoints or validators derive from link:../../src/HomeInventory/HomeInventory.Web.Framework/BaseModuleWithCarter.cs[`BaseModuleWithCarter`], which registers them with https://github.com/CarterCommunity/Carter[Carter].
+
+To add a module:
+
+. Create a sealed class whose name ends with `Module` and derive it from `BaseModule` or `BaseModuleWithCarter`.
+. Declare the modules it needs with `DependsOn<TModule>()` in the constructor.
+. Add it to `ApplicationModules`.
+
+=== Sharing the unit of work
+
+An endpoint shares the repository and the unit of work with the service through link:../../src/HomeInventory/HomeInventory.Core/IScopeAccessor.cs[`IScopeAccessor`].
+
+=== Error handling
+
+Use cases return a `Result` or an `IQueryResult` with an `Error` instead of throwing. link:../../src/HomeInventory/HomeInventory.Web/ErrorHandling/ErrorMappingBuilder.cs[`ErrorMappingBuilder`] defines the HTTP status code of each error type.
+
+=== Persistence
+
+* link:../../src/HomeInventory/HomeInventory.Infrastructure/Persistence/DatabaseContext.cs[`DatabaseContext`] uses the in-memory provider of Entity Framework Core.
 * Each feature adds its tables with an link:../../src/HomeInventory/HomeInventory.Infrastructure.Framework/Models/Configuration/IDatabaseConfigurationApplier.cs[`IDatabaseConfigurationApplier`].
 * Repositories map aggregates to persistent models and query them with specifications.
-* A repository stores the domain events of an aggregate as link:../../src/HomeInventory/HomeInventory.Infrastructure/Persistence/Models/OutboxMessage.cs[`OutboxMessage`] in the same unit of work. The events are not published yet.
+* A repository stores the domain events of an aggregate as link:../../src/HomeInventory/HomeInventory.Infrastructure/Persistence/Models/OutboxMessage.cs[`OutboxMessage`] in the same unit of work.
+
+== Risks and Technical Debt
+
+* The database is in memory, so the data is lost when the application stops.
+* Domain events are stored in the outbox but not published yet.
