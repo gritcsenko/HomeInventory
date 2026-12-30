@@ -16,11 +16,11 @@ public sealed class DisposableExtensionsTests
     [Fact]
     public async Task ToAsyncDisposable_ShouldDisposeObject_WhenNotAsync()
     {
-        var sut = Substitute.For<IDisposable>();
+        var disposable = Substitute.For<IDisposable>();
+        var sut = disposable.ToAsyncDisposable();
 
-        var actual = sut.ToAsyncDisposable();
+        await sut.DisposeAsync();
 
-        await actual.DisposeAsync();
-        sut.Received(1).Dispose();
+        disposable.Received(1).Dispose();
     }
 }
