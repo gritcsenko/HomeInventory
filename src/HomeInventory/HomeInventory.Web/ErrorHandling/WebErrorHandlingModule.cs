@@ -49,5 +49,5 @@ public sealed class WebErrorHandlingModule : BaseModule
     private static Optional<string> GetDetail(HttpContext context) =>
         context.Features.Get<IExceptionHandlerFeature>().NoneIfNull()
             .Select(f => f.Error.Message)
-            .Where(_ => context.RequestServices.GetRequiredService<IHostEnvironment>().IsProduction());
+            .Where(_ => !context.RequestServices.GetRequiredService<IHostEnvironment>().IsProduction());
 }
