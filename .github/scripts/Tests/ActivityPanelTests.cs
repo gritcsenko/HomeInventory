@@ -62,10 +62,48 @@ public sealed class ActivityPanelTests
         var actual = Draw(_nothing);
 
         actual.Should()
-            .Contain("""<text x="683" y="17.5" font-size="9" fill="#6e7781" text-anchor="start">Oct</text>""")
-            .And.Contain("""<text x="719" y="17.5" font-size="9" fill="#6e7781" text-anchor="start">Nov</text>""")
-            .And.Contain("""<text x="764" y="17.5" font-size="9" fill="#6e7781" text-anchor="start">Dec</text>""")
+            .Contain("""<text x="685" y="17.5" font-size="9" fill="#6e7781" text-anchor="start">Oct</text>""")
+            .And.Contain("""<text x="721" y="17.5" font-size="9" fill="#6e7781" text-anchor="start">Nov</text>""")
+            .And.Contain("""<text x="766" y="17.5" font-size="9" fill="#6e7781" text-anchor="start">Dec</text>""")
             .And.NotContain(">Sep</text>");
+    }
+
+    [Fact]
+    public void Draw_Should_SeparateMonthsWithLinesAroundSquares()
+    {
+        var actual = Draw(_nothing);
+
+        actual.Should()
+            .Contain("""<polyline points="718.5,87 718.5,10" fill="none" stroke="#8c959f" stroke-width="1" />""")
+            .And.Contain("""<polyline points="754.5,87 754.5,42.5 763.5,42.5 763.5,10" fill="none" stroke="#8c959f" stroke-width="1" />""");
+    }
+
+    [Fact]
+    public void Draw_Should_StartMonthLineAtSquares_When_MonthStartsInFirstWeek()
+    {
+        var actual = Draw(_nothing);
+
+        actual.Should().Contain("""<polyline points="673.5,60.5 682.5,60.5 682.5,10" """);
+    }
+
+    [Fact]
+    public void Draw_Should_EndMonthLineAtSquares_When_MonthStartsInLastWeek()
+    {
+        var newYear = new DateTimeOffset(2027, 1, 1, 10, 0, 0, TimeSpan.Zero);
+
+        var actual = Draw(_nothing, newYear);
+
+        actual.Should().Contain("""<polyline points="790.5,87 790.5,69.5 799.5,69.5" """);
+    }
+
+    [Fact]
+    public void Draw_Should_EndMonthLinesOfAccountsAtTopSquares()
+    {
+        var activity = _nothing with { Issues = [Issue(_ann, 0)] };
+
+        var actual = Draw(activity);
+
+        actual.Should().Contain("""<polyline points="240.5,523 240.5,478.5 249.5,478.5 249.5,461" fill="none" stroke="#8c959f" stroke-width="1" />""");
     }
 
     [Theory]

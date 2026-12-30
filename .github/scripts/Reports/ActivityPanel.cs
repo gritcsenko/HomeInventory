@@ -74,9 +74,15 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
     private IEnumerable<XElement> DrawContributions()
     {
         const double calendarX = _wideWidth - Card.CalendarWidth - 14.5;
+        var calendar = _statistics.Contributions;
+        var corner = new Position(calendarX, _calendarTop);
         var card = CalendarCard(_contributionsTop);
-        return DrawLast3Months(card, $"{_statistics.Contributions.Total} Contributions", _pink,
-            [.. card.DrawMonths(_statistics.Contributions, new(calendarX, 17)), .. card.DrawCalendar(_statistics.Contributions, new(calendarX, _calendarTop))]);
+        return DrawLast3Months(card, $"{calendar.Total} Contributions", _pink,
+        [
+            .. card.DrawMonths(calendar, new(calendarX + 2, 17)),
+            .. card.DrawCalendar(calendar, corner),
+            .. card.DrawMonthLines(calendar, corner, top: 9.5),
+        ]);
     }
 
     private static IEnumerable<XElement> DrawComparison(Comparison comparison, double x, string title, Color color)
@@ -134,12 +140,17 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
         return DrawLast3Months(card, title, color,
             accounts.SelectMany((account, index) => DrawAccount(account, accountsLeft + (index * accountWidth))));
 
-        IEnumerable<XElement> DrawAccount(AccountActivity account, double x) =>
-        [
-            card.DrawBar(new(x, 8.5), new(8, 8), Palette.GetAccountColor(account.Login)),
-            card.DrawText(account.Login, new(x + 12, 17), 11, Palette.Text),
-            .. card.DrawCalendar(account.Contributions, new(x, _calendarTop)),
-        ];
+        IEnumerable<XElement> DrawAccount(AccountActivity account, double x)
+        {
+            var corner = new Position(x, _calendarTop);
+            return
+            [
+                card.DrawBar(corner with { Y = 8.5 }, new(8, 8), Palette.GetAccountColor(account.Login)),
+                card.DrawText(account.Login, new(x + 12, 17), 11, Palette.Text),
+                .. card.DrawCalendar(account.Contributions, corner),
+                .. card.DrawMonthLines(account.Contributions, corner, top: corner.Y),
+            ];
+        }
     }
 
     private static IEnumerable<XElement> DrawLast3Months(Card card, string title, Color color, IEnumerable<XElement> content) =>

@@ -8,7 +8,7 @@ public sealed class ContributionCalendar
     /// <summary>The number of weeks that 3 months can touch.</summary>
     public const int MaxWeeks = 14;
 
-    private const int _daysPerWeek = 7;
+    public const int DaysPerWeek = 7;
 
     public ContributionCalendar(IEnumerable<Contribution> contributions, DateTimeOffset now)
     {
@@ -20,7 +20,7 @@ public sealed class ContributionCalendar
         [
             .. Enumerable.Range(0, today.DayNumber - firstDay.DayNumber + 1)
                 .Select(firstDay.AddDays)
-                .Select((day, index) => new ContributionDay(day, ((int)firstDay.DayOfWeek + index) / _daysPerWeek, CountByAccount(usersByDay[day]))),
+                .Select((day, index) => new ContributionDay(day, ((int)firstDay.DayOfWeek + index) / DaysPerWeek, CountByAccount(usersByDay[day]))),
         ];
 
         DateOnly GetDay(DateTimeOffset time)
@@ -44,6 +44,9 @@ public sealed class ContributionCalendar
             .Where(static month => month.Second - month.First.Week >= weeksPerName)
             .Select(static month => month.First);
     }
+
+    /// <summary>Finds the first day of each month that has days of another month before it.</summary>
+    public IEnumerable<ContributionDay> FindStartsOfMonths() => Days.Skip(1).Where(static day => day.Date.Day == 1);
 
     private static IReadOnlyCollection<AccountContributions> CountByAccount(IEnumerable<Account> users) =>
     [

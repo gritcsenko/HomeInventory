@@ -67,6 +67,42 @@ public sealed class Card(Position corner, Dimensions size)
     public IEnumerable<XElement> DrawMonths(ContributionCalendar calendar, Position position) =>
         calendar.FindMonthsToName().Select(day => DrawText($"{day.Date:MMM}", position with { X = position.X + (day.Week * _dayStep) }, 9, Palette.Text));
 
+    /// <summary>Draws lines between the months, in the gaps between the squares.</summary>
+    /// <param name="calendar">The calendar that has the squares.</param>
+    /// <param name="position">The top left corner of the squares.</param>
+    /// <param name="top">The vertical position where the lines end.</param>
+    public IEnumerable<XElement> DrawMonthLines(ContributionCalendar calendar, Position position, double top)
+    {
+        const double halfGap = 0.5;
+        var bottom = position.Y + (ContributionCalendar.DaysPerWeek * _dayStep) - 1;
+        var lastWeek = calendar.Days.Last().Week;
+        return calendar.FindStartsOfMonths().Select(day => Svg.Polyline(GoAroundSquares(day).Select(Place)).NoFill().Stroke(Palette.Gray).StrokeWidth(1));
+
+        IEnumerable<Position> GoAroundSquares(ContributionDay firstDay)
+        {
+            var left = position.X + (firstDay.Week * _dayStep) - halfGap;
+            if (firstDay.Week > 0)
+            {
+                yield return new(left, bottom);
+            }
+
+            if (firstDay.Date.DayOfWeek == DayOfWeek.Sunday)
+            {
+                yield return new(left, top);
+                yield break;
+            }
+
+            var right = left + _dayStep;
+            var above = position.Y + ((int)firstDay.Date.DayOfWeek * _dayStep) - halfGap;
+            yield return new(left, above);
+            yield return new(right, above);
+            if (firstDay.Week < lastWeek)
+            {
+                yield return new(right, top);
+            }
+        }
+    }
+
     public XElement DrawBar(Position position, Dimensions barSize, Color color, double opacity = 1) =>
         Svg.Rectangle(Place(position), barSize).RoundCorners(1).Fill(color).FillOpacity(opacity);
 
