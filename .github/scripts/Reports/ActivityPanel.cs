@@ -2,7 +2,7 @@ using System.Xml.Linq;
 
 namespace HomeInventory.Scripts.Reports;
 
-/// <summary>Draws the activity of a repository in the last 30 days as an SVG panel.</summary>
+/// <summary>Draws the recent activity of a repository as an SVG panel.</summary>
 /// <param name="statistics">The numbers to show.</param>
 /// <param name="avatars">The pictures of the top committers by login, as data URIs.</param>
 public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictionary<string, string> avatars)
@@ -21,23 +21,24 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
     private const double _right = _middle + _narrowWidth + _columnGap;
     private const double _wideWidth = _right + _narrowWidth - _left;
 
-    private const double _heatmapHeight = 48;
+    private const double _calendarHeight = 96;
     private const double _comparisonHeight = 70;
     private const double _dailyHeight = 120;
     private const double _barsHeight = BarsCard.HeaderHeight + (ActivityStatistics.TopNames * BarsCard.RowHeight);
     private const double _coverageHeight = _chartTop + CoverageChart.Height + 7.5;
 
     private const double _contributionsTop = _border;
-    private const double _comparisonsTop = _contributionsTop + _heatmapHeight + _rowGap;
+    private const double _comparisonsTop = _contributionsTop + _calendarHeight + _rowGap;
     private const double _dailyTop = _comparisonsTop + _comparisonHeight + _rowGap;
     private const double _barsTop = _dailyTop + _dailyHeight + _rowGap;
     private const double _contributorsTop = _barsTop + _barsHeight + _rowGap;
-    private const double _botsTop = _contributorsTop + _heatmapHeight + _rowGap;
-    private const double _coverageTop = _botsTop + _heatmapHeight + _rowGap;
+    private const double _botsTop = _contributorsTop + _calendarHeight + _rowGap;
+    private const double _coverageTop = _botsTop + _calendarHeight + _rowGap;
 
     private const double _wideTitleX = 11.5;
     private const double _chartLeft = 4.5;
     private const double _chartTop = 32.5;
+    private const double _calendarTop = 24.5;
     private const double _daysLeft = 13;
     private const double _daysBottom = _dailyHeight - 1;
 
@@ -55,7 +56,7 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
 
     /// <param name="coverageChart">The code coverage of the last 30 days.</param>
     public XElement Draw(XElement coverageChart) =>
-        Svg.Create(new(_left + _wideWidth + _border, _coverageTop + _coverageHeight + _border), "Repository activity in the last 30 days",
+        Svg.Create(new(_left + _wideWidth + _border, _coverageTop + _coverageHeight + _border), "Repository activity",
             DrawContributions(),
             DrawComparison(_statistics.Issues.Ratio, _left, "Opened/Closed Issue Ratio", _issueColor),
             DrawComparison(_statistics.PullRequests.Opened.Comparison, _middle, "Pull Requests Opened", _pullRequestColor),
@@ -66,17 +67,16 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
             DrawCommitters(),
             DrawIssueTypes(),
             DrawTimeToMerge(),
-            DrawAccounts(_statistics.MostActive.People, _contributorsTop, "Top Contributors", _peopleColor, Palette.Green),
-            DrawAccounts(_statistics.MostActive.Bots, _botsTop, "Bots", Palette.Text, Palette.Bots),
+            DrawAccounts(_statistics.MostActive.People, _contributorsTop, "Top Contributors", _peopleColor),
+            DrawAccounts(_statistics.MostActive.Bots, _botsTop, "Bots", Palette.Text),
             DrawCoverage(coverageChart)).SansSerif().FontWeight(600);
 
     private IEnumerable<XElement> DrawContributions()
     {
-        const int dayWidth = 9;
-        const double heatmapX = _wideWidth - (MonthlyActivity.Days * dayWidth) - 14.5;
-        var card = WideCard(_contributionsTop, _heatmapHeight);
-        return card.Draw($"{_statistics.Contributions.Total} Contributions in the Last 30 Days", new(_wideTitleX, 29.5), _pink,
-            card.DrawHeatmap(_statistics.Contributions.All, new(heatmapX, 19.5), dayWidth, _pink));
+        const double calendarX = _wideWidth - Card.CalendarWidth - 14.5;
+        var card = CalendarCard(_contributionsTop);
+        return DrawLast3Months(card, $"{_statistics.Contributions.Total} Contributions", _pink,
+            [.. card.DrawMonths(_statistics.Contributions, new(calendarX, 17)), .. card.DrawCalendar(_statistics.Contributions, new(calendarX, _calendarTop))]);
     }
 
     private static IEnumerable<XElement> DrawComparison(Comparison comparison, double x, string title, Color color)
@@ -126,24 +126,28 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
             time is { } value ? [new(name, value.TotalSeconds, value.Format(), color)] : [];
     }
 
-    /// <summary>Draws the last 30 days of accounts in two rows of 15 days.</summary>
-    private static IEnumerable<XElement> DrawAccounts(IEnumerable<AccountActivity> accounts, double y, string title, Color color, Color heatmapColor)
+    private static IEnumerable<XElement> DrawAccounts(IEnumerable<AccountActivity> accounts, double y, string title, Color color)
     {
-        const int half = MonthlyActivity.Days / 2;
         const double accountsLeft = 159.5;
         const double accountWidth = (_wideWidth - accountsLeft - 4.5) / ActivityStatistics.TopAccounts;
-        const int rowHeight = 7;
-        var card = WideCard(y, _heatmapHeight);
-        return card.Draw(title, new(_wideTitleX, 29), color,
+        var card = CalendarCard(y);
+        return DrawLast3Months(card, title, color,
             accounts.SelectMany((account, index) => DrawAccount(account, accountsLeft + (index * accountWidth))));
 
         IEnumerable<XElement> DrawAccount(AccountActivity account, double x) =>
         [
-            card.DrawText(account.Login, new(x, 18), 11, color),
-            .. card.DrawHeatmap(account.Days.Take(half), new(x, 24), rowHeight, heatmapColor),
-            .. card.DrawHeatmap(account.Days.Skip(half), new(x, 24 + rowHeight), rowHeight, heatmapColor),
+            card.DrawBar(new(x, 8.5), new(8, 8), Palette.GetAccountColor(account.Login)),
+            card.DrawText(account.Login, new(x + 12, 17), 11, Palette.Text),
+            .. card.DrawCalendar(account.Contributions, new(x, _calendarTop)),
         ];
     }
+
+    private static IEnumerable<XElement> DrawLast3Months(Card card, string title, Color color, IEnumerable<XElement> content) =>
+        card.Draw(title, new(_wideTitleX, 29.5), color,
+        [
+            card.DrawText($"in the last {ContributionCalendar.Months} months", new(_wideTitleX, 47.5), 12, Palette.Text),
+            .. content,
+        ]);
 
     private static IEnumerable<XElement> DrawCoverage(XElement chart)
     {
@@ -151,6 +155,8 @@ public sealed class ActivityPanel(ActivityStatistics statistics, IReadOnlyDictio
         return card.Draw("Code Coverage in the Last 30 Days", new(_wideTitleX, 23.5), _peopleColor,
             card.DrawImage(chart, new(_chartLeft, _chartTop)));
     }
+
+    private static Card CalendarCard(double y) => WideCard(y, _calendarHeight);
 
     private static Card WideCard(double y, double height) => new(new(_left, y), new(_wideWidth, height));
 

@@ -5,6 +5,10 @@ namespace HomeInventory.Scripts.Reports;
 /// <summary>A box of the activity panel. The positions of its content start at its top left corner.</summary>
 public sealed class Card(Position corner, Dimensions size)
 {
+    public const double CalendarWidth = ContributionCalendar.MaxWeeks * _dayStep;
+
+    private const int _dayStep = 9;
+
     private readonly Position _corner = corner;
     private readonly Dimensions _size = size;
 
@@ -26,17 +30,42 @@ public sealed class Card(Position corner, Dimensions size)
     public XElement DrawRoundPicture(string picture, Position position, int size) =>
         Svg.Image(picture, Place(position), new(size, size)).ClipToCircle();
 
-    /// <summary>Draws a square for each number. The largest number has the strongest color.</summary>
-    public IEnumerable<XElement> DrawHeatmap(IEnumerable<int> numbers, Position position, int step, Color color)
+    /// <summary>
+    /// Draws a square for each day, with a column for each week and a row for each day of the week.
+    /// The accounts that contributed on a day share its square.
+    /// </summary>
+    public IEnumerable<XElement> DrawCalendar(ContributionCalendar calendar, Position position)
     {
-        const int gap = 1;
-        const double zeroOpacity = 0.15;
-        const double lowestOpacity = 0.35;
-        var squares = numbers.AsReadOnly();
-        var max = squares.Max();
-        var square = new Dimensions(step - gap, step - gap);
-        return squares.Select((number, index) => DrawBar(position with { X = position.X + (index * step) }, square, color, number == 0 ? zeroOpacity : lowestOpacity + ((1 - lowestOpacity) * number / max)));
+        const double daySize = _dayStep - 1;
+        return calendar.Days.SelectMany(day => DrawDay(day, new(position.X + (day.Week * _dayStep), position.Y + ((int)day.Date.DayOfWeek * _dayStep))));
+
+        IEnumerable<XElement> DrawDay(ContributionDay day, Position corner)
+        {
+            if (day.Count == 0)
+            {
+                yield return DrawBar(corner, new(daySize, daySize), Palette.Gray, 0.15);
+            }
+
+            foreach (var (login, count) in day.Accounts)
+            {
+                var share = new Dimensions(daySize * count / day.Count, daySize);
+                yield return DrawBar(corner, share, Palette.GetAccountColor(login), GetOpacity(day.Count));
+                corner = corner with { X = corner.X + share.Width };
+            }
+        }
+
+        static double GetOpacity(int contributions) => contributions switch
+        {
+            < 5 => 0.4,
+            < 15 => 0.6,
+            < 50 => 0.8,
+            _ => 1,
+        };
     }
+
+    /// <summary>Draws the names of the months above their first weeks.</summary>
+    public IEnumerable<XElement> DrawMonths(ContributionCalendar calendar, Position position) =>
+        calendar.FindMonthsToName().Select(day => DrawText($"{day.Date:MMM}", position with { X = position.X + (day.Week * _dayStep) }, 9, Palette.Text));
 
     public XElement DrawBar(Position position, Dimensions barSize, Color color, double opacity = 1) =>
         Svg.Rectangle(Place(position), barSize).RoundCorners(1).Fill(color).FillOpacity(opacity);
