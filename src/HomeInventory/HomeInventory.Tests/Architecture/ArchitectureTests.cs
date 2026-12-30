@@ -113,6 +113,15 @@ public class ArchitectureTests
             .Check(ApplicationLayers.Architecture);
 
     [Fact]
+    public void DomainEvents_Should_BeSealedAndEndWithDomainEvent() =>
+        Classes()
+            .That().AreAssignableTo(typeof(DomainEvent))
+            .And().AreNot(typeof(DomainEvent))
+            .Should().BeSealed()
+            .AndShould().HaveNameEndingWith("DomainEvent")
+            .Check(ApplicationLayers.Architecture);
+
+    [Fact]
     public void Namespaces_Should_StartWithProjectName() =>
         AssemblyReferences.References.Values
             .Select(static reference => Types()
