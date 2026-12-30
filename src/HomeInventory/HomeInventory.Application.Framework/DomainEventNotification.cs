@@ -5,7 +5,7 @@ namespace HomeInventory.Application.Framework;
 public static class DomainEventNotification
 {
     public static IDomainEventNotification Create(IDomainEvent domainEvent) =>
-        (IDomainEventNotification)Activator.CreateInstance(typeof(DomainEventNotification<>).MakeGenericType(domainEvent.GetType()), domainEvent)!;
+        (IDomainEventNotification)typeof(DomainEventNotification<>).MakeGenericType(domainEvent.GetType()).GetConstructors().Single().Invoke([domainEvent]);
 }
 
 public class DomainEventNotification<TEvent>(TEvent domainEvent) : IDomainEventNotification
