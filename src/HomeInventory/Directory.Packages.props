@@ -14,18 +14,17 @@
   <ItemGroup Label="Run-time packages">
     <PackageVersion Include="Ardalis.Specification" Version="10.0.0" />
     <PackageVersion Include="Ardalis.Specification.EntityFrameworkCore" Version="10.0.0" />
-    <PackageVersion Include="AspNetCore.HealthChecks.ApplicationStatus" Version="9.0.0" />
-    <PackageVersion Include="AspNetCore.HealthChecks.System" Version="9.0.0" />
-    <PackageVersion Include="AspNetCore.HealthChecks.UI" Version="9.0.0" />
-    <PackageVersion Include="AspNetCore.HealthChecks.UI.Client" Version="9.0.0" />
-    <PackageVersion Include="AspNetCore.HealthChecks.UI.InMemory.Storage" Version="9.0.0" />
     <PackageVersion Include="BCrypt.Net-Next" Version="4.2.0" />
     <PackageVersion Include="Ben.Demystifier" Version="0.4.1" />
     <PackageVersion Include="Carter" Version="11.0.0" />
+    <PackageVersion Include="DotNetDiag.HealthChecks.ApplicationStatus" Version="11.0.6" />
+    <PackageVersion Include="DotNetDiag.HealthChecks.System" Version="11.0.6" />
+    <PackageVersion Include="DotNetDiag.HealthChecks.UI" Version="11.0.6" />
+    <PackageVersion Include="DotNetDiag.HealthChecks.UI.Client" Version="11.0.6" />
+    <PackageVersion Include="DotNetDiag.HealthChecks.UI.InMemory.Storage" Version="11.0.6" />
     <PackageVersion Include="FastExpressionCompiler" Version="6.0.0" />
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
     <PackageVersion Include="Flurl" Version="4.0.0" />
-    <PackageVersion Include="IdentityModel" Version="7.0.0" />
     <PackageVersion Include="KubernetesClient" Version="21.0.41" />
     <PackageVersion Include="Microsoft.Build.Tasks.Core" Version="18.13.1" />
     <PackageVersion Include="Riok.Mapperly" Version="4.3.1" />
