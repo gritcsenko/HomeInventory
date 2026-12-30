@@ -13,7 +13,7 @@ using Microsoft.AspNetCore.Routing;
 
 namespace HomeInventory.Web.Modules;
 
-public class AuthenticationModule : ApiCarterModule
+public sealed class AuthenticationCarterModule : ApiCarterModule
 {
     protected override string PathPrefix => "/api/authentication";
 
