@@ -1,6 +1,7 @@
 using ArchUnitNET.Domain;
 using ArchUnitNET.Fluent.Syntax.Elements.Types;
 using ArchUnitNET.Loader;
+using HomeInventory.Api;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;
 
 namespace HomeInventory.Tests.Architecture;
@@ -8,7 +9,7 @@ namespace HomeInventory.Tests.Architecture;
 public static class ApplicationLayers
 {
     public static ArchUnitNET.Domain.Architecture Architecture { get; } = new ArchLoader()
-        .LoadAssemblies([.. AssemblyReferences.References.Values.Select(r => r.Assembly)])
+        .LoadAssemblies([.. AssemblyReferences.References.Values.Select(r => r.Assembly), .. ApplicationModules.Instance.Select(m => m.GetType().Assembly)])
         .Build();
 
     public static IObjectProvider<IType> Core { get; } =

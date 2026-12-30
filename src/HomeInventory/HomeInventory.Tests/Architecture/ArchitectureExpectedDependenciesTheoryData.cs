@@ -130,14 +130,10 @@ public sealed class ArchitectureExpectedDependenciesTheoryData : TheoryData<stri
 
     private void Add(IAssemblyReference reference, IAssemblyReference[] allowed)
     {
-        var explicitNamespaces = allowed.Concat(reference).SelectMany(r => Extend(r.Namespace));
-        var implicitNamespaces = _allowedNamespaces.SelectMany(Extend);
-        var namespaces = explicitNamespaces.Concat(implicitNamespaces).ToArray();
+        var namespaces = allowed.Concat(reference).Select(r => r.Namespace).Concat(_allowedNamespaces).ToArray();
 
         var name = _references.First(p => p.Value == reference).Key;
 
         Add(name, namespaces);
-
-        static IEnumerable<string> Extend(string ns) => [ns, ns + ".*", ns + ".*.*", ns + ".*.*.*", ns + ".*.*.*.*", ns + ".*.*.*.*.*", ns + ".*.*.*.*.*.*"];
     }
 }
