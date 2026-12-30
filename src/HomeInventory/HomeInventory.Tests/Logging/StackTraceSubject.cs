@@ -68,12 +68,12 @@ internal sealed class StackTraceSubject(string text) : IStackTraceSubject<int>
 
     public static async Task GenericAsyncLambda<T>()
     {
-        var lambda = async () =>
+        Func<T?, Task> lambda = async value =>
         {
             await Task.Yield();
-            throw new InvalidOperationException(typeof(T).Name);
+            throw new InvalidOperationException($"{value}");
         };
-        await lambda();
+        await lambda(default);
     }
 
     public static void LocalFunction()
@@ -102,23 +102,23 @@ internal sealed class StackTraceSubject(string text) : IStackTraceSubject<int>
 
     public static async Task AsyncLocalFunction(string text)
     {
-        await ThrowAsync();
+        await ThrowAsync(1);
 
-        async Task ThrowAsync()
+        async Task ThrowAsync(int number)
         {
             await Task.Yield();
-            throw new InvalidOperationException(text);
+            throw new InvalidOperationException(text + number);
         }
     }
 
     public static async Task GenericAsyncLocalFunction(string text)
     {
-        await ThrowAsync<int>();
+        await ThrowAsync(1);
 
-        async Task ThrowAsync<T>()
+        async Task ThrowAsync<T>(T value)
         {
             await Task.Yield();
-            throw new InvalidOperationException(text + typeof(T).Name);
+            throw new InvalidOperationException(text + value);
         }
     }
 
@@ -139,6 +139,30 @@ internal sealed class StackTraceSubject(string text) : IStackTraceSubject<int>
             static void Throw() => throw new InvalidOperationException();
         };
         lambda();
+    }
+
+    public static void IteratorLocalFunction(string text)
+    {
+        Throw(1).ForEach(static _ => { });
+
+        IEnumerable<int> Throw(int number)
+        {
+            yield return number > 0 ? throw new InvalidOperationException(text) : number;
+        }
+    }
+
+    public static async Task AsyncIteratorLocalFunction(string text)
+    {
+        await foreach (var _ in ThrowAsync(1))
+        {
+            await Task.Yield();
+        }
+
+        async IAsyncEnumerable<int> ThrowAsync(int number)
+        {
+            await Task.Yield();
+            yield return number > 0 ? throw new InvalidOperationException(text) : number;
+        }
     }
 }
 

@@ -54,7 +54,7 @@ public sealed class ReadableStackTraceTests
 
         var actual = ReadableStackTrace.Format(exception);
 
-        actual.Should().StartWith(_subject + "AsyncLambda+(?) => { } in ");
+        actual.Should().StartWith(_subject + "AsyncLambda+(String text) => { } in ");
     }
 
     [Fact]
@@ -64,7 +64,7 @@ public sealed class ReadableStackTraceTests
 
         var actual = ReadableStackTrace.Format(exception);
 
-        actual.Should().StartWith(_subject + "GenericAsyncLambda+(?) => { } in ");
+        actual.Should().StartWith(_subject + "GenericAsyncLambda+(T value) => { } in ");
     }
 
     [Fact]
@@ -104,7 +104,7 @@ public sealed class ReadableStackTraceTests
 
         var actual = ReadableStackTrace.Format(exception);
 
-        actual.Should().StartWith(_subject + "AsyncLocalFunction+ThrowAsync(?) in ");
+        actual.Should().StartWith(_subject + "AsyncLocalFunction+ThrowAsync(Int32 number) in ");
     }
 
     [Fact]
@@ -114,7 +114,7 @@ public sealed class ReadableStackTraceTests
 
         var actual = ReadableStackTrace.Format(exception);
 
-        actual.Should().StartWith(_subject + "GenericAsyncLocalFunction+ThrowAsync(?) in ");
+        actual.Should().StartWith(_subject + "GenericAsyncLocalFunction+ThrowAsync[T](T value) in ");
     }
 
     [Fact]
@@ -151,5 +151,25 @@ public sealed class ReadableStackTraceTests
             _subject + "NestedLambda+() => { }",
             _subject + "NestedLambda()",
         ]);
+    }
+
+    [Fact]
+    public void Format_Should_ShowIteratorLocalFunctionWithClosureInItsMethod()
+    {
+        var exception = StackTraceSubject.Catch(static () => StackTraceSubject.IteratorLocalFunction("text"));
+
+        var actual = ReadableStackTrace.Format(exception);
+
+        actual.Should().StartWith(_subject + "IteratorLocalFunction+Throw(Int32 number)+MoveNext() in ");
+    }
+
+    [Fact]
+    public async Task Format_Should_ShowAsyncIteratorLocalFunctionWithClosureInItsMethod()
+    {
+        var exception = await StackTraceSubject.CatchAsync(static () => StackTraceSubject.AsyncIteratorLocalFunction("text"));
+
+        var actual = ReadableStackTrace.Format(exception);
+
+        actual.Should().StartWith(_subject + "AsyncIteratorLocalFunction+ThrowAsync(Int32 number)+MoveNext() in ");
     }
 }
