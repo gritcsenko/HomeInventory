@@ -36,15 +36,26 @@ internal static class StackTraceExtensions
                 .Where(method => method.GetCustomAttribute<StateMachineAttribute>()?.StateMachineType == stateMachine)
                 .ToOptional());
 
-    private static string Format(this MethodInfo method)
+    extension(MethodInfo method)
     {
-        var parameters = method.GetParameters().Select(static parameter => $"{parameter.ParameterType.Name} {parameter.Name}");
-        var typeParameters = method.IsGenericMethod
-            ? $"[{string.Join(',', method.GetGenericArguments().Select(static type => type.Name))}]"
-            : string.Empty;
-        var iteratorSuffix = method.IsDefined(typeof(AsyncStateMachineAttribute))
-            ? string.Empty
-            : "+MoveNext()";
-        return $"{method.Name}{typeParameters}({string.Join(", ", parameters)}){iteratorSuffix}";
+        private string Format() =>
+            $"{method.Name}{method.FormatTypeParameters()}({method.FormatParameters()}){method.FormatIteratorStep()}";
+
+        private string FormatTypeParameters() =>
+            method switch
+            {
+                { IsGenericMethod: true } => $"[{string.Join(',', method.GetGenericArguments().Select(static type => type.Name))}]",
+                _ => string.Empty,
+            };
+
+        private string FormatParameters() =>
+            string.Join(", ", method.GetParameters().Select(static parameter => $"{parameter.ParameterType.Name} {parameter.Name}"));
+
+        private string FormatIteratorStep() =>
+            method.GetCustomAttribute<StateMachineAttribute>() switch
+            {
+                IteratorStateMachineAttribute or AsyncIteratorStateMachineAttribute => "+MoveNext()",
+                _ => string.Empty,
+            };
     }
 }
