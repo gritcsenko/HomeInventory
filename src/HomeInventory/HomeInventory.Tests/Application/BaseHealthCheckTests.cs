@@ -119,7 +119,7 @@ public sealed class BaseHealthCheckTestsGivenContext(BaseTest test) : GivenConte
         {
             Registration = new(
                 Create<string>(),
-                Substitute.For<IHealthCheck>(),
+                Create<IHealthCheck>(),
                 failureStatus,
                 []),
         });

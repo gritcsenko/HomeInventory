@@ -18,11 +18,7 @@ public sealed class UnexpectedErrorTests : BaseTest
     private static readonly Uri _registerRoute = new("/api/users/manage/register", UriKind.Relative);
     private readonly ApiFactory<Api.AppBuilder> _appFactory = new();
 
-    public UnexpectedErrorTests()
-    {
-        AutoFaker.CustomizeRegisterRequest();
-        AddAsyncDisposable(_appFactory);
-    }
+    public UnexpectedErrorTests() => AddAsyncDisposable(_appFactory);
 
     [Fact]
     public async Task Api_HidesExceptionMessage_InProduction()

@@ -11,7 +11,7 @@ public abstract class BaseTest : IAsyncLifetime
 {
     private readonly List<IAsyncDisposable> _asyncDisposables = [];
     private readonly Lazy<CancellationImplementation> _lazyCancellation = new(static () => new());
-    private readonly Lazy<IAutoFaker> _lazyAutoFaker = new(static () => new AutoFaker().CustomizeString());
+    private readonly Lazy<IAutoFaker> _lazyAutoFaker = new(static () => new AutoFaker().CustomizeConventions());
     private readonly Lazy<TimeProvider> _lazyDateTime = new(static () => new FixedTimeProvider(TimeProvider.System));
 
     [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "AddDisposable always disposes the object later.")]

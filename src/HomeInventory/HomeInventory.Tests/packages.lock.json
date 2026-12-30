@@ -1277,6 +1277,7 @@
           "Microsoft.AspNetCore.Mvc.Testing": "[11.0.1, )",
           "NSubstitute": "[6.2.0, )",
           "Soenneker.Utils.AutoBogus": "[11.0.1069, )",
+          "Soenneker.Utils.AutoBogus.NSubstitute": "[11.0.921, )",
           "xunit.v3.extensibility.core": "[4.0.4, )"
         }
       },
@@ -1808,6 +1809,16 @@
           "Soenneker.Extensions.MemberInfo": "11.0.96",
           "Soenneker.Gen.Reflection": "11.0.83",
           "Soenneker.Reflection.Cache": "11.0.804"
+        }
+      },
+      "Soenneker.Utils.AutoBogus.NSubstitute": {
+        "type": "CentralTransitive",
+        "requested": "[11.0.921, )",
+        "resolved": "11.0.921",
+        "contentHash": "cz1msLDccmJHXgjDcI3DhtCYNQ4cS1aESb9tXUGXylgvy+wXgpbO4RYolkOQbGclVgpi9TWaG/5PSB+VAfH/fA==",
+        "dependencies": {
+          "NSubstitute": "6.2.0",
+          "Soenneker.Utils.AutoBogus": "11.0.1069"
         }
       },
       "System.IdentityModel.Tokens.Jwt": {

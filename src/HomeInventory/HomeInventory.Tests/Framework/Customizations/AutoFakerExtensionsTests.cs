@@ -2,8 +2,10 @@ using System.Globalization;
 using System.Net.Mail;
 using HomeInventory.Contracts.UserManagement;
 using HomeInventory.Contracts.UserManagement.Validators;
+using HomeInventory.Domain.Primitives.Ids;
 using HomeInventory.Domain.UserManagement.ValueObjects;
 using HomeInventory.Infrastructure.UserManagement.Models;
+using HomeInventory.Web.UserManagement.Configuration;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HomeInventory.Tests.Framework.Customizations;
@@ -43,7 +45,7 @@ public class AutoFakerExtensionsTests : BaseTest
 
         var actual = AutoFaker.Generate<Email>();
 
-        Ulid.Parse(new MailAddress(actual.Value).User, CultureInfo.InvariantCulture).Time.Should().Be(timeStamp);
+        Ulid.Parse(new MailAddress(actual.Value).User[^26..], CultureInfo.InvariantCulture).Time.Should().Be(timeStamp);
     }
 
     [Fact]
@@ -57,9 +59,9 @@ public class AutoFakerExtensionsTests : BaseTest
     }
 
     [Fact]
-    public async Task CustomizeRegisterRequest_ShouldGenerateValidRequest()
+    public async Task CustomizeConventions_ShouldGenerateValidRequest()
     {
-        AutoFaker.CustomizeRegisterRequest();
+        AutoFaker.CustomizeConventions();
         var request = AutoFaker.Generate<RegisterRequest>();
         var validator = new RegisterRequestValidator();
 
@@ -69,14 +71,44 @@ public class AutoFakerExtensionsTests : BaseTest
     }
 
     [Fact]
-    public void CustomizeString_ShouldGenerateDistinctStrings()
+    public void CustomizeConventions_ShouldGenerateUrls()
+    {
+        AutoFaker.CustomizeConventions();
+
+        var actual = AutoFaker.Generate<JwtOptions>();
+
+        new[] { actual.Issuer, actual.Audience }.Should().AllSatisfy(static x => Uri.IsWellFormedUriString(x, UriKind.Absolute).Should().BeTrue());
+    }
+
+    [Fact]
+    public void CustomizeConventions_ShouldGenerateSentences()
+    {
+        AutoFaker.CustomizeConventions();
+
+        var actual = AutoFaker.Generate<ProblemDetails>();
+
+        new[] { actual.Title, actual.Detail }.Should().AllSatisfy(static x => x.Should().Contain(" ").And.EndWith("."));
+    }
+
+    [Fact]
+    public void CustomizeConventions_ShouldGenerateDistinctStrings()
     {
         const int count = 1000;
-        AutoFaker.CustomizeString();
+        AutoFaker.CustomizeConventions();
 
         var actual = AutoFaker.Generate<string>(count);
 
         actual.Should().OnlyHaveUniqueItems();
+    }
+
+    [Fact]
+    public void CustomizeConventions_ShouldSubstituteInterfaces()
+    {
+        AutoFaker.CustomizeConventions();
+
+        var actual = AutoFaker.Generate<IIdSupplier<Ulid>>();
+
+        actual.ReceivedCalls().Should().BeEmpty();
     }
 
     [Fact]

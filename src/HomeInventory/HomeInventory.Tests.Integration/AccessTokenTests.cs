@@ -17,11 +17,7 @@ public sealed class AccessTokenTests : BaseTest
     private static readonly Uri _permissionsRoute = new("/api/permissions", UriKind.Relative);
     private readonly ApiFactory<Api.AppBuilder> _appFactory = new();
 
-    public AccessTokenTests()
-    {
-        AutoFaker.CustomizeRegisterRequest();
-        AddAsyncDisposable(_appFactory);
-    }
+    public AccessTokenTests() => AddAsyncDisposable(_appFactory);
 
     [Fact]
     public async Task Api_AcceptsToken_OfLoggedInUser()

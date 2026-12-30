@@ -84,6 +84,7 @@
     <PackageVersion Include="Reqnroll" Version="3.3.4" />
     <PackageVersion Include="Reqnroll.xunit.v3" Version="3.3.4" />
     <PackageVersion Include="Soenneker.Utils.AutoBogus" Version="11.0.1069" />
+    <PackageVersion Include="Soenneker.Utils.AutoBogus.NSubstitute" Version="11.0.921" />
     <PackageVersion Include="Throw" Version="1.4.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
     <PackageVersion Include="xunit.v3.extensibility.core" Version="4.0.4" />

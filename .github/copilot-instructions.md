@@ -4097,7 +4097,14 @@ New(out var modelStateVar, field1Var, field2Var, (f1, f2) =>  // Note: not 'stat
 - The compiler warns about "Type argument specification is redundant" when you use `.New<T>(out IVariable<T> var)`
 - Type inference relies on the declared type of the out parameter or the lambda return type
 
+**What AutoBogus generates:**
+- Strings follow the member name: `Email`, `Password`, `Issuer`, `Audience`, `Title` and `Detail` get realistic values. All other strings are GUIDs. Add new names to `CustomizeConventions` in `AutoFakerExtensions`.
+- Interfaces, except collections, are NSubstitute substitutes, also as constructor parameters and members of generated types.
+- AutoBogus also fills the properties of a substitute. Use `SubstituteFor()` when that is not possible, e.g. for `IMetricsBuilder`, which has a service collection.
+- Abstract classes are `null`. Use `SubstituteFor()` for them.
+
 **Why AutoBogus?**
+- Realistic values pass validation rules, so tests need no hand-made emails or passwords
 - Reduces possibility of "cheating" in production code
 - Ensures code works with any valid input, not just known test values
 - Makes tests more robust and less brittle

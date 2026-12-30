@@ -70,6 +70,16 @@
           "Soenneker.Reflection.Cache": "11.0.804"
         }
       },
+      "Soenneker.Utils.AutoBogus.NSubstitute": {
+        "type": "Direct",
+        "requested": "[11.0.921, )",
+        "resolved": "11.0.921",
+        "contentHash": "cz1msLDccmJHXgjDcI3DhtCYNQ4cS1aESb9tXUGXylgvy+wXgpbO4RYolkOQbGclVgpi9TWaG/5PSB+VAfH/fA==",
+        "dependencies": {
+          "NSubstitute": "6.2.0",
+          "Soenneker.Utils.AutoBogus": "11.0.1069"
+        }
+      },
       "SonarAnalyzer.CSharp": {
         "type": "Direct",
         "requested": "[10.38.0.16364, )",

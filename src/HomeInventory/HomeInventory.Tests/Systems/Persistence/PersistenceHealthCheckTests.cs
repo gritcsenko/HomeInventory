@@ -23,7 +23,7 @@ public class PersistenceHealthCheckTests : BaseTest
         var sut = new PersistenceHealthCheck(context);
         var healthContext = new HealthCheckContext
         {
-            Registration = new(AutoFaker.Generate<string>(), Substitute.For<IHealthCheck>(), HealthStatus.Degraded, []),
+            Registration = new(AutoFaker.Generate<string>(), AutoFaker.Generate<IHealthCheck>(), HealthStatus.Degraded, []),
         };
 
         var result = await sut.CheckHealthAsync(healthContext, Cancellation.Token);
@@ -48,7 +48,7 @@ public class PersistenceHealthCheckTests : BaseTest
         var sut = new PersistenceHealthCheck(context);
         var healthContext = new HealthCheckContext
         {
-            Registration = new(AutoFaker.Generate<string>(), Substitute.For<IHealthCheck>(), failureStatus, []),
+            Registration = new(AutoFaker.Generate<string>(), AutoFaker.Generate<IHealthCheck>(), failureStatus, []),
         };
 
         var result = await sut.CheckHealthAsync(healthContext, Cancellation.Token);
@@ -73,7 +73,7 @@ public class PersistenceHealthCheckTests : BaseTest
         var sut = new PersistenceHealthCheck(context);
         var healthContext = new HealthCheckContext
         {
-            Registration = new(AutoFaker.Generate<string>(), Substitute.For<IHealthCheck>(), failureStatus, []),
+            Registration = new(AutoFaker.Generate<string>(), AutoFaker.Generate<IHealthCheck>(), failureStatus, []),
         };
 
         var result = await sut.CheckHealthAsync(healthContext, Cancellation.Token);
