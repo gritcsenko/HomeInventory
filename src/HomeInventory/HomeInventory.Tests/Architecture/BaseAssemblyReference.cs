@@ -12,5 +12,5 @@ public class BaseAssemblyReference : IAssemblyReference
 
     public Assembly Assembly => _currentType.Assembly;
 
-    public string Namespace => _currentType.Namespace ?? throw new InvalidOperationException("No Namespace");
+    public string Namespace => Assembly.GetName().Name ?? throw new InvalidOperationException("No Name");
 }

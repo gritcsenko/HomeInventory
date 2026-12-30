@@ -5,27 +5,6 @@ namespace HomeInventory.Tests.Architecture;
 [SuppressMessage("ReSharper", "ClassNeverInstantiated.Global")]
 public sealed class ArchitectureExpectedDependenciesTheoryData : TheoryData<string, string[]>
 {
-    private static readonly Dictionary<string, IAssemblyReference> _references = new()
-    {
-        [nameof(AssemblyReferences.Core)] = AssemblyReferences.Core,
-        [nameof(AssemblyReferences.Application)] = AssemblyReferences.Application,
-        [nameof(AssemblyReferences.WebUserManagement)] = AssemblyReferences.WebUserManagement,
-        [nameof(AssemblyReferences.ContractValidations)] = AssemblyReferences.ContractValidations,
-        [nameof(AssemblyReferences.Infrastructure)] = AssemblyReferences.Infrastructure,
-        [nameof(AssemblyReferences.Api)] = AssemblyReferences.Api,
-        [nameof(AssemblyReferences.Web)] = AssemblyReferences.Web,
-        [nameof(AssemblyReferences.WebFramework)] = AssemblyReferences.WebFramework,
-        [nameof(AssemblyReferences.DomainPrimitives)] = AssemblyReferences.DomainPrimitives,
-        [nameof(AssemblyReferences.Domain)] = AssemblyReferences.Domain,
-        [nameof(AssemblyReferences.Contracts)] = AssemblyReferences.Contracts,
-        [nameof(AssemblyReferences.ContractsUserManagement)] = AssemblyReferences.ContractsUserManagement,
-        [nameof(AssemblyReferences.ContractsUserManagementValidators)] = AssemblyReferences.ContractsUserManagementValidators,
-        [nameof(AssemblyReferences.Logging)] = AssemblyReferences.Logging,
-        [nameof(AssemblyReferences.Modules)] = AssemblyReferences.Modules,
-        [nameof(AssemblyReferences.ModulesInterfaces)] = AssemblyReferences.ModulesInterfaces,
-        [nameof(AssemblyReferences.ApplicationUserManagement)] = AssemblyReferences.ApplicationUserManagement,
-    };
-
     private static readonly string[] _allowedNamespaces =
     [
         "",
@@ -41,12 +20,12 @@ public sealed class ArchitectureExpectedDependenciesTheoryData : TheoryData<stri
 
     public ArchitectureExpectedDependenciesTheoryData()
     {
-        var contracts = _references["Contracts"];
-        var contractsUserManagement = _references["ContractsUserManagement"];
-        var contractsUserManagementValidators = _references["ContractsUserManagementValidators"];
-        var modules = _references["Modules"];
-        var modulesInterfaces = _references["ModulesInterfaces"];
-        var applicationUserManagement = _references["ApplicationUserManagement"];
+        var contracts = AssemblyReferences.Contracts;
+        var contractsUserManagement = AssemblyReferences.ContractsUserManagement;
+        var contractsUserManagementValidators = AssemblyReferences.ContractsUserManagementValidators;
+        var modules = AssemblyReferences.Modules;
+        var modulesInterfaces = AssemblyReferences.ModulesInterfaces;
+        var applicationUserManagement = AssemblyReferences.ApplicationUserManagement;
 
         Add(AssemblyReferences.Core, []);
         Add(contractsUserManagement, []);
@@ -106,6 +85,77 @@ public sealed class ArchitectureExpectedDependenciesTheoryData : TheoryData<stri
             modules,
             modulesInterfaces,
         ]);
+        Add(AssemblyReferences.ApplicationFramework,
+        [
+            AssemblyReferences.DomainPrimitives,
+            AssemblyReferences.Core,
+            modulesInterfaces,
+        ]);
+        Add(AssemblyReferences.ApplicationUserManagementInterfaces,
+        [
+            AssemblyReferences.ApplicationFramework,
+            AssemblyReferences.DomainUserManagement,
+            AssemblyReferences.DomainPrimitives,
+            AssemblyReferences.Core,
+        ]);
+        Add(applicationUserManagement,
+        [
+            AssemblyReferences.ApplicationUserManagementInterfaces,
+            AssemblyReferences.ApplicationFramework,
+            AssemblyReferences.DomainUserManagement,
+            AssemblyReferences.Domain,
+            AssemblyReferences.DomainPrimitives,
+            AssemblyReferences.Core,
+            modulesInterfaces,
+        ]);
+        Add(AssemblyReferences.DomainUserManagement,
+        [
+            AssemblyReferences.DomainPrimitives,
+            AssemblyReferences.Core,
+        ]);
+        Add(AssemblyReferences.InfrastructureFramework,
+        [
+            AssemblyReferences.DomainPrimitives,
+            AssemblyReferences.Core,
+        ]);
+        Add(AssemblyReferences.InfrastructureUserManagement,
+        [
+            AssemblyReferences.ApplicationUserManagementInterfaces,
+            AssemblyReferences.ApplicationFramework,
+            AssemblyReferences.InfrastructureFramework,
+            AssemblyReferences.Infrastructure,
+            AssemblyReferences.DomainUserManagement,
+            AssemblyReferences.Domain,
+            AssemblyReferences.DomainPrimitives,
+            AssemblyReferences.Core,
+            modulesInterfaces,
+        ], "BCrypt");
+        Add(modulesInterfaces, []);
+        Add(modules,
+        [
+            modulesInterfaces,
+            AssemblyReferences.Core,
+        ]);
+        Add(AssemblyReferences.WebFramework,
+        [
+            AssemblyReferences.ApplicationFramework,
+            AssemblyReferences.DomainPrimitives,
+            AssemblyReferences.Core,
+            modulesInterfaces,
+        ]);
+        Add(AssemblyReferences.Web,
+        [
+            AssemblyReferences.Application,
+            AssemblyReferences.ApplicationUserManagementInterfaces,
+            AssemblyReferences.ApplicationFramework,
+            contracts,
+            AssemblyReferences.WebFramework,
+            AssemblyReferences.DomainUserManagement,
+            AssemblyReferences.Domain,
+            AssemblyReferences.DomainPrimitives,
+            AssemblyReferences.Core,
+            modulesInterfaces,
+        ]);
 
         Add(AssemblyReferences.Api,
         [
@@ -126,13 +176,11 @@ public sealed class ArchitectureExpectedDependenciesTheoryData : TheoryData<stri
         ]);
     }
 
-    public static IReadOnlyDictionary<string, IAssemblyReference> References => _references;
-
-    private void Add(IAssemblyReference reference, IAssemblyReference[] allowed)
+    private void Add(IAssemblyReference reference, IAssemblyReference[] allowed, params string[] allowedPackages)
     {
-        var namespaces = allowed.Concat(reference).Select(r => r.Namespace).Concat(_allowedNamespaces).ToArray();
+        var namespaces = allowed.Concat(reference).Select(r => r.Namespace).Concat(_allowedNamespaces).Concat(allowedPackages).ToArray();
 
-        var name = _references.First(p => p.Value == reference).Key;
+        var name = AssemblyReferences.References.First(p => p.Value == reference).Key;
 
         Add(name, namespaces);
     }
