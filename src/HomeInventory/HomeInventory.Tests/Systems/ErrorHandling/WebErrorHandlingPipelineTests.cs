@@ -3,6 +3,7 @@ using System.Net.Mime;
 using System.Text;
 using System.Text.Json;
 using HomeInventory.Contracts;
+using HomeInventory.Domain.Primitives.Ids;
 using HomeInventory.Modules;
 using HomeInventory.Web.ErrorHandling;
 using Microsoft.AspNetCore.Builder;
@@ -193,6 +194,7 @@ public class WebErrorHandlingPipelineTests : BaseTest
         var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { EnvironmentName = environment });
         await module.AddServicesAsync(new ModuleServicesContext(builder.Services, builder.Configuration, Substitute.For<IMetricsBuilder>(), Substitute.For<IFeatureManager>(), [module]), Cancellation.Token);
         builder.WebHost.UseTestServer();
+        builder.Services.AddSingleton(IdSuppliers.Ulid);
         builder.Services.AddSingleton(CreateLoggerFactory());
         var app = builder.Build();
         await module.BuildAppAsync(new ModuleBuildContext<WebApplication>(app), Cancellation.Token);
