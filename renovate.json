@@ -6,7 +6,8 @@
     "abandonments:recommended",
     ":configMigration",
     "helpers:pinGitHubActionDigests",
-    "docker:pinDigests"
+    "docker:pinDigests",
+    "customManagers:githubActionsVersions"
   ],
   "dependencyDashboard": {
     "osvVulnerabilitySummary": "all",
