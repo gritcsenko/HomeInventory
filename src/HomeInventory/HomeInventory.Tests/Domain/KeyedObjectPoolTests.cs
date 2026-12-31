@@ -3,7 +3,7 @@ using HomeInventory.Domain.Primitives;
 namespace HomeInventory.Tests.Domain;
 
 [UnitTest]
-public class KeyedPoolTests : BaseTest
+public class KeyedObjectPoolTests : BaseTest
 {
     [Fact]
     public void Keys_ShouldBeEmpty_AfterCreation()
@@ -76,5 +76,5 @@ public class KeyedPoolTests : BaseTest
         sut.Count.Should().Be(0);
     }
 
-    private static KeyedPool<string, object> CreateSut() => new(static _ => new Pool<object>());
+    private static KeyedObjectPool<string, object> CreateSut() => new(static _ => new DefaultObjectPool<object>());
 }

@@ -3,11 +3,11 @@ using HomeInventory.Domain.Primitives;
 namespace HomeInventory.Tests.Domain;
 
 [UnitTest]
-public class PoolTests : BaseTest
+public class DefaultObjectPoolTests : BaseTest
 {
-    private readonly IPoolObjectActivator<object> _activator = Substitute.For<IPoolObjectActivator<object>>();
+    private readonly IPooledObjectPolicy<object> _policy = Substitute.For<IPooledObjectPolicy<object>>();
 
-    public PoolTests() => _activator.Pull().Returns(_ => Fixture.Create<object>());
+    public DefaultObjectPoolTests() => _policy.Create().Returns(_ => Fixture.Create<object>());
 
     [Fact]
     public void Count_ShouldBeZero_AfterCreation()
@@ -59,99 +59,99 @@ public class PoolTests : BaseTest
     }
 
     [Fact]
-    public void Pull_ShouldReturnExpected_AfterCreation()
+    public void Get_ShouldReturnExpected_AfterCreation()
     {
         var expected = Fixture.Create<object>();
-        _activator.Pull().Returns(_ => expected);
+        _policy.Create().Returns(_ => expected);
         var sut = CreateSut();
 
-        var actual = sut.Pull();
+        var actual = sut.Get();
 
         actual.Should().Be(expected);
     }
 
     [Fact]
-    public void Pull_ShouldReturnExpected_AfterOnePush()
+    public void Get_ShouldReturnExpected_AfterOneReturn()
     {
-        _activator.Pull().Returns(_ => Fixture.Create<object>(), _ => throw new InvalidOperationException("Not expected call"));
+        _policy.Create().Returns(_ => Fixture.Create<object>(), _ => throw new InvalidOperationException("Not expected call"));
         var sut = CreateSut();
-        var expected = sut.Pull();
-        sut.Push(expected);
+        var expected = sut.Get();
+        sut.Return(expected);
 
-        var actual = sut.Pull();
+        var actual = sut.Get();
 
         actual.Should().Be(expected);
     }
 
     [Fact]
-    public void Pull_ShouldNotChangeCount_AfterCall()
+    public void Get_ShouldNotChangeCount_AfterCall()
     {
         var sut = CreateSut();
         var expected = sut.Count;
 
-        _ = sut.Pull();
+        _ = sut.Get();
 
         sut.Count.Should().Be(expected);
     }
 
     [Fact]
-    public void Push_ShouldIncreaseCount_AfterCall()
+    public void Return_ShouldIncreaseCount_AfterCall()
     {
         var sut = CreateSut();
         var expected = sut.Count + 1;
 
-        sut.Push(Fixture.Create<object>());
+        sut.Return(Fixture.Create<object>());
 
         sut.Count.Should().Be(expected);
     }
 
     [Fact]
-    public void Push_ShouldCallActivatorsPush_DuringCall()
+    public void Return_ShouldCallPolicyReturn_DuringCall()
     {
         var sut = CreateSut();
         var expected = Fixture.Create<object>();
-        var pushCalled = false;
-        object? pushArg = null;
-        _activator
-            .When(a => a.Push(Arg.Any<object>()))
+        var returnCalled = false;
+        object? returnArg = null;
+        _policy
+            .When(a => a.Return(Arg.Any<object>()))
             .Do(ci =>
             {
-                pushCalled = true;
-                pushArg = ci.Arg<object>();
+                returnCalled = true;
+                returnArg = ci.Arg<object>();
             });
 
-        sut.Push(expected);
+        sut.Return(expected);
 
-        pushCalled.Should().BeTrue();
-        pushArg.Should().Be(expected);
+        returnCalled.Should().BeTrue();
+        returnArg.Should().Be(expected);
     }
 
     [Fact]
-    public void Pull_ShouldCreateNewObjects_WhenCreatedWithDefault()
+    public void Get_ShouldCreateNewObjects_WhenCreatedWithDefault()
     {
         var sut = CreateSutWithDefault();
-        var first = sut.Pull();
+        var first = sut.Get();
 
-        var actual = sut.Pull();
+        var actual = sut.Get();
 
         actual.Should().NotBeSameAs(first);
     }
 
     [Fact]
-    public void Push_ShouldNotStoreObject_WhenActivatorThrows()
+    public void Return_ShouldNotStoreObject_WhenPolicyThrows()
     {
-        _activator
-            .When(static a => a.Push(Arg.Any<object>()))
+        _policy
+            .When(static a => a.Return(Arg.Any<object>()))
             .Throw<InvalidOperationException>();
         var sut = CreateSut();
 
-        var act = () => sut.Push(Fixture.Create<object>());
+        var act = () => sut.Return(Fixture.Create<object>());
 
         act.Should().ThrowExactly<InvalidOperationException>();
         sut.Count.Should().Be(0);
     }
 
-    private Pool<object> CreateSut() => new(_activator);
+    private DefaultObjectPool<object> CreateSut() => new(_policy);
 
-    private static Pool<object> CreateSutWithDefault() => new();
+    private static DefaultObjectPool<object> CreateSutWithDefault() => new();
 }

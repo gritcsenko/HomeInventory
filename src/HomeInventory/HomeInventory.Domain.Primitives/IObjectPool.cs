@@ -1,14 +1,18 @@
 namespace HomeInventory.Domain.Primitives;
 
-public interface IPool
+public interface IObjectPool
 {
     int Count { get; }
 
     void Clear();
 }
 
-public interface IPool<T> : IPool, IPoolObjectActivator<T>
+public interface IObjectPool<T> : IObjectPool
     where T : class
 {
+    T Get();
+
+    void Return(T obj);
+
     void Fill(int count);
 }
