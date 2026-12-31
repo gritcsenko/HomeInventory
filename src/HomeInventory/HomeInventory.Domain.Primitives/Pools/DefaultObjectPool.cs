@@ -1,3 +1,5 @@
+using Microsoft.Extensions.ObjectPool;
+
 namespace HomeInventory.Domain.Primitives.Pools;
 
 internal sealed class DefaultObjectPool<T> : IObjectPool<T>

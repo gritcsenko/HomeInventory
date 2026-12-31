@@ -9,4 +9,11 @@ public static class Functional
     {
         // intentionally empty
     }
+
+    public static Func<T, bool> ToFunc<T>(Action<T> action, bool returnValue) =>
+        o =>
+        {
+            action(o);
+            return returnValue;
+        };
 }

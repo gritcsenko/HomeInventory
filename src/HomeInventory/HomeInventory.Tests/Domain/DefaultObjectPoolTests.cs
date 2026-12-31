@@ -1,4 +1,4 @@
-using HomeInventory.Domain.Primitives.Pools;
+using Microsoft.Extensions.ObjectPool;
 
 namespace HomeInventory.Tests.Domain;
 
@@ -178,7 +178,7 @@ public class DefaultObjectPoolTests : BaseTest
         actual.Should().BeSameAs(expected);
     }
 
-    private DefaultObjectPool<object> CreateSut() => new(_policy);
+    private HomeInventory.Domain.Primitives.Pools.DefaultObjectPool<object> CreateSut() => new(_policy);
 
-    private static DefaultObjectPool<object> CreateSutWithDefault() => new();
+    private static HomeInventory.Domain.Primitives.Pools.DefaultObjectPool<object> CreateSutWithDefault() => new();
 }

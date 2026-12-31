@@ -1,4 +1,5 @@
 using HomeInventory.Domain.Primitives.Pools;
+using Microsoft.Extensions.ObjectPool;
 
 namespace HomeInventory.Tests.Domain;
 

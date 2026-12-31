@@ -1,16 +1,19 @@
+using Microsoft.Extensions.ObjectPool;
+
 namespace HomeInventory.Domain.Primitives.Pools;
 
-internal class FunctionPooledObjectPolicy<T>(Func<T> create, Action<T> reset) : IPooledObjectPolicy<T>
+public class FunctionPooledObjectPolicy<T>(Func<T> create, Func<T, bool> reset) : PooledObjectPolicy<T>
     where T : class
 {
     private readonly Func<T> _create = create;
-    private readonly Action<T> _reset = reset;
+    private readonly Func<T, bool> _reset = reset;
 
-    public T Create() => _create();
-
-    public bool Return(T obj)
+    public FunctionPooledObjectPolicy(Func<T> create, Action<T> reset)
+        : this(create, Functional.ToFunc(reset, true))
     {
-        _reset(obj);
-        return true;
     }
+
+    public override T Create() => _create();
+
+    public override bool Return(T obj) => _reset(obj);
 }
