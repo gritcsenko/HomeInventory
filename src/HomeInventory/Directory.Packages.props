@@ -67,6 +67,9 @@
     <PackageVersion Include="Microsoft.FeatureManagement" Version="4.8.0" />
     <PackageVersion Include="Microsoft.FeatureManagement.AspNetCore" Version="4.8.0" />
   </ItemGroup>
+  <ItemGroup Label="Script packages">
+    <PackageVersion Include="Mermaider" Version="0.20.2" />
+  </ItemGroup>
   <ItemGroup Label="Testing packages">
     <PackageVersion Include="Expressium.LivingDoc.ReqnrollPlugin" Version="1.6.1" />
     <PackageVersion Include="TngTech.ArchUnitNET" Version="0.13.5" />

@@ -560,28 +560,13 @@ jobs:
       - name: Convert architecture page
         shell: bash
         env:
+          # renovate: datasource=rubygems depName=asciidoctor
           ASCIIDOCTOR_VERSION: 2.0.26
-          MERMAID_VERSION: 13.0.0
         run: |
           sudo gem install asciidoctor --version "$ASCIIDOCTOR_VERSION" --no-document
-          page=docs/architecture/README.adoc
           # The attributes give the sections the same IDs as on GitHub.
-          asciidoctor --embedded --failure-level WARN -a showtitle -a idprefix= -a idseparator=- --out-file "$RUNNER_TEMP/architecture.html" "$page"
-          {
-            printf '%s\n' --- 'layout: default' 'title: Architecture' 'permalink: /docs/architecture/index.html' --- '{% raw %}'
-            # The website has no pages for the source code, and its other pages end with .html.
-            sed --regexp-extended \
-              -e "s|href=\"\.\./\.\./src/|href=\"$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/main/src/|g" \
-              -e 's|href="(\.\./[^"#]*)\.md(["#])|href="\1.html\2|g' \
-              "$RUNNER_TEMP/architecture.html"
-            printf '%s\n' \
-              '<script type="module">' \
-              "import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@$MERMAID_VERSION/dist/mermaid.esm.min.mjs';" \
-              'mermaid.initialize({ startOnLoad: false });' \
-              "await mermaid.run({ querySelector: 'code.language-mermaid' });" \
-              '</script>' \
-              '{% endraw %}'
-          } > "$page"
+          asciidoctor --backend xhtml5 --embedded --failure-level WARN -a showtitle -a idprefix= -a idseparator=- --out-file "$RUNNER_TEMP/architecture.html" docs/architecture/README.adoc
+          dotnet run --file .github/scripts/architecture-page.cs -- "$RUNNER_TEMP/architecture.html" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" docs/architecture
       - name: Build site
         uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
       - name: Upload site
