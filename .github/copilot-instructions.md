@@ -1831,7 +1831,7 @@ Error: The workflow is not valid. .github/workflows/build.yml (Line 23): The wor
 
 **Security Scanning Best Practices:**
 
-Two workflows implement two levels of security validation:
+Three checks look for security problems:
 
 1. **Vulnerable Packages Check** (Blocking):
    - Fails the `build` job if any NuGet package, direct or transitive, has a known vulnerability
@@ -1844,9 +1844,15 @@ Two workflows implement two levels of security validation:
    - Does NOT fail on findings or low scores
    - **Fails when the Scorecard API rejects the results** (`fail_on_publish_error: true`)
 
+3. **zizmor** (Informational, `zizmor.yml`):
+   - Checks the workflows and custom actions for security problems, on pull requests and on `main`
+   - Publishes results to the GitHub Security tab
+   - Does NOT fail on findings
+   - `.github/zizmor.yml` lists the ignored findings and rules, each with its reason
+
 **Why This Approach:**
 - ✅ Blocks on **actionable security issues** (vulnerable packages)
-- ✅ Provides **visibility** on security posture (Scorecard scores, SARIF uploads)
+- ✅ Provides **visibility** on security posture (Scorecard scores, zizmor findings, SARIF uploads)
 - ✅ Allows **incremental improvements** (low scores don't block)
 - ✅ Follows **OpenSSF best practices** (Scorecard for visibility)
 
