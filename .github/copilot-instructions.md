@@ -2231,7 +2231,6 @@ HomeInventory.Tests.Acceptance
     repository: "Ardalis.Specification"
     password: "BCrypt.Net-Next"
     openapi: "Swashbuckle"
-    scanning: "Scrutor"
     ids: "Ulid"
     jwt: "System.IdentityModel.Tokens.Jwt"
     jwt_auth: "Microsoft.AspNetCore.Authentication.JwtBearer"
@@ -2350,13 +2349,6 @@ public sealed class [Module]Module : IModule
         // Repositories (infrastructure)
         services.AddScoped<I[Entity]Repository, [Entity]Repository>();
 
-        // Validators (automatically registered via Scrutor)
-        services.Scan(scan => scan
-            .FromAssemblyOf<[Module]Validator>()
-            .AddClasses(classes => classes.AssignableTo<IValidator>())
-            .AsImplementedInterfaces()
-            .WithScopedLifetime());
-
         // Mappers (static partial classes, no registration needed)
         // Mapperly generates implementations at compile-time
 
@@ -2367,12 +2359,21 @@ public sealed class [Module]Module : IModule
 }
 ```
 
-2. **Service lifetimes**:
+2. **Register validators in a module derived from `BaseModuleWithCarter`**:
+
+```csharp
+public sealed class Contracts[Module]ValidatorsModule : BaseModuleWithCarter
+{
+    public override void Configure(CarterConfigurator configurator) => AddValidatorsFromCurrentAssembly(configurator);
+}
+```
+
+3. **Service lifetimes**:
    - **Scoped**: Most services, repositories, DbContext
    - **Singleton**: Mappers (static), caching services, configuration
    - **Transient**: Stateless utilities, validators
 
-3. **Constructor injection** (preferred):
+4. **Constructor injection** (preferred):
 
 ```csharp
 internal sealed class [Module]Service(
@@ -2386,7 +2387,7 @@ internal sealed class [Module]Service(
 }
 ```
 
-4. **Scope accessor pattern** for cross-layer dependencies:
+5. **Scope accessor pattern** for cross-layer dependencies:
 
 ```csharp
 // In endpoint: SET scoped instances
@@ -3302,7 +3303,7 @@ internal sealed class [Module]Service(
 ### Validation
 
 1. **Contract validation**: Use FluentValidation in `HomeInventory.Contracts.[Module].Validators`
-2. **Validation registration**: Automatically registered via Scrutor scanning
+2. **Validation registration**: Call `AddValidatorsFromCurrentAssembly` in a module derived from `BaseModuleWithCarter`
 3. **Endpoint validation**: Apply via `.WithValidationOf<T>()` extension method
 
 ### Response Mapping (Mapperly)
