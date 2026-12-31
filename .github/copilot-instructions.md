@@ -1779,6 +1779,10 @@ When `publish_results: true` is set, the workflow has **FIVE restrictions**:
 
 `actions/setup-dotnet` v6.1.0 maps `rollForward: latestMajor` to the LTS channel ([actions/setup-dotnet#802](https://github.com/actions/setup-dotnet/issues/802)). With `sdk.version` `11.0.100`, CI installed 10.0.404 and `dotnet restore` failed with "A compatible .NET SDK was not found". Do not pass `global-json-file` for that policy, and do not combine it with `dotnet-version` (the action still appends an empty version and rejects it). Install the version from `src/HomeInventory/global.json` via `.github/actions/setup-dotnet` so the SDK version is declared once.
 
+**❌ FAILURE: Jekyll writes `index.adoc` instead of `index.html`** (Discovered: December 2026)
+
+A page with the source extension `.adoc` and `permalink: /docs/architecture/` is written to `docs/architecture/index.adoc`, because Jekyll adds the extension of the source to a permalink that ends with `/`. End the permalink with `index.html`.
+
 > **CRITICAL:** Always verify the SHA for every GitHub Action you use. Using an incorrect SHA can cause workflow failures, security issues, or silent breakage. Never trust the SHA in documentation or release notes—always check it yourself.
 
 ### Step-by-step: How to verify a GitHub Action SHA
@@ -2199,7 +2203,7 @@ HomeInventory.Tests.Acceptance
 - **HomeInventory.Core** - Shared primitives and utilities
 - **HomeInventory.Modules** - Module registration and orchestration
 - **HomeInventory.Tests[.Type]** - Testing projects (Unit, Integration, Acceptance)
-- **HomeInventory.Scripts** (`.github/scripts`) - C# scripts that the build runs to create the charts and the coverage comment
+- **HomeInventory.Scripts** (`.github/scripts`) - C# scripts that the build runs to create the charts, the coverage comment and the architecture page of the website. Every script compiles all files of `Reports`, so use a package that only one script needs in the file of that script
 
 ### Key Architectural Patterns
 
@@ -2312,6 +2316,14 @@ Brief description of what will be implemented and why.
 ```
 
 **Wait for user approval** before proceeding with implementation.
+
+**❌ FAILURE: Change implemented without a plan** (Discovered: December 2026)
+
+An AI assistant received only an issue number. It read `CONTRIBUTING.md`, but not this file, and changed a workflow without a plan, tests or the version history.
+
+**Why it failed:** The assistant did not look for project instructions before the first edit.
+
+**✅ SOLUTION:** Read this file before the first edit. An issue number is a request for a plan, not an approval of one. Put logic for a workflow in a C# script in `.github/scripts` with tests, not in a `run` step.
 
 ### Building API Endpoints
 

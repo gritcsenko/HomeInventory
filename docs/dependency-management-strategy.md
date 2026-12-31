@@ -12,7 +12,7 @@ The project uses **Renovate** for all dependency updates.
 
 | Tool | Handles | Configuration File | Why |
 |------|---------|-------------------|-----|
-| **Renovate** | NuGet packages, Docker images, GitHub Actions | `renovate.json` | Supports sophisticated package grouping to prevent transitive conflicts |
+| **Renovate** | NuGet packages, Docker images, GitHub Actions, tools in workflows | `renovate.json` | Supports sophisticated package grouping to prevent transitive conflicts |
 
 **Note:** Dependabot was previously configured but has been removed to avoid duplicate PRs and leverage Renovate's superior grouping capabilities.
 
@@ -96,6 +96,15 @@ Two separate PRs:
 ### Pinning by Hash
 
 A tag such as `v7` or `11.0` can be moved to different content, a hash cannot. Renovate therefore offers to pin every GitHub Action (`helpers:pinGitHubActionDigests`) and container image (`docker:pinDigests`) that has no hash yet, and updates the hashes later.
+
+### Tools in Workflows
+
+A step of a workflow can install a tool whose version is in a variable that ends with `_VERSION`. Renovate updates the version (`customManagers:githubActionsVersions`) if the line above it names the package:
+
+```yaml
+# renovate: datasource=rubygems depName=[package]
+TOOL_VERSION: 1.2.3
+```
 
 ### Renovate Configuration
 

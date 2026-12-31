@@ -556,6 +556,17 @@ jobs:
             "$RUNNER_TEMP/commits.json" \
             "$RUNNER_TEMP/coverage-by-day.svg" \
             reports/activity.svg
+      # Jekyll does not convert AsciiDoc. It resolves the links of other pages by the path of the file, so the page replaces the source.
+      - name: Convert architecture page
+        shell: bash
+        env:
+          # renovate: datasource=rubygems depName=asciidoctor
+          ASCIIDOCTOR_VERSION: 2.0.26
+        run: |
+          sudo gem install asciidoctor --version "$ASCIIDOCTOR_VERSION" --no-document
+          # The attributes give the sections the same IDs as on GitHub.
+          asciidoctor --backend xhtml5 --embedded --failure-level WARN -a showtitle -a idprefix= -a idseparator=- --out-file "$RUNNER_TEMP/architecture.html" docs/architecture/README.adoc
+          dotnet run --file .github/scripts/architecture-page.cs -- "$RUNNER_TEMP/architecture.html" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" docs/architecture
       - name: Build site
         uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
       - name: Upload site
