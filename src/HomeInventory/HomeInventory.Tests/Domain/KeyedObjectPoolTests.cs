@@ -56,8 +56,8 @@ public class KeyedObjectPoolTests : BaseTest
         var first = Fixture.Create<int>();
         var second = Fixture.Create<int>();
         var sut = CreateSut();
-        sut.GetPool(Fixture.Create<string>()).Fill(first);
-        sut.GetPool(Fixture.Create<string>()).Fill(second);
+        sut.GetPool(Fixture.Create<string>()).FillWithCapacity(first);
+        sut.GetPool(Fixture.Create<string>()).FillWithCapacity(second);
 
         var actual = sut.Count;
 
@@ -68,8 +68,8 @@ public class KeyedObjectPoolTests : BaseTest
     public void Clear_ShouldClearAllPools()
     {
         var sut = CreateSut();
-        sut.GetPool(Fixture.Create<string>()).Fill(Fixture.Create<int>());
-        sut.GetPool(Fixture.Create<string>()).Fill(Fixture.Create<int>());
+        sut.GetPool(Fixture.Create<string>()).FillWithCapacity(Fixture.Create<int>());
+        sut.GetPool(Fixture.Create<string>()).FillWithCapacity(Fixture.Create<int>());
 
         sut.Clear();
 
@@ -89,4 +89,17 @@ public class KeyedObjectPoolTests : BaseTest
     }
 
     private static KeyedObjectPool<string, object> CreateSut() => new(static _ => new DefaultObjectPool<object>());
+}
+
+file static class Extensions
+{
+    extension<T>(IObjectPool<T> pool)
+        where T : class
+    {
+        public void FillWithCapacity(int count)
+        {
+            pool.Capacity = count;
+            pool.Fill(count);
+        }
+    }
 }

@@ -10,9 +10,11 @@ public interface IObjectPool
 public interface IObjectPool<T> : IObjectPool
     where T : class
 {
+    int Capacity { get; set; }
+
     T Get();
 
     void Return(T obj);
 
-    void Fill(int count);
+    int Fill(int requestedCount);
 }

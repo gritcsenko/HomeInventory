@@ -34,6 +34,7 @@ public class DefaultObjectPoolTests : BaseTest
     {
         var expected = Fixture.Create<int>();
         var sut = CreateSut();
+        sut.Capacity = expected;
 
         sut.Fill(expected);
 
@@ -45,6 +46,7 @@ public class DefaultObjectPoolTests : BaseTest
     {
         var expected = Fixture.Create<int>();
         var sut = CreateSutWithDefault();
+        sut.Capacity = expected;
 
         sut.Fill(expected);
 
