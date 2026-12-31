@@ -7,10 +7,7 @@ public class PoolTests : BaseTest
 {
     private readonly IPoolObjectActivator<object> _activator = Substitute.For<IPoolObjectActivator<object>>();
 
-    public PoolTests()
-    {
-        _activator.Pull().Returns(ci => Fixture.Create<object>());
-    }
+    public PoolTests() => _activator.Pull().Returns(_ => Fixture.Create<object>());
 
     [Fact]
     public void Count_ShouldBeZero_AfterCreation()
@@ -65,7 +62,7 @@ public class PoolTests : BaseTest
     public void Pull_ShouldReturnExpected_AfterCreation()
     {
         var expected = Fixture.Create<object>();
-        _activator.Pull().Returns(ci => expected);
+        _activator.Pull().Returns(_ => expected);
         var sut = CreateSut();
 
         var actual = sut.Pull();
@@ -76,7 +73,7 @@ public class PoolTests : BaseTest
     [Fact]
     public void Pull_ShouldReturnExpected_AfterOnePush()
     {
-        _activator.Pull().Returns(ci => Fixture.Create<object>(), ci => throw new InvalidOperationException("Not expected call"));
+        _activator.Pull().Returns(_ => Fixture.Create<object>(), _ => throw new InvalidOperationException("Not expected call"));
         var sut = CreateSut();
         var expected = sut.Pull();
         sut.Push(expected);
@@ -127,6 +124,31 @@ public class PoolTests : BaseTest
 
         pushCalled.Should().BeTrue();
         pushArg.Should().Be(expected);
+    }
+
+    [Fact]
+    public void Pull_ShouldCreateNewObjects_WhenCreatedWithDefault()
+    {
+        var sut = CreateSutWithDefault();
+        var first = sut.Pull();
+
+        var actual = sut.Pull();
+
+        actual.Should().NotBeSameAs(first);
+    }
+
+    [Fact]
+    public void Push_ShouldNotStoreObject_WhenActivatorThrows()
+    {
+        _activator
+            .When(static a => a.Push(Arg.Any<object>()))
+            .Throw<InvalidOperationException>();
+        var sut = CreateSut();
+
+        var act = () => sut.Push(Fixture.Create<object>());
+
+        act.Should().ThrowExactly<InvalidOperationException>();
+        sut.Count.Should().Be(0);
     }
 
     private Pool<object> CreateSut() => new(_activator);

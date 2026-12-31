@@ -1,0 +1,80 @@
+using HomeInventory.Domain.Primitives;
+
+namespace HomeInventory.Tests.Domain;
+
+[UnitTest]
+public class KeyedPoolTests : BaseTest
+{
+    [Fact]
+    public void Keys_ShouldBeEmpty_AfterCreation()
+    {
+        var sut = CreateSut();
+
+        var actual = sut.Keys;
+
+        actual.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Keys_ShouldContainKey_AfterGetPool()
+    {
+        var key = Fixture.Create<string>();
+        var sut = CreateSut();
+        _ = sut.GetPool(key);
+
+        var actual = sut.Keys;
+
+        actual.Should().ContainSingle().Which.Should().Be(key);
+    }
+
+    [Fact]
+    public void GetPool_ShouldReturnSamePool_WhenKeyIsSame()
+    {
+        var key = Fixture.Create<string>();
+        var sut = CreateSut();
+        var expected = sut.GetPool(key);
+
+        var actual = sut.GetPool(key);
+
+        actual.Should().BeSameAs(expected);
+    }
+
+    [Fact]
+    public void GetPool_ShouldReturnOtherPool_WhenKeyIsDifferent()
+    {
+        var sut = CreateSut();
+        var other = sut.GetPool(Fixture.Create<string>());
+
+        var actual = sut.GetPool(Fixture.Create<string>());
+
+        actual.Should().NotBeSameAs(other);
+    }
+
+    [Fact]
+    public void Count_ShouldBeSumOfAllPools()
+    {
+        var first = Fixture.Create<int>();
+        var second = Fixture.Create<int>();
+        var sut = CreateSut();
+        sut.GetPool(Fixture.Create<string>()).Fill(first);
+        sut.GetPool(Fixture.Create<string>()).Fill(second);
+
+        var actual = sut.Count;
+
+        actual.Should().Be(first + second);
+    }
+
+    [Fact]
+    public void Clear_ShouldClearAllPools()
+    {
+        var sut = CreateSut();
+        sut.GetPool(Fixture.Create<string>()).Fill(Fixture.Create<int>());
+        sut.GetPool(Fixture.Create<string>()).Fill(Fixture.Create<int>());
+
+        sut.Clear();
+
+        sut.Count.Should().Be(0);
+    }
+
+    private static KeyedPool<string, object> CreateSut() => new(static _ => new Pool<object>());
+}

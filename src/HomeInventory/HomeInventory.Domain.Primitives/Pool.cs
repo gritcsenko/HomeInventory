@@ -12,7 +12,7 @@ internal sealed class Pool<T> : FunctionPoolObjectActivator<T>, IPool<T>
     }
 
     private Pool(Queue<T> pool, IPoolObjectActivator<T> activator)
-        : base(() => pool.TryDequeue(out var value) ? value : activator.Pull(), obj => { pool.Enqueue(obj); activator.Push(obj); })
+        : base(() => pool.TryDequeue(out var value) ? value : activator.Pull(), obj => { activator.Push(obj); pool.Enqueue(obj); })
     {
         _pool = pool;
         _activator = activator;

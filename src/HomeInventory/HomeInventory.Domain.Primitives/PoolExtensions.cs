@@ -5,7 +5,7 @@ public static class PoolExtensions
     public static PoolHandle<T> PullScoped<T>(this IPool<T> pool)
         where T : class
     {
-        var obj = pool?.Pull() ?? throw new ArgumentNullException(nameof(pool));
-        return new(pool, obj);
+        ArgumentNullException.ThrowIfNull(pool);
+        return new(pool, pool.Pull());
     }
 }

@@ -1,7 +1,7 @@
 namespace HomeInventory.Domain.Primitives;
 
 public class KeyedPool<TKey, T>(Func<TKey, IPool<T>> poolFactory) : IKeyedPool<TKey, T>
-    where TKey : notnull, IEquatable<TKey>
+    where TKey : IEquatable<TKey>
     where T : class
 {
     private readonly Dictionary<TKey, IPool<T>> _pools = [];
@@ -14,7 +14,9 @@ public class KeyedPool<TKey, T>(Func<TKey, IPool<T>> poolFactory) : IKeyedPool<T
     public void Clear()
     {
         foreach (var pool in _pools.Values)
+        {
             pool.Clear();
+        }
     }
 
     public IPool<T> GetPool(TKey key) => _pools.GetOrAdd(key, _poolFactory);

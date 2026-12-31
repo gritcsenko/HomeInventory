@@ -8,8 +8,5 @@ internal class FunctionPoolObjectActivator<T>(Func<T> createFunc, Action<T> onOb
 
     public T Pull() => _createFunc();
 
-    public void Push(T obj)
-    {
-        _onObjectReturned(obj);
-    }
+    public void Push(T obj) => _onObjectReturned(obj);
 }

@@ -3,7 +3,7 @@ namespace HomeInventory.Domain.Primitives;
 internal sealed class DefaultPoolObjectActivator<T> : FunctionPoolObjectActivator<T>
     where T : class
 {
-    public DefaultPoolObjectActivator()
+    private DefaultPoolObjectActivator()
         : base(Activator.CreateInstance<T>, _ => { })
     {
     }
