@@ -4,7 +4,11 @@ public static class PoolObjectActivatorExtensions
 {
     extension<T>(IPoolObjectActivator<T> activator) where T : class
     {
-        public IEnumerable<T> Pull(int count) => activator.PullInternal(count);
+        public IEnumerable<T> Pull(int count)
+        {
+            ArgumentNullException.ThrowIfNull(activator);
+            return activator.PullInternal(count);
+        }
 
         private IEnumerable<T> PullInternal(int count)
         {
