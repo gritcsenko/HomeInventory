@@ -180,6 +180,92 @@ public class DefaultObjectPoolTests : BaseTest
         actual.Should().BeSameAs(expected);
     }
 
+    [Fact]
+    public void Get_ShouldReturnSameObjects_AfterSeveralReturns()
+    {
+        var expected = Fixture.CreateMany<object>().ToArray();
+        var sut = CreateSut();
+        Array.ForEach(expected, sut.Return);
+
+        var actual = expected.Select(_ => sut.Get()).ToArray();
+
+        actual.Should().OnlyHaveUniqueItems().And.BeSubsetOf(expected);
+    }
+
+    [Fact]
+    public void Clear_ShouldRemoveObject_WhenPoolHasOneObject()
+    {
+        var sut = CreateSut();
+        sut.Return(Fixture.Create<object>());
+
+        sut.Clear();
+
+        sut.Count.Should().Be(0);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void Capacity_ShouldThrow_WhenNotPositive(int capacity)
+    {
+        var sut = CreateSut();
+
+        var act = () => sut.Capacity = capacity;
+
+        act.Should().ThrowExactly<ArgumentOutOfRangeException>();
+    }
+
+    [Fact]
+    public void Capacity_ShouldRemoveExcessObjects_WhenLowered()
+    {
+        var expected = Fixture.Create<int>();
+        var sut = CreateSut();
+        sut.Capacity = expected + Fixture.Create<int>();
+        sut.Fill(sut.Capacity);
+
+        sut.Capacity = expected;
+
+        sut.Count.Should().Be(expected);
+    }
+
+    [Fact]
+    public void Return_ShouldNotExceedCapacity_WhenPoolIsFull()
+    {
+        var expected = Fixture.Create<int>();
+        var sut = CreateSut();
+        sut.Capacity = expected;
+        sut.Fill(expected);
+
+        sut.Return(Fixture.Create<object>());
+
+        sut.Count.Should().Be(expected);
+    }
+
+    [Fact]
+    public void Fill_ShouldReturnAddedCount_WhenPoolIsPartlyFilled()
+    {
+        var expected = Fixture.Create<int>();
+        var sut = CreateSut();
+        sut.Capacity = expected + 1;
+        sut.Fill(1);
+
+        var actual = sut.Fill(sut.Capacity);
+
+        actual.Should().Be(expected);
+    }
+
+    [Fact]
+    public void Fill_ShouldCreateOnlyObjectsThatFit()
+    {
+        var expected = Fixture.Create<int>();
+        var sut = CreateSut();
+        sut.Capacity = expected;
+
+        sut.Fill(expected + Fixture.Create<int>());
+
+        _policy.Received(expected).Create();
+    }
+
     private HomeInventory.Domain.Primitives.Pools.DefaultObjectPool<object> CreateSut() => new(_policy);
 
     private static HomeInventory.Domain.Primitives.Pools.DefaultObjectPool<object> CreateSutWithDefault() => new();
