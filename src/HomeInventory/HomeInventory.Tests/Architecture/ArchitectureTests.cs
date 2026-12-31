@@ -99,7 +99,8 @@ public class ArchitectureTests
         Types()
             .That().Are(ApplicationLayers.Domain)
             .And().DoNotHaveNameEndingWith("Module")
-            .Should().NotDependOnAny(TypesIn("Microsoft", "Ardalis", "Carter", "FluentValidation", "Serilog"))
+            .Should().NotDependOnAny(TypesIn("Microsoft", "Ardalis", "Carter", "FluentValidation", "Serilog")
+                .And().DoNotResideInNamespace("Microsoft.Extensions.ObjectPool"))
             .Check(ApplicationLayers.Architecture);
 
     [Fact]

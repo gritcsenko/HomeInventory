@@ -1,4 +1,4 @@
-namespace HomeInventory.Tests.Framework;
+namespace HomeInventory.Tests.Core;
 
 [UnitTest]
 public class ReflectionMethodsTests : BaseTest

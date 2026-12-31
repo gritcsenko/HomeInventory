@@ -35,6 +35,18 @@ public sealed class OptionalTests
     }
 
     [Fact]
+    public void IsNone_ShouldBeTrue_WhenNoneOfObjectType()
+    {
+        Optional<object> sut = None.Default;
+
+        using var scope = new AssertionScope();
+        sut.IsNone.Should().BeTrue();
+        sut.IsSome.Should().BeFalse();
+        sut.IsNone(out _).Should().BeTrue();
+        sut.IsSome(out _).Should().BeFalse();
+    }
+
+    [Fact]
     public void Equals_ShouldReturnTrue_WhenSameValue()
     {
         Optional<Guid> same = _value;
@@ -391,6 +403,28 @@ public sealed class OptionalTests
         using var scope = new AssertionScope();
         captured.Should().Be(_value);
         invokedForNone.Should().BeFalse();
+    }
+
+    [Fact]
+    public void IfNone_ShouldReturnWhetherActionWasInvoked()
+    {
+        var actualForSome = _some.IfNone(static () => { });
+        var actualForNone = _none.IfNone(static () => { });
+
+        using var scope = new AssertionScope();
+        actualForSome.Should().BeFalse();
+        actualForNone.Should().BeTrue();
+    }
+
+    [Fact]
+    public void IfSome_ShouldReturnWhetherActionWasInvoked()
+    {
+        var actualForSome = _some.IfSome(Functional.None);
+        var actualForNone = _none.IfSome(Functional.None);
+
+        using var scope = new AssertionScope();
+        actualForSome.Should().BeTrue();
+        actualForNone.Should().BeFalse();
     }
 
     [Fact]

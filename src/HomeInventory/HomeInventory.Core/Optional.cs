@@ -10,10 +10,10 @@ namespace HomeInventory.Core;
 public readonly union Optional<T>(T, None) : IEquatable<Optional<T>>, IReadOnlyCollection<T>
 {
     public bool IsNone =>
-        Value is not T;
+        Value is not T or None;
 
     public bool IsSome =>
-        Value is T;
+        Value is T and not None;
 
     public int Count => IsSome ? 1 : 0;
 
@@ -35,7 +35,7 @@ public readonly union Optional<T>(T, None) : IEquatable<Optional<T>>, IReadOnlyC
 
     [Pure]
     public override int GetHashCode() =>
-        (Value is T value ? value.GetHashCode() : 0);
+        (Value is T value and not None ? value.GetHashCode() : 0);
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
@@ -97,20 +97,26 @@ public readonly union Optional<T>(T, None) : IEquatable<Optional<T>>, IReadOnlyC
     public T IfNone(T onNone) =>
         this.IsNone(out var some) ? onNone : some;
 
-    public void IfNone(Action onNone)
+    public bool IfNone(Action onNone)
     {
         if (IsNone)
         {
             onNone();
+            return true;
         }
+
+        return false;
     }
 
-    public void IfSome(Action<T> onSome)
+    public bool IfSome(Action<T> onSome)
     {
         if (this.IsSome(out var some))
         {
             onSome(some);
+            return true;
         }
+
+        return false;
     }
 
     [Pure]
