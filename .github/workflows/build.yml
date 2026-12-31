@@ -7,9 +7,6 @@ on:
   pull_request:
     branches:
       - main
-  release:
-    types:
-      - published
   # Keeps the activity panel up to date when nothing is merged.
   schedule:
     - cron: "43 3 * * *"

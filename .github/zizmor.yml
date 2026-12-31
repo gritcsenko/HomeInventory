@@ -1,8 +1,4 @@
 rules:
-  cache-poisoning:
-    ignore:
-      # Runs for a release, but publishes only the report site. Pull requests cannot write to the cache of main.
-      - build.yml
   self-repository:
     # actionlint does not support the $/ syntax: https://github.com/gritcsenko/HomeInventory/issues/1859
     disable: true
