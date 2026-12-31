@@ -4,5 +4,5 @@ public static class AuthenticationRoutes
 {
     public const string LogIn = "login";
 
-    public static IEnumerable<string> Base { get; } = ["api", "authentication"];
+    public static IEnumerable<string> Base { get; } = ["authentication"];
 }

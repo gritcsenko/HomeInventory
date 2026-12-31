@@ -7,9 +7,11 @@ namespace HomeInventory.Web.Framework;
 
 public abstract class ApiCarterModule : ICarterModule
 {
+    public const string Root = "api";
+
     private readonly Lazy<RoutePattern> _lazyGroupPrefix;
 
-    protected ApiCarterModule() => _lazyGroupPrefix = new(() => RoutePatterns.FromSegments(BasePath));
+    protected ApiCarterModule() => _lazyGroupPrefix = new(() => RoutePatterns.FromSegments([Root, .. BasePath]));
 
     protected abstract IEnumerable<string> BasePath { get; }
 
