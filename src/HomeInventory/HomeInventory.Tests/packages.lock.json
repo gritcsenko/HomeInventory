@@ -1196,7 +1196,6 @@
           "AwesomeAssertions": "[9.6.0, )",
           "Bogus": "[35.6.5, )",
           "DotNetDiag.HealthChecks.UI": "[11.0.6, )",
-          "Flurl": "[4.0.0, )",
           "HomeInventory.Contracts": "[1.0.0, )",
           "HomeInventory.Contracts.UserManagement": "[1.0.0, )",
           "HomeInventory.Domain": "[1.0.0, )",
@@ -1366,12 +1365,6 @@
         "requested": "[12.2.0, )",
         "resolved": "12.2.0",
         "contentHash": "DR3lFbdnKucaaj1/8zMNOACMz/64igzox1yVZSFVsLxYB5mxAB+wFP1WZ8fjwrZnbU1KA1DoMzHKYKxUfuZ4wQ=="
-      },
-      "Flurl": {
-        "type": "CentralTransitive",
-        "requested": "[4.0.0, )",
-        "resolved": "4.0.0",
-        "contentHash": "rpts69yYgvJqg6PPgqShBQEZ4aNzWQqWpWppcT0oDWxDCIsBqiod4pj6LQZdhk+1OozLFagemldMRACdHF3CsA=="
       },
       "KubernetesClient": {
         "type": "CentralTransitive",

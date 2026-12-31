@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using HomeInventory.Tests.Framework.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -28,10 +29,6 @@ public abstract class BaseIntegrationTest : BaseTest
             .SelectMany(static s => s.Endpoints)
             .OfType<RouteEndpoint>();
 
-    protected async Task<HttpResponseMessage> PostAsync(string route, JsonContent content)
-    {
-        var requestUri = new Uri(route, UriKind.RelativeOrAbsolute);
-        _testOutputHelper.WriteLine($"Sending POST to {requestUri}...");
-        return await _client.PostAsync(requestUri, content, Cancellation.Token);
-    }
+    protected ApiRequest Request(params IEnumerable<string> segments) =>
+        _client.Request(segments).WithOutput(_testOutputHelper);
 }

@@ -17,10 +17,10 @@ namespace HomeInventory.Web.UserManagement;
 [SuppressMessage("ReSharper", "ClassNeverInstantiated.Global")]
 public sealed class UserManagementCarterModule : ApiCarterModule
 {
-    protected override string PathPrefix => "/api/users/manage";
+    protected override IEnumerable<string> BasePath => Routes.Base;
 
     protected override void AddRoutes(RouteGroupBuilder group) =>
-        group.MapPost("register", RegisterAsync)
+        group.MapPost(Routes.Register, RegisterAsync)
             .AllowAnonymous()
             .WithValidationOf<RegisterRequest>()
             .ProducesProblem(StatusCodes.Status409Conflict);

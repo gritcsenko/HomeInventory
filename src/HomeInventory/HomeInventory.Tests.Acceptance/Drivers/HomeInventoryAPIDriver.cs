@@ -40,7 +40,7 @@ internal sealed class HomeInventoryApiDriver : ApiFactory<Api.AppBuilder>, IHome
         return base.CreateHost(builder);
     }
 
-    private UserManagementApiDriver CreateUserManagement() => new(Server);
+    private UserManagementApiDriver CreateUserManagement() => new(CreateClient());
 
     private sealed class MutableDateTimeService : TimeProvider
     {

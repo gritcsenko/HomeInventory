@@ -1,7 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using AwesomeAssertions.Execution;
-using Flurl;
 using HomeInventory.Contracts.UserManagement;
 using HomeInventory.Domain.UserManagement.Errors;
 using Microsoft.AspNetCore.Authorization;
@@ -13,7 +12,6 @@ namespace HomeInventory.Tests.Integration;
 [SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "Disposed by BaseTest via AddDisposable")]
 public sealed class UserManagementApiTests : BaseIntegrationTest
 {
-    private static readonly string _registerRoute = "/".AppendPathSegments("api", "users", "manage", "register");
     private readonly JsonContent _content;
 
     public UserManagementApiTests(ITestOutputHelper testOutputHelper)
@@ -32,7 +30,7 @@ public sealed class UserManagementApiTests : BaseIntegrationTest
         var endpoints = GetEndpoints();
 
         using var scope = new AssertionScope();
-        endpoints.Should().ContainEndpoint(_registerRoute, HttpMethods.Post)
+        endpoints.Should().ContainEndpoint(Request(ApiRoutes.Register).Path, HttpMethods.Post)
             .Which.Metadata.Should().ContainSingle(static x => x is AllowAnonymousAttribute);
     }
 
@@ -40,8 +38,8 @@ public sealed class UserManagementApiTests : BaseIntegrationTest
     [TestPriority(2)]
     public async Task Register_ReturnsSuccess()
     {
-        var response = await PostAsync(_registerRoute, _content);
-        var body = (await response.Content.ReadFromJsonAsync<RegisterResponse>(options: null, Cancellation.Token))!;
+        using var response = await Request(ApiRoutes.Register).PostAsync(_content, Cancellation.Token);
+        var body = await response.GetJsonAsync<RegisterResponse>(Cancellation.Token);
 
         using var scope = new AssertionScope();
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -53,13 +51,13 @@ public sealed class UserManagementApiTests : BaseIntegrationTest
     [TestPriority(3)]
     public async Task RegisterSameTwice_ReturnsFailure()
     {
-        _ = await PostAsync(_registerRoute, _content);
-        var response = await PostAsync(_registerRoute, _content);
+        using var registered = await Request(ApiRoutes.Register).PostAsync(_content, Cancellation.Token);
+        using var response = await Request(ApiRoutes.Register).AllowAnyHttpStatus().PostAsync(_content, Cancellation.Token);
         // ReSharper disable once UnusedVariable
 #pragma warning disable S1481
-        var text = await response.Content.ReadAsStringAsync(Cancellation.Token);
+        var text = await response.GetStringAsync(Cancellation.Token);
 #pragma warning restore S1481
-        var body = (await response.Content.ReadFromJsonAsync<ProblemDetails>(options: null, Cancellation.Token))!;
+        var body = await response.GetJsonAsync<ProblemDetails>(Cancellation.Token);
 
         using var scope = new AssertionScope();
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);

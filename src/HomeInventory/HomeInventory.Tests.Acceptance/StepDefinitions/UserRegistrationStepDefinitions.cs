@@ -1,11 +1,12 @@
 using HomeInventory.Contracts.UserManagement;
 using HomeInventory.Tests.Acceptance.Drivers;
 using HomeInventory.Tests.Acceptance.Support;
+using HomeInventory.Tests.Framework;
 
 namespace HomeInventory.Tests.Acceptance.StepDefinitions;
 
 [Binding]
-internal sealed class UserRegistrationStepDefinitions(ScenarioContext context, IHomeInventoryApiDriver apiDriver)
+internal sealed class UserRegistrationStepDefinitions(ScenarioContext context, IHomeInventoryApiDriver apiDriver, ICancellation cancellation)
 {
     private static class Keys
     {
@@ -16,6 +17,7 @@ internal sealed class UserRegistrationStepDefinitions(ScenarioContext context, I
 
     private readonly ScenarioContext _context = context;
     private readonly IHomeInventoryApiDriver _apiDriver = apiDriver;
+    private readonly ICancellation _cancellation = cancellation;
 
     [Given(@$"User e-mail {Patterns.QuotedName}")]
     public void GivenUserEmail(string email) => _context.Set(email, Keys.Email);
@@ -39,5 +41,5 @@ internal sealed class UserRegistrationStepDefinitions(ScenarioContext context, I
     }
 
     private async ValueTask<RegisterResponse> RegisterAsync(RegisterRequest request) =>
-        await _apiDriver.UserManagement.RegisterAsync(request);
+        await _apiDriver.UserManagement.RegisterAsync(request, _cancellation.Token);
 }
