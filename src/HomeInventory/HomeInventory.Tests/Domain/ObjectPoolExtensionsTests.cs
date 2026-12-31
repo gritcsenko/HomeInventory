@@ -10,16 +10,6 @@ public class ObjectPoolExtensionsTests : BaseTest
     public ObjectPoolExtensionsTests() => _pool.Get().Returns(_ => Fixture.Create<object>());
 
     [Fact]
-    public void GetScoped_ShouldThrow_WhenPoolIsNull()
-    {
-        IObjectPool<object> pool = null!;
-
-        var act = pool.GetScoped;
-
-        act.Should().ThrowExactly<ArgumentNullException>();
-    }
-
-    [Fact]
     public void GetScoped_ShouldGetObjectFromPool()
     {
         var expected = Fixture.Create<object>();

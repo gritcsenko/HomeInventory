@@ -4,11 +4,7 @@ public static class PooledObjectPolicyExtensions
 {
     extension<T>(IPooledObjectPolicy<T> policy) where T : class
     {
-        public IEnumerable<T> Create(int count)
-        {
-            ArgumentNullException.ThrowIfNull(policy);
-            return policy.CreateInternal(count);
-        }
+        public IEnumerable<T> Create(int count) => policy.CreateInternal(count);
 
         private IEnumerable<T> CreateInternal(int count)
         {

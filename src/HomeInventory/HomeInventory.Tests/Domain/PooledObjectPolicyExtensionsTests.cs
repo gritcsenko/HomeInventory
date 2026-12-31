@@ -6,16 +6,6 @@ namespace HomeInventory.Tests.Domain;
 public class PooledObjectPolicyExtensionsTests : BaseTest
 {
     [Fact]
-    public void Create_ShouldThrow_WhenPolicyIsNull()
-    {
-        IPooledObjectPolicy<object> policy = null!;
-
-        var act = () => policy.Create(Fixture.Create<int>());
-
-        act.Should().ThrowExactly<ArgumentNullException>();
-    }
-
-    [Fact]
     public void Create_ShouldReturnRequestedCountOfObjects()
     {
         var expected = Fixture.Create<int>();
