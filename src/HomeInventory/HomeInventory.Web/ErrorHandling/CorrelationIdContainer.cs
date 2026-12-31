@@ -1,14 +1,17 @@
+using HomeInventory.Domain.Primitives.Ids;
 using HomeInventory.Web.ErrorHandling.Interfaces;
 
 namespace HomeInventory.Web.ErrorHandling;
 
-internal class CorrelationIdContainer : ICorrelationIdContainer
+internal class CorrelationIdContainer(IIdSupplier<Ulid> supplier) : ICorrelationIdContainer
 {
-    public string CorrelationId { get; private set; } = CreateNewId();
+    private readonly IIdSupplier<Ulid> _supplier = supplier;
 
-    public void GenerateNew() => SetExisting(CreateNewId());
+    public string CorrelationId { get; private set; } = CreateNewId(supplier);
+
+    public void GenerateNew() => SetExisting(CreateNewId(_supplier));
 
     public void SetExisting(string id) => CorrelationId = id;
 
-    private static string CreateNewId() => Ulid.NewUlid().ToString();
+    private static string CreateNewId(IIdSupplier<Ulid> supplier) => supplier.Supply().ToString();
 }
