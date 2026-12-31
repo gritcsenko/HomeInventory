@@ -46,7 +46,7 @@ jobs:
         with:
           persist-credentials: false
       - name: "Install .NET SDK"
-        uses: ./.github/actions/setup-dotnet
+        uses: $/.github/actions/setup-dotnet
       - name: Restore tools
         run: dotnet tool restore
         working-directory: ./src/HomeInventory

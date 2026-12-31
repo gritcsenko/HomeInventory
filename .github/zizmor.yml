@@ -1,4 +1,0 @@
-rules:
-  self-repository:
-    # actionlint does not support the $/ syntax: https://github.com/gritcsenko/HomeInventory/issues/1859
-    disable: true

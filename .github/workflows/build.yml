@@ -42,7 +42,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: "Install .NET SDK"
-        uses: ./.github/actions/setup-dotnet
+        uses: $/.github/actions/setup-dotnet
       - name: Info
         run: dotnet --info
         working-directory: ./src/HomeInventory
@@ -87,7 +87,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: "Install .NET SDK"
-        uses: ./.github/actions/setup-dotnet
+        uses: $/.github/actions/setup-dotnet
       - name: Info
         run: dotnet --info
         working-directory: ./src/HomeInventory
@@ -127,7 +127,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: "Install .NET SDK"
-        uses: ./.github/actions/setup-dotnet
+        uses: $/.github/actions/setup-dotnet
       - name: Info
         run: dotnet --info
         working-directory: ./src/HomeInventory
@@ -161,7 +161,7 @@ jobs:
         working-directory: ./src/HomeInventory
       - name: Repeat failed unit tests
         if: failure() && steps.unit-tests.outcome == 'failure'
-        uses: ./.github/actions/repeat-failed-tests
+        uses: $/.github/actions/repeat-failed-tests
         with:
           project: HomeInventory.Tests
           category: Unit
@@ -288,7 +288,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: "Install .NET SDK"
-        uses: ./.github/actions/setup-dotnet
+        uses: $/.github/actions/setup-dotnet
       - name: Info
         run: dotnet --info
         working-directory: ./src/HomeInventory
@@ -311,7 +311,7 @@ jobs:
         working-directory: ./src/HomeInventory
       - name: Repeat failed integration tests
         if: failure() && steps.integration-tests.outcome == 'failure'
-        uses: ./.github/actions/repeat-failed-tests
+        uses: $/.github/actions/repeat-failed-tests
         with:
           project: HomeInventory.Tests.Integration
           category: Integration
@@ -338,7 +338,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: "Install .NET SDK"
-        uses: ./.github/actions/setup-dotnet
+        uses: $/.github/actions/setup-dotnet
       - name: Info
         run: dotnet --info
         working-directory: ./src/HomeInventory
@@ -370,7 +370,7 @@ jobs:
       # The second run replaces LivingDoc.html, so this step comes after the upload.
       - name: Repeat failed acceptance tests
         if: failure() && steps.acceptance-tests.outcome == 'failure'
-        uses: ./.github/actions/repeat-failed-tests
+        uses: $/.github/actions/repeat-failed-tests
         with:
           project: HomeInventory.Tests.Acceptance
           reports: Acceptance
@@ -400,7 +400,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: "Install .NET SDK"
-        uses: ./.github/actions/setup-dotnet
+        uses: $/.github/actions/setup-dotnet
       - name: Download cached dependencies
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -496,7 +496,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: "Install .NET SDK"
-        uses: ./.github/actions/setup-dotnet
+        uses: $/.github/actions/setup-dotnet
       - name: Download acceptance test report
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
