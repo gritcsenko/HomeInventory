@@ -1,6 +1,6 @@
 namespace HomeInventory.Domain.Primitives;
 
-internal sealed class Pool<T> : FunctionPoolObjectActivator<T>, IPool<T>
+internal sealed class Pool<T> : IPool<T>
     where T : class
 {
     private readonly Queue<T> _pool;
@@ -12,7 +12,6 @@ internal sealed class Pool<T> : FunctionPoolObjectActivator<T>, IPool<T>
     }
 
     private Pool(Queue<T> pool, IPoolObjectActivator<T> activator)
-        : base(() => pool.TryDequeue(out var value) ? value : activator.Pull(), obj => { activator.Push(obj); pool.Enqueue(obj); })
     {
         _pool = pool;
         _activator = activator;
@@ -22,7 +21,7 @@ internal sealed class Pool<T> : FunctionPoolObjectActivator<T>, IPool<T>
 
     public void Fill(int count)
     {
-        _pool.EnsureCapacity(_pool.Count + count);
+        _pool.EnsureCapacity(Count + count);
         foreach (var item in _activator.Pull(count))
         {
             _pool.Enqueue(item);
@@ -30,4 +29,15 @@ internal sealed class Pool<T> : FunctionPoolObjectActivator<T>, IPool<T>
     }
 
     public void Clear() => _pool.Clear();
+
+    public T Pull() =>
+        _pool.TryDequeue(out var value)
+            ? value
+            : _activator.Pull();
+
+    public void Push(T obj)
+    {
+        _activator.Push(obj);
+        _pool.Enqueue(obj);
+    }
 }
