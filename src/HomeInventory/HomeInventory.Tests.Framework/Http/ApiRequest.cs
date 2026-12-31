@@ -22,7 +22,7 @@ public sealed class ApiRequest
     public ApiRequest AppendPathSegment(string segment) => AppendPathSegments(segment);
 
     public ApiRequest AppendPathSegments(params IEnumerable<string> segments) =>
-        new(_state with { Path = segments.SelectMany(SplitSegment).Aggregate(_state.Path, static (path, part) => $"{path}/{Uri.EscapeDataString(part)}") });
+        new(_state with { Path = segments.Aggregate(_state.Path, static (path, segment) => $"{path}/{Uri.EscapeDataString(segment)}") });
 
     public ApiRequest WithHeader(string name, string value) =>
         new(_state with { Headers = _state.Headers.SetItem(name, value) });
@@ -96,8 +96,6 @@ public sealed class ApiRequest
             throw new HttpRequestException($"{method} {_state.Url} failed with status {(int)response.StatusCode} ({response.ReasonPhrase}). Content: {body}", inner: null, response.StatusCode);
         }
     }
-
-    private static string[] SplitSegment(string segment) => segment.Split('/', StringSplitOptions.RemoveEmptyEntries);
 
     private static ImmutableSortedDictionary<string, string> SetItems(ImmutableSortedDictionary<string, string> query, string name, IReadOnlyCollection<string> values) =>
         values.Count == 0

@@ -19,9 +19,9 @@ public sealed class ApiRequestTests : BaseTest
 
     [Theory]
     [InlineData("https://api.test/api/items", "api", "items")]
-    [InlineData("https://api.test/api/items", "/api/items")]
+    [InlineData("https://api.test/a%2Fb", "a/b")]
     [InlineData("https://api.test/a%20b%3Fc", "a b?c")]
-    [InlineData("https://api.test/", "/")]
+    [InlineData("https://api.test/")]
     public async Task GetAsync_ShouldSendToUrl_OfSegments(string expected, params string[] segments)
     {
         var sut = _client.Request(segments);
