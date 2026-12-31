@@ -1848,7 +1848,6 @@ Three checks look for security problems:
    - Checks the workflows and custom actions for security problems, on pull requests and on `main`
    - Publishes results to the GitHub Security tab
    - Does NOT fail on findings
-   - `.github/zizmor.yml` lists the ignored findings and rules, each with its reason
 
 **Why This Approach:**
 - ✅ Blocks on **actionable security issues** (vulnerable packages)
