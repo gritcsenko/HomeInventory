@@ -27,6 +27,17 @@ public sealed class ValueObjectBuilderTests
         actual.Should().BeFailure().Which.Should().BeOfType<ValueNotSpecifiedError>();
     }
 
+    [Fact]
+    public void Build_ShouldFail_WhenCalledAgainWithoutValue()
+    {
+        _sut.WithValue(_value);
+        _ = _sut.Build();
+
+        var actual = _sut.Build();
+
+        actual.Should().BeFailure().Which.Should().BeOfType<ValueNotSpecifiedError>();
+    }
+
     private sealed record TestObject(Guid Value) : IValueObject<TestObject>;
 
     private sealed class TestBuilder : ValueObjectBuilder<TestBuilder, TestObject, Guid>
