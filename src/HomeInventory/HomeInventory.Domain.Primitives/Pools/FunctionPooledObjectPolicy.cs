@@ -1,4 +1,4 @@
-namespace HomeInventory.Domain.Primitives;
+namespace HomeInventory.Domain.Primitives.Pools;
 
 internal class FunctionPooledObjectPolicy<T>(Func<T> create, Action<T> reset) : IPooledObjectPolicy<T>
     where T : class

@@ -1,4 +1,4 @@
-namespace HomeInventory.Domain.Primitives;
+namespace HomeInventory.Domain.Primitives.Pools;
 
 internal sealed class DefaultObjectPool<T> : IObjectPool<T>
     where T : class

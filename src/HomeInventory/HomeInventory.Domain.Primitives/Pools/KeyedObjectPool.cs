@@ -1,4 +1,4 @@
-namespace HomeInventory.Domain.Primitives;
+namespace HomeInventory.Domain.Primitives.Pools;
 
 public class KeyedObjectPool<TKey, T>(Func<TKey, IObjectPool<T>> poolFactory) : IKeyedObjectPool<TKey, T>
     where TKey : notnull

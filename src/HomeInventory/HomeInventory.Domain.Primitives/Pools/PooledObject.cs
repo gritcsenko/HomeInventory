@@ -1,4 +1,4 @@
-namespace HomeInventory.Domain.Primitives;
+namespace HomeInventory.Domain.Primitives.Pools;
 
 public readonly record struct PooledObject<T>(IObjectPool<T> Pool, T Value) : IDisposable
     where T : class

@@ -1,4 +1,4 @@
-namespace HomeInventory.Domain.Primitives;
+namespace HomeInventory.Domain.Primitives.Pools;
 
 public interface IKeyedObjectPool<TKey, T> : IObjectPool
     where TKey : notnull

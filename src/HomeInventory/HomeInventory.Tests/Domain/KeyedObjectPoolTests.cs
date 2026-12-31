@@ -1,4 +1,4 @@
-using HomeInventory.Domain.Primitives;
+using HomeInventory.Domain.Primitives.Pools;
 
 namespace HomeInventory.Tests.Domain;
 
