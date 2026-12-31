@@ -15,14 +15,15 @@ public abstract class ValueObjectBuilder<TSelf, TObject, TValue> : IValueObjectB
         return (TSelf)this;
     }
 
-    public Result<TObject> Build() =>
-        _value
+    public Result<TObject> Build()
+    {
+        var result = _value
             .Select(Validate)
             .Select(validation => validation.Select(ToObject))
             .IfNone(ValueNotSpecifiedError.Instance);
-
-    public void Reset() =>
         _value = None.Default;
+        return result;
+    }
 
     protected abstract TObject ToObject(TValue value);
 

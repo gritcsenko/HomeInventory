@@ -20,11 +20,8 @@ public sealed class ValueObjectBuilderTests
     }
 
     [Fact]
-    public void Build_ShouldFail_WhenReset()
+    public void Build_ShouldFail_WhenNoValue()
     {
-        _sut.WithValue(_value);
-        _sut.Reset();
-
         var actual = _sut.Build();
 
         actual.Should().BeFailure().Which.Should().BeOfType<ValueNotSpecifiedError>();
