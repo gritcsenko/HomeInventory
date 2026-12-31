@@ -97,20 +97,26 @@ public readonly union Optional<T>(T, None) : IEquatable<Optional<T>>, IReadOnlyC
     public T IfNone(T onNone) =>
         this.IsNone(out var some) ? onNone : some;
 
-    public void IfNone(Action onNone)
+    public bool IfNone(Action onNone)
     {
         if (IsNone)
         {
             onNone();
+            return true;
         }
+
+        return false;
     }
 
-    public void IfSome(Action<T> onSome)
+    public bool IfSome(Action<T> onSome)
     {
         if (this.IsSome(out var some))
         {
             onSome(some);
+            return true;
         }
+
+        return false;
     }
 
     [Pure]
