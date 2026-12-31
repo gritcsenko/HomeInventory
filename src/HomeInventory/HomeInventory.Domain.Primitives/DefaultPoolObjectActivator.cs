@@ -4,7 +4,7 @@ internal sealed class DefaultPoolObjectActivator<T> : FunctionPoolObjectActivato
     where T : class
 {
     private DefaultPoolObjectActivator()
-        : base(Activator.CreateInstance<T>, _ => { })
+        : base(Activator.CreateInstance<T>, Functional.None)
     {
     }
 
