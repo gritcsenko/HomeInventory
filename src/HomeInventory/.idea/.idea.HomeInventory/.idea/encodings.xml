@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="Encoding">
+    <file url="file://$PROJECT_DIR$/HomeInventory.Domain.Primitives/DefaultPoolObjectActivator.cs" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/HomeInventory.Domain.Primitives/FunctionPoolObjectActivator.cs" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/HomeInventory.Domain.Primitives/IPool.cs" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/HomeInventory.Domain.Primitives/Pool.cs" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/HomeInventory.Domain.Primitives/PoolExtensions.cs" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/HomeInventory.Domain.Primitives/PoolHandle.cs" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/HomeInventory.Domain.Primitives/PoolObjectActivatorExtensions.cs" charset="UTF-8" />
+  </component>
+</project>
