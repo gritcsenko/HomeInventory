@@ -1,7 +1,7 @@
 namespace HomeInventory.Domain.Primitives;
 
 public interface IKeyedObjectPool<TKey, T> : IObjectPool
-    where TKey : IEquatable<TKey>
+    where TKey : notnull
     where T : class
 {
     IReadOnlyCollection<TKey> Keys { get; }

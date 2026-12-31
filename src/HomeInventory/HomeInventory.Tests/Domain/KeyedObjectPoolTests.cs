@@ -76,5 +76,17 @@ public class KeyedObjectPoolTests : BaseTest
         sut.Count.Should().Be(0);
     }
 
+    [Fact]
+    public void GetPool_ShouldReturnSamePool_WhenKeyIsEnum()
+    {
+        var key = Fixture.Create<DayOfWeek>();
+        var sut = new KeyedObjectPool<DayOfWeek, object>(static _ => new DefaultObjectPool<object>());
+        var expected = sut.GetPool(key);
+
+        var actual = sut.GetPool(key);
+
+        actual.Should().BeSameAs(expected);
+    }
+
     private static KeyedObjectPool<string, object> CreateSut() => new(static _ => new DefaultObjectPool<object>());
 }

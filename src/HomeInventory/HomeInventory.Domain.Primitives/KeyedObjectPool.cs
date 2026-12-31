@@ -1,7 +1,7 @@
 namespace HomeInventory.Domain.Primitives;
 
 public class KeyedObjectPool<TKey, T>(Func<TKey, IObjectPool<T>> poolFactory) : IKeyedObjectPool<TKey, T>
-    where TKey : IEquatable<TKey>
+    where TKey : notnull
     where T : class
 {
     private readonly Dictionary<TKey, IObjectPool<T>> _pools = [];
