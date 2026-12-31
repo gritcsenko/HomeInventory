@@ -37,7 +37,9 @@ internal sealed class DefaultObjectPool<T> : IObjectPool<T>
 
     public void Return(T obj)
     {
-        _policy.Return(obj);
-        _pool.Enqueue(obj);
+        if (_policy.Return(obj))
+        {
+            _pool.Enqueue(obj);
+        }
     }
 }

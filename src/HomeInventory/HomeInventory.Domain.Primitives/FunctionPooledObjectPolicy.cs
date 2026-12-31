@@ -8,5 +8,9 @@ internal class FunctionPooledObjectPolicy<T>(Func<T> create, Action<T> reset) : 
 
     public T Create() => _create();
 
-    public void Return(T obj) => _reset(obj);
+    public bool Return(T obj)
+    {
+        _reset(obj);
+        return true;
+    }
 }

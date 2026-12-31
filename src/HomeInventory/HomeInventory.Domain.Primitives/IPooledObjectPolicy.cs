@@ -5,5 +5,5 @@ public interface IPooledObjectPolicy<T>
 {
     T Create();
 
-    void Return(T obj);
+    bool Return(T obj);
 }

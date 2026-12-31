@@ -7,7 +7,11 @@ public class DefaultObjectPoolTests : BaseTest
 {
     private readonly IPooledObjectPolicy<object> _policy = Substitute.For<IPooledObjectPolicy<object>>();
 
-    public DefaultObjectPoolTests() => _policy.Create().Returns(_ => Fixture.Create<object>());
+    public DefaultObjectPoolTests()
+    {
+        _policy.Create().Returns(_ => Fixture.Create<object>());
+        _policy.Return(Arg.Any<object>()).Returns(true);
+    }
 
     [Fact]
     public void Count_ShouldBeZero_AfterCreation()
@@ -149,6 +153,29 @@ public class DefaultObjectPoolTests : BaseTest
 
         act.Should().ThrowExactly<InvalidOperationException>();
         sut.Count.Should().Be(0);
+    }
+
+    [Fact]
+    public void Return_ShouldNotStoreObject_WhenPolicyRejectsIt()
+    {
+        _policy.Return(Arg.Any<object>()).Returns(false);
+        var sut = CreateSut();
+
+        sut.Return(Fixture.Create<object>());
+
+        sut.Count.Should().Be(0);
+    }
+
+    [Fact]
+    public void Return_ShouldStoreObject_WhenCreatedWithDefault()
+    {
+        var expected = Fixture.Create<object>();
+        var sut = CreateSutWithDefault();
+        sut.Return(expected);
+
+        var actual = sut.Get();
+
+        actual.Should().BeSameAs(expected);
     }
 
     private DefaultObjectPool<object> CreateSut() => new(_policy);
