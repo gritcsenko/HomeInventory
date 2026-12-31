@@ -80,7 +80,7 @@ public class KeyedObjectPoolTests : BaseTest
     public void GetPool_ShouldReturnSamePool_WhenKeyIsEnum()
     {
         var key = Fixture.Create<DayOfWeek>();
-        var sut = new KeyedObjectPool<DayOfWeek, object>(static _ => new DefaultObjectPool<object>());
+        var sut = CreateSut<DayOfWeek>();
         var expected = sut.GetPool(key);
 
         var actual = sut.GetPool(key);
@@ -88,7 +88,22 @@ public class KeyedObjectPoolTests : BaseTest
         actual.Should().BeSameAs(expected);
     }
 
-    private static KeyedObjectPool<string, object> CreateSut() => new(static _ => new DefaultObjectPool<object>());
+    private static KeyedObjectPool<string, object> CreateSut() => CreateSut<string>();
+
+    private static KeyedObjectPool<TKey, object> CreateSut<TKey>()
+        where TKey : notnull =>
+        new(new TestKeyedPoolProvider<TKey>(DefaultPoolProvider.Instance), DefaultPooledObjectPolicy<object>.Instance);
+
+
+    private sealed class TestKeyedPoolProvider<TKey>(IPoolProvider parentProvider) : IKeyedPoolProvider<TKey>
+        where TKey : notnull
+    {
+        private readonly IPoolProvider _parentProvider = parentProvider;
+
+        public IObjectPool<T> Create<T>(TKey key, Microsoft.Extensions.ObjectPool.IPooledObjectPolicy<T> policy)
+            where T : class =>
+            _parentProvider.Create(policy);
+    }
 }
 
 file static class Extensions
