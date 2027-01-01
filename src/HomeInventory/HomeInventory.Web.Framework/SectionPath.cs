@@ -1,13 +1,12 @@
-﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Configuration;
 
 namespace HomeInventory.Web.Framework;
 
-public sealed record class SectionPath(string Path)
+public sealed record SectionPath(string Path)
 {
-    public Option<SectionPath> GetParentOptional() => ConfigurationPath.GetParentPath(Path).NoneIfNull().Map(ToSectionPath);
+    public Optional<SectionPath> GetParentOptional() => ConfigurationPath.GetParentPath(Path).NoneIfNull().Select(ToSectionPath);
 
     public static implicit operator SectionPath(string path) => ToSectionPath(path);
-
 
     public static implicit operator string(SectionPath path) => path.ToString();
 

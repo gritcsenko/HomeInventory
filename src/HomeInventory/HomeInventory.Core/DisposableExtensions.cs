@@ -1,16 +1,15 @@
-﻿namespace HomeInventory.Core;
+namespace HomeInventory.Core;
 
 public static class DisposableExtensions
 {
-    public static IAsyncDisposable ToAsyncDisposable<T>(this T subject)
-        where T : IDisposable =>
-        subject switch
-        {
-            IAsyncDisposable asyncDisposable => asyncDisposable,
-            _ => new AnonymousAsyncDisposable(() =>
+    extension<T>(T subject)
+        where T : IDisposable
+    {
+        public IAsyncDisposable ToAsyncDisposable() =>
+            subject switch
             {
-                subject.Dispose();
-                return ValueTask.CompletedTask;
-            })
-        };
+                IAsyncDisposable asyncDisposable => asyncDisposable,
+                IDisposable disposable => new SyncToAsyncDisposableAdapter(disposable),
+            };
+    }
 }

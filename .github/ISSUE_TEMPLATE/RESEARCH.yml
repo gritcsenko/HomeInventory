@@ -1,0 +1,34 @@
+name: "Research"
+description: "Evaluate a tool or an approach and decide whether to use it"
+type: Research
+assignees: [gritcsenko]
+projects: ["gritcsenko/1"]
+body:
+  - type: textarea
+    id: describe-the-research
+    attributes:
+      label: "Describe the research"
+      description: "The tool or approach to evaluate, with a link to it, and the question to answer."
+    validations:
+      required: true
+  - type: textarea
+    id: describe-the-problem
+    attributes:
+      label: "Problem to solve"
+      description: "What does not work well today, and what the tool or approach could improve."
+    validations:
+      required: true
+  - type: textarea
+    id: decision-criteria
+    attributes:
+      label: "Decision criteria"
+      description: "What would be a reason to adopt it, and what would rule it out."
+    validations:
+      required: false
+  - type: textarea
+    id: describe-alternatives
+    attributes:
+      label: "Alternatives to compare"
+      description: "Other tools or approaches that solve the same problem."
+    validations:
+      required: false

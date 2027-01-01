@@ -1,0 +1,13 @@
+{
+  "platformOptions": {
+    "Coverlet": {
+      "include": "[HomeInventory.*]*",
+      "exclude": "[*]Microsoft.AspNetCore.OpenApi.Generated.*,[*]System.Runtime.CompilerServices.*",
+      "excludeByFile": "**/*.g.cs,**/*.Designer.cs",
+      "excludeByAttribute": "CompilerGenerated,GeneratedCode,ExcludeFromCodeCoverage",
+      "format": "json,lcov,cobertura,opencover",
+      "includeTestAssembly": false,
+      "skipAutoProps": true
+    }
+  }
+}

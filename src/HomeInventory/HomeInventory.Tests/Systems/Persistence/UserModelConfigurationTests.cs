@@ -1,27 +1,35 @@
-﻿using HomeInventory.Infrastructure.Persistence.Models;
-using HomeInventory.Infrastructure.Persistence.Models.Configurations;
+using HomeInventory.Infrastructure.UserManagement.Models;
+using HomeInventory.Infrastructure.UserManagement.Models.Configurations;
 using Microsoft.EntityFrameworkCore;
 
 namespace HomeInventory.Tests.Systems.Persistence;
 
 [UnitTest]
-public class UserModelConfigurationTests : BaseTest
+public class UserModelConfigurationTests() : BaseTest<UserModelConfigurationTestsGivenContext>(static t => new(t))
 {
     [Fact]
     public void UserModel_Should_HavePrimaryKey()
     {
-        var sut = CreateSut();
-        var builder = new ModelBuilder();
+        Given
+            .New<ModelBuilder>(out var builderVar, static () => new())
+            .Sut(out var sutVar);
 
-        builder.ApplyConfiguration(sut);
+        var then = When
+            .Invoked(sutVar, builderVar, static (sut, builder) => builder.ApplyConfiguration(sut));
 
-        var model = builder.FinalizeModel();
-        var type = model.FindRuntimeEntityType(typeof(UserModel));
-        type.Should().NotBeNull();
-        var primaryKey = type!.FindPrimaryKey();
-        primaryKey.Should().NotBeNull();
-        primaryKey!.Properties.Should().ContainSingle(x => x.Name == nameof(UserModel.Id));
+        then
+            .Result(static actual =>
+            {
+                var type = actual.FinalizeModel().FindRuntimeEntityType(typeof(UserModel));
+                type.Should().NotBeNull();
+                var primaryKey = type.FindPrimaryKey();
+                primaryKey.Should().NotBeNull();
+                primaryKey.Properties.Should().ContainSingle(static x => x.Name == nameof(UserModel.Id));
+            });
     }
+}
 
-    private static UserModelConfiguration CreateSut() => new();
+public sealed class UserModelConfigurationTestsGivenContext(BaseTest test) : GivenContext<UserModelConfigurationTestsGivenContext>(test)
+{
+    internal UserModelConfigurationTestsGivenContext Sut(out IVariable<UserModelConfiguration> sut) => New(out sut, static () => new());
 }

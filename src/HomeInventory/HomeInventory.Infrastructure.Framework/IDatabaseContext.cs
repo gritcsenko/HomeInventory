@@ -1,12 +1,12 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 
-namespace HomeInventory.Infrastructure.Persistence;
+namespace HomeInventory.Infrastructure.Framework;
 
 public interface IDatabaseContext
 {
     DbSet<TEntity> GetDbSet<TEntity>()
         where TEntity : class;
 
-    Option<TEntity> FindTracked<TEntity>(Func<TEntity, bool> condition)
+    Optional<TEntity> FindTracked<TEntity>(Func<TEntity, bool> condition)
         where TEntity : class;
 }

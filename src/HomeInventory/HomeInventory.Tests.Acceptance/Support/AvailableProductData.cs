@@ -1,4 +1,4 @@
-﻿namespace HomeInventory.Tests.Acceptance.Support;
+namespace HomeInventory.Tests.Acceptance.Support;
 
 public class AvailableProductData(string storeName, string productName, decimal price, DateOnly date, decimal volume)
 {

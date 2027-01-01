@@ -1,56 +1,140 @@
-# release-drafter automatically creates a draft release for you each time you complete a PR in the main branch.
-# It uses GitHub labels to categorize changes (See categories) and draft the release.
-# release-drafter also generates a version for your release based on GitHub labels. You can add a label of 'major',
-# 'minor' or 'patch' to determine which number in the version to increment.
-# You may need to add these labels yourself.
+# release-drafter updates the draft release each time a PR is merged to the main branch.
+# It uses GitHub labels to categorize changes (see categories) and to choose the next version (see version-resolver).
+# The labels "major", "minor", "patch" and "security" are added by hand, the others by the autolabeler rules below.
 # See https://github.com/release-drafter/release-drafter
 name-template: "$RESOLVED_VERSION"
 tag-template: "$RESOLVED_VERSION"
-change-template: "- $TITLE by @$AUTHOR (#$NUMBER)"
+change-template: "- $CHANGE_TITLE by @$CHANGE_AUTHOR ($CHANGE_REFERENCE)"
 no-changes-template: "- No changes"
+# Each change is listed once, under the first category that matches.
 categories:
-  - title: "📚 Documentation"
-    labels:
-      - "documentation"
+  - title: "💥 Breaking Changes"
+    exclusive: true
+    when:
+      label: "major"
+  - title: "🔒 Security"
+    exclusive: true
+    when:
+      label: "security"
   - title: "🚀 New Features"
-    labels:
-      - "enhancement"
+    exclusive: true
+    when:
+      label: "enhancement"
   - title: "🐛 Bug Fixes"
-    labels:
-      - "bug"
+    exclusive: true
+    when:
+      label: "bug"
+  - title: "🔥 Removed and Simplified"
+    exclusive: true
+    when:
+      label: "reduction"
+  - title: "⬆️ Dependencies"
+    exclusive: true
+    collapse-after: 5
+    when:
+      label: "dependencies"
+  - title: "📚 Documentation"
+    exclusive: true
+    when:
+      label: "area | documentation"
+  - title: "👷 CI/CD"
+    exclusive: true
+    when:
+      label: "area | CI/CD"
   - title: "🧰 Maintenance"
-    labels:
-      - "maintenance"
-version-resolver:
-  major:
-    labels:
-      - "major"
-  minor:
-    labels:
-      - "minor"
-  patch:
-    labels:
-      - "patch"
-  default: patch
+    exclusive: true
+    when:
+      label: "maintenance"
+  # The highest matching increment sets the version.
+  - type: "version-resolver"
+    semver-increment: "major"
+    when:
+      label: "major"
+  - type: "version-resolver"
+    semver-increment: "minor"
+    when:
+      labels:
+        - "minor"
+        - "enhancement"
+  - type: "version-resolver"
+    semver-increment: "patch"
+    when:
+      label: "patch"
+  # Used when no other version rule matches.
+  - type: "version-resolver"
+    semver-increment: "patch"
 template: |
   $CHANGES
 
   ## 👨🏼‍💻 Contributors
 
   $CONTRIBUTORS
+# Patterns in "files" follow .gitignore rules: a pattern that matches a folder also covers everything in it.
 autolabeler:
-  - label: "documentation"
+  - label: "area | documentation"
     files:
       - "**/*.md"
-  - label: "enhancement"
+  - label: ".NET"
     files:
-      - "src/HomeInventory/**/*"
+      - "*.cs"
+      - "*.csproj"
+      - "*.props"
+      - "*.slnx"
+      - "global.json"
+      - "dotnet-tools.json"
+  - label: "dependencies"
+    files:
+      - "Directory.Packages.props"
+      - "global.json"
+      - "dotnet-tools.json"
+    branch:
+      - "/^(renovate|dependabot)\\//"
+  - label: "docker"
+    files:
+      - "Dockerfile"
+      - ".dockerignore"
+      - "docker-compose*.yml"
+  - label: "github_actions"
+    files:
+      - ".github/workflows/"
+      - ".github/actions/"
+  - label: "area | CI/CD"
+    files:
+      - ".github/workflows/"
+      - ".github/actions/"
+      - ".github/dependency-review-config.yml"
+      - ".github/release-drafter.yml"
+  - label: "area | front end"
+    files:
+      - "src/HomeInventory/HomeInventory.UI*/**"
+  - label: "area | back end"
+    files:
+      - "src/HomeInventory/HomeInventory.*/**"
+      - "!src/HomeInventory/HomeInventory.Tests*/**"
+      - "!src/HomeInventory/HomeInventory.UI*/**"
   - label: "maintenance"
     files:
-      - "*"
+      - "/*"
+      - "!/*/"
+      - "src/HomeInventory/*"
+      - "!src/HomeInventory/*/"
       - ".github/**/*"
       - ".vscode/**/*"
       - "docs/**/*"
-      - "src/HomeInventory/*"
       - "src/HomeInventory/.config/**/*"
       - "src/HomeInventory/HomeInventory.Tests*/**/*"
+  # Fixes and removals stop here, so they do not count as new features.
+  - label: "bug"
+    stop-on-match: true
+    branch:
+      - "/^(bug)?fix\\//"
+    title:
+      - "/^fix\\b/i"
+  - label: "reduction"
+    stop-on-match: true
+    title:
+      - "/^(\\d+: )?(remove|simplify)\\b/i"
+  - label: "enhancement"
+    files:
+      - "src/HomeInventory/**/*.cs"
+      - "!src/HomeInventory/HomeInventory.Tests*/**"

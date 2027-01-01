@@ -1,19 +1,17 @@
-﻿using HomeInventory.Domain.Primitives.Errors;
-
 namespace HomeInventory.Domain.ValueObjects;
 
 internal sealed class AmountFactory : IAmountFactory
 {
-    public Validation<Error, Amount> Create(decimal value, AmountUnit unit) =>
+    public Result<Amount> Create(decimal value, AmountUnit unit) =>
         new UnitValidator(unit)
             .Validate(value)
-            .Bind<Amount>(t => new Amount(t.Value, t.Unit));
+            .Select<Amount>(static t => new Amount(t.Value, t.Unit));
 
     private readonly ref struct UnitValidator(AmountUnit unit)
     {
         private readonly AmountUnit _unit = unit;
 
-        public Validation<Error, (decimal Value, AmountUnit Unit)> Validate(decimal value)
+        public Result<(decimal Value, AmountUnit Unit)> Validate(decimal value)
         {
             var validator = SelectValidator();
             return validator(value)

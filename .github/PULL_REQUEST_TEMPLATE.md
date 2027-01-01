@@ -1,22 +1,42 @@
 <!--
-Thank you good citizen for your hard work!
+Thank you for contributing to HomeInventory!
 
-Please read the contributing guide before raising a pull request.
+Please read the contributing guide before raising a pull request:
 https://github.com/gritcsenko/HomeInventory/blob/main/.github/CONTRIBUTING.md
 -->
 
 # Description
 
-Please include a summary of the change and which issue is fixed. Please also include relevant motivation and context. List any dependencies that are required for this change.
+Please include a summary of the change and which issue is fixed. Include relevant motivation, context, and any dependencies required for this change.
 
-Fixes:
+## Type of Change
 
-- [x] # (issue)
+Please delete options that are not relevant:
 
-## Definition of done
+- [ ] Bug fix (non-breaking change which fixes an issue)
+- [ ] New feature (non-breaking change which adds functionality)
+- [ ] Breaking change (fix or feature that would cause existing functionality to not work as expected)
+- [ ] Documentation update
+- [ ] Refactoring (no functional changes)
+- [ ] Performance improvement
+- [ ] Test improvement
+- [ ] CI/CD change
 
-- [ ] My code follows the style guidelines of this project
-- [ ] I have performed a self-review of my own code
-- [ ] I have made corresponding changes to the documentation
-- [ ] I have added tests that prove my fix is effective or that my feature works
-- [ ] Any dependent changes have been merged and published in downstream modules
+## Related Issues
+
+Fixes # (issue number)
+
+Related to # (issue number)
+
+Depends on # (PR number)
+
+Blocks # (issue number)
+
+## PR Checklist
+
+- [ ] I have performed a self-review of my code changes
+- [ ] My changes address the requirements described in the linked issue(s)
+- [ ] I have written clear, descriptive commit messages
+- [ ] I have updated relevant documentation
+- [ ] My code follows the project's style guidelines
+- [ ] I have added tests that prove my fix/feature works

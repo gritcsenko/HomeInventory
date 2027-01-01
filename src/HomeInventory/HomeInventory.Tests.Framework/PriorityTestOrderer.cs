@@ -1,31 +1,24 @@
-﻿using HomeInventory.Tests.Framework.Attributes;
-using Xunit.Abstractions;
+using System.Reflection;
+using HomeInventory.Tests.Framework.Attributes;
 using Xunit.Sdk;
+using Xunit.v3;
 
 namespace HomeInventory.Tests.Framework;
 
 internal class PriorityTestOrderer : ITestCaseOrderer
 {
-    public IEnumerable<TTestCase> OrderTestCases<TTestCase>(IEnumerable<TTestCase> testCases)
-        where TTestCase : ITestCase
-    {
-        var queue = new PriorityQueue<TTestCase, int>();
-        foreach (var testCase in testCases)
-        {
-            queue.Enqueue(testCase, GetPriority(testCase));
-        }
+    public IReadOnlyCollection<TTestCase> OrderTestCases<TTestCase>(IReadOnlyCollection<TTestCase> testCases)
+        where TTestCase : ITestCase =>
+        [.. testCases.OrderBy(static testCase => ((IXunitTestCase)testCase).GetPriority())];
+}
 
-        while (queue.Count > 0)
-        {
-            yield return queue.Dequeue();
-        }
-    }
+file static class Extensions
+{
+    private const int _defaultPriority = 0;
 
-    private static int GetPriority<TTestCase>(TTestCase testCase)
-        where TTestCase : ITestCase
+    public static int GetPriority(this IXunitTestCase testCase, int defaultPriority = _defaultPriority)
     {
-        const int DefaultPriority = 0;
-        var attribute = testCase.TestMethod.Method.GetCustomAttributes(typeof(TestPriorityAttribute)).FirstOrDefault();
-        return attribute?.GetNamedArgument<int>(nameof(TestPriorityAttribute.Priority)) ?? DefaultPriority;
+        var attribute = testCase.TestMethod.Method.GetCustomAttribute<TestPriorityAttribute>();
+        return attribute?.Priority ?? defaultPriority;
     }
 }

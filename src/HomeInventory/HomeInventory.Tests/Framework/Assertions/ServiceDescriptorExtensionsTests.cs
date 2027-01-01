@@ -1,48 +1,55 @@
-﻿namespace HomeInventory.Tests.Framework.Assertions;
+namespace HomeInventory.Tests.Framework.Assertions;
 
 [UnitTest]
-public class ServiceDescriptorExtensionsTests : BaseTest
+public class ServiceDescriptorExtensionsTests() : BaseTest<ServiceDescriptorExtensionsTestsGivenContext>(static t => new(t))
 {
-    private readonly IServiceProvider _serviceProvider = Substitute.For<IServiceProvider>();
-
-    public ServiceDescriptorExtensionsTests()
-    {
-    }
-
     [Fact]
     public void GetInstance_ShouldReturnFromImplementationInstance()
     {
-        var expected = Fixture.Create<object>();
-        var descriptor = ServiceDescriptor.Singleton(expected.GetType(), expected);
+        Given
+            .New<object>(out var expectedVar)
+            .SubstituteFor<IServiceProvider>(out var providerVar)
+            .New(out var sutVar, expectedVar, static expected => ServiceDescriptor.Singleton(expected.GetType(), expected));
 
-        var actual = ServiceDescriptorExtensions.GetInstance(descriptor, _serviceProvider);
+        var then = When
+            .Invoked(sutVar, providerVar, static (sut, provider) => sut.GetInstance(provider)!);
 
-        actual.Should().BeSameAs(expected);
+        then
+            .Result(expectedVar, static (actual, expected) => actual.Should().BeSameAs(expected));
     }
 
     [Fact]
     public void GetInstance_ShouldReturnFromImplementationFactory()
     {
-        var expected = Fixture.Create<object>();
-        var descriptor = ServiceDescriptor.Singleton(expected.GetType(), sp =>
-        {
-            sp.Should().BeSameAs(_serviceProvider);
-            return expected;
-        });
+        Given
+            .New<object>(out var expectedVar)
+            .SubstituteFor<IServiceProvider>(out var providerVar)
+            .New(out var sutVar, expectedVar, providerVar, static (expected, provider) => ServiceDescriptor.Singleton(expected.GetType(), sp =>
+            {
+                sp.Should().BeSameAs(provider);
+                return expected;
+            }));
 
-        var actual = ServiceDescriptorExtensions.GetInstance(descriptor, _serviceProvider);
+        var then = When
+            .Invoked(sutVar, providerVar, static (sut, provider) => sut.GetInstance(provider)!);
 
-        actual.Should().BeSameAs(expected);
+        then
+            .Result(expectedVar, static (actual, expected) => actual.Should().BeSameAs(expected));
     }
 
     [Fact]
     public void GetInstance_ShouldReturnFromImplementationType()
     {
-        var expectedType = typeof(object);
-        var descriptor = ServiceDescriptor.Singleton(typeof(object), expectedType);
+        Given
+            .SubstituteFor<IServiceProvider>(out var providerVar)
+            .New(out var sutVar, static () => ServiceDescriptor.Singleton<object, object>());
 
-        var actual = ServiceDescriptorExtensions.GetInstance(descriptor, _serviceProvider);
+        var then = When
+            .Invoked(sutVar, providerVar, static (sut, provider) => sut.GetInstance(provider)!);
 
-        actual.Should().BeAssignableTo(expectedType);
+        then
+            .Result(static actual => actual.Should().BeOfType<object>());
     }
 }
+
+public sealed class ServiceDescriptorExtensionsTestsGivenContext(BaseTest test) : GivenContext<ServiceDescriptorExtensionsTestsGivenContext>(test);

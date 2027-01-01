@@ -1,4 +1,4 @@
-﻿namespace HomeInventory.Contracts;
+namespace HomeInventory.Contracts.UserManagement;
 
-public record class RegisterResponse(
+public sealed record RegisterResponse(
     string UserId);

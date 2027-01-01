@@ -1,5 +1,5 @@
-﻿namespace HomeInventory.Contracts;
+namespace HomeInventory.Contracts;
 
-public record class LoginRequest(
+public sealed record LoginRequest(
     string Email,
     string Password);

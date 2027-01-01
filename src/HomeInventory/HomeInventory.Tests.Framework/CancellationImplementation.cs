@@ -1,8 +1,8 @@
-﻿namespace HomeInventory.Tests.Framework;
+namespace HomeInventory.Tests.Framework;
 
-internal sealed class CancellationImplementation(CancellationTokenSource? source = null) : ICancellation, IDisposable
+internal sealed class CancellationImplementation : ICancellation, IDisposable
 {
-    private readonly CancellationTokenSource _source = source ?? new CancellationTokenSource();
+    private readonly CancellationTokenSource _source = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
 
     public CancellationToken Token => _source.Token;
 

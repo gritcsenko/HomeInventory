@@ -1,75 +1,103 @@
-﻿using Ardalis.Specification.EntityFrameworkCore;
-using HomeInventory.Domain.ValueObjects;
-using HomeInventory.Infrastructure.Persistence.Models;
-using HomeInventory.Infrastructure.Specifications;
+using Ardalis.Specification.EntityFrameworkCore;
+using HomeInventory.Domain.UserManagement.ValueObjects;
+using HomeInventory.Infrastructure.Framework.Specifications;
+using HomeInventory.Infrastructure.UserManagement.Models;
 
 namespace HomeInventory.Tests.Systems.Persistence;
 
 [UnitTest]
-public class ByIdFilterSpecificationTests : BaseDatabaseContextTest
+public class ByIdFilterSpecificationTests() : BaseTest<ByIdFilterSpecificationTestsGivenContext>(static t => new(t))
 {
-    private readonly SpecificationEvaluator _evaluator = SpecificationEvaluator.Default;
-    private readonly UserId _id;
-
-    public ByIdFilterSpecificationTests()
+    [Fact]
+    public void IsSatisfiedBy_Should_SelectOnlyMatchingUser()
     {
-        Fixture.CustomizeId<UserId>();
-        _id = Fixture.Create<UserId>();
+        Given
+            .New<UserModel>(out var userVar)
+            .New<UserModel>(out var otherVar)
+            .New(out var usersVar, userVar, otherVar, static (user, other) => new[] { user, other })
+            .New(out var idVar, userVar, static user => user.Id)
+            .Sut(out var sutVar, idVar);
+
+        var then = When
+            .Invoked(sutVar, usersVar, static (sut, users) => users.Where(sut.IsSatisfiedBy));
+
+        then
+            .Result(userVar, static (actual, user) => actual.Should().ContainSingle().Which.Should().BeSameAs(user));
     }
 
     [Fact]
     public void Should_SatisfyWithCorrectId()
     {
-        var user = Fixture.Build<UserModel>()
-            .With(m => m.Id, _id)
-            .Create();
-        var query = new[] { user }.AsQueryable();
-        var sut = CreateSut();
+        Given
+            .New<UserModel>(out var userVar)
+            .New(out var queryVar, userVar, static user => new[] { user }.AsQueryable())
+            .New(out var idVar, userVar, static user => user.Id)
+            .Sut(out var sutVar, idVar);
 
-        var actual = _evaluator.GetQuery(query, sut).Any();
+        var then = When
+            .Invoked(sutVar, queryVar, static (sut, query) => SpecificationEvaluator.Default.GetQuery(query, sut));
 
-        actual.Should().BeTrue();
+        then
+            .Result(userVar, static (actual, user) => actual.Should().ContainSingle().Which.Should().BeSameAs(user));
     }
 
     [Fact]
     public void Should_NotSatisfyWithWrongId()
     {
-        var user = Fixture.Create<UserModel>();
-        var query = new[] { user }.AsQueryable();
-        var sut = CreateSut();
+        Given
+            .New<UserModel>(out var userVar)
+            .New(out var queryVar, userVar, static user => new[] { user }.AsQueryable())
+            .New<UserId>(out var idVar)
+            .Sut(out var sutVar, idVar);
 
-        var actual = _evaluator.GetQuery(query, sut).Any();
+        var then = When
+            .Invoked(sutVar, queryVar, static (sut, query) => SpecificationEvaluator.Default.GetQuery(query, sut));
 
-        actual.Should().BeFalse();
+        then
+            .Result(static actual => actual.Should().BeEmpty());
     }
 
     [Fact]
     public async Task ExecuteAsync_Should_SatisfyWithCorrectId()
     {
-        var user = Fixture.Build<UserModel>()
-            .With(m => m.Id, _id)
-            .Create();
-        await Context.Set<UserModel>().AddAsync(user, Cancellation.Token);
-        await Context.SaveChangesAsync();
-        var sut = CreateSut();
+        await Given
+            .Database(out var databaseVar)
+            .New<UserModel>(out var userVar)
+            .New(out var idVar, userVar, static user => user.Id)
+            .Sut(out var sutVar, idVar)
+            .SaveAsync(userVar);
 
-        var actual = await sut.ExecuteAsync(Context, Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar, databaseVar, static async (sut, database, t) => (await sut.ExecuteAsync(database, t))!);
 
-        actual.Should().BeSameAs(user);
+        then
+            .Result(userVar, static (actual, user) => actual.Should().BeSameAs(user));
     }
 
     [Fact]
     public async Task ExecuteAsync_Should_NotSatisfyWithWrongId()
     {
-        var user = Fixture.Create<UserModel>();
-        await Context.Set<UserModel>().AddAsync(user, Cancellation.Token);
-        await Context.SaveChangesAsync();
-        var sut = CreateSut();
+        await Given
+            .Database(out var databaseVar)
+            .New<UserModel>(out var userVar)
+            .New<UserId>(out var idVar)
+            .Sut(out var sutVar, idVar)
+            .SaveAsync(userVar);
 
-        var actual = await sut.ExecuteAsync(Context, Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar, databaseVar, static async (sut, database, t) => (await sut.ExecuteAsync(database, t))!);
 
-        actual.Should().NotBeSameAs(user);
+        then
+            .Result(static actual => actual.Should().BeNull());
     }
+}
 
-    private ByIdFilterSpecification<UserModel, UserId> CreateSut() => new(_id);
+public sealed class ByIdFilterSpecificationTestsGivenContext : BaseDatabaseContextTestGivenContext<ByIdFilterSpecificationTestsGivenContext>
+{
+    public ByIdFilterSpecificationTestsGivenContext(BaseTest test)
+        : base(test) =>
+        test.Fixture.CustomizeId<UserId>();
+
+    internal ByIdFilterSpecificationTestsGivenContext Sut(out IVariable<ByIdFilterSpecification<UserModel, UserId>> sut, IVariable<UserId> id) =>
+        New(out sut, id, static value => new(value));
 }

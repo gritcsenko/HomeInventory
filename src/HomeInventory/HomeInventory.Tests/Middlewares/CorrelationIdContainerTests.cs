@@ -1,31 +1,34 @@
-﻿using HomeInventory.Domain.Primitives.Ids;
-using HomeInventory.Web.Configuration;
+using HomeInventory.Domain.Primitives.Ids;
+using HomeInventory.Web.ErrorHandling;
 
 namespace HomeInventory.Tests.Middlewares;
 
 [UnitTest]
 public class CorrelationIdContainerTests : BaseTest
 {
+    private readonly IIdSupplier<Ulid> _supplier = Substitute.For<IIdSupplier<Ulid>>();
+
     [Fact]
-    public void CorrelationId_Should_NotBeEmpty_When_Created()
+    public void CorrelationId_Should_BeSuppliedId_When_Created()
     {
+        var expected = Ulid.NewUlid();
+        _supplier.Supply().Returns(expected);
+
         var sut = CreateSut();
 
-        var actual = sut.CorrelationId;
-
-        actual.Should().NotBeNullOrEmpty();
+        sut.CorrelationId.Should().Be(expected.ToString());
     }
 
     [Fact]
     public void GenerateNew_Should_UpdateCorrelationId()
     {
+        var expected = Ulid.NewUlid();
+        _supplier.Supply().Returns(Ulid.NewUlid(), expected);
         var sut = CreateSut();
-        var original = sut.CorrelationId;
 
         sut.GenerateNew();
 
-        var actual = sut.CorrelationId;
-        actual.Should().NotBe(original);
+        sut.CorrelationId.Should().Be(expected.ToString());
     }
 
     [Fact]
@@ -40,5 +43,5 @@ public class CorrelationIdContainerTests : BaseTest
         actual.Should().Be(expected);
     }
 
-    private static CorrelationIdContainer CreateSut() => new(IdSuppliers.Ulid);
+    private CorrelationIdContainer CreateSut() => new(_supplier);
 }

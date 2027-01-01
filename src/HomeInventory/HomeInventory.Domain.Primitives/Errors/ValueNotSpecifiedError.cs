@@ -1,5 +1,9 @@
-﻿namespace HomeInventory.Domain.Primitives.Errors;
+using System.Runtime.Serialization;
 
-public record class ValueNotSpecifiedError() : Exceptional("Value was not specified", -1_000_000_004)
+namespace HomeInventory.Domain.Primitives.Errors;
+
+[DataContract]
+public record ValueNotSpecifiedError() : Error("Value was not specified")
 {
+    public static readonly Error Instance = new ValueNotSpecifiedError();
 }

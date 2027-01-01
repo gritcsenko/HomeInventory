@@ -1,14 +1,15 @@
-﻿using HomeInventory.Domain.Aggregates;
-using HomeInventory.Domain.Primitives;
-using HomeInventory.Domain.ValueObjects;
+using HomeInventory.Domain.UserManagement.Aggregates;
+using HomeInventory.Domain.UserManagement.ValueObjects;
 
-namespace HomeInventory.Domain.Persistence;
+namespace HomeInventory.Domain.UserManagement.Persistence;
 
-public interface IUserRepository : IRepository<User>
+public interface IUserRepository
 {
+    Task AddAsync(User user, CancellationToken cancellationToken = default);
+
     Task<bool> IsUserHasEmailAsync(Email email, CancellationToken cancellationToken = default);
 
-    Task<Option<User>> FindFirstByEmailUserOptionalAsync(Email email, CancellationToken cancellationToken = default);
+    Task<Optional<User>> FindFirstByEmailUserOptionalAsync(Email email, CancellationToken cancellationToken = default);
 
     Task<bool> HasPermissionAsync(UserId userId, string permission, CancellationToken cancellationToken = default);
 }

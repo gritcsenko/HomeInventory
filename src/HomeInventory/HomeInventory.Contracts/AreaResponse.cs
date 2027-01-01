@@ -1,4 +1,4 @@
-﻿namespace HomeInventory.Contracts;
+namespace HomeInventory.Contracts;
 
-public record class AreaResponse(
+public sealed record AreaResponse(
     string Name);

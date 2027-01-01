@@ -7,61 +7,67 @@ on:
   pull_request:
     branches:
       - main
-  release:
-    types:
-      - published
+  # Keeps the activity panel up to date when nothing is merged.
+  schedule:
+    - cron: "43 3 * * *"
   workflow_dispatch:
-env:
-  CI: true
-  # Disable the .NET logo in the console output.
-  DOTNET_NOLOGO: true
-  # Disable the .NET first time experience to skip caching NuGet packages and speed up the build.
-  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
-  # Disable sending .NET CLI telemetry to Microsoft.
-  DOTNET_CLI_TELEMETRY_OPTOUT: true
-  # Set the build number in MinVer.
-  MINVERBUILDMETADATA: build.${{github.run_number}}
+
+permissions:
+  contents: read
+
+concurrency:
+  # A new commit in a pull request cancels the run of the previous commit. Each run on main has its own group, so it always finishes.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   build:
     permissions:
-      pull-requests: write
-      packages: write
-      checks: write
-      actions: write
-      statuses: write
+      contents: read
+      packages: read
     name: Build .NET
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CI: true
+      # Disable the .NET logo in the console output.
+      DOTNET_NOLOGO: true
+      # Disable the .NET first time experience to skip caching NuGet packages and speed up the build.
+      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+      # Disable sending .NET CLI telemetry to Microsoft.
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+      # Set the build number in MinVer.
+      MINVERBUILDMETADATA: build.${{github.run_number}}
+
 
     steps:
       - name: "Checkout"
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           lfs: true
           fetch-depth: 0
+          persist-credentials: false
       - name: "Install .NET SDK"
-        uses: actions/setup-dotnet@v4
-        with:
-          global-json-file: ./src/HomeInventory/global.json
+        uses: $/.github/actions/setup-dotnet
       - name: Info
         run: dotnet --info
         working-directory: ./src/HomeInventory
       - name: Download cached dependencies
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.nuget/packages
           # Look to see if there is a cache hit for the corresponding requirements file
-          key: ${{ runner.os }}-nuget-${{github.ref}}
+          key: ${{ runner.os }}-nuget-${{ hashFiles('src/HomeInventory/**/packages.lock.json') }}
           restore-keys: |
-            ${{ runner.os }}-nuget-refs/heads/main
+            ${{ runner.os }}-nuget-
       - name: Restore dependencies
-        run: dotnet restore HomeInventory.sln -v minimal
+        run: dotnet restore --locked-mode -v minimal
         working-directory: ./src/HomeInventory
       - name: Build Release
-        run: dotnet build HomeInventory.sln -m:1 -c Release -v minimal --nologo --no-incremental --no-restore --no-self-contained
+        run: dotnet build -c Release -v minimal --nologo --no-incremental --no-restore
         working-directory: ./src/HomeInventory
       - name: Cache build results
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ./src/HomeInventory
           key: ${{ runner.os }}-build-${{github.ref}}-${{github.run_number}}
@@ -70,30 +76,38 @@ jobs:
     name: "Formatting test"
     needs: build
     if: ${{ success() }}
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CI: true
+      DOTNET_NOLOGO: true
+      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+      MINVERBUILDMETADATA: build.${{github.run_number}}
     steps:
       - name: "Checkout"
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           lfs: true
           fetch-depth: 0
+          persist-credentials: false
       - name: "Install .NET SDK"
-        uses: actions/setup-dotnet@v4
-        with:
-          global-json-file: ./src/HomeInventory/global.json
+        uses: $/.github/actions/setup-dotnet
       - name: Info
         run: dotnet --info
         working-directory: ./src/HomeInventory
       - name: Download cached dependencies
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.nuget/packages
           # Look to see if there is a cache hit for the corresponding requirements file
-          key: ${{ runner.os }}-nuget-${{github.ref}}
+          key: ${{ runner.os }}-nuget-${{ hashFiles('src/HomeInventory/**/packages.lock.json') }}
           restore-keys: |
-            ${{ runner.os }}-nuget-refs/heads/main
+            ${{ runner.os }}-nuget-
       - name: Check formatting
-        run: dotnet format --verify-no-changes --severity error --verbosity diag HomeInventory.sln || (echo "Run 'dotnet format' to fix issues" && exit 1)
+        run: dotnet format --verify-no-changes --severity error --verbosity diag || (echo "Run 'dotnet format' to fix issues" && exit 1)
         working-directory: ./src/HomeInventory
 
   unit-test:
@@ -101,94 +115,106 @@ jobs:
     needs: build
     if: ${{ success() }}
     permissions:
+      actions: read
+      contents: read
       checks: write
       pull-requests: write
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CI: true
+      DOTNET_NOLOGO: true
+      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+      MINVERBUILDMETADATA: build.${{github.run_number}}
     steps:
       - name: "Checkout"
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           lfs: true
           fetch-depth: 0
+          persist-credentials: false
       - name: "Install .NET SDK"
-        uses: actions/setup-dotnet@v4
-        with:
-          global-json-file: ./src/HomeInventory/global.json
+        uses: $/.github/actions/setup-dotnet
       - name: Info
         run: dotnet --info
         working-directory: ./src/HomeInventory
       - name: Cache build results
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ./src/HomeInventory
           key: ${{ runner.os }}-build-${{github.ref}}-${{github.run_number}}
       - name: Download cached dependencies
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.nuget/packages
           # Look to see if there is a cache hit for the corresponding requirements file
-          key: ${{ runner.os }}-nuget-${{github.ref}}
+          key: ${{ runner.os }}-nuget-${{ hashFiles('src/HomeInventory/**/packages.lock.json') }}
           restore-keys: |
-            ${{ runner.os }}-nuget-refs/heads/main
+            ${{ runner.os }}-nuget-
       - name: Run Architecture Tests
-        run: dotnet test HomeInventory.Tests --filter "Category=Architecture" -c Release -v minimal
+        run: dotnet test --project HomeInventory.Tests --filter-trait "Category=Architecture" -c Release -v minimal
         working-directory: ./src/HomeInventory
       - name: Run Unit Tests
+        id: unit-tests
         if: success() || failure()
-        run: dotnet test HomeInventory.Tests --filter "Category=Unit" -c Release -v minimal --collect:"XPlat Code Coverage;CollectCoverage=true;Format=json,lcov,cobertura,opencover;SkipAutoProps=true;IncludeTestAssembly=false;ExcludeByFile=\"**/*.g.cs\"" --logger trx --results-directory ./coverage
+        run: >
+          dotnet test --project HomeInventory.Tests
+          --filter-trait "Category=Unit"
+          -c Release
+          -v minimal
+          --coverlet
+          --report-xunit-trx
+          --results-directory ./coverage
         working-directory: ./src/HomeInventory
+      - name: Repeat failed unit tests
+        if: failure() && steps.unit-tests.outcome == 'failure'
+        uses: $/.github/actions/repeat-failed-tests
+        with:
+          project: HomeInventory.Tests
+          category: Unit
+          reports: coverage
+      - name: Run Script Tests
+        if: success() || failure()
+        run: >
+          dotnet run --file .github/scripts/tests.cs --
+          --report-xunit-trx
+          --coverlet
+          --coverlet-output-format lcov
+          --coverlet-include-test-assembly
+          --coverlet-exclude-by-file "**/Tests/*.cs"
+          --coverlet-exclude-by-file "**/HomeInventory.Core/*.cs"
+          --results-directory ./src/HomeInventory/coverage
       - name: Test Report
-        uses: dorny/test-reporter@v1.9.1
+        uses: dorny/test-reporter@14de1c42f731ff496d1e7aab59552145f4d84f13 # v3.3.3
         if: success() || failure()
         with:
-          name: Unit tests # Name of the check run which will be created
-          path: "./src/HomeInventory/coverage/*.trx" # Path to test results
-          reporter: dotnet-trx # Format of test results
+          name: Unit tests
+          path: "./src/HomeInventory/coverage/*.trx"
+          reporter: dotnet-trx
       - name: Publish Test Results
-        uses: EnricoMi/publish-unit-test-result-action@v2
+        uses: EnricoMi/publish-unit-test-result-action@da5b7be67623cd59bbbd1a0ce4f022050a55605f # v2
         continue-on-error: true
         if: always()
         with:
           files: |
             ./src/HomeInventory/coverage/**/*.trx
       - name: Collect Coverage
-        run: cp coverage/**/coverage.cobertura.xml coverage.cobertura.xml
+        if: success() || failure()
+        run: cp coverage/coverage.cobertura.*.xml coverage.cobertura.xml
         working-directory: ./src/HomeInventory
-      - name: Code Coverage Summary Report
-        id: report
-        uses: irongut/CodeCoverageSummary@v1.3.0
-        with:
-          filename: ./src/HomeInventory/coverage.cobertura.xml
-          badge: true
-          fail_below_min: true
-          format: markdown
-          hide_branch_rate: false
-          hide_complexity: true
-          indicators: true
-          output: both
-          thresholds: "60 80"
-      - name: Add Coverage PR Comment
-        uses: marocchino/sticky-pull-request-comment@v2
-        if: ${{ github.event_name == 'pull_request' && (success() || steps.report.conclusion == 'failure') }}
-        with:
-          header: "Unit test coverage summary"
-          recreate: true
-          path: code-coverage-results.md
-      - name: Write coverage to Job Summary
-        if: ${{ success() || steps.report.conclusion == 'failure' }}
-        run: cat code-coverage-results.md >> $GITHUB_STEP_SUMMARY
       - name: Create code coverage report
-        uses: danielpalme/ReportGenerator-GitHub-Action@5.3.8
-        if: ${{ success() || steps.report.conclusion == 'failure' }}
+        uses: danielpalme/ReportGenerator-GitHub-Action@88efc4cb9f41da9b7607cac7859e842453cf97ff # v5.6.5
+        if: success() || failure()
         with:
           reports: "./src/HomeInventory/coverage.cobertura.xml" # REQUIRED # The coverage reports that should be parsed (separated by semicolon). Globbing is supported.
           targetdir: "coveragereport" # REQUIRED # The directory where the generated report should be saved.
-          reporttypes: "MarkdownSummaryGithub;HtmlInline_AzurePipelines_Dark;Cobertura;CodeClimate" # The output formats and scope (separated by semicolon) Values: Badges, Clover, Cobertura, CsvSummary, Html, Html_Dark, Html_Light, HtmlChart, HtmlInline, HtmlInline_AzurePipelines, HtmlInline_AzurePipelines_Dark, HtmlInline_AzurePipelines_Light, HtmlSummary, JsonSummary, Latex, LatexSummary, lcov, MarkdownSummary, MarkdownSummaryGithub, MarkdownDeltaSummary, MHtml, PngChart, SonarQube, TeamCitySummary, TextSummary, TextDeltaSummary, Xml, XmlSummary
+          reporttypes: "Badges;HtmlInline_AzurePipelines_Dark;Cobertura;CodeClimate;JsonSummary" # The output formats and scope (separated by semicolon) Values: Badges, Clover, Cobertura, CsvSummary, Html, Html_Dark, Html_Light, HtmlChart, HtmlInline, HtmlInline_AzurePipelines, HtmlInline_AzurePipelines_Dark, HtmlInline_AzurePipelines_Light, HtmlSummary, JsonSummary, Latex, LatexSummary, lcov, MarkdownSummary, MarkdownSummaryGithub, MarkdownDeltaSummary, MHtml, PngChart, SonarQube, TeamCitySummary, TextSummary, TextDeltaSummary, Xml, XmlSummary
           sourcedirs: "./src/HomeInventory" # Optional directories which contain the corresponding source code (separated by semicolon). The source directories are used if coverage report contains classes without path information.
           historydir: "" # Optional directory for storing persistent coverage information. Can be used in future reports to show coverage evolution.
           plugins: "" # Optional plugin files for custom reports or custom history storage (separated by semicolon).
           assemblyfilters: "+*" # Optional list of assemblies that should be included or excluded in the report. Exclusion filters take precedence over inclusion filters. Wildcards are allowed.
-          classfilters: "+*" # Optional list of classes that should be included or excluded in the report. Exclusion filters take precedence over inclusion filters. Wildcards are allowed.
+          classfilters: "+*;-Microsoft.AspNetCore.OpenApi.Generated.*;-System.Runtime.CompilerServices.*" # Optional list of classes that should be included or excluded in the report. Exclusion filters take precedence over inclusion filters. Wildcards are allowed.
           filefilters: "+*" # Optional list of files that should be included or excluded in the report. Exclusion filters take precedence over inclusion filters. Wildcards are allowed.
           verbosity: "Info" # The verbosity level of the log messages. Values: Verbose, Info, Warning, Error, Off
           title: "" # Optional title.
@@ -196,110 +222,394 @@ jobs:
           license: "" # Optional license for PRO version. Get your license here: https://reportgenerator.io/pro
           customSettings: "" # Optional custom settings (separated by semicolon). See: https://github.com/danielpalme/ReportGenerator/wiki/Settings.
           toolpath: "reportgeneratortool" # Default directory for installing the dotnet tool.
-      - name: Add Coverage PR Comment 2
-        uses: marocchino/sticky-pull-request-comment@v2
-        if: ${{ github.event_name == 'pull_request' && (success() || steps.report.conclusion == 'failure') }}
+      - name: Describe coverage
+        run: dotnet run --file .github/scripts/coverage-overview.cs -- coveragereport/Summary.json coverage-overview.md
+      - name: Compare coverage with main
+        if: ${{ github.event_name == 'pull_request' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # GitHub tests a pull request as a merge commit. Its first parent is the commit of main.
+          git rev-list --first-parent HEAD^1 > "$RUNNER_TEMP/main-commits.txt"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/artifacts?name=CoverageReport&per_page=100" > "$RUNNER_TEMP/artifacts.json"
+          dotnet run --file .github/scripts/coverage-artifacts.cs -- 1 "$RUNNER_TEMP/artifacts.json" "$RUNNER_TEMP/main-commits.txt" "$RUNNER_TEMP/base.txt"
+          read -r artifact_id base_sha _ < "$RUNNER_TEMP/base.txt"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id/zip" > "$RUNNER_TEMP/base-coverage.zip"
+          unzip -p "$RUNNER_TEMP/base-coverage.zip" Summary.json > "$RUNNER_TEMP/base-coverage.json"
+          git -c core.quotePath=false diff --unified=0 HEAD^1 HEAD -- '*.cs' > "$RUNNER_TEMP/changes.diff"
+          dotnet run --file .github/scripts/coverage-changes.cs -- "$RUNNER_TEMP/base-coverage.json" coveragereport/Summary.json "$base_sha" "$RUNNER_TEMP/coverage-changes.md"
+          cat src/HomeInventory/coverage/coverage.*.info > "$RUNNER_TEMP/lcov.info"
+          dotnet run --file .github/scripts/changed-lines-coverage.cs -- "$RUNNER_TEMP/changes.diff" "$RUNNER_TEMP/lcov.info" "$GITHUB_WORKSPACE/" "$RUNNER_TEMP/changed-lines.md"
+          {
+            cat "$RUNNER_TEMP/coverage-changes.md"
+            echo
+            cat "$RUNNER_TEMP/changed-lines.md"
+            echo
+          } > coverage-changes.md
+          cat coverage-changes.md >> "$GITHUB_STEP_SUMMARY"
+          cat coverage-changes.md coverage-overview.md > coverage-comment.md
+      - name: Add Coverage PR Comment
+        uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe # v4.0.2
+        if: ${{ github.event_name == 'pull_request' }}
         with:
           header: "Detailed"
           recreate: true
-          path: coveragereport/SummaryGithub.md
-      - name: Write coverage to Job Summary 2
-        if: ${{ success() || steps.report.conclusion == 'failure' }}
-        run: cat coveragereport/SummaryGithub.md >> $GITHUB_STEP_SUMMARY
+          path: coverage-comment.md
+      - name: Write coverage to Job Summary
+        run: cat coverage-overview.md >> "$GITHUB_STEP_SUMMARY"
       - name: Upload coverage report artifact
-        uses: actions/upload-artifact@v4.3.6
-        if: ${{ success() || steps.report.conclusion == 'failure' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: success() || failure()
         with:
           name: CoverageReport # Artifact name
           path: coveragereport # A file, directory or wildcard pattern that describes what to upload
           if-no-files-found: warn # The desired behavior if no files are found using the provided path.
           retention-days: 90 # Duration after which artifact will expire in days. 0 means using default retention.
+      # The last steps, so that the comment and the report are available when they fail.
+      - name: Fail when coverage is lowered
+        id: coverage-drops
+        if: ${{ github.event_name == 'pull_request' }}
+        run: dotnet run --file .github/scripts/coverage-drops.cs -- "$RUNNER_TEMP/base-coverage.json" coveragereport/Summary.json
+      - name: Fail when coverage is below the minimum
+        if: ${{ success() || steps.coverage-drops.conclusion == 'failure' }}
+        run: dotnet run --file .github/scripts/coverage-minimum.cs -- coveragereport/Summary.json 60
 
   intergration-test:
     name: "Integration Test .NET"
     needs: build
     if: ${{ success() }}
     permissions:
-      checks: write
-      pull-requests: write
+      contents: read
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CI: true
+      DOTNET_NOLOGO: true
+      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+      MINVERBUILDMETADATA: build.${{github.run_number}}
     steps:
       - name: "Checkout"
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           lfs: true
           fetch-depth: 0
+          persist-credentials: false
       - name: "Install .NET SDK"
-        uses: actions/setup-dotnet@v4
-        with:
-          global-json-file: ./src/HomeInventory/global.json
+        uses: $/.github/actions/setup-dotnet
       - name: Info
         run: dotnet --info
         working-directory: ./src/HomeInventory
       - name: Cache build results
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ./src/HomeInventory
           key: ${{ runner.os }}-build-${{github.ref}}-${{github.run_number}}
       - name: Download cached dependencies
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.nuget/packages
           # Look to see if there is a cache hit for the corresponding requirements file
-          key: ${{ runner.os }}-nuget-${{github.ref}}
+          key: ${{ runner.os }}-nuget-${{ hashFiles('src/HomeInventory/**/packages.lock.json') }}
           restore-keys: |
-            ${{ runner.os }}-nuget-refs/heads/main
+            ${{ runner.os }}-nuget-
       - name: Run Integration Tests
-        run: dotnet test HomeInventory.Tests.Integration --filter "Category=Integration" -c Release -v minimal
+        id: integration-tests
+        run: dotnet test --project HomeInventory.Tests.Integration --filter-trait "Category=Integration" -c Release -v minimal --report-xunit-trx --results-directory ./Integration
         working-directory: ./src/HomeInventory
+      - name: Repeat failed integration tests
+        if: failure() && steps.integration-tests.outcome == 'failure'
+        uses: $/.github/actions/repeat-failed-tests
+        with:
+          project: HomeInventory.Tests.Integration
+          category: Integration
+          reports: Integration
 
   acceptance-test:
     name: "Acceptance Test .NET"
     needs: build
     if: ${{ success() }}
     permissions:
-      checks: write
-      pull-requests: write
+      contents: read
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CI: true
+      DOTNET_NOLOGO: true
+      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+      MINVERBUILDMETADATA: build.${{github.run_number}}
     steps:
       - name: "Checkout"
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           lfs: true
           fetch-depth: 0
+          persist-credentials: false
       - name: "Install .NET SDK"
-        uses: actions/setup-dotnet@v4
-        with:
-          global-json-file: ./src/HomeInventory/global.json
+        uses: $/.github/actions/setup-dotnet
       - name: Info
         run: dotnet --info
         working-directory: ./src/HomeInventory
       - name: Cache build results
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ./src/HomeInventory
           key: ${{ runner.os }}-build-${{github.ref}}-${{github.run_number}}
       - name: Download cached dependencies
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.nuget/packages
           # Look to see if there is a cache hit for the corresponding requirements file
-          key: ${{ runner.os }}-nuget-${{github.ref}}
+          key: ${{ runner.os }}-nuget-${{ hashFiles('src/HomeInventory/**/packages.lock.json') }}
           restore-keys: |
-            ${{ runner.os }}-nuget-refs/heads/main
+            ${{ runner.os }}-nuget-
       - name: Run Acceptance Tests
-        run: dotnet test HomeInventory.Tests.Acceptance -c Release -v minimal --logger:"trx;verbosity=normal;LogFileName=./Acceptance/AcceptanceTestResults.trx"
+        id: acceptance-tests
+        run: dotnet test --project HomeInventory.Tests.Acceptance -c Release -v minimal --report-xunit-trx --report-xunit-trx-filename AcceptanceTestResults.trx --results-directory ./Acceptance
         working-directory: ./src/HomeInventory
-      - name: Install Living Documentation Tool
-        run: dotnet tool install --global SpecFlow.Plus.LivingDoc.CLI
-      - name: Generate Living Documentation Specification
-        run: livingdoc test-assembly "HomeInventory.Tests.Acceptance/bin/Release/net8/HomeInventory.Tests.Acceptance.dll" -t "HomeInventory.Tests.Acceptance/bin/Release/net8/TestExecution.json" -o "./Acceptance/AcceptanceTestResults.html"
-        working-directory: ./src/HomeInventory
-      - name: Publish Specflow Test Results
+      - name: Publish Reqnroll Test Results
         if: success() || failure()
-        uses: actions/upload-artifact@v4.3.6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: "Specflow Test Results"
-          path: ./Acceptance/AcceptanceTestResults.html
-          if-no-files-found: warn # The desired behavior if no files are found using the provided path.
-          retention-days: 90 # Duration after which artifact will expire in days. 0 means using default retention.
+          name: "Reqnroll Test Results"
+          path: ./src/HomeInventory/HomeInventory.Tests.Acceptance/bin/Release/*/LivingDoc.html
+          if-no-files-found: error
+          retention-days: 90
+      # The second run replaces LivingDoc.html, so this step comes after the upload.
+      - name: Repeat failed acceptance tests
+        if: failure() && steps.acceptance-tests.outcome == 'failure'
+        uses: $/.github/actions/repeat-failed-tests
+        with:
+          project: HomeInventory.Tests.Acceptance
+          reports: Acceptance
+
+  container-test:
+    name: "Container Test"
+    needs: build
+    if: ${{ success() }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["publish", "dockerfile"]
+    env:
+      CI: true
+      DOTNET_NOLOGO: true
+      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+      MINVERBUILDMETADATA: build.${{github.run_number}}
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          lfs: true
+          fetch-depth: 0
+          persist-credentials: false
+      - name: "Install .NET SDK"
+        uses: $/.github/actions/setup-dotnet
+      - name: Download cached dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          # Look to see if there is a cache hit for the corresponding requirements file
+          key: ${{ runner.os }}-nuget-${{ hashFiles('src/HomeInventory/**/packages.lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+      - name: Restore dependencies
+        run: dotnet restore HomeInventory.Api --locked-mode -v minimal
+        working-directory: ./src/HomeInventory
+      - name: Read version
+        id: version
+        shell: bash
+        run: |
+          version="$(dotnet msbuild HomeInventory.Api -target:MinVer -getProperty:Version)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+        working-directory: ./src/HomeInventory
+      - name: Build image with dotnet publish
+        if: matrix.image == 'publish'
+        run: dotnet publish HomeInventory.Api -c Release -v minimal
+        working-directory: ./src/HomeInventory
+      - name: Build image with Dockerfile
+        if: matrix.image == 'dockerfile'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: docker build --build-arg VERSION --tag "homeinventory-api:$VERSION" --tag homeinventory-api .
+        working-directory: ./src/HomeInventory
+      - name: Check version
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          label="$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.version"}}' "homeinventory-api:$VERSION")"
+          echo "The version label is $label, expected $VERSION"
+          test "$label" = "$VERSION"
+      - name: Start container
+        run: |
+          JwtOptions__Secret="$(openssl rand -base64 32)"
+          export JwtOptions__Secret
+          docker run --detach --name api --publish 80:80 --env JwtOptions__Secret homeinventory-api
+      - name: Wait for the startup message in the console
+        timeout-minutes: 2
+        shell: bash
+        run: grep --max-count=1 "Application started" <(docker logs --follow api 2>&1)
+      - name: Check health
+        shell: bash
+        run: |
+          status="$(curl --silent --show-error --output /dev/stderr --write-out '%{http_code}' http://localhost/health)"
+          echo "GET /health returned $status"
+          test "$status" = 200
+      - name: Check that the app user cannot write to /app
+        if: matrix.image == 'publish'
+        shell: bash
+        run: |
+          user="$(docker exec api id --user --name)"
+          echo "The container runs as $user"
+          test "$user" = app
+          docker exec api test ! -w /app
+      # Serilog reports no error when it cannot write the file. Stopping the container writes the remaining events.
+      - name: Check log file
+        shell: bash
+        run: |
+          docker stop api
+          docker cp api:/home/app/logs "$RUNNER_TEMP/logs"
+          cat "$RUNNER_TEMP"/logs/log-????????.json > "$RUNNER_TEMP/events.json"
+          test -s "$RUNNER_TEMP/events.json"
+          machine="$(docker inspect --format '{{.Config.Hostname}}' api)"
+          if grep --invert-match --fixed-strings "\"MachineName\":\"$machine\"" "$RUNNER_TEMP/events.json"; then
+            echo "::error::These events in the log file do not have the machine name $machine"
+            exit 1
+          fi
+      - name: Show console of the container
+        if: failure()
+        run: docker logs api
+
+  build-site:
+    name: "Build report site"
+    needs: [build, unit-test, acceptance-test]
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    permissions:
+      actions: read
+      contents: read
+      issues: read
+      pull-requests: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      is-latest-main: ${{ steps.latest.outputs.is-latest-main }}
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: "Install .NET SDK"
+        uses: $/.github/actions/setup-dotnet
+      - name: Download acceptance test report
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: "Reqnroll Test Results"
+          path: ${{ runner.temp }}/acceptance
+      - name: Add acceptance test report
+        run: |
+          mkdir -p reports/acceptance
+          cp "$RUNNER_TEMP"/acceptance/*/LivingDoc.html reports/acceptance/index.html
+      - name: Add coverage report
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: CoverageReport
+          path: reports/coverage
+      - name: Add build history chart
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/runs?branch=main&event=push&status=completed&per_page=25" > "$RUNNER_TEMP/runs.json"
+          dotnet run --file .github/scripts/build-history.cs -- "$RUNNER_TEMP/runs.json" reports/build-history.svg
+      - name: Draw coverage charts
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir "$RUNNER_TEMP/coverage-history"
+          git rev-list --first-parent HEAD > "$RUNNER_TEMP/commits.txt"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/artifacts?name=CoverageReport&per_page=100" > "$RUNNER_TEMP/artifacts.json"
+          dotnet run --file .github/scripts/coverage-artifacts.cs -- 1000 "$RUNNER_TEMP/artifacts.json" "$RUNNER_TEMP/commits.txt" "$RUNNER_TEMP/reports.txt"
+          head --lines=25 "$RUNNER_TEMP/reports.txt" | cut --delimiter=' ' --fields=1 > "$RUNNER_TEMP/build-reports.txt"
+          awk -v since="$(date --utc --date="4 months ago" +%F)" '{ day = $3 >= since ? substr($3, 1, 10) : "before" } !seen[day]++ { print $1 }' "$RUNNER_TEMP/reports.txt" > "$RUNNER_TEMP/day-reports.txt"
+          sort --unique "$RUNNER_TEMP/build-reports.txt" "$RUNNER_TEMP/day-reports.txt" \
+            | xargs --max-procs=8 -I{} sh -c "gh api 'repos/$GITHUB_REPOSITORY/actions/artifacts/{}/zip' > '$RUNNER_TEMP/coverage-history/{}.zip' && unzip -p '$RUNNER_TEMP/coverage-history/{}.zip' Cobertura.xml > '$RUNNER_TEMP/coverage-history/{}.xml'"
+          for by in build day; do
+            mapfile -t reports < <(sed "s|.*|$RUNNER_TEMP/coverage-history/&.xml|" "$RUNNER_TEMP/$by-reports.txt")
+            dotnet run --file .github/scripts/coverage-history.cs -- "$by" "$RUNNER_TEMP/coverage-by-$by.svg" "${reports[@]}"
+          done
+          cp "$RUNNER_TEMP/coverage-by-build.svg" reports/coverage-history.svg
+      - name: Add activity panel
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          since=$(date --utc --date="4 months ago" +%Y-%m-%dT%H:%M:%SZ)
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/issues?state=all&since=$since&per_page=100" > "$RUNNER_TEMP/issues.json"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" > "$RUNNER_TEMP/open-issues.json"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/activity?time_period=year&per_page=100" > "$RUNNER_TEMP/activity.json"
+          gh api graphql --paginate --slurp -F query=@.github/commits.graphql -F owner='{owner}' -F repo='{repo}' -F since="$since" > "$RUNNER_TEMP/commits.json"
+          dotnet run --file .github/scripts/activity.cs -- \
+            "$RUNNER_TEMP/issues.json" \
+            "$RUNNER_TEMP/open-issues.json" \
+            "$RUNNER_TEMP/activity.json" \
+            "$RUNNER_TEMP/commits.json" \
+            "$RUNNER_TEMP/coverage-by-day.svg" \
+            reports/activity.svg
+      # Jekyll does not convert AsciiDoc. It resolves the links of other pages by the path of the file, so the page replaces the source.
+      - name: Convert architecture page
+        shell: bash
+        env:
+          # renovate: datasource=rubygems depName=asciidoctor
+          ASCIIDOCTOR_VERSION: 2.0.26
+        run: |
+          sudo gem install asciidoctor --version "$ASCIIDOCTOR_VERSION" --no-document
+          # The attributes give the sections the same IDs as on GitHub.
+          asciidoctor --backend xhtml5 --embedded --failure-level WARN -a showtitle -a idprefix= -a idseparator=- --out-file "$RUNNER_TEMP/architecture.html" docs/architecture/README.adoc
+          dotnet run --file .github/scripts/architecture-page.cs -- "$RUNNER_TEMP/architecture.html" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" docs/architecture
+      - name: Build site
+        uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
+      - name: Upload site
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+      - name: Check for a newer commit on main
+        id: latest
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest_sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [ "$latest_sha" = "$GITHUB_SHA" ]; then
+            echo "is-latest-main=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "is-latest-main=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::The site is not deployed, because main has a newer commit: $latest_sha"
+          fi
+
+  deploy-site:
+    name: "Deploy report site"
+    needs: build-site
+    if: ${{ !cancelled() && needs.build-site.outputs.is-latest-main == 'true' }}
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

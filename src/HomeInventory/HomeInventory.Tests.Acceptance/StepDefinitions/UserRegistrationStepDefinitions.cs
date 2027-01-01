@@ -1,11 +1,12 @@
-﻿using HomeInventory.Contracts;
+using HomeInventory.Contracts.UserManagement;
 using HomeInventory.Tests.Acceptance.Drivers;
 using HomeInventory.Tests.Acceptance.Support;
+using HomeInventory.Tests.Framework;
 
 namespace HomeInventory.Tests.Acceptance.StepDefinitions;
 
 [Binding]
-internal sealed class UserRegistrationStepDefinitions(ScenarioContext context, IHomeInventoryApiDriver apiDriver)
+internal sealed class UserRegistrationStepDefinitions(ScenarioContext context, IHomeInventoryApiDriver apiDriver, ICancellation cancellation)
 {
     private static class Keys
     {
@@ -16,18 +17,13 @@ internal sealed class UserRegistrationStepDefinitions(ScenarioContext context, I
 
     private readonly ScenarioContext _context = context;
     private readonly IHomeInventoryApiDriver _apiDriver = apiDriver;
+    private readonly ICancellation _cancellation = cancellation;
 
     [Given(@$"User e-mail {Patterns.QuotedName}")]
-    public void GivenUserEmail(string email)
-    {
-        _context.Set(email, Keys.Email);
-    }
+    public void GivenUserEmail(string email) => _context.Set(email, Keys.Email);
 
     [Given(@$"User password {Patterns.QuotedName}")]
-    public void GivenUserPassword(string password)
-    {
-        _context.Set(password, Keys.Password);
-    }
+    public void GivenUserPassword(string password) => _context.Set(password, Keys.Password);
 
     [When(@"User registers new account")]
     public async Task WhenUserRegistersNewAccount()
@@ -38,12 +34,12 @@ internal sealed class UserRegistrationStepDefinitions(ScenarioContext context, I
     }
 
     [Then(@"User should get an ID as a confirmation of the successful registration")]
-    public void ThenUserShouldGetAnId()
+    public void ThenUserShouldGetAnIdAsAConfirmationOfTheSuccessfulRegistration()
     {
         var userId = _context.Get<string>(Keys.UserId);
         userId.Should().NotBeEmpty();
     }
 
     private async ValueTask<RegisterResponse> RegisterAsync(RegisterRequest request) =>
-        await _apiDriver.UserManagement.RegisterAsync(request);
+        await _apiDriver.UserManagement.RegisterAsync(request, _cancellation.Token);
 }

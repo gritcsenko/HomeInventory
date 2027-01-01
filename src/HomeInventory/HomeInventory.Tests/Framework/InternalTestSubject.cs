@@ -1,13 +1,10 @@
-﻿namespace HomeInventory.Tests.Framework;
+namespace HomeInventory.Tests.Framework;
 
-public sealed class InternalTestSubject
+internal sealed class InternalTestSubject
 {
     internal InternalTestSubject()
     {
     }
 
-    internal InternalTestSubject(object arg)
-    {
-        _ = arg;
-    }
+    internal InternalTestSubject(object arg) => _ = arg;
 }

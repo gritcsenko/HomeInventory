@@ -1,0 +1,49 @@
+# Prepares the environment for Copilot code review and the Copilot agent, so they can build and test the solution.
+# Copilot uses this file from the main branch.
+name: Copilot Setup Steps
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/actions/setup-dotnet/**"
+      - ".github/workflows/copilot-setup-steps.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  # Copilot looks for this job name.
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: "Install .NET SDK"
+        uses: ./.github/actions/setup-dotnet # zizmor: ignore[self-repository] Copilot cannot resolve $/
+      - name: "Restore dependencies"
+        run: dotnet restore --locked-mode
+        working-directory: ./src/HomeInventory
+      - name: "Build solution"
+        run: dotnet build -c Release --no-restore
+        working-directory: ./src/HomeInventory
+      - name: "Run unit and architecture tests"
+        id: unit
+        run: |
+          mkdir -p ../TestResults
+          dotnet test -c Release --no-build > ../TestResults/unit.txt 2>&1
+        working-directory: ./src/HomeInventory/HomeInventory.Tests
+      - name: "Run integration tests"
+        id: integration
+        if: ${{ success() || steps.unit.conclusion == 'failure' }}
+        run: dotnet test -c Release --no-build > ../TestResults/integration.txt 2>&1
+        working-directory: ./src/HomeInventory/HomeInventory.Tests.Integration
+      - name: "Run acceptance tests"
+        if: ${{ success() || steps.unit.conclusion == 'failure' || steps.integration.conclusion == 'failure' }}
+        run: dotnet test -c Release --no-build > ../TestResults/acceptance.txt 2>&1
+        working-directory: ./src/HomeInventory/HomeInventory.Tests.Acceptance

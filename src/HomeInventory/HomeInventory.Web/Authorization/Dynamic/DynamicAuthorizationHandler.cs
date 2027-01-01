@@ -1,64 +1,66 @@
-﻿using System.Security.Claims;
-using HomeInventory.Domain.Persistence;
-using HomeInventory.Domain.ValueObjects;
+using System.Globalization;
+using System.Security.Claims;
+using HomeInventory.Domain.UserManagement.Persistence;
+using HomeInventory.Domain.UserManagement.ValueObjects;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace HomeInventory.Web.Authorization.Dynamic;
 
-internal class DynamicAuthorizationHandler : AuthorizationHandler<DynamicPermissionRequirement>
+public class DynamicAuthorizationHandler : AuthorizationHandler<DynamicPermissionRequirement>
 {
     protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context, DynamicPermissionRequirement requirement)
     {
         if (context.Resource is not HttpContext httpContext)
         {
-            context.Fail(new AuthorizationFailureReason(this, "Context has invalid resource"));
+            Fail("Context has invalid resource");
             return;
         }
 
-        if (httpContext.GetEndpoint() is not Endpoint endpoint)
+        if (httpContext.GetEndpoint() is not { } endpoint)
         {
-            context.Fail(new AuthorizationFailureReason(this, "HTTP context has ho endpoint"));
+            Fail("HTTP context has ho endpoint");
             return;
         }
 
-        if (context.User.FindFirstValue(ClaimTypes.NameIdentifier) is not string idText)
+        if (context.User.FindFirstValue(ClaimTypes.NameIdentifier) is not { } idText)
         {
-            context.Fail(new AuthorizationFailureReason(this, "User has no id"));
+            Fail($"User has no {ClaimTypes.NameIdentifier} claim");
             return;
         }
 
-        if (!Ulid.TryParse(idText, out var id))
+        if (!Ulid.TryParse(idText, CultureInfo.InvariantCulture, out var id))
         {
-            context.Fail(new AuthorizationFailureReason(this, $"User has no valid id '{idText}'"));
+            Fail($"User has {ClaimTypes.NameIdentifier} = '{idText}' with unknown format");
             return;
         }
 
-        await UserId.Converter.TryConvert(id)
+        var result = UserId.Converter.TryConvert(id);
+        _ = await result
             .MatchAsync(async userId =>
             {
                 using var scope = httpContext.RequestServices.CreateScope();
                 var provider = scope.ServiceProvider;
                 var repository = provider.GetRequiredService<IUserRepository>();
 
-                var permissions = requirement.GetPermissions(endpoint);
-                foreach (var permission in permissions)
+                var permissions = requirement.GetPermissions(endpoint).ToAsyncEnumerable();
+                var hasPermission = await permissions.AnyAsync(async (p, ct) => await repository.HasPermissionAsync(userId, p.ToString(), ct), httpContext.RequestAborted);
+                if (hasPermission)
                 {
-                    if (await repository.HasPermissionAsync(userId, permission.ToString(), httpContext.RequestAborted))
-                    {
-                        context.Succeed(requirement);
-                        return Unit.Default;
-                    }
+                    context.Succeed(requirement);
+                    return None.Default;
                 }
 
-                context.Fail(new AuthorizationFailureReason(this, $"User has no permission"));
-                return Unit.Default;
+                Fail("User has no permission");
+                return None.Default;
             },
             errors =>
             {
-                context.Fail(new AuthorizationFailureReason(this, errors.Head.Message));
-                return Unit.Default;
+                Fail(errors.Message);
+                return None.Default;
             });
+
+        void Fail(string reason) => context.Fail(new(this, reason));
     }
 }

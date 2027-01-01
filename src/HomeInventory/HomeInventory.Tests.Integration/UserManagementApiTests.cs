@@ -1,19 +1,17 @@
-﻿using System.Net;
-using System.Net.Http.Json;
-using FluentAssertions.Execution;
-using Flurl;
-using HomeInventory.Contracts;
-using HomeInventory.Domain.Errors;
+using System.Diagnostics.CodeAnalysis;
+using System.Net;
+using AwesomeAssertions.Execution;
+using HomeInventory.Contracts.UserManagement;
+using HomeInventory.Domain.UserManagement.Errors;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Xunit.Abstractions;
 
 namespace HomeInventory.Tests.Integration;
 
-public class UserManagementApiTests : BaseIntegrationTest
+[SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "Disposed by BaseTest via AddDisposable")]
+public sealed class UserManagementApiTests : BaseIntegrationTest
 {
-    private static readonly string _registerRoute = "/".AppendPathSegments("api", "users", "manage", "register");
     private readonly JsonContent _content;
 
     public UserManagementApiTests(ITestOutputHelper testOutputHelper)
@@ -32,16 +30,16 @@ public class UserManagementApiTests : BaseIntegrationTest
         var endpoints = GetEndpoints();
 
         using var scope = new AssertionScope();
-        endpoints.Should().ContainEndpoint(_registerRoute, HttpMethods.Post)
-            .Which.Metadata.Should().ContainSingle(x => x is AllowAnonymousAttribute);
+        endpoints.Should().ContainEndpoint(Request(ApiRoutes.Register).Path, HttpMethods.Post)
+            .Which.Metadata.Should().ContainSingle(static x => x is AllowAnonymousAttribute);
     }
 
     [Fact]
     [TestPriority(2)]
     public async Task Register_ReturnsSuccess()
     {
-        var response = await PostAsync(_registerRoute, _content);
-        var body = (await response.Content.ReadFromJsonAsync<RegisterResponse>(options: null, Cancellation.Token))!;
+        using var response = await Request(ApiRoutes.Register).PostAsync(_content, Cancellation.Token);
+        var body = await response.GetJsonAsync<RegisterResponse>(Cancellation.Token);
 
         using var scope = new AssertionScope();
         response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -53,9 +51,13 @@ public class UserManagementApiTests : BaseIntegrationTest
     [TestPriority(3)]
     public async Task RegisterSameTwice_ReturnsFailure()
     {
-        _ = await PostAsync(_registerRoute, _content);
-        var response = await PostAsync(_registerRoute, _content);
-        var body = (await response.Content.ReadFromJsonAsync<ProblemDetails>(options: null, Cancellation.Token))!;
+        using var registered = await Request(ApiRoutes.Register).PostAsync(_content, Cancellation.Token);
+        using var response = await Request(ApiRoutes.Register).AllowAnyHttpStatus().PostAsync(_content, Cancellation.Token);
+        // ReSharper disable once UnusedVariable
+#pragma warning disable S1481
+        var text = await response.GetStringAsync(Cancellation.Token);
+#pragma warning restore S1481
+        var body = await response.GetJsonAsync<ProblemDetails>(Cancellation.Token);
 
         using var scope = new AssertionScope();
         response.StatusCode.Should().Be(HttpStatusCode.Conflict);
@@ -74,7 +76,7 @@ public class UserManagementApiTests : BaseIntegrationTest
 #pragma warning disable CA1308 // Normalize strings to uppercase
         body.Extensions.Should().ContainKey("errors")
             .WhoseValue.Should().BeJsonElement()
-            .Which.Should().BeArray(e => e.Should().HaveProperty(nameof(DuplicateEmailError.Message).ToLowerInvariant())
+            .Which.Should().BeArray(static e => e.Should().HaveProperty(nameof(DuplicateEmailError.Message).ToCamelCase())
                 .Which.Should().HaveValue(DuplicateEmailError.DefaultMessage));
 #pragma warning restore CA1308 // Normalize strings to uppercase
     }

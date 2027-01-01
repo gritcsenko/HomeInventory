@@ -1,4 +1,5 @@
-﻿using System.Text.Json;
+using System.Text.Json;
+using HomeInventory.Infrastructure.Framework.Models.Configuration;
 
 namespace HomeInventory.Infrastructure.Persistence.Models.Configurations;
 
@@ -13,4 +14,3 @@ internal sealed class OutboxDatabaseConfigurationApplier(PolymorphicDomainEventT
             TypeInfoResolver = typeResolver,
         };
 }
-
