@@ -1,18 +1,10 @@
 # User registration
 
-This feature is to support the registration of the new users in the system.
+New users register with an email and a password. Registration does not require an access token. To get one, the new user [logs in](user-management.md#logging-in).
 
-Issue for reference: [#287](https://github.com/gritcsenko/HomeInventory/issues/287)
+This page is for developers who call the API. The feature was planned in [#287](https://github.com/gritcsenko/HomeInventory/issues/287). For the other things that users can do, see [User management](user-management.md).
 
-## Overview
-
-In order to have any users in the system after initial deployment we need a way to add new users.
-
-Registration does not require an access token. To get one, the new user [logs in](user-management.md#logging-in).
-
-### API
-
-User registration uses HTTP JSON API.
+## API
 
 - Endpoint: `POST /api/users/manage/register`
 - Body:

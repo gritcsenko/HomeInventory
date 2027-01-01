@@ -2284,40 +2284,7 @@ This section provides explicit guidance on how to implement features following t
 - Changing data models or database schema
 - **Any code or configuration changes** (except copilot-instructions.md)
 
-**Plan structure:**
-```markdown
-## Proposed Changes: [Feature Name]
-
-### Overview
-Brief description of what will be implemented and why.
-
-### Scope
-- List of files to be created
-- List of files to be modified
-- List of tests to be added
-
-### Implementation Steps
-1. Step 1: Create domain models
-2. Step 2: Implement repository interfaces
-3. Step 3: Create application services
-4. Step 4: Add API endpoints
-5. Step 5: Write tests
-
-### Affected Areas
-- Modules: [List affected modules]
-- Layers: [List affected layers: Domain, Application, Infrastructure, Web]
-- Dependencies: [Any new dependencies or module relationships]
-
-### Testing Strategy
-- Unit tests for [specific areas]
-- Integration tests for [specific scenarios]
-- Expected coverage: [percentage]
-
-### Risks & Considerations
-- Breaking changes: [Yes/No - describe]
-- Database migrations: [Yes/No]
-- Performance impact: [Low/Medium/High]
-```
+**Plan structure:** Use the [template for an implementation plan](../docs/implementation-plan-template.md).
 
 **Wait for user approval** before proceeding with implementation.
 
@@ -2762,39 +2729,21 @@ public bool IsEligibleForDiscount(decimal orderTotal, int customerTier)
 
 **3. Feature documentation:**
 
-Create a Markdown file in `docs/features/[feature-name].md`:
+Copy the [template](../docs/features/TEMPLATE.md) to `docs/features/[feature-name].md` and add the page to the [list of features](../docs/features/README.md).
 
-```markdown
-# [Feature Name]
+- **Describe the behaviour, not the code.** Leave out class names, design patterns and sentences that start with "In the code". Code changes, and the page would then be wrong.
+- **Put domain models, dependencies between modules and integration tests into the [implementation plan](../docs/implementation-plan-template.md).**
+- **Give each concept its own page**, such as [Product](../docs/features/product.md), when several features use it.
+- **Link to the related pages** instead of repeating what they say.
 
-## Overview
-Brief description of the feature and its purpose.
+**4. Plain language in all documentation:**
 
-## User Stories
-- As a [user type], I want to [action] so that [benefit]
+Documentation must follow ISO 24495-1, the international standard for plain language. This applies to every page in `docs` and to every README. Check each new or changed page against its four principles, and report a page that breaks one in a code review:
 
-## Technical Details
-
-### Endpoints
-- `POST /api/[resource]` - Creates a new [resource]
-- `GET /api/[resource]/{id}` - Retrieves [resource] by ID
-
-### Domain Models
-- **[Entity]**: Core entity representing [concept]
-- **[ValueObject]**: Value object for [property]
-
-### Business Rules
-1. Rule 1: [Description]
-2. Rule 2: [Description]
-
-### Dependencies
-- Depends on [Module A]
-- Used by [Module B]
-
-## Testing
-- Unit tests: [Coverage percentage]
-- Integration tests: [Key scenarios covered]
-```
+- **Relevant**: Readers get what they need. Say who the page is for and what it covers, and leave out the rest.
+- **Findable**: Readers can easily find what they need. Put the most important information first, and use headings that say what the section tells.
+- **Understandable**: Readers can easily understand what they find. Use short sentences and familiar words, explain technical terms, and use one term for one thing.
+- **Usable**: Readers can easily use the information. Say what to do or what was decided, and give an example where it helps.
 
 **Documentation Best Practices:**
 - ✅ Document all public APIs with XML comments
@@ -4881,6 +4830,7 @@ When writing tests, watch for and fix these common warnings:
 2. **API documentation**: Use XML comments for Swagger/OpenAPI generation
 3. **Architecture decisions**: Document significant decisions
 4. **README updates**: Keep README.md current with badges and instructions
+5. **Plain language**: Follow ISO 24495-1, see [Documentation and Comments](#documentation-and-comments)
 
 ## Development Commands
 

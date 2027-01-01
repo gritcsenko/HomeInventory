@@ -8,13 +8,12 @@ To build and run the application, see the [main README](../README.md).
 
 ## Features
 
-- [User management](features/user-management.md)
-- [User registration](features/user-registration.md)
-- [Template for a new feature](features/TEMPLATE.md)
+- [Features](features/README.md): what users can do, and the concepts behind it
 
 ## Development
 
 - [Contribution guidelines](../.github/CONTRIBUTING.md)
+- [Template for an implementation plan](implementation-plan-template.md)
 - [Dependency management strategy](dependency-management-strategy.md)
 - [Design of the pull request checklist](DOD_DESIGN_PHILOSOPHY.md)
 - [Glossary of domain terms](../.github/copilot-instructions.md#glossary-of-domain-terms)

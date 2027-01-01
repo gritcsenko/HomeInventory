@@ -1,11 +1,10 @@
 # User Management
 
-This feature is to support the user management.
+Users register with an email and a password, and then log in. A new installation has no users.
+
+This page is for developers who call the API. It shows what is available and how to log in.
 
 ## Overview
-
-After initial deployment system will have no users. We need to have a way to add a user to the empty system.
-After we have users we need to have the ability to login, logoff, update, and remove users from the system.
 
 | Ability | Status |
 | :--- | :--- |
@@ -24,7 +23,7 @@ After we have users we need to have the ability to login, logoff, update, and re
 
 ### Registering users
 
-Details described in [user-registration.md](user-registration.md)
+See [User registration](user-registration.md).
 
 ### Logging in
 
