@@ -42,8 +42,10 @@ public class UlidIdConverterTests() : BaseTest<UlidIdConverterTestsGivenContext>
             .Sut(out var sutVar)
             .Empty(out var idVar);
 
-        When
-            .Caught(sutVar, idVar, static (sut, id) => sut.Convert(id))
+        var then = When
+            .Caught(sutVar, idVar, static (sut, id) => sut.Convert(id));
+
+        then
             .Exception<ValidationException>(static ex => ex.Which.Value.Should().Be(Ulid.Empty));
     }
 }

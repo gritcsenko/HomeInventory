@@ -6,38 +6,47 @@ using HomeInventory.Infrastructure.UserManagement.Specifications;
 namespace HomeInventory.Tests.Systems.Persistence;
 
 [UnitTest]
-public class UserHasEmailSpecificationTests : BaseTest
+public class UserHasEmailSpecificationTests() : BaseTest<UserHasEmailSpecificationTestsGivenContext>(static t => new(t))
 {
-    private readonly SpecificationEvaluator _evaluator = SpecificationEvaluator.Default;
-
-    public UserHasEmailSpecificationTests() => Fixture.CustomizeId<UserId>();
-
     [Fact]
     public void Should_SatisfyWithCorrectEmail()
     {
-        var email = Fixture.Create<string>();
-        var user = Fixture.Build<UserModel>()
-            .With(static x => x.Email, email)
-            .Create();
-        var query = new[] { user }.AsQueryable();
-        var sut = new UserHasEmailSpecification(new(email));
+        Given
+            .New<UserModel>(out var userVar)
+            .New(out var queryVar, userVar, static user => new[] { user }.AsQueryable())
+            .New(out var emailVar, userVar, static user => user.Email)
+            .Sut(out var sutVar, emailVar);
 
-        var actual = _evaluator.GetQuery(query, sut).Any();
+        var then = When
+            .Invoked(sutVar, queryVar, static (sut, query) => SpecificationEvaluator.Default.GetQuery(query, sut));
 
-        actual.Should().BeTrue();
+        then
+            .Result(userVar, static (actual, user) => actual.Should().ContainSingle().Which.Should().BeSameAs(user));
     }
 
     [Fact]
     public void Should_NotSatisfyWithWrongEmail()
     {
-        var query = Fixture.Build<UserModel>()
-            .With(static x => x.Email, Fixture.Create<string>())
-            .CreateMany()
-            .AsQueryable();
-        var sut = new UserHasEmailSpecification(new(Fixture.Create<string>()));
+        Given
+            .New<UserModel[]>(out var usersVar)
+            .New(out var queryVar, usersVar, static users => users.AsQueryable())
+            .New<string>(out var emailVar)
+            .Sut(out var sutVar, emailVar);
 
-        var actual = _evaluator.GetQuery(query, sut).Any();
+        var then = When
+            .Invoked(sutVar, queryVar, static (sut, query) => SpecificationEvaluator.Default.GetQuery(query, sut));
 
-        actual.Should().BeFalse();
+        then
+            .Result(static actual => actual.Should().BeEmpty());
     }
+}
+
+public sealed class UserHasEmailSpecificationTestsGivenContext : GivenContext<UserHasEmailSpecificationTestsGivenContext>
+{
+    public UserHasEmailSpecificationTestsGivenContext(BaseTest test)
+        : base(test) =>
+        test.Fixture.CustomizeId<UserId>();
+
+    internal UserHasEmailSpecificationTestsGivenContext Sut(out IVariable<UserHasEmailSpecification> sut, IVariable<string> email) =>
+        New(out sut, email, static value => new(new(value)));
 }

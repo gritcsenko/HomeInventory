@@ -1,270 +1,346 @@
-using HomeInventory.Domain.Primitives;
 using HomeInventory.Domain.UserManagement.Aggregates;
-using HomeInventory.Domain.UserManagement.Persistence;
 using HomeInventory.Domain.UserManagement.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 
 namespace HomeInventory.Tests.Systems.Persistence;
 
-public abstract class BaseUserRepositoryContractTests : BaseTest
+public abstract class BaseUserRepositoryContractTests<TGiven>(Func<BaseTest<TGiven>, TGiven> createGiven) : BaseTest<TGiven>(createGiven)
+    where TGiven : BaseUserRepositoryContractTestsGivenContext<TGiven>
 {
-    private readonly IUserRepository _sut;
-    private readonly IUnitOfWork _unitOfWork;
-
-    protected BaseUserRepositoryContractTests(Func<BaseUserRepositoryContractTests, (IUserRepository Repository, IUnitOfWork UnitOfWork)> createSut)
-    {
-        Fixture.CustomizeId<UserId>();
-        Fixture.CustomizeEmail();
-        (_sut, _unitOfWork) = createSut(this);
-    }
-
     [Fact]
     public async Task IsUserHasEmailAsync_ShouldReturnTrue_WhenUserSaved()
     {
-        var user = await SaveNewUserAsync();
+        await Given
+            .New<User>(out var userVar)
+            .Sut(out var sutVar, out var unitOfWorkVar)
+            .SaveAsync(sutVar, unitOfWorkVar, userVar);
 
-        var actual = await _sut.IsUserHasEmailAsync(user.Email, Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar, userVar, static (sut, user, t) => sut.IsUserHasEmailAsync(user.Email, t));
 
-        actual.Should().BeTrue();
+        then
+            .Result(static actual => actual.Should().BeTrue());
     }
 
     [Fact]
     public async Task IsUserHasEmailAsync_ShouldReturnFalse_WhenOnlyOtherUserSaved()
     {
-        await SaveNewUserAsync();
-        var email = Fixture.Create<Email>();
+        await Given
+            .New<User>(out var userVar)
+            .New<Email>(out var emailVar)
+            .Sut(out var sutVar, out var unitOfWorkVar)
+            .SaveAsync(sutVar, unitOfWorkVar, userVar);
 
-        var actual = await _sut.IsUserHasEmailAsync(email, Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar, emailVar, static (sut, email, t) => sut.IsUserHasEmailAsync(email, t));
 
-        actual.Should().BeFalse();
+        then
+            .Result(static actual => actual.Should().BeFalse());
     }
 
     [Fact]
     public async Task IsUserHasEmailAsync_ShouldReturnFalse_WhenAddedUserNotSaved()
     {
-        var user = Fixture.Create<User>();
-        await _sut.AddAsync(user, Cancellation.Token);
+        await Given
+            .New<User>(out var userVar)
+            .Sut(out var sutVar, out _)
+            .AddAsync(sutVar, userVar);
 
-        var actual = await _sut.IsUserHasEmailAsync(user.Email, Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar, userVar, static (sut, user, t) => sut.IsUserHasEmailAsync(user.Email, t));
 
-        actual.Should().BeFalse();
+        then
+            .Result(static actual => actual.Should().BeFalse());
     }
 
     [Fact]
     public async Task FindFirstByEmailUserOptionalAsync_ShouldReturnUser_WhenUserSaved()
     {
-        var user = await SaveNewUserAsync();
+        await Given
+            .New<User>(out var userVar)
+            .Sut(out var sutVar, out var unitOfWorkVar)
+            .SaveAsync(sutVar, unitOfWorkVar, userVar);
 
-        var actual = await _sut.FindFirstByEmailUserOptionalAsync(user.Email, Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar, userVar, static (sut, user, t) => sut.FindFirstByEmailUserOptionalAsync(user.Email, t));
 
-        actual.Should().BeSome().Which.Should().BeEquivalentTo(user);
+        then
+            .Result(userVar, static (actual, user) => actual.Should().BeSome().Which.Should().BeEquivalentTo(user));
     }
 
     [Fact]
     public async Task FindFirstByEmailUserOptionalAsync_ShouldReturnNone_WhenOnlyOtherUserSaved()
     {
-        await SaveNewUserAsync();
-        var email = Fixture.Create<Email>();
+        await Given
+            .New<User>(out var userVar)
+            .New<Email>(out var emailVar)
+            .Sut(out var sutVar, out var unitOfWorkVar)
+            .SaveAsync(sutVar, unitOfWorkVar, userVar);
 
-        var actual = await _sut.FindFirstByEmailUserOptionalAsync(email, Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar, emailVar, static (sut, email, t) => sut.FindFirstByEmailUserOptionalAsync(email, t));
 
-        actual.Should().BeNone();
+        then
+            .Result(static actual => actual.Should().BeNone());
     }
 
     [Fact]
     public async Task HasPermissionAsync_ShouldReturnTrue_WhenUserSaved()
     {
-        var user = await SaveNewUserAsync();
-        var permission = Fixture.Create<string>();
+        await Given
+            .New<User>(out var userVar)
+            .New<string>(out var permissionVar)
+            .Sut(out var sutVar, out var unitOfWorkVar)
+            .SaveAsync(sutVar, unitOfWorkVar, userVar);
 
-        var actual = await _sut.HasPermissionAsync(user.Id, permission, Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar, userVar, permissionVar, static (sut, user, permission, t) => sut.HasPermissionAsync(user.Id, permission, t));
 
-        actual.Should().BeTrue();
+        then
+            .Result(static actual => actual.Should().BeTrue());
     }
 
     [Fact]
     public async Task HasPermissionAsync_ShouldReturnFalse_WhenOnlyOtherUserSaved()
     {
-        await SaveNewUserAsync();
-        var userId = Fixture.Create<UserId>();
-        var permission = Fixture.Create<string>();
+        await Given
+            .New<User>(out var userVar)
+            .New<UserId>(out var userIdVar)
+            .New<string>(out var permissionVar)
+            .Sut(out var sutVar, out var unitOfWorkVar)
+            .SaveAsync(sutVar, unitOfWorkVar, userVar);
 
-        var actual = await _sut.HasPermissionAsync(userId, permission, Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar, userIdVar, permissionVar, static (sut, userId, permission, t) => sut.HasPermissionAsync(userId, permission, t));
 
-        actual.Should().BeFalse();
+        then
+            .Result(static actual => actual.Should().BeFalse());
     }
 
     [Fact]
     public async Task AnyAsync_ShouldReturnFalse_WhenNothingSaved()
     {
-        var actual = await _sut.AnyAsync(Cancellation.Token);
+        Given
+            .Sut(out var sutVar, out _);
 
-        actual.Should().BeFalse();
+        var then = await When
+            .InvokedAsync(sutVar[0], static (sut, t) => sut.AnyAsync(t));
+
+        then
+            .Result(static actual => actual.Should().BeFalse());
     }
 
     [Fact]
     public async Task AnyAsync_ShouldReturnTrue_WhenUserSaved()
     {
-        await SaveNewUserAsync();
+        await Given
+            .New<User>(out var userVar)
+            .Sut(out var sutVar, out var unitOfWorkVar)
+            .SaveAsync(sutVar, unitOfWorkVar, userVar);
 
-        var actual = await _sut.AnyAsync(Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar[0], static (sut, t) => sut.AnyAsync(t));
 
-        actual.Should().BeTrue();
+        then
+            .Result(static actual => actual.Should().BeTrue());
     }
 
     [Fact]
     public async Task CountAsync_ShouldReturnNumberOfSavedUsers()
     {
-        var users = await SaveNewUsersAsync();
+        await Given
+            .New<User[]>(out var usersVar)
+            .Sut(out var sutVar, out var unitOfWorkVar)
+            .SaveAsync(sutVar, unitOfWorkVar, usersVar);
 
-        var actual = await _sut.CountAsync(Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar[0], static (sut, t) => sut.CountAsync(t));
 
-        actual.Should().Be(users.Count);
+        then
+            .Result(usersVar, static (actual, users) => actual.Should().Be(users.Length));
     }
 
     [Fact]
     public async Task GetAllAsync_ShouldReturnSavedUsers()
     {
-        var users = await SaveNewUsersAsync();
+        await Given
+            .New<User[]>(out var usersVar)
+            .Sut(out var sutVar, out var unitOfWorkVar)
+            .SaveAsync(sutVar, unitOfWorkVar, usersVar);
 
-        var actual = await _sut.GetAllAsync(Cancellation.Token).ToArrayAsync(Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar[0], static async (sut, t) => await sut.GetAllAsync(t).ToArrayAsync(t));
 
-        actual.Should().BeEquivalentTo(users);
+        then
+            .Result(usersVar, static (actual, users) => actual.Should().BeEquivalentTo(users));
     }
 
     [Fact]
     public async Task UpdateAsync_ShouldReplaceSavedUser()
     {
-        var updated = CreateUpdated(await SaveNewUserAsync());
+        await Given
+            .New<User>(out var userVar)
+            .Updated(out var updatedVar, userVar)
+            .Sut(out var sutVar, out var unitOfWorkVar)
+            .SaveAsync(sutVar, unitOfWorkVar, userVar);
 
-        await _sut.UpdateAsync(updated, Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar, updatedVar, unitOfWorkVar, static async (sut, updated, unitOfWork, t) =>
+            {
+                await sut.UpdateAsync(updated, t);
+                return await unitOfWork.SaveChangesAsync(t);
+            });
 
-        await _unitOfWork.SaveChangesAsync(Cancellation.Token);
-        var actual = await GetSavedUsersAsync();
-        actual.Should().ContainSingle().Which.Should().BeEquivalentTo(updated);
+        then
+            .Ensure(sutVar, updatedVar, static (sut, updated) => sut.GetAllAsync().ToBlockingEnumerable().Should().ContainSingle().Which.Should().BeEquivalentTo(updated));
     }
 
     [Fact]
     public async Task UpdateRangeAsync_ShouldReplaceSavedUsers()
     {
-        var users = await SaveNewUsersAsync();
-        var updated = users.Select(CreateUpdated).ToArray();
+        await Given
+            .New<User[]>(out var usersVar)
+            .Updated(out var updatedVar, usersVar)
+            .Sut(out var sutVar, out var unitOfWorkVar)
+            .SaveAsync(sutVar, unitOfWorkVar, usersVar);
 
-        await _sut.UpdateRangeAsync(updated, Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar, updatedVar, unitOfWorkVar, static async (sut, updated, unitOfWork, t) =>
+            {
+                await sut.UpdateRangeAsync(updated, t);
+                return await unitOfWork.SaveChangesAsync(t);
+            });
 
-        await _unitOfWork.SaveChangesAsync(Cancellation.Token);
-        var actual = await GetSavedUsersAsync();
-        actual.Should().BeEquivalentTo(updated);
+        then
+            .Ensure(sutVar, updatedVar, static (sut, updated) => sut.GetAllAsync().ToBlockingEnumerable().Should().BeEquivalentTo(updated));
     }
 
     [Fact]
     public async Task DeleteAsync_ShouldRemoveOnlyGivenUser()
     {
-        var deleted = await SaveNewUserAsync();
-        var remaining = await SaveNewUserAsync();
+        await Given
+            .New<User>(out var deletedVar)
+            .New<User>(out var remainingVar)
+            .Sut(out var sutVar, out var unitOfWorkVar)
+            .SaveAsync(sutVar, unitOfWorkVar, deletedVar);
+        await Given.SaveAsync(sutVar, unitOfWorkVar, remainingVar);
 
-        await _sut.DeleteAsync(deleted, Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar, deletedVar, unitOfWorkVar, static async (sut, deleted, unitOfWork, t) =>
+            {
+                await sut.DeleteAsync(deleted, t);
+                return await unitOfWork.SaveChangesAsync(t);
+            });
 
-        await _unitOfWork.SaveChangesAsync(Cancellation.Token);
-        var actual = await GetSavedUsersAsync();
-        actual.Should().ContainSingle().Which.Should().BeEquivalentTo(remaining);
+        then
+            .Ensure(sutVar, remainingVar, static (sut, remaining) => sut.GetAllAsync().ToBlockingEnumerable().Should().ContainSingle().Which.Should().BeEquivalentTo(remaining));
     }
 
     [Fact]
     public async Task DeleteRangeAsync_ShouldRemoveSavedUsers()
     {
-        var users = await SaveNewUsersAsync();
+        await Given
+            .New<User[]>(out var usersVar)
+            .Sut(out var sutVar, out var unitOfWorkVar)
+            .SaveAsync(sutVar, unitOfWorkVar, usersVar);
 
-        await _sut.DeleteRangeAsync(users, Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar, usersVar, unitOfWorkVar, static async (sut, users, unitOfWork, t) =>
+            {
+                await sut.DeleteRangeAsync(users, t);
+                return await unitOfWork.SaveChangesAsync(t);
+            });
 
-        await _unitOfWork.SaveChangesAsync(Cancellation.Token);
-        var actual = await GetSavedUsersAsync();
-        actual.Should().BeEmpty();
+        then
+            .Ensure(sutVar, static sut => sut.GetAllAsync().ToBlockingEnumerable().Should().BeEmpty());
     }
 
     [Fact]
     public async Task SaveChangesAsync_ShouldReturnZero_WhenNothingChanged()
     {
-        var actual = await _unitOfWork.SaveChangesAsync(Cancellation.Token);
+        Given
+            .Sut(out _, out var unitOfWorkVar);
 
-        actual.Should().Be(0);
+        var then = await When
+            .InvokedAsync(unitOfWorkVar[0], static (unitOfWork, t) => unitOfWork.SaveChangesAsync(t));
+
+        then
+            .Result(static actual => actual.Should().Be(0));
     }
 
     [Fact]
     public async Task SaveChangesAsync_ShouldReturnNumberOfChanges_WhenUsersAdded()
     {
-        var users = Fixture.CreateMany<User>().ToArray();
-        await _sut.AddRangeAsync(users, Cancellation.Token);
+        await Given
+            .New<User[]>(out var usersVar)
+            .Sut(out var sutVar, out var unitOfWorkVar)
+            .AddAsync(sutVar, usersVar);
 
-        var actual = await _unitOfWork.SaveChangesAsync(Cancellation.Token);
+        var then = await When
+            .InvokedAsync(unitOfWorkVar[0], static (unitOfWork, t) => unitOfWork.SaveChangesAsync(t));
 
-        actual.Should().Be(users.Length);
+        then
+            .Result(usersVar, static (actual, users) => actual.Should().Be(users.Length));
     }
 
     [Fact]
     public async Task SaveChangesAsync_ShouldReturnZero_WhenChangesAlreadySaved()
     {
-        await SaveNewUserAsync();
+        await Given
+            .New<User>(out var userVar)
+            .Sut(out var sutVar, out var unitOfWorkVar)
+            .SaveAsync(sutVar, unitOfWorkVar, userVar);
 
-        var actual = await _unitOfWork.SaveChangesAsync(Cancellation.Token);
+        var then = await When
+            .InvokedAsync(unitOfWorkVar[0], static (unitOfWork, t) => unitOfWork.SaveChangesAsync(t));
 
-        actual.Should().Be(0);
+        then
+            .Result(static actual => actual.Should().Be(0));
     }
 
     [Fact]
     public async Task SaveChangesAsync_ShouldThrow_WhenAddedUserAlreadySaved()
     {
-        var user = await SaveNewUserAsync();
-        await _sut.AddAsync(user, Cancellation.Token);
+        await Given
+            .New<User>(out var userVar)
+            .Sut(out var sutVar, out var unitOfWorkVar)
+            .SaveAsync(sutVar, unitOfWorkVar, userVar);
+        await Given.AddAsync(sutVar, userVar);
 
-        var act = () => _unitOfWork.SaveChangesAsync(Cancellation.Token);
+        var then = When
+            .Caught(unitOfWorkVar, static (unitOfWork, t) => unitOfWork.SaveChangesAsync(t));
 
-        await act.Should().ThrowAsync<ArgumentException>();
+        await then
+            .ExceptionAsync<ArgumentException>(static ex => ex.Which.Message.Should().NotBeEmpty());
     }
 
     [Fact]
     public async Task SaveChangesAsync_ShouldThrow_WhenUpdatedUserNeverSaved()
     {
-        await _sut.UpdateAsync(Fixture.Create<User>(), Cancellation.Token);
+        await Given
+            .New<User>(out var userVar)
+            .Sut(out var sutVar, out var unitOfWorkVar)
+            .UpdateAsync(sutVar, userVar);
 
-        var act = () => _unitOfWork.SaveChangesAsync(Cancellation.Token);
+        var then = When
+            .Caught(unitOfWorkVar, static (unitOfWork, t) => unitOfWork.SaveChangesAsync(t));
 
-        await act.Should().ThrowAsync<DbUpdateConcurrencyException>();
+        await then
+            .ExceptionAsync<DbUpdateConcurrencyException>(static ex => ex.Which.Message.Should().NotBeEmpty());
     }
 
     [Fact]
     public async Task SaveChangesAsync_ShouldThrow_WhenDeletedUserNeverSaved()
     {
-        await _sut.DeleteAsync(Fixture.Create<User>(), Cancellation.Token);
+        await Given
+            .New<User>(out var userVar)
+            .Sut(out var sutVar, out var unitOfWorkVar)
+            .DeleteAsync(sutVar, userVar);
 
-        var act = () => _unitOfWork.SaveChangesAsync(Cancellation.Token);
+        var then = When
+            .Caught(unitOfWorkVar, static (unitOfWork, t) => unitOfWork.SaveChangesAsync(t));
 
-        await act.Should().ThrowAsync<DbUpdateConcurrencyException>();
+        await then
+            .ExceptionAsync<DbUpdateConcurrencyException>(static ex => ex.Which.Message.Should().NotBeEmpty());
     }
-
-    private async Task<User> SaveNewUserAsync()
-    {
-        var user = Fixture.Create<User>();
-        await _sut.AddAsync(user, Cancellation.Token);
-        await _unitOfWork.SaveChangesAsync(Cancellation.Token);
-        return user;
-    }
-
-    private async Task<IReadOnlyCollection<User>> SaveNewUsersAsync()
-    {
-        var users = Fixture.CreateMany<User>().ToArray();
-        await _sut.AddRangeAsync(users, Cancellation.Token);
-        await _unitOfWork.SaveChangesAsync(Cancellation.Token);
-        return users;
-    }
-
-    private async Task<IReadOnlyCollection<User>> GetSavedUsersAsync() =>
-        await _sut.GetAllAsync(Cancellation.Token).ToArrayAsync(Cancellation.Token);
-
-    private User CreateUpdated(User user) =>
-        new(user.Id)
-        {
-            Email = Fixture.Create<Email>(),
-            PasswordHash = Fixture.Create<string>(),
-        };
 }
