@@ -212,7 +212,8 @@ Use cases return a `Result` or an `IQueryResult` with an `Error` instead of thro
 
 * link:../../src/HomeInventory/HomeInventory.Infrastructure/Persistence/DatabaseContext.cs[`DatabaseContext`] uses the in-memory provider of Entity Framework Core.
 * Each feature adds its tables with an link:../../src/HomeInventory/HomeInventory.Infrastructure.Framework/Models/Configuration/IDatabaseConfigurationApplier.cs[`IDatabaseConfigurationApplier`].
-* Repositories map aggregates to persistent models and query them with specifications.
+* Each aggregate that the application stores has its own small repository, such as link:../../src/HomeInventory/HomeInventory.Domain.UserManagement/Persistence/IUserRepository.cs[`IUserRepository`]. It has only the methods that the application uses. There is no generic repository.
+* A repository maps the aggregate to a persistent model. Each query is a https://github.com/ardalis/Specification[specification], a class that says which models to select. It can be tested without a database.
 * A repository stores the domain events of an aggregate as link:../../src/HomeInventory/HomeInventory.Infrastructure/Persistence/Models/OutboxMessage.cs[`OutboxMessage`] in the same unit of work.
 
 == Risks and Technical Debt
