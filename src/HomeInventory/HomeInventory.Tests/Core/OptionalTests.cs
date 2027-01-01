@@ -227,12 +227,9 @@ public sealed class OptionalTests
     {
         System.Collections.IEnumerable sut = _some;
 
-        var actual = sut.GetEnumerator();
+        var actual = sut.Cast<object>();
 
-        using var scope = new AssertionScope();
-        actual.MoveNext().Should().BeTrue();
-        actual.Current.Should().Be(_value);
-        actual.MoveNext().Should().BeFalse();
+        actual.Should().Equal(_value);
     }
 
     [Fact]

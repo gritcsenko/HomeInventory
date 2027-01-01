@@ -8,7 +8,7 @@ public sealed class QueryResultTests
     private static readonly string _value = Guid.NewGuid().ToString();
     private static readonly Error _error = TestDummyError.Fail;
     private readonly IQueryResult<string> _success = QueryResult.From(_value);
-    private readonly IQueryResult<string> _fail = QueryResult.From<string>((Result<string>)_error);
+    private readonly IQueryResult<string> _fail = QueryResult.From((Result<string>)_error);
 
     [Fact]
     public void Success_ShouldReturnValue_WhenSuccess()
