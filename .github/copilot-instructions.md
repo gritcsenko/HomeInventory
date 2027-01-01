@@ -2770,7 +2770,7 @@ public bool IsEligibleForDiscount(decimal orderTotal, int customerTier)
 
 **3. Feature documentation:**
 
-Copy the [template](../docs/features/TEMPLATE.md) to `docs/features/[feature-name].md` and add the page to the [list of pages](../docs/README.md).
+Copy the [template](../docs/features/TEMPLATE.md) to `docs/features/[feature-name].md` and add the page to the [list of features](../docs/features/README.md).
 
 - **Describe the behaviour, not the code.** Leave out class names, design patterns and sentences that start with "In the code". Code changes, and the page would then be wrong.
 - **Put domain models, dependencies between modules and integration tests into the implementation plan.** See [Plan-First Development Approach](#plan-first-development-approach).
