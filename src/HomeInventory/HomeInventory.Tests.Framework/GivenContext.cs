@@ -7,9 +7,10 @@ namespace HomeInventory.Tests.Framework;
 public class GivenContext<TContext>(BaseTest test) : BaseContext(new())
     where TContext : GivenContext<TContext>
 {
+    private readonly BaseTest _test = test;
     private readonly IFixture _fixture = test.Fixture;
 
-    protected ICancellation Cancellation { get; } = test.Cancellation;
+    protected ICancellation Cancellation => _test.Cancellation;
 
     protected TContext This => (TContext)this;
 
