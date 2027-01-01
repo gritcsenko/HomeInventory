@@ -1,15 +1,19 @@
-# [TITLE]
+# [Title]
 
-This feature is to support the [Display Name].
+[Say in one or two sentences what the user can do and why.]
 
-## Overview
+This page is for [readers]. The feature is planned in [link to the issue].
 
-TODO: _WRITE TEXT_
+## What users can do
 
-### [Sub-Paragraph1.1]
+[Describe the scenarios, with an example for each.]
 
-TODO:
+## Decisions
 
-- Write
-- More
-- Text
+### [The decision as a short statement]
+
+[Explain the decision and its reason. Describe the behaviour and not the code.]
+
+## Related pages
+
+- [Link to the page]: [what the reader finds there]
