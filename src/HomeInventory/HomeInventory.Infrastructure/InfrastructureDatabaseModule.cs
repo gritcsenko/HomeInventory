@@ -1,10 +1,7 @@
-using HomeInventory.Domain.Aggregates;
-using HomeInventory.Domain.Persistence;
 using HomeInventory.Domain.Primitives;
 using HomeInventory.Infrastructure.Framework;
 using HomeInventory.Infrastructure.Framework.Models.Configuration;
 using HomeInventory.Infrastructure.Persistence;
-using HomeInventory.Infrastructure.Persistence.Mapping;
 using HomeInventory.Infrastructure.Persistence.Models.Configurations;
 using HomeInventory.Infrastructure.Persistence.Models.Interceptors;
 using HomeInventory.Infrastructure.Services;
@@ -17,8 +14,6 @@ namespace HomeInventory.Infrastructure;
 
 public sealed class InfrastructureDatabaseModule : BaseModule
 {
-    public InfrastructureDatabaseModule() => DependsOn<InfrastructureSpecificationModule>();
-
     public override async Task AddServicesAsync(IModuleServicesContext context, CancellationToken cancellationToken = default)
     {
         await base.AddServicesAsync(context, cancellationToken);
@@ -26,9 +21,6 @@ public sealed class InfrastructureDatabaseModule : BaseModule
         context.Services
             .AddScoped<IEventsPersistenceService, EventsPersistenceService>()
             .AddScoped<IDatabaseConfigurationApplier, OutboxDatabaseConfigurationApplier>()
-            .AddScoped<IDatabaseConfigurationApplier, ProductModelDatabaseConfigurationApplier>()
-            .AddRepository<Product, IProductRepository, ProductRepository>()
-            .AddScoped<ProductMapper>()
             .AddScoped<PolymorphicDomainEventTypeResolver>()
             .AddScoped<PublishDomainEventsInterceptor>()
             .AddDbContext<DatabaseContext>(static (sp, builder) =>

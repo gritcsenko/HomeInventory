@@ -1,3 +1,5 @@
+using HomeInventory.Domain.ValueObjects;
+
 namespace HomeInventory.Domain.Aggregates;
 
 public class Stock
