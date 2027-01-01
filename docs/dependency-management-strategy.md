@@ -54,7 +54,7 @@ Two separate PRs:
 
 ```json
 {
-  "extends": ["config:recommended", ":dependencyDashboardApproval"],
+  "extends": ["config:recommended", ":approveMajorUpdates"],
   "packageRules": [
     {
       "groupName": "GitHub Actions",
@@ -76,11 +76,17 @@ Two separate PRs:
 - ✅ Automated - no manual intervention needed
 - ✅ Scales to any number of related packages
 
+### Approval of Updates
+
+Renovate opens pull requests for updates by itself, except for major versions (`:approveMajorUpdates`). A major update is listed under "Pending Approval" on the Dependency Dashboard. Select its checkbox there to get the pull request.
+
+Renovate does not merge pull requests.
+
 ### Minimum Release Age
 
 `"minimumReleaseAge": "3 days"` in `renovate.json` makes Renovate wait until a release is 3 days old before it offers the update. This leaves time for a broken or malicious release to be found and withdrawn.
 
-- Updates that are still too new are listed under "Pending Status Checks" on the Dependency Dashboard. Select the checkbox there to get one earlier.
+- Updates that are still too new are listed under "Pending Status Checks" on the Dependency Dashboard. Selecting the checkbox there opens the pull request at once and skips the wait.
 - Security updates do not wait.
 - Images from `mcr.microsoft.com` do not wait, because that registry has no release timestamps and Renovate would hold their updates forever.
 - Pins, replacements and rollbacks do not wait, because Renovate does not support a minimum release age for them.
