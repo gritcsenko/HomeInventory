@@ -1877,7 +1877,7 @@ Three checks look for security problems:
 | Test with filter  | `dotnet test --project HomeInventory.Tests --filter-trait "Category=Unit"`    | .NET CLI            | Filter by category/name |
 | Test the scripts  | `dotnet run --file ..\..\.github\scripts\tests.cs`                            | .NET CLI            | See `docs/FAQ.md`       |
 | Check formatting  | `dotnet format --verify-no-changes`                                           | .NET CLI            | CI validation           |
-| Code coverage     | `dotnet test --project HomeInventory.Tests --coverlet`                        | .NET CLI + Coverlet | Local coverage          |
+| Code coverage     | `dotnet test --project HomeInventory.Tests --filter-trait "Category=Unit" --coverlet` | .NET CLI + Coverlet | Local coverage          |
 | Git diff (safe)   | `git --no-pager diff origin/main...HEAD`                                      | Git                 | Prevents pager hang     |
 | Git log (safe)    | `git --no-pager log --oneline --graph \| Select-Object -First 20`             | Git + PowerShell    | Limit output            |
 | Verify Action SHA | `git ls-remote --tags https://github.com/[owner]/[action].git`                | Git                 | GitHub Actions          |
@@ -1920,7 +1920,7 @@ dotnet format --verify-no-changes --severity error --verbosity diag
 **Code Coverage (Local):**
 ```powershell
 cd C:\GitHub\HomeInventory\src\HomeInventory
-dotnet test --project HomeInventory.Tests --coverlet
+dotnet test --project HomeInventory.Tests --filter-trait "Category=Unit" --coverlet
 ```
 
 **Build with Warnings as Errors:**
@@ -3606,7 +3606,7 @@ The following are automatically excluded from code coverage (see `HomeInventory.
 
 To run tests with coverage locally:
 ```cmd
-dotnet test --project HomeInventory.Tests --coverlet
+dotnet test --project HomeInventory.Tests --filter-trait "Category=Unit" --coverlet
 ```
 
 ### Coverage Improvement Strategy
