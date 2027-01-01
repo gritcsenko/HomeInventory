@@ -2762,39 +2762,11 @@ public bool IsEligibleForDiscount(decimal orderTotal, int customerTier)
 
 **3. Feature documentation:**
 
-Create a Markdown file in `docs/features/[feature-name].md`:
+Copy the [template](../docs/features/TEMPLATE.md) to `docs/features/[feature-name].md` and add the page to the [list of pages](../docs/README.md).
 
-```markdown
-# [Feature Name]
-
-## Overview
-Brief description of the feature and its purpose.
-
-## User Stories
-- As a [user type], I want to [action] so that [benefit]
-
-## Technical Details
-
-### Endpoints
-- `POST /api/[resource]` - Creates a new [resource]
-- `GET /api/[resource]/{id}` - Retrieves [resource] by ID
-
-### Domain Models
-- **[Entity]**: Core entity representing [concept]
-- **[ValueObject]**: Value object for [property]
-
-### Business Rules
-1. Rule 1: [Description]
-2. Rule 2: [Description]
-
-### Dependencies
-- Depends on [Module A]
-- Used by [Module B]
-
-## Testing
-- Unit tests: [Coverage percentage]
-- Integration tests: [Key scenarios covered]
-```
+- **Describe the behaviour, not the code.** Leave out class names, design patterns and sentences that start with "In the code". Code changes, and the page would then be wrong.
+- **Give each concept its own page**, such as [Product](../docs/features/product.md), when several features use it.
+- **Link to the related pages** instead of repeating what they say.
 
 **4. Plain language in all documentation:**
 
