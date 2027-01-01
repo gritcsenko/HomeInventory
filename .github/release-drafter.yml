@@ -36,7 +36,7 @@ categories:
   - title: "📚 Documentation"
     exclusive: true
     when:
-      label: "documentation"
+      label: "area | documentation"
   - title: "👷 CI/CD"
     exclusive: true
     when:
@@ -71,7 +71,7 @@ template: |
   $CONTRIBUTORS
 # Patterns in "files" follow .gitignore rules: a pattern that matches a folder also covers everything in it.
 autolabeler:
-  - labels: ["documentation", "area | documentation"]
+  - label: "area | documentation"
     files:
       - "**/*.md"
   - label: ".NET"
