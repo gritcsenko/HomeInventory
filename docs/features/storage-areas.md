@@ -17,8 +17,8 @@ The user puts products into storage areas, such as a fridge or a pantry, and rec
 | Storage area | A place where products are kept | Fridge |
 | Product | What something is. It has only a name | Milk |
 | Amount | How much of a product there is, with a unit | 2 gallons |
-| Container | One physical package with a product in it. It has a bar code, a buy date and an expiration date | The jug in the fridge |
-| Package type | What is the same for every container of one kind: the product, the size and the bar code. The user enters only the buy date and the expiration date of each container | 1 gallon jug of milk with its bar code |
+| Container | One physical package. It holds an amount of one product and has a bar code, a buy date and an expiration date | The jug in the fridge |
+| Package type | What is the same for every container of one kind: the product, the size and the bar code. The size is the amount in a full container. The user enters only the buy date and the expiration date of each container | 1 gallon jug of milk with its bar code |
 
 ### Scenarios
 
@@ -48,7 +48,7 @@ Scenario: Consume more of a product than recorded
 
 **A product is a value object.** It has only a name, and nothing about it can change. Two products with the same name are the same product, so "Milk" cannot exist twice.
 
-**The storage area is the aggregate root.** It knows the amount of each product in it. Putting in a product that is already there increases the amount.
+**The storage area is the aggregate root.** It knows the amount of each product in it. Putting in a product that is already there increases the amount. With containers, the amount of a product is the sum of what its containers hold.
 
 **Bar code, buy date and expiration date belong to the container.** They can differ between two packages of the same product, so they are not part of the product.
 
