@@ -2301,9 +2301,23 @@ Brief description of what will be implemented and why.
 - **[ValueObject]**: Value object for [property]
 
 ### Dependencies
-- Depends on [Module A]
-- Used by [Module B]
-- New packages: [List new packages]
+List every dependency of the affected modules, also those that stay the same.
+
+**Initial state:**
+- [Module A] depends on [Module B]
+- [Module A] depends on [Module C]
+- [Module A] uses [Package X]
+
+**Changes needed:**
+- Add: [Module A] depends on [Module D], because [reason]
+- Remove: [Module A] depends on [Module C], because [reason]
+- Add: [Module A] uses [Package Y], because [reason]
+
+**End state:**
+- [Module A] depends on [Module B]
+- [Module A] depends on [Module D]
+- [Module A] uses [Package X]
+- [Module A] uses [Package Y]
 
 ### Implementation Steps
 1. Step 1: Create domain models
