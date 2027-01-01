@@ -24,8 +24,9 @@ public class ProductStorageTests : BaseTest
         var expected = Fixture.Create<Product>();
         var sut = new ProductMapper(new(new AmountFactory()));
         await SaveAsync(sut.ToPersistent(expected));
+        var saved = await ReadAsync();
 
-        var actual = sut.FromPersistent(await ReadAsync());
+        var actual = sut.FromPersistent(saved);
 
         using var scope = new AssertionScope();
         actual.Id.Should().Be(expected.Id);
