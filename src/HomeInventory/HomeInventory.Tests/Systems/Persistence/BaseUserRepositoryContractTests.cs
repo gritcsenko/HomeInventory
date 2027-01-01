@@ -307,11 +307,11 @@ public abstract class BaseUserRepositoryContractTests<TGiven>(Func<BaseTest<TGiv
             .SaveAsync(sutVar, unitOfWorkVar, userVar);
         await Given.AddAsync(sutVar, userVar);
 
-        var then = await When
-            .InvokedAsync(unitOfWorkVar[0], static async (unitOfWork, t) => (await Record.ExceptionAsync(() => unitOfWork.SaveChangesAsync(t)))!);
+        var then = When
+            .Caught(unitOfWorkVar, static (unitOfWork, t) => unitOfWork.SaveChangesAsync(t));
 
-        then
-            .Result(static actual => actual.Should().BeAssignableTo<ArgumentException>());
+        await then
+            .ExceptionAsync<ArgumentException>(static ex => ex.Which.Message.Should().NotBeEmpty());
     }
 
     [Fact]
@@ -322,11 +322,11 @@ public abstract class BaseUserRepositoryContractTests<TGiven>(Func<BaseTest<TGiv
             .Sut(out var sutVar, out var unitOfWorkVar)
             .UpdateAsync(sutVar, userVar);
 
-        var then = await When
-            .InvokedAsync(unitOfWorkVar[0], static async (unitOfWork, t) => (await Record.ExceptionAsync(() => unitOfWork.SaveChangesAsync(t)))!);
+        var then = When
+            .Caught(unitOfWorkVar, static (unitOfWork, t) => unitOfWork.SaveChangesAsync(t));
 
-        then
-            .Result(static actual => actual.Should().BeAssignableTo<DbUpdateConcurrencyException>());
+        await then
+            .ExceptionAsync<DbUpdateConcurrencyException>(static ex => ex.Which.Message.Should().NotBeEmpty());
     }
 
     [Fact]
@@ -337,10 +337,10 @@ public abstract class BaseUserRepositoryContractTests<TGiven>(Func<BaseTest<TGiv
             .Sut(out var sutVar, out var unitOfWorkVar)
             .DeleteAsync(sutVar, userVar);
 
-        var then = await When
-            .InvokedAsync(unitOfWorkVar[0], static async (unitOfWork, t) => (await Record.ExceptionAsync(() => unitOfWork.SaveChangesAsync(t)))!);
+        var then = When
+            .Caught(unitOfWorkVar, static (unitOfWork, t) => unitOfWork.SaveChangesAsync(t));
 
-        then
-            .Result(static actual => actual.Should().BeAssignableTo<DbUpdateConcurrencyException>());
+        await then
+            .ExceptionAsync<DbUpdateConcurrencyException>(static ex => ex.Which.Message.Should().NotBeEmpty());
     }
 }
