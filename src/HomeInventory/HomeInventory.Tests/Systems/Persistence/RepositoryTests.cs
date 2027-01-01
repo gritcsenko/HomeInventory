@@ -4,174 +4,223 @@ using HomeInventory.Domain.UserManagement.ValueObjects;
 using HomeInventory.Infrastructure.Framework;
 using HomeInventory.Infrastructure.Framework.Specifications;
 using HomeInventory.Infrastructure.UserManagement.Models;
-using Microsoft.EntityFrameworkCore;
 
 namespace HomeInventory.Tests.Systems.Persistence;
 
 [UnitTest]
-public class RepositoryTests : BaseRepositoryTest
+public class RepositoryTests() : BaseTest<RepositoryTestsGivenContext>(static t => new(t))
 {
-    public RepositoryTests() => Fixture.CustomizeId<UserId>();
-
     [Fact]
     public async Task AddAsync_ShouldAdd()
     {
-        var entity = Fixture.Create<User>();
-        var sut = CreateSut();
+        Given
+            .Database(out var databaseVar)
+            .New<User>(out var userVar)
+            .Sut(out var sutVar);
 
-        await sut.AddAsync(entity, Cancellation.Token);
-        await Context.SaveChangesAsync(Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar, userVar, databaseVar, static async (sut, user, database, t) =>
+            {
+                await sut.AddAsync(user, t);
+                return await database.SaveChangesAsync(t);
+            });
 
-        var actual = await Context.Set<UserModel>().ToArrayAsync(Cancellation.Token);
-        actual.Should().ContainSingle();
+        then
+            .Ensure(databaseVar, static database => database.Set<UserModel>().Should().ContainSingle());
     }
 
     [Fact]
     public async Task AddRangeAsync_ShouldAdd()
     {
-        var entities = Fixture.CreateMany<User>().ToArray();
-        var sut = CreateSut();
+        Given
+            .Database(out var databaseVar)
+            .New<User[]>(out var usersVar)
+            .Sut(out var sutVar);
 
-        await sut.AddRangeAsync(entities, Cancellation.Token);
-        await Context.SaveChangesAsync(Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar, usersVar, databaseVar, static async (sut, users, database, t) =>
+            {
+                await sut.AddRangeAsync(users, t);
+                return await database.SaveChangesAsync(t);
+            });
 
-        var actual = await Context.Set<UserModel>().ToArrayAsync(Cancellation.Token);
-        actual.Should().HaveSameCount(entities);
+        then
+            .Ensure(databaseVar, usersVar, static (database, users) => database.Set<UserModel>().Should().HaveSameCount(users));
     }
 
     [Fact]
     public async Task UpdateAsync_ShouldChangeExisting()
     {
-        var entity = Fixture.Create<User>();
-        var updated = CreateUpdated(entity);
-        var sut = CreateSut();
-        await sut.AddAsync(entity, Cancellation.Token);
-        await Context.SaveChangesAsync(Cancellation.Token);
+        Given
+            .Database(out var databaseVar)
+            .New<User>(out var userVar)
+            .Updated(out var updatedVar, userVar)
+            .Sut(out var sutVar);
+        await Given.SaveAsync(sutVar, userVar, Cancellation.Token);
 
-        await sut.UpdateAsync(updated, Cancellation.Token);
-        await Context.SaveChangesAsync(Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar, updatedVar, databaseVar, static async (sut, updated, database, t) =>
+            {
+                await sut.UpdateAsync(updated, t);
+                return await database.SaveChangesAsync(t);
+            });
 
-        var actual = await Context.Set<UserModel>().ToArrayAsync(Cancellation.Token);
-        actual.Should().ContainSingle().Which.PasswordHash.Should().Be(updated.PasswordHash);
+        then
+            .Ensure(databaseVar, updatedVar, static (database, updated) => database.Set<UserModel>().Should().ContainSingle().Which.PasswordHash.Should().Be(updated.PasswordHash));
     }
 
     [Fact]
     public async Task UpdateRangeAsync_ShouldChangeExisting()
     {
-        var entities = Fixture.CreateMany<User>().ToArray();
-        var updated = entities.Select(CreateUpdated).ToArray();
-        var sut = CreateSut();
-        await sut.AddRangeAsync(entities, Cancellation.Token);
-        await Context.SaveChangesAsync(Cancellation.Token);
+        Given
+            .Database(out var databaseVar)
+            .New<User[]>(out var usersVar)
+            .Updated(out var updatedVar, usersVar)
+            .Sut(out var sutVar);
+        await Given.SaveAsync(sutVar, usersVar, Cancellation.Token);
 
-        await sut.UpdateRangeAsync(updated, Cancellation.Token);
-        await Context.SaveChangesAsync(Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar, updatedVar, databaseVar, static async (sut, updated, database, t) =>
+            {
+                await sut.UpdateRangeAsync(updated, t);
+                return await database.SaveChangesAsync(t);
+            });
 
-        var actual = await Context.Set<UserModel>().ToArrayAsync(Cancellation.Token);
-        actual.Select(static x => x.PasswordHash).Should().BeEquivalentTo(updated.Select(static x => x.PasswordHash));
+        then
+            .Ensure(databaseVar, updatedVar, static (database, updated) =>
+                database.Set<UserModel>().Select(static x => x.PasswordHash).Should().BeEquivalentTo(updated.Select(static x => x.PasswordHash)));
     }
 
     [Fact]
     public async Task DeleteAsync_ShouldRemoveExisting()
     {
-        var entity = Fixture.Create<User>();
-        var sut = CreateSut();
-        await sut.AddAsync(entity, Cancellation.Token);
-        await Context.SaveChangesAsync(Cancellation.Token);
+        Given
+            .Database(out var databaseVar)
+            .New<User>(out var userVar)
+            .Sut(out var sutVar);
+        await Given.SaveAsync(sutVar, userVar, Cancellation.Token);
 
-        await sut.DeleteAsync(entity, Cancellation.Token);
-        await Context.SaveChangesAsync(Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar, userVar, databaseVar, static async (sut, user, database, t) =>
+            {
+                await sut.DeleteAsync(user, t);
+                return await database.SaveChangesAsync(t);
+            });
 
-        var actual = await Context.Set<UserModel>().ToArrayAsync(Cancellation.Token);
-        actual.Should().BeEmpty();
+        then
+            .Ensure(databaseVar, static database => database.Set<UserModel>().Should().BeEmpty());
     }
 
     [Fact]
     public async Task DeleteRangeAsync_ShouldRemoveExisting()
     {
-        var entities = Fixture.CreateMany<User>().ToArray();
-        var sut = CreateSut();
-        await sut.AddRangeAsync(entities, Cancellation.Token);
-        await Context.SaveChangesAsync(Cancellation.Token);
+        Given
+            .Database(out var databaseVar)
+            .New<User[]>(out var usersVar)
+            .Sut(out var sutVar);
+        await Given.SaveAsync(sutVar, usersVar, Cancellation.Token);
 
-        await sut.DeleteRangeAsync(entities, Cancellation.Token);
-        await Context.SaveChangesAsync(Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar, usersVar, databaseVar, static async (sut, users, database, t) =>
+            {
+                await sut.DeleteRangeAsync(users, t);
+                return await database.SaveChangesAsync(t);
+            });
 
-        var actual = await Context.Set<UserModel>().ToArrayAsync(Cancellation.Token);
-        actual.Should().BeEmpty();
+        then
+            .Ensure(databaseVar, static database => database.Set<UserModel>().Should().BeEmpty());
     }
 
     [Fact]
     public async Task FindFirstOptionalAsync_ShouldFindExisting()
     {
-        var entity = Fixture.Create<User>();
-        var sut = CreateSut();
-        await sut.AddAsync(entity, Cancellation.Token);
-        await Context.SaveChangesAsync(Cancellation.Token);
+        Given
+            .New<User>(out var userVar)
+            .New(out var idVar, userVar, static user => user.Id)
+            .Filter(out var filterVar, idVar)
+            .Sut(out var sutVar);
+        await Given.SaveAsync(sutVar, userVar, Cancellation.Token);
 
-        var actual = await sut.FindFirstOptionAsync(new ByIdFilterSpecification<UserModel, UserId>(entity.Id), Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar, filterVar, static (sut, filter, t) => sut.FindFirstOptionAsync(filter, t));
 
-        actual.Should().BeSome();
+        then
+            .Result(static actual => actual.Should().BeSome());
     }
 
     [Fact]
     public async Task FindFirstOptionalAsync_ShouldNotFindNonExisting()
     {
-        var id = Fixture.Create<UserId>();
-        var sut = CreateSut();
+        Given
+            .New<UserId>(out var idVar)
+            .Filter(out var filterVar, idVar)
+            .Sut(out var sutVar);
 
-        var actual = await sut.FindFirstOptionAsync(new ByIdFilterSpecification<UserModel, UserId>(id), Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar, filterVar, static (sut, filter, t) => sut.FindFirstOptionAsync(filter, t));
 
-        actual.Should().BeNone();
+        then
+            .Result(static actual => actual.Should().BeNone());
     }
 
     [Fact]
     public async Task HasAsync_ShouldFindExisting()
     {
-        var entity = Fixture.Create<User>();
-        var sut = CreateSut();
-        await sut.AddAsync(entity, Cancellation.Token);
-        await Context.SaveChangesAsync(Cancellation.Token);
+        Given
+            .New<User>(out var userVar)
+            .New(out var idVar, userVar, static user => user.Id)
+            .Filter(out var filterVar, idVar)
+            .Sut(out var sutVar);
+        await Given.SaveAsync(sutVar, userVar, Cancellation.Token);
 
-        var actual = await sut.HasAsync(new ByIdFilterSpecification<UserModel, UserId>(entity.Id), Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar, filterVar, static (sut, filter, t) => sut.HasAsync(filter, t));
 
-        actual.Should().BeTrue();
+        then
+            .Result(static actual => actual.Should().BeTrue());
     }
 
     [Fact]
     public async Task GetAllAsync_ShouldReturnExpected()
     {
-        var model = Fixture.Create<UserModel>();
-        var sut = CreateSut();
-        await Context.Set<UserModel>().AddAsync(model, Cancellation.Token);
-        await Context.SaveChangesAsync(Cancellation.Token);
+        Given
+            .New<UserModel>(out var modelVar)
+            .Sut(out var sutVar);
+        await Given.SaveAsync(modelVar, Cancellation.Token);
 
-        var actual = await sut.GetAllAsync(Cancellation.Token).ToArrayAsync(Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar[0], static async (sut, t) => await sut.GetAllAsync(t).ToArrayAsync(t));
 
-        actual.Should().ContainSingle();
+        then
+            .Result(static actual => actual.Should().ContainSingle());
     }
 
     [Fact]
     public async Task AnyAsync_ShouldReturnFalse_WhenNoModels()
     {
-        var sut = CreateSut();
+        Given
+            .Sut(out var sutVar);
 
-        var actual = await sut.AnyAsync(Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar[0], static (sut, t) => sut.AnyAsync(t));
 
-        actual.Should().BeFalse();
+        then
+            .Result(static actual => actual.Should().BeFalse());
     }
 
     [Fact]
     public async Task AnyAsync_ShouldReturnTrue_WhenModelsStored()
     {
-        var model = Fixture.Create<UserModel>();
-        var sut = CreateSut();
-        await Context.Set<UserModel>().AddAsync(model, Cancellation.Token);
-        await Context.SaveChangesAsync(Cancellation.Token);
+        Given
+            .New<UserModel>(out var modelVar)
+            .Sut(out var sutVar);
+        await Given.SaveAsync(modelVar, Cancellation.Token);
 
-        var actual = await sut.AnyAsync(Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar[0], static (sut, t) => sut.AnyAsync(t));
 
-        actual.Should().BeTrue();
+        then
+            .Result(static actual => actual.Should().BeTrue());
     }
 
     [Theory]
@@ -181,26 +230,58 @@ public class RepositoryTests : BaseRepositoryTest
     [InlineData(3)]
     public async Task CountAsync_ShouldReturnCorrectCount(int expectedCount)
     {
-        var models = Fixture.CreateMany<UserModel>(expectedCount);
-        var sut = CreateSut();
-        await Context.Set<UserModel>().AddRangeAsync(models, Cancellation.Token);
-        await Context.SaveChangesAsync(Cancellation.Token);
+        Given
+            .New(out var countVar, () => expectedCount)
+            .New<UserModel>(out var modelsVar, expectedCount)
+            .Sut(out var sutVar);
+        await Given.SaveAsync(modelsVar, Cancellation.Token);
 
-        var actual = await sut.CountAsync(Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar[0], static (sut, t) => sut.CountAsync(t));
 
-        actual.Should().Be(expectedCount);
+        then
+            .Result(countVar, static (actual, expected) => actual.Should().Be(expected));
     }
+}
 
-    private User CreateUpdated(User entity) =>
-        new(entity.Id)
-        {
-            Email = entity.Email,
-            PasswordHash = Fixture.Create<string>(),
-        };
+public sealed class RepositoryTestsGivenContext : BaseRepositoryTestGivenContext<RepositoryTestsGivenContext>
+{
+    public RepositoryTestsGivenContext(BaseTest test)
+        : base(test) =>
+        test.Fixture.CustomizeId<UserId>();
 
-    private FakeRepository CreateSut() => new(Context, PersistenceService, TimeProvider);
+    internal RepositoryTestsGivenContext Sut(out IVariable<FakeRepository> sut) =>
+        New(out sut, () => new(Context, PersistenceService, TimeProvider));
 
-    private class FakeRepository(IDatabaseContext context, IEventsPersistenceService persistenceService, TimeProvider timeProvider) : Repository<UserModel, User, UserId>(context, SpecificationEvaluator.Default, persistenceService, new UserMapper(timeProvider))
+    internal RepositoryTestsGivenContext Filter(out IVariable<ByIdFilterSpecification<UserModel, UserId>> filter, IVariable<UserId> id) =>
+        New(out filter, id, static value => new(value));
+
+    internal RepositoryTestsGivenContext Updated(out IVariable<User> updated, IVariable<User> user) =>
+        New(out updated, user, CreateUpdated);
+
+    internal RepositoryTestsGivenContext Updated(out IVariable<User[]> updated, IVariable<User[]> users) =>
+        New(out updated, users, values => [.. values.Select(CreateUpdated)]);
+
+    internal async Task SaveAsync(IVariable<FakeRepository> repository, IVariable<User> user, CancellationToken cancellationToken)
     {
+        await GetValue(repository).AddAsync(GetValue(user), cancellationToken);
+        await Context.SaveChangesAsync(cancellationToken);
     }
+
+    internal async Task SaveAsync(IVariable<FakeRepository> repository, IVariable<User[]> users, CancellationToken cancellationToken)
+    {
+        await GetValue(repository).AddRangeAsync(GetValue(users), cancellationToken);
+        await Context.SaveChangesAsync(cancellationToken);
+    }
+
+    private User CreateUpdated(User user) =>
+        new(user.Id)
+        {
+            Email = user.Email,
+            PasswordHash = Create<string>(),
+        };
+}
+
+internal sealed class FakeRepository(IDatabaseContext context, IEventsPersistenceService persistenceService, TimeProvider timeProvider) : Repository<UserModel, User, UserId>(context, SpecificationEvaluator.Default, persistenceService, new UserMapper(timeProvider))
+{
 }

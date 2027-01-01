@@ -8,12 +8,22 @@ using HomeInventory.Infrastructure.UserManagement;
 namespace HomeInventory.Tests.Systems.Persistence;
 
 [UnitTest]
-public sealed class UserRepositoryContractTests() : BaseUserRepositoryContractTests(static t => ((UserRepositoryContractTests)t).CreateSut())
+public sealed class UserRepositoryContractTests() : BaseUserRepositoryContractTests<UserRepositoryContractTestsGivenContext>(static t => new(t))
 {
-    private (IUserRepository Repository, IUnitOfWork UnitOfWork) CreateSut()
+}
+
+public sealed class UserRepositoryContractTestsGivenContext : BaseUserRepositoryContractTestsGivenContext<UserRepositoryContractTestsGivenContext>
+{
+    private readonly TimeProvider _timeProvider = new FixedTimeProvider(TimeProvider.System);
+    private readonly DatabaseContext _context;
+
+    public UserRepositoryContractTestsGivenContext(BaseTest test)
+        : base(test)
     {
-        var context = DbContextFactory.Default.CreateInMemory<DatabaseContext>(DateTime);
-        AddAsyncDisposable(context);
-        return (new UserRepository(context, SpecificationEvaluator.Default, new EventsPersistenceService(context), new(DateTime)), context);
+        _context = DbContextFactory.Default.CreateInMemory<DatabaseContext>(_timeProvider);
+        test.AddAsyncDisposable(_context);
     }
+
+    protected override (IUserRepository Repository, IUnitOfWork UnitOfWork) CreateSut() =>
+        (new UserRepository(_context, SpecificationEvaluator.Default, new EventsPersistenceService(_context), new(_timeProvider)), _context);
 }

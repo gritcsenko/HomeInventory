@@ -7,81 +7,91 @@ using NSubstitute.ExceptionExtensions;
 namespace HomeInventory.Tests.Systems.Persistence;
 
 [UnitTest]
-public class PersistenceHealthCheckTests : BaseTest
+public class PersistenceHealthCheckTests() : BaseTest<PersistenceHealthCheckTestsGivenContext>(static t => new(t))
 {
     [Fact]
     public async Task CheckHealthAsync_ShouldReturnHealthy_WhenCanConnect()
     {
-        var factory = new DbContextFactory(new SubstitutionDbContextFactory());
-        var options = DbContextFactory.CreateInMemoryOptions<DatabaseContext>();
-        var context = factory.CreateInMemory(DateTime, options);
-        var database = Substitute.For<DatabaseFacade>(context);
-        var providerName = Fixture.Create<string>();
-        database.ProviderName.Returns(providerName);
-        context.Database.Returns(database);
-        database.CanConnectAsync(Cancellation.Token).Returns(true);
-        var sut = new PersistenceHealthCheck(context);
-        var healthContext = new HealthCheckContext
-        {
-            Registration = new(Fixture.Create<string>(), Substitute.For<IHealthCheck>(), HealthStatus.Degraded, []),
-        };
+        Given
+            .New<string>(out var providerNameVar)
+            .HealthCheckContext(out var contextVar)
+            .Sut(out var sutVar, providerNameVar, database => database.CanConnectAsync(Cancellation.Token).Returns(true));
 
-        var result = await sut.CheckHealthAsync(healthContext, Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar, contextVar, static (sut, context, t) => sut.CheckHealthAsync(context, t));
 
-        using var scope = new AssertionScope();
-        result.Status.Should().Be(HealthStatus.Healthy);
-        result.Description.Should().Be("Database is healthy");
-        result.Data.Should().Contain("provider", providerName);
+        then
+            .Result(providerNameVar, static (actual, providerName) =>
+            {
+                actual.Status.Should().Be(HealthStatus.Healthy);
+                actual.Description.Should().Be("Database is healthy");
+                actual.Data.Should().Contain("provider", providerName);
+            });
     }
 
     [Fact]
     public async Task CheckHealthAsync_ShouldReturnDegraded_WhenCannotConnect()
     {
-        var factory = new DbContextFactory(new SubstitutionDbContextFactory());
-        var context = factory.CreateInMemory<DatabaseContext>(DateTime);
-        var database = Substitute.For<DatabaseFacade>(context);
-        var providerName = Fixture.Create<string>();
-        var failureStatus = HealthStatus.Degraded;
-        database.ProviderName.Returns(providerName);
-        context.Database.Returns(database);
-        database.CanConnectAsync(Cancellation.Token).Returns(false);
-        var sut = new PersistenceHealthCheck(context);
-        var healthContext = new HealthCheckContext
-        {
-            Registration = new(Fixture.Create<string>(), Substitute.For<IHealthCheck>(), failureStatus, []),
-        };
+        Given
+            .New<string>(out var providerNameVar)
+            .HealthCheckContext(out var contextVar)
+            .Sut(out var sutVar, providerNameVar, database => database.CanConnectAsync(Cancellation.Token).Returns(false));
 
-        var result = await sut.CheckHealthAsync(healthContext, Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar, contextVar, static (sut, context, t) => sut.CheckHealthAsync(context, t));
 
-        using var scope = new AssertionScope();
-        result.Status.Should().Be(failureStatus);
-        result.Description.Should().Be("Cannot connect to the database");
-        result.Data.Should().Contain("provider", providerName);
+        then
+            .Result(providerNameVar, contextVar, static (actual, providerName, context) =>
+            {
+                actual.Status.Should().Be(context.Registration.FailureStatus);
+                actual.Description.Should().Be("Cannot connect to the database");
+                actual.Data.Should().Contain("provider", providerName);
+            });
     }
 
     [Fact]
     public async Task CheckHealthAsync_ShouldReturnDegraded_WhenThrows()
     {
-        var factory = new DbContextFactory(new SubstitutionDbContextFactory());
-        var context = factory.CreateInMemory<DatabaseContext>(DateTime);
+        Given
+            .New<string>(out var providerNameVar)
+            .HealthCheckContext(out var contextVar)
+            .Sut(out var sutVar, providerNameVar, database => database.CanConnectAsync(Cancellation.Token).ThrowsAsync<InvalidOperationException>());
+
+        var then = await When
+            .InvokedAsync(sutVar, contextVar, static (sut, context, t) => sut.CheckHealthAsync(context, t));
+
+        then
+            .Result(providerNameVar, contextVar, static (actual, providerName, context) =>
+            {
+                actual.Status.Should().Be(context.Registration.FailureStatus);
+                actual.Description.Should().Be("Failed to perform healthcheck");
+                actual.Data.Should().Contain("provider", providerName);
+                actual.Exception.Should().BeOfType<InvalidOperationException>();
+            });
+    }
+}
+
+public sealed class PersistenceHealthCheckTestsGivenContext(BaseTest test) : GivenContext<PersistenceHealthCheckTestsGivenContext>(test)
+{
+    private readonly DbContextFactory _factory = new(new SubstitutionDbContextFactory());
+    private readonly TimeProvider _timeProvider = new FixedTimeProvider(TimeProvider.System);
+
+    internal PersistenceHealthCheckTestsGivenContext HealthCheckContext(out IVariable<HealthCheckContext> context) =>
+        New(out context, () => new()
+        {
+            Registration = new(Create<string>(), Substitute.For<IHealthCheck>(), HealthStatus.Degraded, []),
+        });
+
+    internal PersistenceHealthCheckTestsGivenContext Sut(out IVariable<PersistenceHealthCheck> sut, IVariable<string> providerName, Action<DatabaseFacade> setup) =>
+        New(out sut, providerName, name => CreateSut(name, setup));
+
+    private PersistenceHealthCheck CreateSut(string providerName, Action<DatabaseFacade> setup)
+    {
+        var context = _factory.CreateInMemory<DatabaseContext>(_timeProvider);
         var database = Substitute.For<DatabaseFacade>(context);
-        var providerName = Fixture.Create<string>();
-        var failureStatus = HealthStatus.Degraded;
         database.ProviderName.Returns(providerName);
         context.Database.Returns(database);
-        database.CanConnectAsync(Cancellation.Token).ThrowsAsync<InvalidOperationException>();
-        var sut = new PersistenceHealthCheck(context);
-        var healthContext = new HealthCheckContext
-        {
-            Registration = new(Fixture.Create<string>(), Substitute.For<IHealthCheck>(), failureStatus, []),
-        };
-
-        var result = await sut.CheckHealthAsync(healthContext, Cancellation.Token);
-
-        using var scope = new AssertionScope();
-        result.Status.Should().Be(failureStatus);
-        result.Description.Should().Be("Failed to perform healthcheck");
-        result.Data.Should().Contain("provider", providerName);
-        result.Exception.Should().BeOfType<InvalidOperationException>();
+        setup(database);
+        return new(context);
     }
 }

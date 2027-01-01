@@ -35,7 +35,7 @@ public abstract class BaseTest : IAsyncLifetime
 
     protected void AddDisposable(IDisposable disposable) => AddAsyncDisposable(disposable.ToAsyncDisposable());
 
-    protected void AddAsyncDisposable(IAsyncDisposable disposable) => _asyncDisposables.Add(disposable);
+    protected internal void AddAsyncDisposable(IAsyncDisposable disposable) => _asyncDisposables.Add(disposable);
 }
 
 public abstract class BaseTest<TGiven> : BaseTest
