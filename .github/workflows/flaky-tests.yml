@@ -12,6 +12,7 @@ jobs:
   repeat-tests:
     name: "Repeat Tests .NET"
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       CI: true
       DOTNET_NOLOGO: true
