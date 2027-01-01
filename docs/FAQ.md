@@ -1,6 +1,6 @@
 # Frequently asked questions
 
-This page is for developers. It explains how to build, run and test the application, and how to change the charts and the coverage comment.
+This page is for developers. It explains how to build, run and test the application, what to check before a pull request, and how to change the charts and the coverage comment.
 
 ## How do I build this?
 
@@ -19,6 +19,65 @@ dotnet run --project HomeInventory.Api
 ```
 
 In other environments, set the `JwtOptions__Secret` environment variable.
+
+## How do I try the API?
+
+[Run the application](#how-do-i-run-this) and open one of these pages:
+
+- <https://localhost:7006/scalar>: the API reference, where you can also send requests
+- <https://localhost:7006/healthchecks-ui>: the health of the application
+
+The application also listens on `http://localhost:5006` and redirects most requests to HTTPS. If your browser does not trust the development certificate, run:
+
+```bash
+dotnet dev-certs https --trust
+```
+
+To get an access token, register a user with `POST /api/users/manage/register`, and then sign in with `POST /api/authentication/login`. Both need an email and a password.
+
+## Where is my data stored?
+
+In the memory of the application. All data, including registered users, is lost when the application stops. After a restart, register your user again.
+
+## How do I run this in Docker?
+
+You need Docker with Buildx. Run in `src/HomeInventory`:
+
+```bash
+docker build --tag homeinventory-api .
+```
+
+```bash
+docker run --rm --publish 8080:80 --env JwtOptions__Secret="$(openssl rand -base64 32)" homeinventory-api
+```
+
+Then open the API reference at <http://localhost:8080/scalar>. The second command creates a new key each time, so access tokens from an earlier run are no longer valid.
+
+## How do I run the tests?
+
+Run the commands in `src/HomeInventory`. To run all tests, including the tests of the [scripts](#how-do-i-change-the-charts-and-the-coverage-comment):
+
+```bash
+dotnet test
+```
+
+To run the tests of one project:
+
+```bash
+dotnet test --project HomeInventory.Tests.Integration
+```
+
+To run one category of a project, which is `Unit` or `Architecture` in `HomeInventory.Tests`:
+
+```bash
+dotnet test --project HomeInventory.Tests --filter-trait "Category=Unit"
+```
+
+To run one test class, where `*` stands for the namespace:
+
+```bash
+dotnet test --project HomeInventory.Tests --filter-class "*ProductEventsStorageTests"
+```
 
 ## How do I run mutation tests?
 
@@ -44,6 +103,38 @@ The [flaky tests workflow](../.github/workflows/flaky-tests.yml) runs all tests 
 cd src/HomeInventory
 dotnet test -c Release --seed 11
 ```
+
+## What do I check before I open a pull request?
+
+The [build](../.github/workflows/build.yml) checks every pull request. To find most problems earlier, run these commands in `src/HomeInventory`.
+
+Correct the formatting:
+
+```bash
+dotnet format
+```
+
+Build the solution and fix all warnings:
+
+```bash
+dotnet build
+```
+
+Run all tests:
+
+```bash
+dotnet test
+```
+
+Measure the code coverage of the unit tests:
+
+```bash
+dotnet test --project HomeInventory.Tests --filter-trait "Category=Unit" --coverlet
+```
+
+The coverage files are in `TestResults`. The build compares the coverage with `main`, and fails if the total line, branch or method coverage is lower. Add tests for new code to avoid this.
+
+The [contribution guidelines](../.github/CONTRIBUTING.md) describe the other steps.
 
 ## How do I change the charts and the coverage comment?
 
