@@ -1,6 +1,6 @@
-using HomeInventory.Domain.Entities;
 using HomeInventory.Domain.Primitives;
 using HomeInventory.Domain.Primitives.Ids;
+using HomeInventory.Domain.ValueObjects;
 
 namespace HomeInventory.Domain.Events;
 

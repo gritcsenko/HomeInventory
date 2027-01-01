@@ -1,6 +1,6 @@
 using System.Runtime.Serialization;
-using HomeInventory.Domain.Entities;
 using HomeInventory.Domain.Primitives.Errors;
+using HomeInventory.Domain.ValueObjects;
 
 namespace HomeInventory.Domain.Errors;
 
