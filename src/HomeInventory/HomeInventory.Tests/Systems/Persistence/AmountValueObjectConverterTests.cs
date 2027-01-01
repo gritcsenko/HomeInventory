@@ -1,4 +1,3 @@
-using HomeInventory.Domain.Primitives;
 using HomeInventory.Domain.ValueObjects;
 using HomeInventory.Infrastructure.Persistence.Mapping;
 using HomeInventory.Infrastructure.Persistence.Models;
@@ -45,9 +44,8 @@ internal sealed class AmountValueObjectConverterTestsGivenContext : GivenContext
 {
     public AmountValueObjectConverterTestsGivenContext(BaseTest test)
         : base(test) =>
-        Customize<AmountUnitCustomization>()
-            .Customize<ProductAmountModelCustomization>()
-            .Customize<AmountCustomization>();
+        Customize<AmountCustomization>()
+            .Customize<ProductAmountModelCustomization>();
 
     protected override AmountObjectConverter CreateSut(IAmountFactory factory) => new(factory);
 
@@ -56,19 +54,5 @@ internal sealed class AmountValueObjectConverterTestsGivenContext : GivenContext
         public void Customize(IFixture fixture) =>
             fixture.Customize<ProductAmountModel>(static c => c
                 .With<string, AmountUnit>(static m => m.UnitName, static u => u.Name));
-    }
-    private sealed class AmountUnitCustomization : ICustomization
-    {
-        public void Customize(IFixture fixture)
-        {
-            var rnd = new Random();
-            var items = EnumerationItemsCollection.CreateFor<AmountUnit>();
-            fixture.Customize<AmountUnit>(c => c.FromFactory(() => rnd.Peek(items).ThrowIfNone(() => new InvalidOperationException("No units"))));
-        }
-    }
-
-    private sealed class AmountCustomization : ICustomization
-    {
-        public void Customize(IFixture fixture) => fixture.Customize<Amount>(static c => c.FromFactory<decimal, AmountUnit>(static (v, u) => new(v, u)));
     }
 }
