@@ -1,9 +1,9 @@
 using HomeInventory.Domain.Primitives;
 using HomeInventory.Domain.ValueObjects;
 
-namespace HomeInventory.Domain.Entities;
+namespace HomeInventory.Domain.Aggregates;
 
-public class Product(ProductId id) : Entity<Product, ProductId>(id)
+public class Product(ProductId id) : AggregateRoot<Product, ProductId>(id)
 {
     public required string Name { get; init; }
 }

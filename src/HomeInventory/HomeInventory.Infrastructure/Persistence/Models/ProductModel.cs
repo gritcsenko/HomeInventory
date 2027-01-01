@@ -6,5 +6,5 @@ namespace HomeInventory.Infrastructure.Persistence.Models;
 internal sealed class ProductModel : IPersistentModel<ProductId>
 {
     public required ProductId Id { get; init; }
-    public required string Name { get; init; }
+    public required string Name { get; set; }
 }

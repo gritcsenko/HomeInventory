@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using HomeInventory.Domain.Persistence;
 using HomeInventory.Domain.Primitives;
 using HomeInventory.Infrastructure;
 using HomeInventory.Infrastructure.Framework;
@@ -17,6 +18,7 @@ public class InfrastructureDatabaseModuleTests() : BaseModuleTest<Infrastructure
         services.Should().ContainSingleScoped<IEventsPersistenceService>()
             .And.ContainSingleScoped<IDatabaseConfigurationApplier, OutboxDatabaseConfigurationApplier>()
             .And.ContainSingleScoped<IDatabaseConfigurationApplier, ProductModelDatabaseConfigurationApplier>()
+            .And.ContainSingleScoped<IProductRepository, ProductRepository>()
             .And.ContainSingleScoped<ProductMapper>()
             .And.ContainSingleScoped<IDatabaseContext>()
             .And.ContainSingleScoped<IUnitOfWork>()

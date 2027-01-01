@@ -1,5 +1,5 @@
 using System.Runtime.Serialization;
-using HomeInventory.Domain.Entities;
+using HomeInventory.Domain.Aggregates;
 using HomeInventory.Domain.Primitives.Errors;
 
 namespace HomeInventory.Domain.Errors;
