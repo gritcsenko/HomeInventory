@@ -1875,9 +1875,9 @@ Three checks look for security problems:
 | Build solution    | `dotnet build --no-restore`                                                   | .NET CLI            | Use explicit `cd` first |
 | Run tests         | `dotnet test --no-build`                                                      | .NET CLI            | Requires prior build    |
 | Test with filter  | `dotnet test --project HomeInventory.Tests --filter-trait "Category=Unit"`    | .NET CLI            | Filter by category/name |
-| Test the scripts  | `dotnet run --file ..\..\.github\scripts\tests.cs`                            | .NET CLI            | See `README.md`         |
+| Test the scripts  | `dotnet run --file ..\..\.github\scripts\tests.cs`                            | .NET CLI            | See `docs/FAQ.md`       |
 | Check formatting  | `dotnet format --verify-no-changes`                                           | .NET CLI            | CI validation           |
-| Code coverage     | `dotnet test --project HomeInventory.Tests --coverlet`                        | .NET CLI + Coverlet | Local coverage          |
+| Code coverage     | `dotnet test --project HomeInventory.Tests --filter-trait "Category=Unit" --coverlet` | .NET CLI + Coverlet | Local coverage          |
 | Git diff (safe)   | `git --no-pager diff origin/main...HEAD`                                      | Git                 | Prevents pager hang     |
 | Git log (safe)    | `git --no-pager log --oneline --graph \| Select-Object -First 20`             | Git + PowerShell    | Limit output            |
 | Verify Action SHA | `git ls-remote --tags https://github.com/[owner]/[action].git`                | Git                 | GitHub Actions          |
@@ -1920,7 +1920,7 @@ dotnet format --verify-no-changes --severity error --verbosity diag
 **Code Coverage (Local):**
 ```powershell
 cd C:\GitHub\HomeInventory\src\HomeInventory
-dotnet test --project HomeInventory.Tests --coverlet
+dotnet test --project HomeInventory.Tests --filter-trait "Category=Unit" --coverlet
 ```
 
 **Build with Warnings as Errors:**
@@ -3606,7 +3606,7 @@ The following are automatically excluded from code coverage (see `HomeInventory.
 
 To run tests with coverage locally:
 ```cmd
-dotnet test --project HomeInventory.Tests --coverlet
+dotnet test --project HomeInventory.Tests --filter-trait "Category=Unit" --coverlet
 ```
 
 ### Coverage Improvement Strategy
@@ -4853,7 +4853,7 @@ When writing tests, watch for and fix these common warnings:
 1. **Feature documentation**: Document features in `docs/features/[feature-name].md`
 2. **API documentation**: Use XML comments for Swagger/OpenAPI generation
 3. **Architecture decisions**: Document significant decisions
-4. **README updates**: Keep README.md current with badges and instructions
+4. **README updates**: Keep `README.md` current with badges, and `docs/FAQ.md` with instructions
 5. **Plain language**: Follow ISO 24495-1, see [Documentation and Comments](#documentation-and-comments)
 
 ## Development Commands

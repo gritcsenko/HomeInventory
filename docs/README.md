@@ -1,6 +1,6 @@
 # Documentation
 
-To build and run the application, see the [main README](../README.md).
+To build and run the application, see the [FAQ](FAQ.md).
 
 ## Architecture
 
