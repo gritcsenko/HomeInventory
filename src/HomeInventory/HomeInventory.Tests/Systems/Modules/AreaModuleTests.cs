@@ -3,9 +3,13 @@ using HomeInventory.Application;
 using HomeInventory.Application.Framework.Messaging;
 using HomeInventory.Application.Queries;
 using HomeInventory.Contracts;
+using HomeInventory.Domain.Errors;
 using HomeInventory.Domain.Persistence;
+using HomeInventory.Domain.Primitives;
 using HomeInventory.Domain.Primitives.Errors;
+using HomeInventory.Domain.ValueObjects;
 using HomeInventory.Web;
+using HomeInventory.Web.Framework;
 using HomeInventory.Web.Framework.Infrastructure;
 using HomeInventory.Web.Modules;
 using Microsoft.AspNetCore.Authorization;
@@ -32,25 +36,16 @@ public sealed class AreaModuleTests() : BaseApiModuleTests<AreaModuleTestContext
 
         then
             .Ensure(sutVar, dataSourcesVar, static (module, dataSources) =>
-            {
-                var metadata = dataSources.Should().ContainSingle()
-                    .Which.Endpoints.OfType<RouteEndpoint>().Should().ContainSingle()
-                    .Which.Should().HaveRoutePattern(module.GroupPrefix, RoutePatternFactory.Parse(""))
-                    .And.Subject.Metadata.Should().NotBeEmpty();
-
-                metadata
-                    .And.Subject.GetMetadata<AuthorizeAttribute>().Should().NotBeNull()
-                    .And.Subject.Policy.Should().Be("Dynamic");
-
-                metadata
-                    .And.Subject.GetMetadata<HttpMethodMetadata>().Should().NotBeNull()
-                    .And.Subject.HttpMethods.Should().Contain(HttpMethod.Get.Method);
-            });
+                dataSources.Should().ContainSingle()
+                    .Which.Endpoints.OfType<RouteEndpoint>().Should().SatisfyRespectively(
+                        endpoint => EnsureEndpoint(endpoint, module, RoutePatternFactory.Parse(""), HttpMethod.Get),
+                        endpoint => EnsureEndpoint(endpoint, module, RoutePatterns.FromSegments("{areaId}", "products", ""), HttpMethod.Get),
+                        endpoint => EnsureEndpoint(endpoint, module, RoutePatterns.FromSegments("{areaId}", "products", ""), HttpMethod.Post)));
     }
 
     [Fact]
     [SuppressMessage("Non-substitutable member", "NS1004:Argument matcher used with a non-virtual member of a class.")]
-    public async Task GetAllAsync_OnSuccess_ReturnsNamesOfAreas()
+    public async Task GetAllAsync_OnSuccess_ReturnsAreas()
     {
         await Given
             .HttpContext(out var contextVar)
@@ -65,7 +60,7 @@ public sealed class AreaModuleTests() : BaseApiModuleTests<AreaModuleTestContext
         then
             .Result(areasVar, static (actual, expected) =>
                 actual.Result.Should().BeOfType<Ok<IEnumerable<AreaResponse>>>()
-                    .Which.Value.Should().Equal(expected.Areas.Select(static a => new AreaResponse(a.Name.Value))));
+                    .Which.Value.Should().Equal(expected.Areas.Select(static a => new AreaResponse(a.Id.ToString(), a.Name.Value))));
     }
 
     [Fact]
@@ -87,5 +82,100 @@ public sealed class AreaModuleTests() : BaseApiModuleTests<AreaModuleTestContext
                 actual.Result.Should().BeOfType<ProblemHttpResult>()
                     .Which.ProblemDetails.Should().Match(x => x.Title == error.GetType().Name)
                     .And.Match(x => x.Detail == error.Message));
+    }
+
+    [Fact]
+    public async Task GetProductsAsync_OnSuccess_ReturnsProducts()
+    {
+        await Given
+            .HttpContext(out var contextVar)
+            .New<StorageAreaId>(out var idVar)
+            .New<AreaProductsResult>(out var productsVar)
+            .SubstituteFor(out IVariable<IStorageAreaService> areaServiceVar, idVar, productsVar, (s, id, r) =>
+                s.GetProductsAsync(new(id), Cancellation.Token).Returns(QueryResult.From(r)))
+            .InitializeHostAsync();
+
+        var then = await When
+            .InvokedAsync(areaServiceVar, idVar, contextVar, static (areaService, id, context, ct) => AreaCarterModule.GetProductsAsync(id.Value, areaService, context.RequestServices.GetRequiredService<IStorageAreaRepository>(), context, context.RequestServices.GetRequiredService<IProblemDetailsFactory>(), context.RequestServices.GetRequiredService<IScopeAccessor>(), context.RequestServices.GetRequiredService<ContractsMapper>(), ct));
+
+        then
+            .Result(productsVar, static (actual, expected) =>
+                actual.Result.Should().BeOfType<Ok<IEnumerable<AreaProductResponse>>>()
+                    .Which.Value.Should().Equal(expected.Products.Select(static p => new AreaProductResponse(p.Product.Name, p.Amount.Value, p.Amount.Unit.Name))));
+    }
+
+    [Fact]
+    public async Task GetProductsAsync_OnFailure_ReturnsError()
+    {
+        await Given
+            .HttpContext(out var contextVar)
+            .New<StorageAreaId>(out var idVar)
+            .New<NotFoundError>(out var errorVar)
+            .SubstituteFor(out IVariable<IStorageAreaService> areaServiceVar, idVar, errorVar, (s, id, e) =>
+                s.GetProductsAsync(new(id), Cancellation.Token).Returns(QueryResult.From<AreaProductsResult>(e)))
+            .InitializeHostAsync();
+
+        var then = await When
+            .InvokedAsync(areaServiceVar, idVar, contextVar, static (areaService, id, context, ct) => AreaCarterModule.GetProductsAsync(id.Value, areaService, context.RequestServices.GetRequiredService<IStorageAreaRepository>(), context, context.RequestServices.GetRequiredService<IProblemDetailsFactory>(), context.RequestServices.GetRequiredService<IScopeAccessor>(), context.RequestServices.GetRequiredService<ContractsMapper>(), ct));
+
+        then
+            .Result(errorVar, static (actual, error) =>
+                actual.Result.Should().BeOfType<ProblemHttpResult>()
+                    .Which.ProblemDetails.Should().Match(x => x.Title == error.GetType().Name)
+                    .And.Match(x => x.Detail == error.Message));
+    }
+
+    [Fact]
+    public async Task PutProductAsync_OnSuccess_ReturnsHttp204()
+    {
+        await Given
+            .HttpContext(out var contextVar)
+            .New<StorageAreaId>(out var idVar)
+            .New<PutProductRequest>(out var requestVar)
+            .SubstituteFor(out IVariable<IStorageAreaService> areaServiceVar, idVar, requestVar, (s, id, r) =>
+                s.PutProductAsync(new(id, new(r.Product), r.Amount, r.Unit), Cancellation.Token).Returns(None.Default))
+            .InitializeHostAsync();
+
+        var then = await When
+            .InvokedAsync(areaServiceVar, idVar, requestVar, contextVar, static (areaService, id, body, context, ct) => AreaCarterModule.PutProductAsync(id.Value, body, areaService, context.RequestServices.GetRequiredService<IStorageAreaRepository>(), context.RequestServices.GetRequiredService<IUnitOfWork>(), context, context.RequestServices.GetRequiredService<IScopeAccessor>(), context.RequestServices.GetRequiredService<IProblemDetailsFactory>(), context.RequestServices.GetRequiredService<ContractsMapper>(), ct));
+
+        then
+            .Result(static actual => actual.Result.Should().BeOfType<NoContent>());
+    }
+
+    [Fact]
+    public async Task PutProductAsync_OnFailure_ReturnsError()
+    {
+        await Given
+            .HttpContext(out var contextVar)
+            .New<StorageAreaId>(out var idVar)
+            .New<PutProductRequest>(out var requestVar)
+            .New<DuplicateProductError>(out var errorVar)
+            .SubstituteFor(out IVariable<IStorageAreaService> areaServiceVar, idVar, requestVar, errorVar, (s, id, r, e) =>
+                s.PutProductAsync(new(id, new(r.Product), r.Amount, r.Unit), Cancellation.Token).Returns(e))
+            .InitializeHostAsync();
+
+        var then = await When
+            .InvokedAsync(areaServiceVar, idVar, requestVar, contextVar, static (areaService, id, body, context, ct) => AreaCarterModule.PutProductAsync(id.Value, body, areaService, context.RequestServices.GetRequiredService<IStorageAreaRepository>(), context.RequestServices.GetRequiredService<IUnitOfWork>(), context, context.RequestServices.GetRequiredService<IScopeAccessor>(), context.RequestServices.GetRequiredService<IProblemDetailsFactory>(), context.RequestServices.GetRequiredService<ContractsMapper>(), ct));
+
+        then
+            .Result(errorVar, static (actual, error) =>
+                actual.Result.Should().BeOfType<ProblemHttpResult>()
+                    .Which.ProblemDetails.Should().Match(x => x.Title == error.GetType().Name)
+                    .And.Match(x => x.Detail == error.Message));
+    }
+
+    private static void EnsureEndpoint(RouteEndpoint endpoint, AreaCarterModule module, RoutePattern pattern, HttpMethod method)
+    {
+        var metadata = endpoint.Should().HaveRoutePattern(module.GroupPrefix, pattern)
+            .And.Subject.Metadata.Should().NotBeEmpty();
+
+        metadata
+            .And.Subject.GetMetadata<AuthorizeAttribute>().Should().NotBeNull()
+            .And.Subject.Policy.Should().Be("Dynamic");
+
+        metadata
+            .And.Subject.GetMetadata<HttpMethodMetadata>().Should().NotBeNull()
+            .And.Subject.HttpMethods.Should().Contain(method.Method);
     }
 }

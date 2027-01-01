@@ -20,6 +20,7 @@ public class InfrastructureDatabaseModuleTests() : BaseModuleTest<Infrastructure
             .And.ContainSingleScoped<IDatabaseConfigurationApplier, OutboxDatabaseConfigurationApplier>()
             .And.ContainSingleScoped<IDatabaseConfigurationApplier, ProductAmountModelConfigurationApplier>()
             .And.ContainSingleScoped<IDatabaseConfigurationApplier, StorageAreaModelConfigurationApplier>()
+            .And.ContainSingleScoped<AmountObjectConverter>()
             .And.ContainSingleScoped<StorageAreaMapper>()
             .And.ContainSingleScoped<IDatabaseContext>()
             .And.ContainSingleScoped<IUnitOfWork>()

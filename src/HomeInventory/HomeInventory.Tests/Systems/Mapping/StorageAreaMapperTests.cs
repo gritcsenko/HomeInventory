@@ -2,6 +2,8 @@ using HomeInventory.Domain.Aggregates;
 using HomeInventory.Domain.ValueObjects;
 using HomeInventory.Infrastructure.Persistence.Mapping;
 using HomeInventory.Infrastructure.Persistence.Models;
+using HomeInventory.Tests.Domain;
+using HomeInventory.Tests.Systems.Persistence;
 
 namespace HomeInventory.Tests.Systems.Mapping;
 
@@ -23,7 +25,7 @@ public sealed class StorageAreaMapperTests() : BaseTest<StorageAreaMapperTestsGi
             {
                 actual.Id.Should().Be(area.Id);
                 actual.Name.Should().Be(area.Name.Value);
-                actual.Products.Should().Equal(area.Products.Select(static p => p.Name));
+                actual.Products.Select(static m => (m.ProductName, m.Value, m.UnitName)).Should().Equal(area.Products.Select(static p => (p.Product.Name, p.Amount.Value, p.Amount.Unit.Name)));
             });
     }
 
@@ -43,8 +45,24 @@ public sealed class StorageAreaMapperTests() : BaseTest<StorageAreaMapperTestsGi
             {
                 actual.Should().BeSameAs(existing);
                 actual.Name.Should().Be(area.Name.Value);
-                actual.Products.Should().Equal(area.Products.Select(static p => p.Name));
+                actual.Products.Select(static m => (m.ProductName, m.Value, m.UnitName)).Should().Equal(area.Products.Select(static p => (p.Product.Name, p.Amount.Value, p.Amount.Unit.Name)));
             });
+    }
+
+    [Fact]
+    public void ToPersistent_Should_KeepModelsOfProductsThatStay()
+    {
+        Given
+            .New<StorageArea>(out var areaVar)
+            .Sut(out var sutVar)
+            .Persistent(out var existingVar, sutVar, areaVar)
+            .New(out var expectedVar, existingVar, static existing => existing.Products.ToArray());
+
+        var then = When
+            .Invoked(sutVar, areaVar, existingVar, static (sut, area, existing) => sut.ToPersistent(area, existing));
+
+        then
+            .Result(expectedVar, static (actual, expected) => actual.Products.Should().Equal(expected, ReferenceEquals));
     }
 
     [Fact]
@@ -63,7 +81,7 @@ public sealed class StorageAreaMapperTests() : BaseTest<StorageAreaMapperTestsGi
                 var area = actual.Should().ContainSingle().Subject;
                 area.Id.Should().Be(model.Id);
                 area.Name.Value.Should().Be(model.Name);
-                area.Products.Select(static p => p.Name).Should().Equal(model.Products);
+                area.Products.Select(static p => (p.Product.Name, p.Amount.Value, p.Amount.Unit.Name)).Should().Equal(model.Products.Select(static m => (m.ProductName, m.Value, m.UnitName)));
                 area.GetDomainEvents().Should().BeEmpty();
             });
     }
@@ -73,7 +91,11 @@ public sealed class StorageAreaMapperTestsGivenContext : GivenContext<StorageAre
 {
     public StorageAreaMapperTestsGivenContext(BaseTest test)
         : base(test) =>
-        test.Fixture.CustomizeId<StorageAreaId>();
+        Customize<StorageAreaCustomization>()
+            .Customize<ProductAmountModelCustomization>();
 
-    internal StorageAreaMapperTestsGivenContext Sut(out IVariable<StorageAreaMapper> sut) => New(out sut, static () => new());
+    internal StorageAreaMapperTestsGivenContext Sut(out IVariable<StorageAreaMapper> sut) => New(out sut, static () => new(new(new AmountFactory())));
+
+    internal StorageAreaMapperTestsGivenContext Persistent(out IVariable<StorageAreaModel> model, IVariable<StorageAreaMapper> sut, IVariable<StorageArea> area) =>
+        New(out model, sut, area, static (s, a) => s.ToPersistent(a));
 }

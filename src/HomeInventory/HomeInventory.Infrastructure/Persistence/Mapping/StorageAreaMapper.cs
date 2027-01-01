@@ -5,31 +5,62 @@ using HomeInventory.Infrastructure.Persistence.Models;
 
 namespace HomeInventory.Infrastructure.Persistence.Mapping;
 
-internal sealed class StorageAreaMapper : IPersistentMapper<StorageAreaModel, StorageArea, StorageAreaId>
+internal sealed class StorageAreaMapper(AmountObjectConverter amountConverter) : IPersistentMapper<StorageAreaModel, StorageArea, StorageAreaId>
 {
+    private readonly AmountObjectConverter _amountConverter = amountConverter;
+
     public StorageAreaModel ToPersistent(StorageArea entity) =>
         new()
         {
             Id = entity.Id,
             Name = entity.Name.Value,
-            Products = ToNames(entity.Products),
+            Products = [.. entity.Products.Select(ToPersistent)],
         };
 
     public StorageAreaModel ToPersistent(StorageArea entity, StorageAreaModel existing)
     {
         existing.Name = entity.Name.Value;
-        existing.Products = ToNames(entity.Products);
+        existing.Products = [.. entity.Products.Select(p => ToPersistent(p, existing.Products))];
         return existing;
     }
 
     public IQueryable<StorageArea> FromPersistent(IQueryable<StorageAreaModel> queryable) =>
-        queryable.Select(static x => new StorageArea(x.Id)
+        queryable.Select(x => new StorageArea(x.Id)
         {
             Name = new(x.Name),
-            Products = ToProducts(x.Products),
+            Products = FromPersistent(x.Products, _amountConverter),
         });
 
-    private static IReadOnlyCollection<string> ToNames(IEnumerable<Product> products) => [.. products.Select(static p => p.Name)];
+    public StorageArea FromPersistent(StorageAreaModel model) =>
+        new(model.Id)
+        {
+            Name = new(model.Name),
+            Products = FromPersistent(model.Products, _amountConverter),
+        };
 
-    private static IReadOnlyCollection<Product> ToProducts(IEnumerable<string> names) => [.. names.Select(static n => new Product(n))];
+    private static ProductAmountModel ToPersistent(ProductAmount product, IEnumerable<ProductAmountModel> existing) =>
+        existing
+            .Where(m => m.ProductName == product.Product.Name)
+            .ToOptional()
+            .Match(
+                onSome: model => ToPersistent(product, model),
+                onNone: () => ToPersistent(product));
+
+    private static ProductAmountModel ToPersistent(ProductAmount product, ProductAmountModel existing)
+    {
+        existing.Value = product.Amount.Value;
+        existing.UnitName = product.Amount.Unit.Name;
+        return existing;
+    }
+
+    private static ProductAmountModel ToPersistent(ProductAmount product) =>
+        new()
+        {
+            ProductName = product.Product.Name,
+            Value = product.Amount.Value,
+            UnitName = product.Amount.Unit.Name,
+        };
+
+    private static IReadOnlyCollection<ProductAmount> FromPersistent(IEnumerable<ProductAmountModel> products, AmountObjectConverter amountConverter) =>
+        [.. products.Select(m => new ProductAmount(new(m.ProductName), amountConverter.Convert(m)))];
 }

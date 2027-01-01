@@ -1,7 +1,12 @@
+using System.Runtime.CompilerServices;
+using Ardalis.Specification.EntityFrameworkCore;
 using HomeInventory.Domain.Aggregates;
 using HomeInventory.Domain.ValueObjects;
 using HomeInventory.Infrastructure.Framework;
 using HomeInventory.Infrastructure.Persistence;
+using HomeInventory.Tests.Domain;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 
 namespace HomeInventory.Tests.Systems.Persistence;
 
@@ -38,6 +43,111 @@ public sealed class StorageAreaRepositoryTests() : BaseTest<StorageAreaRepositor
     }
 
     [Fact]
+    public async Task FindByIdAsync_Should_ReturnSavedAreaWithProducts()
+    {
+        await Given
+            .New<StorageArea>(out var fridgeVar)
+            .New<StorageArea>(out var pantryVar)
+            .Sut(out var sutVar)
+            .SaveAsync(sutVar, fridgeVar, pantryVar);
+
+        var then = await When
+            .InvokedAsync(sutVar, fridgeVar, static (sut, fridge, t) => sut.FindByIdAsync(fridge.Id, t));
+
+        then
+            .Result(fridgeVar, static (actual, fridge) => actual.Should().BeSome().Which.Should().BeEquivalentTo(fridge, static o => o.ComparingByMembers<StorageArea>()));
+    }
+
+    [Fact]
+    public async Task FindByIdAsync_Should_ReturnNone_WhenAreaIsNotSaved()
+    {
+        Given
+            .New<StorageAreaId>(out var idVar)
+            .Sut(out var sutVar);
+
+        var then = await When
+            .InvokedAsync(sutVar, idVar, static (sut, id, t) => sut.FindByIdAsync(id, t));
+
+        then
+            .Result(static actual => actual.Should().BeNone());
+    }
+
+    [Fact]
+    public async Task UpdateAsync_Should_SaveAddedProduct()
+    {
+        await Given
+            .New<StorageArea>(out var areaVar)
+            .New<ProductAmount>(out var addedVar)
+            .Sut(out var sutVar)
+            .SaveAsync(sutVar, areaVar);
+        await Given
+            .WithProduct(out var changedVar, areaVar, addedVar)
+            .UpdateAsync(sutVar, changedVar);
+
+        var then = await When
+            .InvokedAsync(sutVar, areaVar, static (sut, area, t) => sut.FindByIdAsync(area.Id, t));
+
+        then
+            .Result(changedVar, static (actual, changed) => actual.Should().BeSome().Which.Products.Should().BeEquivalentTo(changed.Products));
+    }
+
+    [Fact]
+    public async Task UpdateAsync_Should_KeepProduct_WhenAnotherUserPutItMeanwhile()
+    {
+        await Given
+            .New<StorageArea>(out var areaVar)
+            .New<ProductAmount>(out var productVar)
+            .New<ProductAmount>(out var anotherProductVar)
+            .Sut(out var sutVar)
+            .AnotherSut(out var anotherSutVar)
+            .SaveAsync(sutVar, areaVar);
+        await Given
+            .WithProduct(out var changedVar, areaVar, productVar)
+            .WithProduct(out var changedByAnotherVar, areaVar, anotherProductVar)
+            .UpdateByAnotherAsync(anotherSutVar, changedByAnotherVar);
+        await Given
+            .UpdateAsync(sutVar, changedVar);
+
+        var then = await When
+            .InvokedAsync(anotherSutVar[0], static (sut, t) => sut.GetAllAsync().ToArrayAsync(t).AsTask());
+
+        then
+            .Result(productVar, anotherProductVar, static (actual, product, anotherProduct) => actual.Should().ContainSingle().Which.Products.Should().Contain([product, anotherProduct]));
+    }
+
+    [Fact]
+    public async Task UpdateAsync_Should_Throw_WhenAreaWasNotRead()
+    {
+        Given
+            .New<StorageArea>(out var areaVar)
+            .Sut(out var sutVar);
+
+        var then = When
+            .Caught(sutVar, areaVar, static (sut, area, t) => sut.UpdateAsync(area, t));
+
+        await then
+            .ExceptionAsync<InvalidOperationException>(static actual => actual.Which.Message.Should().Contain("was not read from this repository"));
+    }
+
+    [Fact]
+    public async Task UpdateAsync_Should_SaveEvents()
+    {
+        await Given
+            .New<StorageArea>(out var areaVar)
+            .EventsPersistence(out var eventsPersistenceVar)
+            .Sut(out var sutVar)
+            .SaveAsync(sutVar, areaVar);
+        Given
+            .NoEventsSavedYet();
+
+        var then = await When
+            .InvokedAsync(sutVar, areaVar, static (sut, area, t) => sut.UpdateAsync(area, t));
+
+        then
+            .Ensure(eventsPersistenceVar, areaVar, static (eventsPersistence, area) => eventsPersistence.ReceivedCalls().Should().ContainSingle().Which.GetArguments().Should().HaveElementAt(0, area));
+    }
+
+    [Fact]
     public async Task AddAsync_Should_SaveEvents()
     {
         Given
@@ -55,15 +165,29 @@ public sealed class StorageAreaRepositoryTests() : BaseTest<StorageAreaRepositor
 
 public sealed class StorageAreaRepositoryTestsGivenContext : BaseRepositoryTestGivenContext<StorageAreaRepositoryTestsGivenContext>
 {
+    private readonly Lazy<DatabaseContext> _lazyAnotherContext;
+
     public StorageAreaRepositoryTestsGivenContext(BaseTest test)
-        : base(test) =>
-        test.Fixture.CustomizeId<StorageAreaId>();
+        : base(test)
+    {
+        Customize<StorageAreaCustomization>();
+        _lazyAnotherContext = new(() => DbContextFactory.Default.CreateInMemory(DateTime, (DbContextOptions<DatabaseContext>)Context.GetService<IDbContextOptions>()));
+        test.AddAsyncDisposable(_lazyAnotherContext.ToDisposable().ToAsyncDisposable());
+    }
 
     internal StorageAreaRepositoryTestsGivenContext Sut(out IVariable<StorageAreaRepository> sut) =>
-        New(out sut, () => new(Context, PersistenceService, new()));
+        New(out sut, () => CreateSut(Context));
+
+    internal StorageAreaRepositoryTestsGivenContext AnotherSut(out IVariable<StorageAreaRepository> anotherSut) =>
+        New(out anotherSut, () => CreateSut(_lazyAnotherContext.Value));
 
     internal StorageAreaRepositoryTestsGivenContext EventsPersistence(out IVariable<IEventsPersistenceService> eventsPersistence) =>
         New(out eventsPersistence, () => PersistenceService);
+
+    internal StorageAreaRepositoryTestsGivenContext WithProduct(out IVariable<StorageArea> changed, IVariable<StorageArea> area, IVariable<ProductAmount> product, [CallerArgumentExpression(nameof(changed))] string? name = null) =>
+        New(out changed, area, product, static (a, p) => new StorageArea(a.Id) { Name = a.Name, Products = [.. a.Products, p] }, name: name);
+
+    internal void NoEventsSavedYet() => PersistenceService.ClearReceivedCalls();
 
     internal async Task SaveAsync(IVariable<StorageAreaRepository> sut, params IEnumerable<IVariable<StorageArea>> areas)
     {
@@ -75,4 +199,22 @@ public sealed class StorageAreaRepositoryTestsGivenContext : BaseRepositoryTestG
 
         await Context.SaveChangesAsync(Cancellation.Token);
     }
+
+    internal async Task UpdateAsync(IVariable<StorageAreaRepository> sut, IVariable<StorageArea> area) =>
+        await UpdateAsync(sut, area, Context);
+
+    internal async Task UpdateByAnotherAsync(IVariable<StorageAreaRepository> sut, IVariable<StorageArea> area)
+    {
+        await GetValue(sut).FindByIdAsync(GetValue(area).Id, Cancellation.Token);
+        await UpdateAsync(sut, area, _lazyAnotherContext.Value);
+    }
+
+    private async Task UpdateAsync(IVariable<StorageAreaRepository> sut, IVariable<StorageArea> area, DatabaseContext context)
+    {
+        await GetValue(sut).UpdateAsync(GetValue(area), Cancellation.Token);
+        await context.SaveChangesAsync(Cancellation.Token);
+    }
+
+    private StorageAreaRepository CreateSut(DatabaseContext context) =>
+        new(context, SpecificationEvaluator.Default, PersistenceService, new(new(new AmountFactory())));
 }

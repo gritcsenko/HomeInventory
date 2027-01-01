@@ -11,18 +11,19 @@ namespace HomeInventory.Tests.Domain;
 public sealed class StorageAreaTests() : BaseTest<StorageAreaTestsGivenContext>(static t => new(t))
 {
     [Fact]
-    public void Add_Should_AddProduct()
+    public void Add_Should_AddProductWithAmount()
     {
         Given
             .New<Product>(out var productVar)
+            .New<Amount>(out var amountVar)
             .Sut(out var sutVar);
 
         var then = When
-            .Invoked(sutVar, productVar, (sut, product) => sut.Add(IdSuppliers.Ulid, DateTime, product));
+            .Invoked(sutVar, productVar, amountVar, (sut, product, amount) => sut.Add(IdSuppliers.Ulid, DateTime, product, amount));
 
         then
             .Result(static actual => actual.Should().BeNone())
-            .Ensure(sutVar, productVar, static (sut, product) => sut.Products.Should().Contain(product));
+            .Ensure(sutVar, productVar, amountVar, static (sut, product, amount) => sut.Products.Should().Contain(new ProductAmount(product, amount)));
     }
 
     [Fact]
@@ -30,10 +31,11 @@ public sealed class StorageAreaTests() : BaseTest<StorageAreaTestsGivenContext>(
     {
         Given
             .New<Product>(out var productVar)
+            .New<Amount>(out var amountVar)
             .Sut(out var sutVar);
 
         var then = When
-            .Invoked(sutVar, productVar, (sut, product) => sut.Add(IdSuppliers.Ulid, DateTime, product));
+            .Invoked(sutVar, productVar, amountVar, (sut, product, amount) => sut.Add(IdSuppliers.Ulid, DateTime, product, amount));
 
         then
             .Ensure(sutVar, productVar, (sut, product) =>
@@ -51,10 +53,11 @@ public sealed class StorageAreaTests() : BaseTest<StorageAreaTestsGivenContext>(
     {
         Given
             .New<Product>(out var productVar)
+            .New<Amount>(out var amountVar)
             .SutWith(out var sutVar, productVar);
 
         var then = When
-            .Invoked(sutVar, productVar, (sut, product) => sut.Add(IdSuppliers.Ulid, DateTime, product));
+            .Invoked(sutVar, productVar, amountVar, (sut, product, amount) => sut.Add(IdSuppliers.Ulid, DateTime, product, amount));
 
         then
             .Result(productVar, static (actual, product) => actual.Should().BeSome().Which.Should().Be(new DuplicateProductError(product)))
@@ -124,7 +127,7 @@ public sealed class StorageAreaTests() : BaseTest<StorageAreaTestsGivenContext>(
             .Invoked(sutVar, static sut => sut.Products);
 
         then
-            .Result(static actual => actual.Should().BeAssignableTo<ICollection<Product>>().Which.IsReadOnly.Should().BeTrue());
+            .Result(static actual => actual.Should().BeAssignableTo<ICollection<ProductAmount>>().Which.IsReadOnly.Should().BeTrue());
     }
 }
 
@@ -132,10 +135,10 @@ public sealed class StorageAreaTestsGivenContext : GivenContext<StorageAreaTests
 {
     public StorageAreaTestsGivenContext(BaseTest test)
         : base(test) =>
-        test.Fixture.CustomizeId<StorageAreaId>();
+        Customize<StorageAreaCustomization>();
 
     public StorageAreaTestsGivenContext SutWith(out IVariable<StorageArea> sut, IVariable<Product> product) =>
-        New(out sut, product, p => new StorageArea(Create<StorageAreaId>()) { Name = Create<StorageAreaName>(), Products = [p] });
+        New(out sut, product, p => new StorageArea(Create<StorageAreaId>()) { Name = Create<StorageAreaName>(), Products = [new(p, Create<Amount>())] });
 
     protected override StorageArea CreateSut() => Create<StorageArea>();
 }

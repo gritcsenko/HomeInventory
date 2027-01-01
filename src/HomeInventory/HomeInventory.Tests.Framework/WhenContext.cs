@@ -19,6 +19,11 @@ public class WhenContext(VariablesContainer variables, ICancellation cancellatio
         return new(Variables, variable);
     }
 
+    internal ThenCaughtAsyncContext Caught<TSut, TArg>(IVariable<TSut> sut, IVariable<TArg> arg, Func<TSut, TArg, CancellationToken, Task> invoke)
+        where TSut : notnull
+        where TArg : notnull =>
+        Caught(sut, (sutValue, t) => invoke(sutValue, GetValue(arg), t));
+
     public ThenCaughtAsyncContext Caught<TSut>(IVariable<TSut> sut, Func<TSut, CancellationToken, Task> invoke)
         where TSut : notnull
     {

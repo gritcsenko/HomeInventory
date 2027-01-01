@@ -6,6 +6,7 @@ using HomeInventory.Domain.ValueObjects;
 using HomeInventory.Infrastructure;
 using HomeInventory.Infrastructure.Persistence.Models.Configurations;
 using HomeInventory.Modules;
+using HomeInventory.Tests.Domain;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Diagnostics.Metrics;
@@ -61,7 +62,7 @@ public sealed class ProductEventsStorageTestsGivenContext : GivenContext<Product
 
     public ProductEventsStorageTestsGivenContext(BaseTest test)
         : base(test) =>
-        test.Fixture.CustomizeId<StorageAreaId>();
+        Customize<StorageAreaCustomization>();
 
     public async Task InitializeModuleAsync()
     {

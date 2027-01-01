@@ -24,7 +24,7 @@ public sealed class ProductAmountModelConfigurationTests() : BaseTest<ProductAmo
                 type.Should().NotBeNull();
                 var primaryKey = type.FindPrimaryKey();
                 primaryKey.Should().NotBeNull();
-                primaryKey.Properties.Should().ContainSingle(static x => x.Name == "Id");
+                primaryKey.Properties.Select(static x => x.Name).Should().Equal(ProductAmountModelConfiguration.StorageAreaId, nameof(ProductAmountModel.ProductName));
             });
     }
 }

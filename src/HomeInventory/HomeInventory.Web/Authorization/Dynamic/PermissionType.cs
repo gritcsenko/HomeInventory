@@ -7,4 +7,5 @@ public enum PermissionType
     ReadArea = 2,
     AccessPermissions = 3,
     ReadPermission = 4,
+    UpdateArea = 5,
 }

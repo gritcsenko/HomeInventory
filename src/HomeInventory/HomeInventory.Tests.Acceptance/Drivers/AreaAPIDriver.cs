@@ -10,4 +10,17 @@ internal sealed class AreaApiDriver(HttpClient client) : ApiDriver(client, AreaR
             .WithOAuthBearerToken(token)
             .GetAsync(cancellationToken)
             .ReceiveJson<IEnumerable<AreaResponse>>(cancellationToken);
+
+    public async ValueTask<IEnumerable<AreaProductResponse>> GetProductsAsync(string token, string areaId, CancellationToken cancellationToken) =>
+        await CreateRequest(areaId, AreaRoutes.Products)
+            .WithOAuthBearerToken(token)
+            .GetAsync(cancellationToken)
+            .ReceiveJson<IEnumerable<AreaProductResponse>>(cancellationToken);
+
+    public async ValueTask PutProductAsync(string token, string areaId, PutProductRequest requestBody, CancellationToken cancellationToken)
+    {
+        using var response = await CreateRequest(areaId, AreaRoutes.Products)
+            .WithOAuthBearerToken(token)
+            .PostJsonAsync(requestBody, cancellationToken);
+    }
 }

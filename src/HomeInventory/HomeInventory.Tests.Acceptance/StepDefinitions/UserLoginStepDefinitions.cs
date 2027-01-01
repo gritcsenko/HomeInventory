@@ -31,6 +31,7 @@ internal sealed class UserLoginStepDefinitions(ScenarioContext context, IHomeInv
         _context.SetAll(requests, Keys.RegisteredUsers);
     }
 
+    [Given(@$"User {Patterns.QuotedName} logs in")]
     [When(@$"User {Patterns.QuotedName} logs in")]
     public async Task WhenUserLogsIn(string email)
     {

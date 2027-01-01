@@ -1,5 +1,6 @@
 using HomeInventory.Domain.Persistence;
-using HomeInventory.Domain.ValueObjects;
+using HomeInventory.Domain.Primitives;
+using HomeInventory.Tests.Domain;
 using HomeInventory.Web;
 using HomeInventory.Web.Modules;
 using Microsoft.Extensions.Configuration;
@@ -10,13 +11,14 @@ public sealed class AreaModuleTestContext : BaseApiModuleGivenTestContext<AreaMo
 {
     public AreaModuleTestContext(BaseTest test)
         : base(test) =>
-        test.Fixture.CustomizeId<StorageAreaId>();
+        Customize<StorageAreaCustomization>();
 
     protected override void AddServices(IServiceCollection services, IConfiguration configuration)
     {
         base.AddServices(services, configuration);
         services
             .AddScoped<ContractsMapper>()
-            .AddSubstitute<IStorageAreaRepository>();
+            .AddSubstitute<IStorageAreaRepository>()
+            .AddSubstitute<IUnitOfWork>();
     }
 }

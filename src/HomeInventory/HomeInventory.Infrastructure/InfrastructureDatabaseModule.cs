@@ -27,6 +27,7 @@ public sealed class InfrastructureDatabaseModule : BaseModule
             .AddScoped<IDatabaseConfigurationApplier, OutboxDatabaseConfigurationApplier>()
             .AddScoped<IDatabaseConfigurationApplier, ProductAmountModelConfigurationApplier>()
             .AddScoped<IDatabaseConfigurationApplier, StorageAreaModelConfigurationApplier>()
+            .AddScoped<AmountObjectConverter>()
             .AddScoped<StorageAreaMapper>()
             .AddOutboxSupportFor<ProductAddedDomainEvent>()
             .AddOutboxSupportFor<ProductRemovedDomainEvent>()
