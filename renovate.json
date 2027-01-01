@@ -21,7 +21,6 @@
   "assignees": [
     "gritcsenko"
   ],
-  "milestone": 1,
   "packageRules": [
     {
       "groupName": "GitHub Actions",

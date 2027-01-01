@@ -104,9 +104,9 @@ A step of a workflow can install a tool whose version is in a variable that ends
 TOOL_VERSION: 1.2.3
 ```
 
-### Assignee and Milestone
+### Assignee
 
-Renovate assigns its pull requests (`assignees`) and adds them to a milestone (`milestone`). The milestone is a fixed number, which is the last part of the address of the milestone on GitHub. Change it in `renovate.json` when work on the next milestone starts.
+Renovate assigns its pull requests (`assignees`). It does not set a milestone, because it supports only a fixed number that has to be changed by hand for each new milestone.
 
 ### Renovate Configuration
 
