@@ -6,7 +6,7 @@ This page is for everyone who plans, builds or tests this feature. The feature i
 
 ## What users can do
 
-Each [product](product.md) in a storage area has an amount: a number with a unit, such as 2 gallons.
+Each [product](product.md) in a storage area has an [amount](amount.md): a number with a unit, such as 2 gallons.
 
 ```gherkin
 Scenario: Put a product into an area
@@ -40,8 +40,13 @@ The same product can be in several storage areas. Milk in the fridge and milk in
 
 When the user consumes more than recorded, data is missing. For example, a purchase was not recorded. The application asks how much is really there and corrects the record.
 
+### What is known is preserved
+
+The application keeps every change as the user measured it, and calculates the total when it can. An amount can be unknown, and changes to it are recorded anyway. When the total cannot be calculated, the application shows what is known and asks for the missing part. [Amount](amount.md) explains this with examples.
+
 ## Related pages
 
+- [Amount](amount.md): what is stored, and what can be calculated
 - [Product](product.md): what makes two products the same
 - [Package](package.md): how to record single jugs, cartons or bottles
 - [Bar code](bar-code.md): how to recognise a kind of package
