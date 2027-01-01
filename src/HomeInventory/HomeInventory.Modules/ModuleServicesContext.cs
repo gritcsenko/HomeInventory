@@ -13,5 +13,11 @@ public sealed record ModuleServicesContext(
     IFeatureManager FeatureManager,
     IReadOnlyCollection<IModule> Modules) : IModuleServicesContext
 {
-    internal Task AddServicesAsync(CancellationToken cancellationToken = default) => Task.WhenAll(Modules.Select(async m => await m.AddServicesAsync(this, cancellationToken)));
+    internal async Task AddServicesAsync(CancellationToken cancellationToken = default)
+    {
+        foreach (var module in Modules)
+        {
+            await module.AddServicesAsync(this, cancellationToken);
+        }
+    }
 }

@@ -1,4 +1,5 @@
 using HomeInventory.Modules.Interfaces;
+using HomeInventory.Web.Framework;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -9,6 +10,12 @@ namespace HomeInventory.Web.Authorization.Dynamic;
 
 public sealed class DynamicWebAuthorizationModule : BaseModule
 {
+    public DynamicWebAuthorizationModule()
+    {
+        DependsOn<WebCarterSupportModule>();
+        DependsOn<WebModule>();
+    }
+
     public override async Task AddServicesAsync(IModuleServicesContext context, CancellationToken cancellationToken = default)
     {
         await base.AddServicesAsync(context, cancellationToken);

@@ -71,32 +71,7 @@ file static class Extensions
                 break;
 
             case JsonValueKind.Number:
-                if (element.TryGetInt32(out var intValue))
-                {
-                    writer.WriteNumberValue(intValue);
-                    break;
-                }
-
-                if (element.TryGetInt64(out var longValue))
-                {
-                    writer.WriteNumberValue(longValue);
-                    break;
-                }
-
-                if (element.TryGetDouble(out var doubleValue))
-                {
-                    writer.WriteNumberValue(doubleValue);
-                    break;
-                }
-
-                if (element.TryGetDecimal(out var decimalValue))
-                {
-                    writer.WriteNumberValue(decimalValue);
-                    break;
-                }
-
-                // Fallback: write the raw number value if none of the specific types match
-                writer.WriteRawValue(element.GetRawText());
+                element.WriteTo(writer);
                 break;
 
             case JsonValueKind.True:

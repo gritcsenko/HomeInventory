@@ -1,15 +1,43 @@
-# [TITLE]
+# [Title]
 
-This feature is to support the [Display Name].
+[Say in one or two sentences what the user can do and how it helps them.]
 
-## Overview
+This page is for [readers]. The feature is planned in [link to the issue].
 
-TODO: _WRITE TEXT_
+## What users can do
 
-### [Sub-Paragraph1.1]
+[Describe the scenarios, with an example for each.]
 
-TODO:
+## Rules
 
-- Write
-- More
-- Text
+[List what must always be true, such as "The password has at least 8 characters". Leave this section out if there are no rules.]
+
+## API
+
+[Leave this section out if the feature has no API.]
+
+- Endpoint: `[METHOD] /api/[path]`
+- Body:
+
+    ```json
+    {
+        "[property]": "[example value]"
+    }
+    ```
+
+| Response | When |
+| :--- | :--- |
+| `200 OK` | [What was done] |
+| `400 Bad Request` | [What is wrong with the request] |
+
+[Show an example of a successful response.]
+
+## Decisions
+
+### [The decision as a short statement]
+
+[Explain the decision and its reason. Describe the behaviour and not the code.]
+
+## Related pages
+
+- [Link to the page]: [what the reader finds there]

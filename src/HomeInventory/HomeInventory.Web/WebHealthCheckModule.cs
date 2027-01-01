@@ -2,6 +2,7 @@ using HealthChecks.ApplicationStatus.DependencyInjection;
 using HealthChecks.UI.Client;
 using HomeInventory.Application;
 using HomeInventory.Modules.Interfaces;
+using HomeInventory.Web.Framework;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -28,20 +29,22 @@ public sealed class WebHealthCheckModule : BaseModule
     {
         await base.BuildAppAsync(context: context, cancellationToken: cancellationToken);
 
-        context.EndpointRouteBuilder
-            .MapHealthChecks(pattern: "/health", options: new()
+        var root = context.EndpointRouteBuilder.MapGroup(RoutePatterns.FromSegments());
+        root
+            .MapHealthChecks(pattern: "health", options: new()
             {
                 Predicate = static _ => true,
                 ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse,
             });
-        context.EndpointRouteBuilder
-            .MapHealthChecks(pattern: "/health/ready", options: new()
+        var health = root.MapGroup("health");
+        health
+            .MapHealthChecks(pattern: "ready", options: new()
             {
                 Predicate = static x => x.Tags.Contains(item: HealthCheckTags.Ready),
                 ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse,
             });
-        context.EndpointRouteBuilder
-            .MapHealthChecks(pattern: "/health/live", options: new()
+        health
+            .MapHealthChecks(pattern: "live", options: new()
             {
                 Predicate = static _ => false,
                 ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse,

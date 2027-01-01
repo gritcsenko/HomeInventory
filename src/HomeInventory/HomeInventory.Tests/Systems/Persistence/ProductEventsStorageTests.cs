@@ -1,4 +1,3 @@
-using System.Text.Json;
 using HomeInventory.Domain.Events;
 using HomeInventory.Domain.Primitives;
 using HomeInventory.Domain.Primitives.Ids;
@@ -6,6 +5,7 @@ using HomeInventory.Domain.ValueObjects;
 using HomeInventory.Infrastructure;
 using HomeInventory.Infrastructure.Persistence.Models.Configurations;
 using HomeInventory.Modules;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Diagnostics.Metrics;
 using Microsoft.FeatureManagement;
@@ -13,41 +13,68 @@ using Microsoft.FeatureManagement;
 namespace HomeInventory.Tests.Systems.Persistence;
 
 [UnitTest]
-public class ProductEventsStorageTests : BaseTest
+public sealed class ProductEventsStorageTests() : BaseTest<ProductEventsStorageTestsGivenContext>(static t => new(t))
 {
-    public ProductEventsStorageTests() => Fixture.CustomizeId<ProductId>();
-
     [Fact]
-    public async Task ProductAddedEvent_Should_BeReadBack()
+    public async Task ProductAddedDomainEvent_Should_BeReadBack()
     {
-        var expected = new ProductAddedEvent(IdSuppliers.Ulid.Supply(), DateTime.GetUtcNow(), Fixture.Create<ProductId>(), Fixture.Create<string>());
-        var options = await CreateOptionsAsync();
-        var stored = JsonSerializer.Serialize<IDomainEvent>(expected, options);
+        await Given
+            .InitializeModuleAsync();
+        Given
+            .New<Product>(out var productVar)
+            .ProductAdded(out var eventVar, productVar)
+            .Sut(out var sutVar)
+            .Stored(out var storedVar, sutVar, eventVar);
 
-        var actual = JsonSerializer.Deserialize<IDomainEvent>(stored, options);
+        var then = When
+            .Invoked(sutVar, storedVar, static (sut, stored) => sut.ConvertFromProviderTyped(stored));
 
-        actual.Should().Be(expected);
+        then
+            .Result(eventVar, static (actual, expected) => actual.Should().Be(expected));
     }
 
     [Fact]
-    public async Task ProductRemovedEvent_Should_BeReadBack()
+    public async Task ProductRemovedDomainEvent_Should_BeReadBack()
     {
-        var expected = new ProductRemovedEvent(IdSuppliers.Ulid.Supply(), DateTime.GetUtcNow(), Fixture.Create<ProductId>(), Fixture.Create<string>());
-        var options = await CreateOptionsAsync();
-        var stored = JsonSerializer.Serialize<IDomainEvent>(expected, options);
+        await Given
+            .InitializeModuleAsync();
+        Given
+            .New<Product>(out var productVar)
+            .ProductRemoved(out var eventVar, productVar)
+            .Sut(out var sutVar)
+            .Stored(out var storedVar, sutVar, eventVar);
 
-        var actual = JsonSerializer.Deserialize<IDomainEvent>(stored, options);
+        var then = When
+            .Invoked(sutVar, storedVar, static (sut, stored) => sut.ConvertFromProviderTyped(stored));
 
-        actual.Should().Be(expected);
+        then
+            .Result(eventVar, static (actual, expected) => actual.Should().Be(expected));
     }
+}
 
-    private async Task<JsonSerializerOptions> CreateOptionsAsync()
+public sealed class ProductEventsStorageTestsGivenContext(BaseTest test) : GivenContext<ProductEventsStorageTestsGivenContext, ValueConverter<IDomainEvent, string>>(test)
+{
+    private readonly ServiceCollection _services = [];
+
+    public async Task InitializeModuleAsync()
     {
-        var services = new ServiceCollection();
-        var context = new ModuleServicesContext(services, Substitute.For<IConfiguration>(), Substitute.For<IMetricsBuilder>(), Substitute.For<IFeatureManager>(), []);
+        var context = new ModuleServicesContext(_services, new ConfigurationBuilder().Build(), Substitute.For<IMetricsBuilder>(), Substitute.For<IFeatureManager>(), []);
         await new InfrastructureDatabaseModule().AddServicesAsync(context, Cancellation.Token);
-        await using var provider = services.BuildServiceProvider();
-        await using var scope = provider.CreateAsyncScope();
-        return OutboxDatabaseConfigurationApplier.CreateOptions(scope.ServiceProvider.GetRequiredService<PolymorphicDomainEventTypeResolver>());
+    }
+
+    public ProductEventsStorageTestsGivenContext ProductAdded(out IVariable<IDomainEvent> domainEvent, IVariable<Product> product) =>
+        New(out domainEvent, product, p => new ProductAddedDomainEvent(IdSuppliers.Ulid, DateTime, p));
+
+    public ProductEventsStorageTestsGivenContext ProductRemoved(out IVariable<IDomainEvent> domainEvent, IVariable<Product> product) =>
+        New(out domainEvent, product, p => new ProductRemovedDomainEvent(IdSuppliers.Ulid, DateTime, p));
+
+    public ProductEventsStorageTestsGivenContext Stored(out IVariable<string> stored, IVariable<ValueConverter<IDomainEvent, string>> sut, IVariable<IDomainEvent> domainEvent) =>
+        New(out stored, sut, domainEvent, static (s, e) => s.ConvertToProviderTyped(e));
+
+    protected override ValueConverter<IDomainEvent, string> CreateSut()
+    {
+        using var provider = _services.BuildServiceProvider();
+        var options = OutboxDatabaseConfigurationApplier.CreateOptions(provider.GetRequiredService<PolymorphicDomainEventTypeResolver>());
+        return new OutboxMessageConfiguration(options).CreateContentConverter();
     }
 }

@@ -361,9 +361,12 @@ public sealed class DataContractJsonConverterTests() : BaseTest<DataContractJson
     }
 }
 
-public sealed class DataContractJsonConverterTestsGivenContext(BaseTest test)
-    : GivenContext<DataContractJsonConverterTestsGivenContext, JsonConverter<TestDataContract>>(test)
+public sealed class DataContractJsonConverterTestsGivenContext : GivenContext<DataContractJsonConverterTestsGivenContext, JsonConverter<TestDataContract>>
 {
+    public DataContractJsonConverterTestsGivenContext(BaseTest test)
+        : base(test) =>
+        test.Fixture.CustomizeDecimal();
+
     protected override JsonConverter<TestDataContract> CreateSut() => new DataContractJsonConverter<TestDataContract>();
 
     public DataContractJsonConverterTestsGivenContext WithOptions(

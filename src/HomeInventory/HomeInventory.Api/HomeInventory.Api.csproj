@@ -2,21 +2,21 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
+    <Title>HomeInventory</Title>
+    <Description>Inventory management for home</Description>
     <UserSecretsId>abc8e7e8-eab5-4b38-8be1-62a2270484f4</UserSecretsId>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
     <PublishProfile>DefaultContainer</PublishProfile>
-    <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:11.0</ContainerBaseImage>
+    <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:11.0@sha256:7307feb1b08419ff3d001b9f0280fbc090f5ec31f8de3caddac5b460e9e284a9</ContainerBaseImage>
     <!--<ContainerRegistry>registry.mycorp.com:1234</ContainerRegistry>-->
-    <ContainerImageTags>0.0.1-alpha1;latest</ContainerImageTags>
     <DockerComposeProjectPath>..\docker-compose.dcproj</DockerComposeProjectPath>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Ben.Demystifier" />
     <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" />
+    <PackageReference Include="MinVer" PrivateAssets="All" />
     <PackageReference Include="Serilog" />
     <PackageReference Include="Serilog.AspNetCore" />
-    <PackageReference Include="Serilog.Enrichers.Demystifier" />
     <PackageReference Include="Serilog.Enrichers.Environment" />
     <PackageReference Include="Serilog.Enrichers.Thread" />
     <PackageReference Include="Serilog.Formatting.Compact" />
@@ -28,7 +28,6 @@
 
   <ItemGroup>
     <ContainerPort Include="80" Type="tcp" />
-    <ContainerLabel Include="certification" Value="certified-by-me" />
     <ContainerEnvironmentVariable Include="ASPNETCORE_HTTP_PORTS" Value="80" />
     <!-- The collector cannot call the wildcard address that the app listens on. -->
     <ContainerEnvironmentVariable Include="HealthChecksUI__HealthChecks__SampleCheck__Uri" Value="http://localhost/health" />
@@ -41,6 +40,7 @@
     <ProjectReference Include="..\HomeInventory.Contracts.Validations\HomeInventory.Contracts.Validations.csproj" />
     <ProjectReference Include="..\HomeInventory.Infrastructure.UserManagement\HomeInventory.Infrastructure.UserManagement.csproj" />
     <ProjectReference Include="..\HomeInventory.Infrastructure\HomeInventory.Infrastructure.csproj" />
+    <ProjectReference Include="..\HomeInventory.Logging\HomeInventory.Logging.csproj" />
     <ProjectReference Include="..\HomeInventory.Modules\HomeInventory.Modules.csproj" />
     <ProjectReference Include="..\HomeInventory.Web.UserManagement\HomeInventory.Web.UserManagement.csproj" />
     <ProjectReference Include="..\HomeInventory.Web\HomeInventory.Web.csproj" />
@@ -54,5 +54,12 @@
     <None Include="..\.dockerignore" Link=".dockerignore" />
     <None Include="..\Dockerfile" Link="Dockerfile" />
   </ItemGroup>
+
+  <!-- MinVer sets the version in a target, so it is not known before. -->
+  <Target Name="SetContainerImageTags" AfterTargets="MinVer">
+    <PropertyGroup>
+      <ContainerImageTags>$(Version);latest</ContainerImageTags>
+    </PropertyGroup>
+  </Target>
 
 </Project>

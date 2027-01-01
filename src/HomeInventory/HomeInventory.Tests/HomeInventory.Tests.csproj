@@ -5,8 +5,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="AutoBogus.Conventions" />
-    <PackageReference Include="AutoBogus.NSubstitute" />
     <PackageReference Include="AwesomeAssertions.Analyzers">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -15,7 +13,6 @@
     <PackageReference Include="Meziantou.Framework.SnapshotTesting" />
     <PackageReference Include="NSubstitute" />
     <PackageReference Include="NSubstitute.Analyzers.CSharp" PrivateAssets="All" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
-    <PackageReference Include="NetArchTest.Rules" />
     <PackageReference Include="TngTech.ArchUnitNET" />
     <PackageReference Include="TngTech.ArchUnitNET.xUnitV3" />
     <PackageReference Include="coverlet.MTP" />
@@ -24,7 +21,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\HomeInventory.Api\HomeInventory.Api.csproj" />
+    <ProjectReference Include="..\HomeInventory.Core\HomeInventory.Core.csproj" />
     <ProjectReference Include="..\HomeInventory.Infrastructure.UserManagement\HomeInventory.Infrastructure.UserManagement.csproj" />
+    <ProjectReference Include="..\HomeInventory.Logging\HomeInventory.Logging.csproj" />
     <ProjectReference Include="..\HomeInventory.Tests.Framework\HomeInventory.Tests.Framework.csproj" />
   </ItemGroup>
 

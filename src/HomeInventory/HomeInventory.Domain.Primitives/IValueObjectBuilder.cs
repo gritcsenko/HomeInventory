@@ -6,5 +6,4 @@ public interface IValueObjectBuilder<out TSelf, TObject, in TValue> : IObjectBui
     where TValue : notnull
 {
     TSelf WithValue(TValue value);
-    void Reset();
 }

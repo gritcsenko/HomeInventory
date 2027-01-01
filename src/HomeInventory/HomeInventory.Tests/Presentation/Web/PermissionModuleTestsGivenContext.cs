@@ -4,7 +4,7 @@ using HomeInventory.Web.Modules;
 
 namespace HomeInventory.Tests.Presentation.Web;
 
-public sealed class PermissionModuleTestsGivenContext(BaseTest test) : BaseApiModuleGivenTestContext<PermissionModuleTestsGivenContext, PermissionModule>(test)
+public sealed class PermissionModuleTestsGivenContext(BaseTest test) : BaseApiModuleGivenTestContext<PermissionModuleTestsGivenContext, PermissionCarterModule>(test)
 {
     public PermissionModuleTestsGivenContext Permissions(out IVariable<IReadOnlyCollection<PermissionType>> permissionTypesVar) =>
         New(out permissionTypesVar, () => [.. CreateMany<PermissionType>(3)]);

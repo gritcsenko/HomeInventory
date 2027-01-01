@@ -37,6 +37,7 @@
 - [Testing Guidelines](#testing-guidelines)
   - [General Testing Principles](#general-testing-principles)
   - [Coverage Improvement Strategy](#coverage-improvement-strategy)
+  - [Choosing a Test Double](#choosing-a-test-double)
   - [Test Structure Pattern](#test-structure-pattern)
   - [Test Design Principles](#test-design-principles)
   - [Critical Test Guidelines](#critical-test-guidelines)
@@ -116,7 +117,7 @@ Throughout this document, placeholders represent project-specific values. Use th
 
 When you see:
 ```csharp
-public interface I[Entity]Repository : IRepository<[Entity]>
+public interface I[Entity]Repository
 {
     Task<Optional<[Entity]>> GetByIdAsync([Entity]Id id, CancellationToken ct);
 }
@@ -124,7 +125,7 @@ public interface I[Entity]Repository : IRepository<[Entity]>
 
 Apply to your context as:
 ```csharp
-public interface IUserRepository : IRepository<User>
+public interface IUserRepository
 {
     Task<Optional<User>> GetByIdAsync(UserId id, CancellationToken ct);
 }
@@ -331,8 +332,8 @@ Quick reference index of all patterns. Click pattern name to jump to detailed se
       description: Test data generation
       section: "#autofixture-usage-guidelines"
     substitute:
-      description: Mocking with NSubstitute
-      section: "#critical-test-guidelines"
+      description: Choosing a test double, NSubstitute usage
+      section: "#choosing-a-test-double"
     test_design:
       description: Single responsibility, explicit SUT
       section: "#test-design-principles"
@@ -455,9 +456,13 @@ Quick reference index of all patterns. Click pattern name to jump to detailed se
     sut: "System Under Test - the component being tested."
     gwt: "Given-When-Then test structure. Given=setup, When=action, Then=assertion."
     aaa: "Arrange-Act-Assert - alternative name for GWT."
-    test_double: "Generic term for fake objects (mocks, stubs, fakes, spies)."
-    mock: "Verifies behavior. Records calls and expectations."
+    test_double: "Generic term for objects that replace a dependency in a test (dummies, stubs, spies, mocks, fakes)."
+    dummy: "Fills a required parameter that the test does not depend on."
     stub: "Provides canned responses without verification."
+    spy: "Records calls, the test verifies them after the run."
+    mock: "Verifies calls against expectations defined before the run."
+    fake: "Working, simplified implementation, e.g. an in-memory repository."
+    verified_fake: "Fake that passes the same tests as the real implementation."
     autofixture: "Library for generating test data automatically."
   
   api:
@@ -469,7 +474,7 @@ Quick reference index of all patterns. Click pattern name to jump to detailed se
     minimal_api: "ASP.NET Core API style with less ceremony."
   
   infrastructure:
-    repository_impl: "Data access abstraction. Uses Ardalis.Specification."
+    repository_impl: "Stores and finds one aggregate. Queries with Ardalis.Specification."
     unit_of_work: "Coordinates writing changes. DbContext implements this."
     specification_ardalis: "Query object pattern. Encapsulates query logic."
     db_context: "EF Core database session. Manages entity state."
@@ -614,7 +619,7 @@ What am I testing?
 ├─ End-to-end user scenarios?
 │   └─ Acceptance Test (Reqnroll/BDD)
 └─ Architecture compliance?
-    └─ Architecture Test (ArchUnit/NetArchTest)
+    └─ Architecture Test (ArchUnitNET)
 ```
 
 #### Error Handling Strategy
@@ -1164,9 +1169,9 @@ When updating these instructions, follow these principles to keep them useful fo
 
 ✅ GOOD - Explicit and coherent:
 **Repository Pattern Implementation:**
-1. Define interface in `HomeInventory.Application.[Module]` with `I[Entity]Repository : IRepository<[Entity]>`
-2. Implement in `HomeInventory.Infrastructure.[Module]` inheriting from `RepositoryBase<[Entity]>`
-3. Create specifications in `Infrastructure.[Module].Specifications` for complex queries
+1. Define `I[Entity]Repository` in `HomeInventory.Domain.[Module]/Persistence` with only the methods that the application uses
+2. Implement it in `HomeInventory.Infrastructure.[Module]` as an internal sealed class
+3. Create specifications in `HomeInventory.Infrastructure.[Module]/Specifications` for the queries
 4. Inject via `IScopeAccessor` in services
 ```
 
@@ -1347,14 +1352,20 @@ Generic pattern with placeholders:
 \`\`\`csharp
 namespace [Project].[Layer].[Module];
 
-public interface I[Entity]Repository : IRepository<[Entity]> { }
+public interface I[Entity]Repository
+{
+    Task AddAsync([Entity] entity, CancellationToken cancellationToken = default);
+}
 \`\`\`
 
 **Example (Project-Specific: HomeInventory):**
 \`\`\`csharp
-namespace HomeInventory.Application.UserManagement;
+namespace HomeInventory.Domain.UserManagement.Persistence;
 
-public interface IUserRepository : IRepository<User> { }
+public interface IUserRepository
+{
+    Task AddAsync(User user, CancellationToken cancellationToken = default);
+}
 \`\`\`
 ```
 
@@ -1425,7 +1436,7 @@ repository.Add(entity);
 \`\`\`csharp
 public async Task<Result<None>> CreateAsync(CreateCommand command)
 {
-    var repository = _scopeAccessor.GetRequiredContext<IRepository>();
+    var repository = _scopeAccessor.GetRequiredContext<IEntityRepository>();
     var entity = Entity.Create(command.Name);
     await repository.AddAsync(entity, cancellationToken);
     return None.Default;
@@ -1760,8 +1771,8 @@ When `publish_results: true` is set, the workflow has **FIVE restrictions**:
 4. **NO `run` steps** - ONLY steps with `uses` are allowed
 5. **NO other job with `id-token: write`** in the same workflow (e.g., a GitHub Pages deployment)
 
-**Solution Pattern:** Split security scanning into TWO separate workflows:
-- `vulnerability-scan` job in `build.yml`: Can use .NET setup, cache, env vars, shell scripts
+**Solution Pattern:** Keep the Scorecard apart from the jobs that need .NET:
+- `build` job in `build.yml`: Checks packages for vulnerabilities during restore. Can use .NET setup, cache, env vars, shell scripts
 - `scorecard` job in its own `scorecard.yml`: ONLY checkout + Scorecard action + SARIF upload
 
 > 📖 **Full Examples:** See [OpenSSF Scorecard Restrictions](./copilot-examples.md#openssf-scorecard-restrictions) for complete YAML examples.
@@ -1773,6 +1784,10 @@ When `publish_results: true` is set, the workflow has **FIVE restrictions**:
 **❌ FAILURE: setup-dotnet installs LTS instead of the global.json SDK** (Discovered: November 2026)
 
 `actions/setup-dotnet` v6.1.0 maps `rollForward: latestMajor` to the LTS channel ([actions/setup-dotnet#802](https://github.com/actions/setup-dotnet/issues/802)). With `sdk.version` `11.0.100`, CI installed 10.0.404 and `dotnet restore` failed with "A compatible .NET SDK was not found". Do not pass `global-json-file` for that policy, and do not combine it with `dotnet-version` (the action still appends an empty version and rejects it). Install the version from `src/HomeInventory/global.json` via `.github/actions/setup-dotnet` so the SDK version is declared once.
+
+**❌ FAILURE: Jekyll writes `index.adoc` instead of `index.html`** (Discovered: December 2026)
+
+A page with the source extension `.adoc` and `permalink: /docs/architecture/` is written to `docs/architecture/index.adoc`, because Jekyll adds the extension of the source to a permalink that ends with `/`. End the permalink with `index.html`.
 
 > **CRITICAL:** Always verify the SHA for every GitHub Action you use. Using an incorrect SHA can cause workflow failures, security issues, or silent breakage. Never trust the SHA in documentation or release notes—always check it yourself.
 
@@ -1822,11 +1837,11 @@ Error: The workflow is not valid. .github/workflows/build.yml (Line 23): The wor
 
 **Security Scanning Best Practices:**
 
-Two workflows implement two levels of security validation:
+Three checks look for security problems:
 
 1. **Vulnerable Packages Check** (Blocking):
-   - Fails workflow if any NuGet packages have known CVEs
-   - Uses `dotnet list package --vulnerable`
+   - Fails the `build` job if any NuGet package, direct or transitive, has a known vulnerability
+   - Uses NuGet Audit, which runs during `dotnet restore`; `TreatWarningsAsErrors` turns its `NU1901`-`NU1904` warnings into errors
    - Blocks merge until vulnerabilities are resolved
 
 2. **OpenSSF Scorecard Check** (Informational, `scorecard.yml`):
@@ -1835,9 +1850,14 @@ Two workflows implement two levels of security validation:
    - Does NOT fail on findings or low scores
    - **Fails when the Scorecard API rejects the results** (`fail_on_publish_error: true`)
 
+3. **zizmor** (Informational, `zizmor.yml`):
+   - Checks the workflows and custom actions for security problems, on pull requests and on `main`
+   - Publishes results to the GitHub Security tab
+   - Does NOT fail on findings
+
 **Why This Approach:**
 - ✅ Blocks on **actionable security issues** (vulnerable packages)
-- ✅ Provides **visibility** on security posture (Scorecard scores, SARIF uploads)
+- ✅ Provides **visibility** on security posture (Scorecard scores, zizmor findings, SARIF uploads)
 - ✅ Allows **incremental improvements** (low scores don't block)
 - ✅ Follows **OpenSSF best practices** (Scorecard for visibility)
 
@@ -2194,7 +2214,7 @@ HomeInventory.Tests.Acceptance
 - **HomeInventory.Core** - Shared primitives and utilities
 - **HomeInventory.Modules** - Module registration and orchestration
 - **HomeInventory.Tests[.Type]** - Testing projects (Unit, Integration, Acceptance)
-- **HomeInventory.Scripts** (`.github/scripts`) - C# scripts that the build runs to create the charts and the coverage comment
+- **HomeInventory.Scripts** (`.github/scripts`) - C# scripts that the build runs to create the charts, the coverage comment and the architecture page of the website. Every script compiles all files of `Reports`, so use a package that only one script needs in the file of that script
 
 ### Key Architectural Patterns
 
@@ -2219,10 +2239,9 @@ HomeInventory.Tests.Acceptance
     functional: "HomeInventory.Core (Optional, Result, Error)"
     validation: "FluentValidation"
     mapping: "Riok.Mapperly (compile-time)"
-    repository: "Ardalis.Specification"
+    specifications: "Ardalis.Specification"
     password: "BCrypt.Net-Next"
     openapi: "Swashbuckle"
-    scanning: "Scrutor"
     ids: "Ulid"
     jwt: "System.IdentityModel.Tokens.Jwt"
     jwt_auth: "Microsoft.AspNetCore.Authentication.JwtBearer"
@@ -2233,11 +2252,11 @@ HomeInventory.Tests.Acceptance
     framework: "xUnit"
     bdd: "Reqnroll (SpecFlow successor)"
     living_doc: "Expressium.LivingDoc.ReqnrollPlugin"
-    mocking: "NSubstitute"
+    test_doubles: "NSubstitute, verified fakes (HomeInventory.Tests.Framework)"
     test_data: "AutoFixture"
     assertions: "AwesomeAssertions"
     functional_testing: "OptionalAssertions, ResultAssertions (HomeInventory.Tests.Framework)"
-    architecture: "TngTech.ArchUnitNET, NetArchTest.Rules"
+    architecture: "TngTech.ArchUnitNET"
 ```
 
 ## Development Workflow & Best Practices
@@ -2271,42 +2290,17 @@ This section provides explicit guidance on how to implement features following t
 - Changing data models or database schema
 - **Any code or configuration changes** (except copilot-instructions.md)
 
-**Plan structure:**
-```markdown
-## Proposed Changes: [Feature Name]
-
-### Overview
-Brief description of what will be implemented and why.
-
-### Scope
-- List of files to be created
-- List of files to be modified
-- List of tests to be added
-
-### Implementation Steps
-1. Step 1: Create domain models
-2. Step 2: Implement repository interfaces
-3. Step 3: Create application services
-4. Step 4: Add API endpoints
-5. Step 5: Write tests
-
-### Affected Areas
-- Modules: [List affected modules]
-- Layers: [List affected layers: Domain, Application, Infrastructure, Web]
-- Dependencies: [Any new dependencies or module relationships]
-
-### Testing Strategy
-- Unit tests for [specific areas]
-- Integration tests for [specific scenarios]
-- Expected coverage: [percentage]
-
-### Risks & Considerations
-- Breaking changes: [Yes/No - describe]
-- Database migrations: [Yes/No]
-- Performance impact: [Low/Medium/High]
-```
+**Plan structure:** Use the [template for an implementation plan](../docs/implementation-plan-template.md).
 
 **Wait for user approval** before proceeding with implementation.
+
+**❌ FAILURE: Change implemented without a plan** (Discovered: December 2026)
+
+An AI assistant received only an issue number. It read `CONTRIBUTING.md`, but not this file, and changed a workflow without a plan, tests or the version history.
+
+**Why it failed:** The assistant did not look for project instructions before the first edit.
+
+**✅ SOLUTION:** Read this file before the first edit. An issue number is a request for a plan, not an approval of one. Put logic for a workflow in a C# script in `.github/scripts` with tests, not in a `run` step.
 
 ### Building API Endpoints
 
@@ -2333,13 +2327,6 @@ public sealed class [Module]Module : IModule
         // Repositories (infrastructure)
         services.AddScoped<I[Entity]Repository, [Entity]Repository>();
 
-        // Validators (automatically registered via Scrutor)
-        services.Scan(scan => scan
-            .FromAssemblyOf<[Module]Validator>()
-            .AddClasses(classes => classes.AssignableTo<IValidator>())
-            .AsImplementedInterfaces()
-            .WithScopedLifetime());
-
         // Mappers (static partial classes, no registration needed)
         // Mapperly generates implementations at compile-time
 
@@ -2350,12 +2337,21 @@ public sealed class [Module]Module : IModule
 }
 ```
 
-2. **Service lifetimes**:
+2. **Register validators in a module derived from `BaseModuleWithCarter`**:
+
+```csharp
+public sealed class Contracts[Module]ValidatorsModule : BaseModuleWithCarter
+{
+    public override void Configure(CarterConfigurator configurator) => AddValidatorsFromCurrentAssembly(configurator);
+}
+```
+
+3. **Service lifetimes**:
    - **Scoped**: Most services, repositories, DbContext
    - **Singleton**: Mappers (static), caching services, configuration
    - **Transient**: Stateless utilities, validators
 
-3. **Constructor injection** (preferred):
+4. **Constructor injection** (preferred):
 
 ```csharp
 internal sealed class [Module]Service(
@@ -2369,7 +2365,7 @@ internal sealed class [Module]Service(
 }
 ```
 
-4. **Scope accessor pattern** for cross-layer dependencies:
+5. **Scope accessor pattern** for cross-layer dependencies:
 
 ```csharp
 // In endpoint: SET scoped instances
@@ -2398,76 +2394,89 @@ var unitOfWork = _scopeAccessor.GetRequiredContext<IUnitOfWork>();
 - [Scope Accessor Pattern](#scope-accessor-pattern) - Cross-layer dependency management
 - [Endpoint Development](#endpoint-development-carter) - Injecting services in endpoints
 - [Application Services Pattern](#application-services-pattern) - Service implementation patterns
-- [Testing Guidelines](#testing-guidelines) - Mocking dependencies in tests
+- [Testing Guidelines](#testing-guidelines) - Replacing dependencies in tests
 
 ---
 
 ### Repository Pattern Implementation
 
-**The project uses Ardalis.Specification for the repository pattern.**
+**Each aggregate that the application stores has its own small repository.** The repository has only the methods that the application uses, named in terms of the domain. There is no generic repository: Entity Framework Core already provides one with `DbSet<T>`.
 
 **Step-by-step repository creation:**
 
-1. **Define repository interface** in `[Project].Application.[Module]`:
+1. **Define the repository interface** in `[Project].Domain.[Module]/Persistence`:
 
 ```csharp
-namespace [Project].Application.[Module];
+namespace [Project].Domain.[Module].Persistence;
 
-public interface I[Entity]Repository : IRepository<[Entity]>
+public interface I[Entity]Repository
 {
-    // Specification-based queries (preferred)
-    // No need to define additional methods - specifications handle complex queries
-}
+    Task AddAsync([Entity] entity, CancellationToken cancellationToken = default);
 
-// For read-only scenarios
-public interface I[Entity]ReadOnlyRepository : IReadOnlyRepository<[Entity]>
-{
+    Task<Optional<[Entity]>> FindFirstByEmailAsync(Email email, CancellationToken cancellationToken = default);
 }
 ```
 
 **Example (Project-Specific: HomeInventory):**
 ```csharp
-namespace HomeInventory.Application.UserManagement;
+namespace HomeInventory.Domain.UserManagement.Persistence;
 
-public interface IUserRepository : IRepository<User>
+public interface IUserRepository
 {
-    // Specification-based queries (preferred)
+    Task AddAsync(User user, CancellationToken cancellationToken = default);
+
+    Task<bool> IsUserHasEmailAsync(Email email, CancellationToken cancellationToken = default);
+
+    Task<Optional<User>> FindFirstByEmailUserOptionalAsync(Email email, CancellationToken cancellationToken = default);
+
+    Task<bool> HasPermissionAsync(UserId userId, string permission, CancellationToken cancellationToken = default);
 }
 ```
 
-2. **Implement repository** in `[Project].Infrastructure.[Module]`:
-
-```csharp
-namespace [Project].Infrastructure.[Module];
-
-internal sealed class [Entity]Repository(DatabaseContext context) 
-    : RepositoryBase<[Entity]>(context), I[Entity]Repository
-{
-    // Most functionality inherited from RepositoryBase
-    // Add custom methods only if specifications can't handle the scenario
-}
-```
-
-3. **Create specifications** for complex queries:
+2. **Create a specification for each query** in `[Project].Infrastructure.[Module]/Specifications`:
 
 ```csharp
 namespace [Project].Infrastructure.[Module].Specifications;
 
-public sealed class [Entity]ByEmailSpec : Specification<[Entity]>
+internal sealed class [Entity]HasEmailSpecification : Specification<[Entity]Model>, ISingleResultSpecification<[Entity]Model>
 {
-    public [Entity]ByEmailSpec(string email)
+    public [Entity]HasEmailSpecification(Email email) =>
+        Query.Where(x => x.Email == email.Value);
+}
+```
+
+To find a model by its ID, use the existing `ByIdFilterSpecification<TModel, TId>`.
+
+A specification that finds one model can also have a compiled query. It then implements `ICompiledSingleResultSpecification<TModel>` and keeps the result of `EF.CompileAsyncQuery` in a static field, see `UserHasEmailSpecification`.
+
+3. **Implement the repository** in `[Project].Infrastructure.[Module]`:
+
+```csharp
+namespace [Project].Infrastructure.[Module];
+
+internal sealed class [Entity]Repository(IDatabaseContext context, ISpecificationEvaluator evaluator, IEventsPersistenceService eventsPersistenceService, [Entity]Mapper mapper) : I[Entity]Repository
+{
+    private readonly IDatabaseContext _context = context;
+    private readonly ISpecificationEvaluator _evaluator = evaluator;
+    private readonly IEventsPersistenceService _eventsPersistenceService = eventsPersistenceService;
+    private readonly [Entity]Mapper _mapper = mapper;
+
+    public async Task AddAsync([Entity] entity, CancellationToken cancellationToken = default)
     {
-        Query
-            .Where(e => e.Email == email)
-            .Include(e => e.RelatedEntity)
-            .AsNoTracking(); // For read-only queries
+        _context.GetDbSet<[Entity]Model>().Add(_mapper.ToPersistent(entity));
+        await _eventsPersistenceService.SaveEventsAsync(entity, cancellationToken);
+    }
+
+    public async Task<Optional<[Entity]>> FindFirstByEmailAsync(Email email, CancellationToken cancellationToken = default)
+    {
+        var models = _context.GetDbSet<[Entity]Model>().WithSpecification(new [Entity]HasEmailSpecification(email), _evaluator);
+        var entity = await _mapper.FromPersistent(models).FirstOrDefaultAsync(cancellationToken);
+        return entity.NoneIfNull();
     }
 }
-
-// Usage in service:
-var spec = new [Entity]ByEmailSpec(email);
-var entity = await repository.FirstOrDefaultAsync(spec, cancellationToken);
 ```
+
+Register it in the database module of the feature with `AddScoped<I[Entity]Repository, [Entity]Repository>()`. That module depends on `InfrastructureSpecificationModule`, which registers the `ISpecificationEvaluator`.
 
 4. **Use repository in services** via scope accessor:
 
@@ -2491,16 +2500,22 @@ public async Task<Result<None>> CreateAsync(CreateCommand command, CancellationT
 }
 ```
 
+5. **Test the specification and the repository separately:**
+   - Test which models a specification selects with `IsSatisfiedBy`. This needs no database, and it does not prove that the database can run the query.
+   - Test the repository against a database context. See [Choosing a Test Double](#choosing-a-test-double) for the tests that it shares with its fake.
+
 **Repository Best Practices:**
-- ✅ Use specifications for complex queries
-- ✅ Keep repository interfaces in application layer
-- ✅ Keep implementations in infrastructure layer
-- ✅ Use `AsNoTracking()` for read-only queries
-- ✅ Include related entities explicitly with `.Include()`
-- ✅ Use `FirstOrDefaultAsync` and check for null
+- ✅ Keep repository interfaces in the domain layer
+- ✅ Keep implementations and specifications in the infrastructure layer
+- ✅ Add a method only when the application needs it
+- ✅ Save the domain events of the aggregate together with the aggregate
+- ✅ Return `Optional<T>` when an aggregate may not exist
+- ✅ Use `AsNoTracking()` in the specification of a read-only query
+- ✅ Include related entities explicitly with `.Include()` in the specification
+- ❌ Don't call `SaveChangesAsync` in a repository. The service does that through `IUnitOfWork`
+- ❌ Don't derive from `RepositoryBase<T>` of Ardalis. It saves every change immediately and bypasses `IUnitOfWork`
 - ❌ Don't put business logic in repositories
-- ❌ Don't expose `IQueryable<T>` from repositories
-- ❌ Don't create a repository method for every query
+- ❌ Don't expose `IQueryable<T>` or specifications from repositories
 
 ### DTOs, Contracts, and Models
 
@@ -2679,10 +2694,9 @@ HomeInventory.Contracts.[Module].Validators/
 HomeInventory.Infrastructure.[Module]/
 ├── Configurations/
 │   └── [Entity]Configuration.cs    // EF Core configuration
-├── Repositories/
-│   └── [Entity]Repository.cs       // Repository implementation
 ├── Specifications/
-│   └── [Entity]ByIdSpec.cs        // Ardalis specifications
+│   └── [Entity]HasEmailSpecification.cs // Ardalis specifications
+├── [Entity]Repository.cs           // Repository implementation (internal)
 └── [Module]Module.cs              // Module registration
 
 HomeInventory.Web.[Module]/
@@ -2739,39 +2753,21 @@ public bool IsEligibleForDiscount(decimal orderTotal, int customerTier)
 
 **3. Feature documentation:**
 
-Create a Markdown file in `docs/features/[feature-name].md`:
+Copy the [template](../docs/features/TEMPLATE.md) to `docs/features/[feature-name].md` and add the page to the [list of features](../docs/features/README.md).
 
-```markdown
-# [Feature Name]
+- **Describe the behaviour, not the code.** Leave out class names, design patterns and sentences that start with "In the code". Code changes, and the page would then be wrong.
+- **Put domain models, dependencies between modules and integration tests into the [implementation plan](../docs/implementation-plan-template.md).**
+- **Give each concept its own page**, such as [Product](../docs/features/product.md), when several features use it.
+- **Link to the related pages** instead of repeating what they say.
 
-## Overview
-Brief description of the feature and its purpose.
+**4. Plain language in all documentation:**
 
-## User Stories
-- As a [user type], I want to [action] so that [benefit]
+Documentation must follow ISO 24495-1, the international standard for plain language. This applies to every page in `docs` and to every README. Check each new or changed page against its four principles, and report a page that breaks one in a code review:
 
-## Technical Details
-
-### Endpoints
-- `POST /api/[resource]` - Creates a new [resource]
-- `GET /api/[resource]/{id}` - Retrieves [resource] by ID
-
-### Domain Models
-- **[Entity]**: Core entity representing [concept]
-- **[ValueObject]**: Value object for [property]
-
-### Business Rules
-1. Rule 1: [Description]
-2. Rule 2: [Description]
-
-### Dependencies
-- Depends on [Module A]
-- Used by [Module B]
-
-## Testing
-- Unit tests: [Coverage percentage]
-- Integration tests: [Key scenarios covered]
-```
+- **Relevant**: Readers get what they need. Say who the page is for and what it covers, and leave out the rest.
+- **Findable**: Readers can easily find what they need. Put the most important information first, and use headings that say what the section tells.
+- **Understandable**: Readers can easily understand what they find. Use short sentences and familiar words, explain technical terms, and use one term for one thing.
+- **Usable**: Readers can easily use the information. Say what to do or what was decided, and give an example where it helps.
 
 **Documentation Best Practices:**
 - ✅ Document all public APIs with XML comments
@@ -3163,9 +3159,9 @@ public sealed class [Feature]CarterModule(
 ### Persistence & Data Access
 
 1. **Entity Framework Core**: Use EF Core 11.0 for data access
-2. **Repository Pattern**: Use Ardalis.Specification for repository pattern
-   - Define specifications in `HomeInventory.Infrastructure.[Module]`
-   - Inherit from `IRepository<TEntity>` or `IReadOnlyRepository<TEntity>`
+2. **Repository Pattern**: Give each aggregate that the application stores its own small repository
+   - Define the interface in `HomeInventory.Domain.[Module]/Persistence`, without a generic base interface
+   - Define the queries as Ardalis specifications in `HomeInventory.Infrastructure.[Module]/Specifications`
 3. **Unit of Work**:
    - `IUnitOfWork` is implemented by `DatabaseContext`
    - Injected via `IScopeAccessor` at endpoint level
@@ -3285,7 +3281,7 @@ internal sealed class [Module]Service(
 ### Validation
 
 1. **Contract validation**: Use FluentValidation in `HomeInventory.Contracts.[Module].Validators`
-2. **Validation registration**: Automatically registered via Scrutor scanning
+2. **Validation registration**: Call `AddValidatorsFromCurrentAssembly` in a module derived from `BaseModuleWithCarter`
 3. **Endpoint validation**: Apply via `.WithValidationOf<T>()` extension method
 
 ### Response Mapping (Mapperly)
@@ -3341,7 +3337,7 @@ public sealed class MyCarterModule : ApiCarterModule
 ### Logging
 
 1. **Use Serilog** with structured logging
-2. **Log context enrichment**: Thread, demystified stack traces
+2. **Log context enrichment**: Thread, readable stack traces (`HomeInventory.Logging`)
 3. **Bootstrap logger**: Created in `LoggingModule.CreateBootstrapLogger()`
 4. **Configuration**: See `appsettings.json` for Serilog settings
 
@@ -3510,9 +3506,9 @@ When creating a new feature module (e.g., "Inventory"):
   create_test_data:
     answer: "Use .New<T>(out var) with AutoFixture"
     section: "#autofixture-usage-guidelines"
-  mock_dependencies:
-    answer: "Use .SubstituteFor<T>(out var) helper"
-    section: "#critical-test-guidelines"
+  replace_dependencies:
+    answer: "Use a verified fake when stored state matters, otherwise the .SubstituteFor<T>(out var) helper"
+    section: "#choosing-a-test-double"
   assert_collections:
     answer: "Use .ContainSingle() not .HaveCount(1)"
     section: "#common-assertions"
@@ -3645,9 +3641,26 @@ dotnet test --project HomeInventory.Tests --coverlet
 - Test edge cases: empty collections, circular dependencies, missing dependencies
 - Verify error handling and validation logic
 - Use AutoFixture for test data generation
-- Mock external dependencies with NSubstitute
+- Replace external dependencies with test doubles, see [Choosing a Test Double](#choosing-a-test-double)
 
 > 📖 **Concrete Failure Examples:** See [Testing Framework Examples](./copilot-examples.md#testing-framework-examples) for detailed examples of common testing mistakes and their solutions.
+
+### Choosing a Test Double
+
+Choose the double by the role it has in the test:
+
+| Role in the test                           | Double        | Use                                             |
+|--------------------------------------------|---------------|-------------------------------------------------|
+| Fills a required parameter                 | Dummy         | NSubstitute                                     |
+| Returns prepared values                    | Stub          | NSubstitute                                     |
+| Call itself is the behavior under test     | Spy           | NSubstitute `Received()` / `DidNotReceive()`    |
+| Stores state that the test reads or checks | Verified fake | Handwritten, in `HomeInventory.Tests.Framework` |
+
+**Verified fakes:**
+- ✅ **Check the stored state, not the calls** - `AddAsync(Arg.Any<User>())` accepts a user with a wrong email
+- ✅ **Run the same tests against the fake and the real implementation** - put them in an abstract class with one derived class per implementation, see `BaseUserRepositoryContractTests`
+- ✅ **Add a missing behavior to the shared tests first**, then to the fake
+- ✅ **Use `FakeUserRepository` as both `IUserRepository` and `IUnitOfWork`** - as in the database, changes are visible only after `SaveChangesAsync`
 
 ### Test Structure Pattern
 
@@ -4074,6 +4087,9 @@ New(out var modelStateVar, field1Var, field2Var, (f1, f2) =>  // Note: not 'stat
 - **Include type argument** when using `out var`: `.New<string>(out var myVar)`
 - The compiler warns about "Type argument specification is redundant" when you use `.New<T>(out IVariable<T> var)`
 - Type inference relies on the declared type of the out parameter or the lambda return type
+
+**When to use Bogus:**
+- AutoFixture builds the objects. Use Bogus inside a customization in `HomeInventory.Tests.Framework` only for members where a realistic value tests more than a random string, e.g. an email address.
 
 **Why AutoFixture?**
 - Reduces possibility of "cheating" in production code
@@ -4838,6 +4854,7 @@ When writing tests, watch for and fix these common warnings:
 2. **API documentation**: Use XML comments for Swagger/OpenAPI generation
 3. **Architecture decisions**: Document significant decisions
 4. **README updates**: Keep README.md current with badges and instructions
+5. **Plain language**: Follow ISO 24495-1, see [Documentation and Comments](#documentation-and-comments)
 
 ## Development Commands
 
@@ -5107,7 +5124,8 @@ public sealed class [Module]Module : IModule
 | **Null checks**         | `.NotBeNull()` then `.BeOfType<T>()`       | Just `.BeOfType<T>()` (checks null)   |
 | **Single item**         | `.HaveCount(1)`                            | `.ContainSingle()`                    |
 | **Type checking**       | `d.ServiceType.Name.Contains("MyService")` | `d.ServiceType == typeof(MyService)`  |
-| **Mocking**             | `Substitute.For<T>()` in `New()`           | `.SubstituteFor<T>()` helper          |
+| **Substitutes**         | `Substitute.For<T>()` in `New()`           | `.SubstituteFor<T>()` helper          |
+| **Stored state**        | `Received()` on a repository               | Verified fake, check stored state     |
 | **Multiple assertions** | Multiple `.Result()` calls                 | Single `.Result()` with multiple vars |
 | **GWT chains**          | Multiple Given-When-Then in one test       | One chain per test                    |
 | **Lambda body**         | `{ return x; }`                            | Expression-bodied `x`                 |

@@ -9,7 +9,6 @@ internal sealed class JwtOptions : IOptions
     public static SectionPath Section { get; } = nameof(JwtOptions);
 
     private SecurityKey? _securityKey;
-    private byte[]? _key;
 
     public required string Secret { get; init; }
 
@@ -23,7 +22,7 @@ internal sealed class JwtOptions : IOptions
 
     public TimeSpan ClockSkew { get; init; } = TimeSpan.FromSeconds(5);
 
-    private byte[] Key => _key ??= Encoding.UTF8.GetBytes(Secret);
+    private byte[] Key => field ??= Encoding.UTF8.GetBytes(Secret);
 
     public SecurityKey CreateSecurityKey() => _securityKey ??= new SymmetricSecurityKey(Key);
 

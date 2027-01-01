@@ -14,7 +14,7 @@ public class InfrastructureDatabaseModuleTests() : BaseModuleTest<Infrastructure
 {
     protected override void EnsureRegistered(IServiceCollection services) =>
         services.Should().ContainSingleScoped<IEventsPersistenceService>()
-            .And.ContainSingleScoped<IDatabaseConfigurationApplier>()
+            .And.ContainSingleScoped<IDatabaseConfigurationApplier, OutboxDatabaseConfigurationApplier>()
             .And.ContainSingleScoped<IDatabaseContext>()
             .And.ContainSingleScoped<IUnitOfWork>()
             .And.ContainSingleSingleton<IJsonDerivedTypeInfo>()

@@ -4,7 +4,7 @@ using HomeInventory.Infrastructure.Persistence.Models;
 
 namespace HomeInventory.Infrastructure.Services;
 
-internal class EventsPersistenceService(IDatabaseContext context) : IEventsPersistenceService
+internal sealed class EventsPersistenceService(IDatabaseContext context) : IEventsPersistenceService
 {
     private readonly IDatabaseContext _context = context;
 

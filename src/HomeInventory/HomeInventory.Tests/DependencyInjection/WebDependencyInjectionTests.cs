@@ -47,6 +47,7 @@ public class WebDependencyInjectionTests : BaseDependencyInjectionTest
             new WebCarterSupportModule(),
             new WebUserManagementModule(),
             new WebHealthCheckModule(),
+            new WebModule(),
             new WebErrorHandlingModule(),
             new WebScalarModule(),
             new DynamicWebAuthorizationModule(),

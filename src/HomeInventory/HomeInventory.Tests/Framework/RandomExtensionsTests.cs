@@ -1,3 +1,6 @@
+using HomeInventory.Domain.Primitives;
+using HomeInventory.Domain.ValueObjects;
+
 namespace HomeInventory.Tests.Framework;
 
 [UnitTest]
@@ -54,6 +57,16 @@ public class RandomExtensionsTests : BaseTest
         var actual = _random.Peek(collection);
 
         actual.Should().Be(20);
+    }
+
+    [Fact]
+    public void Peek_ShouldReturnSelectedItem_FromSpannableCollection()
+    {
+        var collection = EnumerationItemsCollection.CreateFor<MeasurementType>();
+
+        var actual = _random.Peek(collection);
+
+        actual.Should().Be(collection.ElementAt(1));
     }
 
     [Fact]

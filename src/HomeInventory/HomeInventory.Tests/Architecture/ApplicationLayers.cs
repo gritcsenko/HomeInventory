@@ -8,7 +8,11 @@ namespace HomeInventory.Tests.Architecture;
 public static class ApplicationLayers
 {
     public static ArchUnitNET.Domain.Architecture Architecture { get; } = new ArchLoader()
-        .LoadAssemblies([.. AssemblyReferences.References.Values.Select(r => r.Assembly)])
+        .LoadAssembliesRecursively(
+            [AssemblyReferences.Api.Assembly],
+            static assembly => assembly.Name.Name.StartsWith("HomeInventory.", StringComparison.Ordinal)
+                ? FilterResult.LoadAndContinue
+                : FilterResult.DontLoadAndStop)
         .Build();
 
     public static IObjectProvider<IType> Core { get; } =
@@ -21,7 +25,13 @@ public static class ApplicationLayers
         CreateLayer("Domain Layer", AssemblyReferences.Domain, AssemblyReferences.DomainPrimitives, AssemblyReferences.DomainUserManagement);
 
     public static IObjectProvider<IType> Application { get; } =
-        CreateLayer("Application Layer", AssemblyReferences.Application, AssemblyReferences.ApplicationFramework, AssemblyReferences.ApplicationUserManagement);
+        CreateLayer("Application Layer", AssemblyReferences.Application, AssemblyReferences.ApplicationFramework, AssemblyReferences.ApplicationUserManagement, AssemblyReferences.ApplicationUserManagementInterfaces);
+
+    public static IObjectProvider<IType> Infrastructure { get; } =
+        CreateLayer("Infrastructure Layer", AssemblyReferences.Infrastructure, AssemblyReferences.InfrastructureFramework, AssemblyReferences.InfrastructureUserManagement);
+
+    public static IObjectProvider<IType> Web { get; } =
+        CreateLayer("Web Layer", AssemblyReferences.Web, AssemblyReferences.WebFramework, AssemblyReferences.WebUserManagement);
 
     private static GivenTypesConjunctionWithDescription CreateLayer(string name, params IAssemblyReference[] references) =>
         Types()

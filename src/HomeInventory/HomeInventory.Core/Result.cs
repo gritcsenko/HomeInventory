@@ -65,15 +65,13 @@ public readonly union Result<T>(T, Error) : IEquatable<Result<T>>
         return error;
     }
 
-    public T ThrowIfFailed(Func<Error, Exception> onError)
-    {
-        if (this.IsSuccess(out var success, out var error))
-        {
-            return success;
-        }
+    public T ThrowIfFailed() => ThrowIfFailed(static error => error.ToException());
 
-        return onError(error).Rethrow<T>();
-    }
+    public T ThrowIfFailed(Func<Error, Exception> onError) =>
+        this.IsSuccess(out var success, out var error)
+            ? success
+            : onError(error).Rethrow<T>();
+
 
     public Result<T> IfSuccess(Action<T> onSuccess)
     {

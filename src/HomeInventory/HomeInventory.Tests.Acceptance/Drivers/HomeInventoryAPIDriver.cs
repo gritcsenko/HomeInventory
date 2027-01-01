@@ -12,13 +12,17 @@ internal sealed class HomeInventoryApiDriver : ApiFactory<Api.AppBuilder>, IHome
     private static readonly TimeOnly _noon = new(12, 0, 0);
 
     private readonly ITestingConfiguration _configuration;
+    private readonly Lazy<IAuthenticationApiDriver> _lazyAuthentication;
     private readonly Lazy<IUserManagementApiDriver> _lazyUserManagement;
 
     public HomeInventoryApiDriver(ITestingConfiguration configuration)
     {
         _configuration = configuration;
+        _lazyAuthentication = new(CreateAuthentication, true);
         _lazyUserManagement = new(CreateUserManagement, true);
     }
+
+    public IAuthenticationApiDriver Authentication => _lazyAuthentication.Value;
 
     public IUserManagementApiDriver UserManagement => _lazyUserManagement.Value;
 
@@ -40,7 +44,9 @@ internal sealed class HomeInventoryApiDriver : ApiFactory<Api.AppBuilder>, IHome
         return base.CreateHost(builder);
     }
 
-    private UserManagementApiDriver CreateUserManagement() => new(Server);
+    private AuthenticationApiDriver CreateAuthentication() => new(CreateClient());
+
+    private UserManagementApiDriver CreateUserManagement() => new(CreateClient());
 
     private sealed class MutableDateTimeService : TimeProvider
     {

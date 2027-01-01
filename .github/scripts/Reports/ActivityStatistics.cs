@@ -2,14 +2,14 @@ namespace HomeInventory.Scripts.Reports;
 
 /// <summary>The numbers of the activity panel.</summary>
 public sealed record ActivityStatistics(
-    MonthlyActivity Contributions,
+    ContributionCalendar Contributions,
     OpenedAndClosed Issues,
     OpenedAndClosed PullRequests,
     MonthlyActivity Pushes,
-    IReadOnlyCollection<Committer> TopCommitters,
-    IReadOnlyCollection<(string Name, int Count)> TopIssueTypes,
-    PeopleAndBots<TimeSpan?> TimeToMerge,
-    PeopleAndBots<IReadOnlyCollection<AccountActivity>> MostActive)
+    IReadOnlyCollection<(string Name, int Count)> OpenIssueTypes,
+    IReadOnlyCollection<(string Name, int Count)> ClosedIssueTypes,
+    IReadOnlyCollection<(string Name, int Count)> MergedAreas,
+    IReadOnlyCollection<AccountActivity> Contributors)
 {
     public const int TopNames = 4;
     public const int TopAccounts = 5;
@@ -20,24 +20,32 @@ public sealed record ActivityStatistics(
         var issues = activity.Issues.Where(static item => !item.IsPullRequest).AsReadOnly();
         var pullRequests = activity.Issues.Where(static item => item.IsPullRequest).AsReadOnly();
         var pushes = activity.Events.Where(static e => e.IsPush).Select(static e => new Contribution(e.Actor, e.Timestamp)).AsReadOnly();
-        var contributions = activity.Issues.Opened().Concat(pushes).AsReadOnly();
-        var active = contributions
-            .Concat(activity.FindCommitsOfCodingAgents())
-            .Where(contribution => contribution.Time > monthAgo)
-            .ToLookup(static contribution => contribution.User.IsBot);
+        var contributions = activity.Issues.Opened().Concat(pushes).Concat(activity.FindCommitsOfCodingAgents()).AsReadOnly();
+        var calendar = new ContributionCalendar(contributions, now);
+        var authors = activity.FindAuthors(calendar);
         var timesToMerge = pullRequests
-            .Where(item => item.MergedAt > monthAgo)
-            .ToLookup(static item => item.User.IsBot, static item => item.TimeToMerge);
+            .Where(item => item.MergedAt is { } mergedAt && calendar.Includes(mergedAt))
+            .ToLookup(static item => item.User.Login, static item => item.TimeToMerge);
 
         return new(
-            Contributions: new(contributions, now),
+            Contributions: calendar,
             Issues: new(issues, now),
             PullRequests: new(pullRequests, now),
             Pushes: new(pushes, now),
-            TopCommitters: activity.FindTopCommitters(TopNames),
-            TopIssueTypes: activity.FindTopIssueTypes(TopNames),
-            TimeToMerge: new(People: timesToMerge[false].Median(), Bots: timesToMerge[true].Median()),
-            MostActive: new(People: active[false].FindMostActive(TopAccounts, now), Bots: active[true].FindMostActive(TopAccounts, now)));
+            OpenIssueTypes: activity.OpenIssues.Where(static item => !item.IsPullRequest).CountByType(TopNames),
+            ClosedIssueTypes: issues.Where(item => item.ClosedAt > monthAgo).CountByType(TopNames),
+            MergedAreas: pullRequests.Where(item => item.MergedAt > monthAgo).CountByArea(TopNames),
+            Contributors:
+            [
+                .. contributions.FindMostActive(TopAccounts, now)
+                    .Select(account => new AccountActivity(CreateCommitter(account.Login), account.Contributions, timesToMerge[account.Login].Median())),
+            ]);
+
+        Committer CreateCommitter(string login)
+        {
+            var users = authors[login].AsReadOnly();
+            return new(login, users.OfType<CommitUser>().FirstOrDefault()?.AvatarUrl, users.Count);
+        }
     }
 }
 
@@ -45,14 +53,17 @@ file static class Extensions
 {
     extension(IEnumerable<Contribution> contributions)
     {
-        public IReadOnlyCollection<AccountActivity> FindMostActive(int count, DateTimeOffset now) =>
-        [
-            .. contributions
-                .GroupBy(static contribution => contribution.User.Login)
-                .LargestFirst()
+        /// <summary>Finds the accounts with the most contributions, people first.</summary>
+        public IEnumerable<(string Login, ContributionCalendar Contributions)> FindMostActive(int count, DateTimeOffset now) =>
+            contributions
+                .GroupBy(static contribution => contribution.User)
+                .Select(group => (User: group.Key, Contributions: new ContributionCalendar(group, now)))
+                .Where(static account => account.Contributions.Total > 0)
+                .OrderByDescending(static account => account.Contributions.Total)
+                .ThenBy(static account => account.User.Login, StringComparer.Ordinal)
                 .Take(count)
-                .Select(group => new AccountActivity(group.Key, new MonthlyActivity(group, now).All)),
-        ];
+                .OrderBy(static account => account.User.IsBot)
+                .Select(static account => (account.User.Login, account.Contributions));
     }
 
     extension(IEnumerable<TimeSpan?> times)

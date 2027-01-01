@@ -4,8 +4,8 @@
 using System.Xml.Linq;
 using HomeInventory.Scripts.Reports;
 
-// Arguments: the pages of GET /repos/{owner}/{repo}/issues for at least 60 days, the same for all open issues,
-// the pages of GET /repos/{owner}/{repo}/activity for at least 60 days, the pages of commits.graphql for 30 days,
+// Arguments: the pages of GET /repos/{owner}/{repo}/issues for at least 3 months, the same for all open issues,
+// the pages of GET /repos/{owner}/{repo}/activity for at least 3 months, the pages of commits.graphql for at least 3 months,
 // the chart of coverage-history.cs by day, the output file.
 var issues = await GitHubJson.Default.IssueArrayArray.ReadFileAsync(args[0]);
 var openIssues = await GitHubJson.Default.IssueArrayArray.ReadFileAsync(args[1]);
@@ -21,5 +21,5 @@ var activity = new RepositoryActivity(
 var statistics = ActivityStatistics.Calculate(activity, TimeProvider.System.GetUtcNow());
 
 using var client = new HttpClient();
-var avatars = await new AvatarDownloader(client).DownloadAsync(statistics.TopCommitters);
+var avatars = await new AvatarDownloader(client).DownloadAsync(statistics.Contributors.Select(static contributor => contributor.Committer));
 await File.WriteAllTextAsync(args[5], new ActivityPanel(statistics, avatars).Draw(coverageChart).ToString());

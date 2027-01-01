@@ -35,6 +35,18 @@ public sealed class OptionalTests
     }
 
     [Fact]
+    public void IsNone_ShouldBeTrue_WhenNoneOfObjectType()
+    {
+        Optional<object> sut = None.Default;
+
+        using var scope = new AssertionScope();
+        sut.IsNone.Should().BeTrue();
+        sut.IsSome.Should().BeFalse();
+        sut.IsNone(out _).Should().BeTrue();
+        sut.IsSome(out _).Should().BeFalse();
+    }
+
+    [Fact]
     public void Equals_ShouldReturnTrue_WhenSameValue()
     {
         Optional<Guid> same = _value;
@@ -215,12 +227,9 @@ public sealed class OptionalTests
     {
         System.Collections.IEnumerable sut = _some;
 
-        var actual = sut.GetEnumerator();
+        var actual = sut.Cast<object>();
 
-        using var scope = new AssertionScope();
-        actual.MoveNext().Should().BeTrue();
-        actual.Current.Should().Be(_value);
-        actual.MoveNext().Should().BeFalse();
+        actual.Should().Equal(_value);
     }
 
     [Fact]
@@ -394,6 +403,28 @@ public sealed class OptionalTests
     }
 
     [Fact]
+    public void IfNone_ShouldReturnWhetherActionWasInvoked()
+    {
+        var actualForSome = _some.IfNone(static () => { });
+        var actualForNone = _none.IfNone(static () => { });
+
+        using var scope = new AssertionScope();
+        actualForSome.Should().BeFalse();
+        actualForNone.Should().BeTrue();
+    }
+
+    [Fact]
+    public void IfSome_ShouldReturnWhetherActionWasInvoked()
+    {
+        var actualForSome = _some.IfSome(Functional.None);
+        var actualForNone = _none.IfSome(Functional.None);
+
+        using var scope = new AssertionScope();
+        actualForSome.Should().BeTrue();
+        actualForNone.Should().BeFalse();
+    }
+
+    [Fact]
     public void Match_ShouldUseOnSome_WhenHasValue()
     {
         using var scope = new AssertionScope();
@@ -457,6 +488,72 @@ public sealed class OptionalTests
         var actual = _none.Coalesce(static () => _other);
 
         actual.Should().Be(_other);
+    }
+
+    [Fact]
+    public void Or_ShouldReturnValue_WhenHasValue()
+    {
+        var actual = _some.Or(_other);
+
+        actual.Should().Be(_value);
+    }
+
+    [Fact]
+    public void Or_ShouldReturnAlternative_WhenNone()
+    {
+        var actual = _none.Or(_other);
+
+        actual.Should().Be(_other);
+    }
+
+    [Fact]
+    public void Or_ShouldNotInvokeFactory_WhenHasValue()
+    {
+        var invoked = false;
+
+        var actual = _some.Or(() =>
+        {
+            invoked = true;
+            return _other;
+        });
+
+        using var scope = new AssertionScope();
+        actual.Should().Be(_value);
+        invoked.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Or_ShouldReturnFactoryResult_WhenNone()
+    {
+        var actual = _none.Or(static () => _other);
+
+        actual.Should().Be(_other);
+    }
+
+    [Fact]
+    public void OrDefault_ShouldReturnValue_WhenHasValue()
+    {
+        var actual = _some.OrDefault();
+
+        actual.Should().Be(_value);
+    }
+
+    [Fact]
+    public void OrDefault_ShouldReturnNull_WhenNoneOfReferenceType()
+    {
+        Optional<string> sut = None.Default;
+
+        var actual = sut.OrDefault();
+
+        actual.Should().BeNull();
+    }
+
+    [Fact]
+    public void OrDefault_ShouldReturnDefaultValue_WhenNoneOfValueType()
+    {
+        var actual = _none.OrDefault();
+
+        actual.Should().Be(Guid.Empty);
     }
 
     [Fact]
