@@ -2296,6 +2296,15 @@ Brief description of what will be implemented and why.
 - List of files to be modified
 - List of tests to be added
 
+### Domain Models
+- **[Entity]**: Core entity representing [concept]
+- **[ValueObject]**: Value object for [property]
+
+### Dependencies
+- Depends on [Module A]
+- Used by [Module B]
+- New packages: [List new packages]
+
 ### Implementation Steps
 1. Step 1: Create domain models
 2. Step 2: Implement repository interfaces
@@ -2306,11 +2315,10 @@ Brief description of what will be implemented and why.
 ### Affected Areas
 - Modules: [List affected modules]
 - Layers: [List affected layers: Domain, Application, Infrastructure, Web]
-- Dependencies: [Any new dependencies or module relationships]
 
 ### Testing Strategy
 - Unit tests for [specific areas]
-- Integration tests for [specific scenarios]
+- Integration tests for [key scenarios from the feature page]
 - Expected coverage: [percentage]
 
 ### Risks & Considerations
@@ -2765,6 +2773,7 @@ public bool IsEligibleForDiscount(decimal orderTotal, int customerTier)
 Copy the [template](../docs/features/TEMPLATE.md) to `docs/features/[feature-name].md` and add the page to the [list of pages](../docs/README.md).
 
 - **Describe the behaviour, not the code.** Leave out class names, design patterns and sentences that start with "In the code". Code changes, and the page would then be wrong.
+- **Put domain models, dependencies between modules and integration tests into the implementation plan.** See [Plan-First Development Approach](#plan-first-development-approach).
 - **Give each concept its own page**, such as [Product](../docs/features/product.md), when several features use it.
 - **Link to the related pages** instead of repeating what they say.
 
