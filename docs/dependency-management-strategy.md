@@ -55,9 +55,6 @@ Two separate PRs:
 ```json
 {
   "extends": ["config:recommended", ":approveMajorUpdates"],
-  "dockerfile": { "enabled": true },
-  "docker-compose": { "enabled": true },
-  "github-actions": { "enabled": true },
   "packageRules": [
     {
       "groupName": "GitHub Actions",
@@ -68,13 +65,8 @@ Two separate PRs:
       "groupName": "Reqnroll ecosystem",
       "matchPackagePatterns": ["^Reqnroll", "^Expressium\\.LivingDoc\\.ReqnrollPlugin$"],
       "description": "Group Reqnroll packages to prevent transitive dependency conflicts"
-    },
-    {
-      "groupName": "Entity Framework Core",
-      "matchPackagePatterns": ["^Microsoft\\.EntityFrameworkCore"],
-      "description": "Group EF Core packages - must stay on same version"
     }
-    // + 6 more package groups (see renovate.json for complete list)
+    // See renovate.json for the complete list
   ]
 }
 ```
@@ -111,6 +103,10 @@ A step of a workflow can install a tool whose version is in a variable that ends
 # renovate: datasource=rubygems depName=[package]
 TOOL_VERSION: 1.2.3
 ```
+
+### Assignee
+
+Renovate assigns its pull requests (`assignees`). It does not set a milestone, because it supports only a fixed number that has to be changed by hand for each new milestone.
 
 ### Renovate Configuration
 
@@ -204,45 +200,38 @@ These package groups must be updated together because they share transitive depe
 
 **Reason:** All depend on core Reqnroll package.
 
-### 2. Entity Framework Core
-- `Microsoft.EntityFrameworkCore`
-- `Microsoft.EntityFrameworkCore.Relational`
-- `Microsoft.EntityFrameworkCore.Analyzers`
-- `Microsoft.EntityFrameworkCore.Tools`
-- `Microsoft.EntityFrameworkCore.InMemory` (testing)
+### 2. .NET
+- `Microsoft.AspNetCore.*`
+- `Microsoft.EntityFrameworkCore` and `Microsoft.EntityFrameworkCore.*`
+- `Microsoft.Extensions.*`
+- Other packages that are released together with .NET
 
-**Reason:** Must all be on the same version for API compatibility.
+**Reason:** They are released together and depend on each other. Renovate has this group by default ("dotnet monorepo"), so it is not in `renovate.json`. Do not add a group for a part of these packages, because it splits one .NET release into several pull requests.
 
-### 3. Microsoft Extensions
-- All `Microsoft.Extensions.*` packages
-- Grouped for major/minor updates only
-
-**Reason:** Part of ASP.NET Core framework, coordinated releases.
-
-### 4. xUnit
+### 3. xUnit
 - `xunit.v3`
 - `xunit.v3.extensibility.core`
 
 **Reason:** Test framework components must be compatible.
 
-### 5. TngTech ArchUnit
+### 4. TngTech ArchUnit
 - `TngTech.ArchUnitNET`
 - `TngTech.ArchUnitNET.xUnitV3`
 
 **Reason:** xUnit extension requires specific version of core package.
 
-### 6. Ardalis Specification
+### 5. Ardalis Specification
 - `Ardalis.Specification`
 - `Ardalis.Specification.EntityFrameworkCore`
 
 **Reason:** Tight coupling between core and EF Core implementation.
 
-### 7. Health Checks
+### 6. Health Checks
 - All `DotNetDiag.HealthChecks.*` packages
 
 **Reason:** Related packages from same ecosystem.
 
-### 8. Serilog
+### 7. Serilog
 - All `Serilog*` packages (core, sinks, enrichers)
 
 **Reason:** Logging ecosystem with shared dependencies.
