@@ -24,10 +24,11 @@ public class InfrastructureDatabaseModuleTests() : BaseModuleTest<Infrastructure
         actual.Should().Contain(typeof(DomainModule));
     }
 
-    protected override void EnsureRegistered(IServiceCollection services)
-    {
+    protected override void EnsureRegistered(IServiceCollection services) =>
         services.Should().ContainSingleScoped<IEventsPersistenceService>()
-            .And.ContainScoped<IDatabaseConfigurationApplier>()
+            .And.ContainSingleScoped<IDatabaseConfigurationApplier, OutboxDatabaseConfigurationApplier>()
+            .And.ContainSingleScoped<IDatabaseConfigurationApplier, ProductModelDatabaseConfigurationApplier>()
+            .And.ContainSingleScoped<IDatabaseConfigurationApplier, ProductAmountModelDatabaseConfigurationApplier>()
             .And.ContainSingleSingleton<AmountObjectConverter>()
             .And.ContainSingleScoped<ProductMapper>()
             .And.ContainSingleScoped<IDatabaseContext>()
@@ -35,13 +36,4 @@ public class InfrastructureDatabaseModuleTests() : BaseModuleTest<Infrastructure
             .And.ContainSingleScoped<PolymorphicDomainEventTypeResolver>()
             .And.ContainSingleScoped<PublishDomainEventsInterceptor>()
             .And.ContainSingleScoped<DatabaseContext>();
-        services.Where(static d => d.ServiceType == typeof(IDatabaseConfigurationApplier))
-            .Select(static d => d.ImplementationType)
-            .Should().BeEquivalentTo(
-            [
-                typeof(OutboxDatabaseConfigurationApplier),
-                typeof(ProductModelDatabaseConfigurationApplier),
-                typeof(ProductAmountModelDatabaseConfigurationApplier),
-            ]);
-    }
 }

@@ -25,6 +25,11 @@ public sealed class ServiceCollectionAssertions(IServiceCollection value, Assert
         where T : class =>
         ContainSingle<T>(ServiceLifetime.Scoped);
 
+    public AndWhichConstraint<ServiceCollectionAssertions, ServiceDescriptor> ContainSingleScoped<TService, TImplementation>()
+        where TService : class
+        where TImplementation : class, TService =>
+        ContainSingle(typeof(TService), typeof(TImplementation), ServiceLifetime.Scoped);
+
     public AndConstraint<ServiceCollectionAssertions> ContainSingleton<T>()
         where T : class =>
         Contain<T>(ServiceLifetime.Singleton);
@@ -49,6 +54,13 @@ public sealed class ServiceCollectionAssertions(IServiceCollection value, Assert
     private AndWhichConstraint<ServiceCollectionAssertions, ServiceDescriptor> ContainSingle(Type serviceType, ServiceLifetime lifetime)
     {
         var matched = Subject.Should().ContainSingle(d => d.ServiceType == serviceType && !d.IsKeyedService && d.Lifetime == lifetime, $"expected single non-keyed {serviceType.FullName} with {nameof(ServiceDescriptor.Lifetime)} = {lifetime}.")
+            .Subject;
+        return new(this, matched);
+    }
+
+    private AndWhichConstraint<ServiceCollectionAssertions, ServiceDescriptor> ContainSingle(Type serviceType, Type implementationType, ServiceLifetime lifetime)
+    {
+        var matched = Subject.Should().ContainSingle(d => d.ServiceType == serviceType && !d.IsKeyedService && d.ImplementationType == implementationType && d.Lifetime == lifetime, $"expected single non-keyed {serviceType.FullName} implemented by {implementationType.FullName} with {nameof(ServiceDescriptor.Lifetime)} = {lifetime}.")
             .Subject;
         return new(this, matched);
     }
