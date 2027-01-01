@@ -31,11 +31,11 @@ public class UserRepositoryTests() : BaseTest<UserRepositoryTestsGivenContext>(s
     [Fact]
     public async Task HasAsync_Should_ReturnTrue_WhenUserAdded()
     {
-        Given
+        await Given
             .New<User>(out var userVar)
             .Model(out var modelVar, userVar)
-            .Sut(out var sutVar);
-        await Given.SaveAsync(modelVar, Cancellation.Token);
+            .Sut(out var sutVar)
+            .SaveAsync(modelVar);
 
         var then = await When
             .InvokedAsync(sutVar, userVar, static (sut, user, t) => sut.IsUserHasEmailAsync(user.Email, t));
@@ -47,11 +47,11 @@ public class UserRepositoryTests() : BaseTest<UserRepositoryTestsGivenContext>(s
     [Fact]
     public async Task FindFirstOrNotFoundAsync_Should_ReturnCorrectUser_WhenUserAdded()
     {
-        Given
+        await Given
             .New<User>(out var userVar)
             .Model(out var modelVar, userVar)
-            .Sut(out var sutVar);
-        await Given.SaveAsync(modelVar, Cancellation.Token);
+            .Sut(out var sutVar)
+            .SaveAsync(modelVar);
 
         var then = await When
             .InvokedAsync(sutVar, userVar, static (sut, user, t) => sut.FindFirstByEmailUserOptionalAsync(user.Email, t));
@@ -63,12 +63,12 @@ public class UserRepositoryTests() : BaseTest<UserRepositoryTestsGivenContext>(s
     [Fact]
     public async Task HasPermissionAsync_Should_ReturnTrue_WhenUserAdded()
     {
-        Given
+        await Given
             .New<User>(out var userVar)
             .Model(out var modelVar, userVar)
             .New<string>(out var permissionVar)
-            .Sut(out var sutVar);
-        await Given.SaveAsync(modelVar, Cancellation.Token);
+            .Sut(out var sutVar)
+            .SaveAsync(modelVar);
 
         var then = await When
             .InvokedAsync(sutVar, userVar, permissionVar, static (sut, user, permission, t) => sut.HasPermissionAsync(user.Id, permission, t));

@@ -18,10 +18,10 @@ public abstract class BaseDatabaseContextTestGivenContext<TGiven> : GivenContext
 
     internal TGiven Database(out IVariable<DatabaseContext> database) => New(out database, () => Context);
 
-    public async Task SaveAsync<TModel>(IVariable<TModel> model, CancellationToken cancellationToken)
+    public async Task SaveAsync<TModel>(IVariable<TModel> model)
         where TModel : class
     {
         Context.Set<TModel>().AddRange(Variables.GetMany(model));
-        await Context.SaveChangesAsync(cancellationToken);
+        await Context.SaveChangesAsync(Cancellation.Token);
     }
 }

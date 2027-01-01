@@ -51,12 +51,12 @@ public class RepositoryTests() : BaseTest<RepositoryTestsGivenContext>(static t 
     [Fact]
     public async Task UpdateAsync_ShouldChangeExisting()
     {
-        Given
+        await Given
             .Database(out var databaseVar)
             .New<User>(out var userVar)
             .Updated(out var updatedVar, userVar)
-            .Sut(out var sutVar);
-        await Given.SaveAsync(sutVar, userVar, Cancellation.Token);
+            .Sut(out var sutVar)
+            .SaveAsync(sutVar, userVar);
 
         var then = await When
             .InvokedAsync(sutVar, updatedVar, databaseVar, static async (sut, updated, database, t) =>
@@ -72,12 +72,12 @@ public class RepositoryTests() : BaseTest<RepositoryTestsGivenContext>(static t 
     [Fact]
     public async Task UpdateRangeAsync_ShouldChangeExisting()
     {
-        Given
+        await Given
             .Database(out var databaseVar)
             .New<User[]>(out var usersVar)
             .Updated(out var updatedVar, usersVar)
-            .Sut(out var sutVar);
-        await Given.SaveAsync(sutVar, usersVar, Cancellation.Token);
+            .Sut(out var sutVar)
+            .SaveAsync(sutVar, usersVar);
 
         var then = await When
             .InvokedAsync(sutVar, updatedVar, databaseVar, static async (sut, updated, database, t) =>
@@ -94,11 +94,11 @@ public class RepositoryTests() : BaseTest<RepositoryTestsGivenContext>(static t 
     [Fact]
     public async Task DeleteAsync_ShouldRemoveExisting()
     {
-        Given
+        await Given
             .Database(out var databaseVar)
             .New<User>(out var userVar)
-            .Sut(out var sutVar);
-        await Given.SaveAsync(sutVar, userVar, Cancellation.Token);
+            .Sut(out var sutVar)
+            .SaveAsync(sutVar, userVar);
 
         var then = await When
             .InvokedAsync(sutVar, userVar, databaseVar, static async (sut, user, database, t) =>
@@ -114,11 +114,11 @@ public class RepositoryTests() : BaseTest<RepositoryTestsGivenContext>(static t 
     [Fact]
     public async Task DeleteRangeAsync_ShouldRemoveExisting()
     {
-        Given
+        await Given
             .Database(out var databaseVar)
             .New<User[]>(out var usersVar)
-            .Sut(out var sutVar);
-        await Given.SaveAsync(sutVar, usersVar, Cancellation.Token);
+            .Sut(out var sutVar)
+            .SaveAsync(sutVar, usersVar);
 
         var then = await When
             .InvokedAsync(sutVar, usersVar, databaseVar, static async (sut, users, database, t) =>
@@ -134,12 +134,12 @@ public class RepositoryTests() : BaseTest<RepositoryTestsGivenContext>(static t 
     [Fact]
     public async Task FindFirstOptionalAsync_ShouldFindExisting()
     {
-        Given
+        await Given
             .New<User>(out var userVar)
             .New(out var idVar, userVar, static user => user.Id)
             .Filter(out var filterVar, idVar)
-            .Sut(out var sutVar);
-        await Given.SaveAsync(sutVar, userVar, Cancellation.Token);
+            .Sut(out var sutVar)
+            .SaveAsync(sutVar, userVar);
 
         var then = await When
             .InvokedAsync(sutVar, filterVar, static (sut, filter, t) => sut.FindFirstOptionAsync(filter, t));
@@ -166,12 +166,12 @@ public class RepositoryTests() : BaseTest<RepositoryTestsGivenContext>(static t 
     [Fact]
     public async Task HasAsync_ShouldFindExisting()
     {
-        Given
+        await Given
             .New<User>(out var userVar)
             .New(out var idVar, userVar, static user => user.Id)
             .Filter(out var filterVar, idVar)
-            .Sut(out var sutVar);
-        await Given.SaveAsync(sutVar, userVar, Cancellation.Token);
+            .Sut(out var sutVar)
+            .SaveAsync(sutVar, userVar);
 
         var then = await When
             .InvokedAsync(sutVar, filterVar, static (sut, filter, t) => sut.HasAsync(filter, t));
@@ -183,10 +183,10 @@ public class RepositoryTests() : BaseTest<RepositoryTestsGivenContext>(static t 
     [Fact]
     public async Task GetAllAsync_ShouldReturnExpected()
     {
-        Given
+        await Given
             .New<UserModel>(out var modelVar)
-            .Sut(out var sutVar);
-        await Given.SaveAsync(modelVar, Cancellation.Token);
+            .Sut(out var sutVar)
+            .SaveAsync(modelVar);
 
         var then = await When
             .InvokedAsync(sutVar[0], static async (sut, t) => await sut.GetAllAsync(t).ToArrayAsync(t));
@@ -211,10 +211,10 @@ public class RepositoryTests() : BaseTest<RepositoryTestsGivenContext>(static t 
     [Fact]
     public async Task AnyAsync_ShouldReturnTrue_WhenModelsStored()
     {
-        Given
+        await Given
             .New<UserModel>(out var modelVar)
-            .Sut(out var sutVar);
-        await Given.SaveAsync(modelVar, Cancellation.Token);
+            .Sut(out var sutVar)
+            .SaveAsync(modelVar);
 
         var then = await When
             .InvokedAsync(sutVar[0], static (sut, t) => sut.AnyAsync(t));
@@ -230,11 +230,11 @@ public class RepositoryTests() : BaseTest<RepositoryTestsGivenContext>(static t 
     [InlineData(3)]
     public async Task CountAsync_ShouldReturnCorrectCount(int expectedCount)
     {
-        Given
+        await Given
             .New(out var countVar, () => expectedCount)
             .New<UserModel>(out var modelsVar, expectedCount)
-            .Sut(out var sutVar);
-        await Given.SaveAsync(modelsVar, Cancellation.Token);
+            .Sut(out var sutVar)
+            .SaveAsync(modelsVar);
 
         var then = await When
             .InvokedAsync(sutVar[0], static (sut, t) => sut.CountAsync(t));
@@ -262,16 +262,16 @@ public sealed class RepositoryTestsGivenContext : BaseRepositoryTestGivenContext
     internal RepositoryTestsGivenContext Updated(out IVariable<User[]> updated, IVariable<User[]> users) =>
         New(out updated, users, values => [.. values.Select(CreateUpdated)]);
 
-    internal async Task SaveAsync(IVariable<FakeRepository> repository, IVariable<User> user, CancellationToken cancellationToken)
+    internal async Task SaveAsync(IVariable<FakeRepository> repository, IVariable<User> user)
     {
-        await GetValue(repository).AddAsync(GetValue(user), cancellationToken);
-        await Context.SaveChangesAsync(cancellationToken);
+        await GetValue(repository).AddAsync(GetValue(user), Cancellation.Token);
+        await Context.SaveChangesAsync(Cancellation.Token);
     }
 
-    internal async Task SaveAsync(IVariable<FakeRepository> repository, IVariable<User[]> users, CancellationToken cancellationToken)
+    internal async Task SaveAsync(IVariable<FakeRepository> repository, IVariable<User[]> users)
     {
-        await GetValue(repository).AddRangeAsync(GetValue(users), cancellationToken);
-        await Context.SaveChangesAsync(cancellationToken);
+        await GetValue(repository).AddRangeAsync(GetValue(users), Cancellation.Token);
+        await Context.SaveChangesAsync(Cancellation.Token);
     }
 
     private User CreateUpdated(User user) =>

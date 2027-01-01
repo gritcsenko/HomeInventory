@@ -43,12 +43,12 @@ public class ByIdFilterSpecificationTests() : BaseTest<ByIdFilterSpecificationTe
     [Fact]
     public async Task ExecuteAsync_Should_SatisfyWithCorrectId()
     {
-        Given
+        await Given
             .Database(out var databaseVar)
             .New<UserModel>(out var userVar)
             .New(out var idVar, userVar, static user => user.Id)
-            .Sut(out var sutVar, idVar);
-        await Given.SaveAsync(userVar, Cancellation.Token);
+            .Sut(out var sutVar, idVar)
+            .SaveAsync(userVar);
 
         var then = await When
             .InvokedAsync(sutVar, databaseVar, static async (sut, database, t) => (await sut.ExecuteAsync(database, t))!);
@@ -60,12 +60,12 @@ public class ByIdFilterSpecificationTests() : BaseTest<ByIdFilterSpecificationTe
     [Fact]
     public async Task ExecuteAsync_Should_NotSatisfyWithWrongId()
     {
-        Given
+        await Given
             .Database(out var databaseVar)
             .New<UserModel>(out var userVar)
             .New<UserId>(out var idVar)
-            .Sut(out var sutVar, idVar);
-        await Given.SaveAsync(userVar, Cancellation.Token);
+            .Sut(out var sutVar, idVar)
+            .SaveAsync(userVar);
 
         var then = await When
             .InvokedAsync(sutVar, databaseVar, static async (sut, database, t) => (await sut.ExecuteAsync(database, t))!);

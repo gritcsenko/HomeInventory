@@ -28,28 +28,28 @@ public abstract class BaseUserRepositoryContractTestsGivenContext<TGiven> : Give
     public TGiven Updated(out IVariable<User[]> updated, IVariable<User[]> users) =>
         New(out updated, users, values => [.. values.Select(CreateUpdated)]);
 
-    public Task QueueAddAsync(IVariable<IUserRepository> sut, IVariable<User> user, CancellationToken cancellationToken) =>
-        GetValue(sut).AddAsync(GetValue(user), cancellationToken);
+    public Task AddAsync(IVariable<IUserRepository> sut, IVariable<User> user) =>
+        GetValue(sut).AddAsync(GetValue(user), Cancellation.Token);
 
-    public Task QueueAddAsync(IVariable<IUserRepository> sut, IVariable<User[]> users, CancellationToken cancellationToken) =>
-        GetValue(sut).AddRangeAsync(GetValue(users), cancellationToken);
+    public Task AddAsync(IVariable<IUserRepository> sut, IVariable<User[]> users) =>
+        GetValue(sut).AddRangeAsync(GetValue(users), Cancellation.Token);
 
-    public Task QueueUpdateAsync(IVariable<IUserRepository> sut, IVariable<User> user, CancellationToken cancellationToken) =>
-        GetValue(sut).UpdateAsync(GetValue(user), cancellationToken);
+    public Task UpdateAsync(IVariable<IUserRepository> sut, IVariable<User> user) =>
+        GetValue(sut).UpdateAsync(GetValue(user), Cancellation.Token);
 
-    public Task QueueDeleteAsync(IVariable<IUserRepository> sut, IVariable<User> user, CancellationToken cancellationToken) =>
-        GetValue(sut).DeleteAsync(GetValue(user), cancellationToken);
+    public Task DeleteAsync(IVariable<IUserRepository> sut, IVariable<User> user) =>
+        GetValue(sut).DeleteAsync(GetValue(user), Cancellation.Token);
 
-    public async Task SaveAsync(IVariable<IUserRepository> sut, IVariable<IUnitOfWork> unitOfWork, IVariable<User> user, CancellationToken cancellationToken)
+    public async Task SaveAsync(IVariable<IUserRepository> sut, IVariable<IUnitOfWork> unitOfWork, IVariable<User> user)
     {
-        await QueueAddAsync(sut, user, cancellationToken);
-        await GetValue(unitOfWork).SaveChangesAsync(cancellationToken);
+        await AddAsync(sut, user);
+        await GetValue(unitOfWork).SaveChangesAsync(Cancellation.Token);
     }
 
-    public async Task SaveAsync(IVariable<IUserRepository> sut, IVariable<IUnitOfWork> unitOfWork, IVariable<User[]> users, CancellationToken cancellationToken)
+    public async Task SaveAsync(IVariable<IUserRepository> sut, IVariable<IUnitOfWork> unitOfWork, IVariable<User[]> users)
     {
-        await QueueAddAsync(sut, users, cancellationToken);
-        await GetValue(unitOfWork).SaveChangesAsync(cancellationToken);
+        await AddAsync(sut, users);
+        await GetValue(unitOfWork).SaveChangesAsync(Cancellation.Token);
     }
 
     protected abstract (IUserRepository Repository, IUnitOfWork UnitOfWork) CreateSut();
