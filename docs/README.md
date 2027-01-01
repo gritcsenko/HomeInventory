@@ -9,6 +9,9 @@ To build and run the application, see the [main README](../README.md).
 ## Features
 
 - [Storage areas](features/storage-areas.md)
+- [Product](features/product.md)
+- [Package](features/package.md)
+- [Bar code](features/bar-code.md)
 - [User management](features/user-management.md)
 - [User registration](features/user-registration.md)
 - [Template for a new feature](features/TEMPLATE.md)

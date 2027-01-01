@@ -1,24 +1,12 @@
 # Storage areas
 
-With storage areas, users record what they have at home and where it is.
+A storage area is a place where users keep products, such as a fridge, a freezer or a pantry. Users record what they put in and what they consume. The application shows what is there and how much.
 
-This page is for developers who work on this feature. It describes the planned behaviour and the decisions behind it. The work is tracked in [#32](https://github.com/gritcsenko/HomeInventory/issues/32).
+This page is for everyone who plans, builds or tests this feature. The feature is planned in [#32](https://github.com/gritcsenko/HomeInventory/issues/32).
 
-## Overview
+## What users can do
 
-The user puts products into storage areas, such as a fridge or a pantry, and records what they consume. The application then shows what is there and how much.
-
-### Terms
-
-| Term | Meaning | Example |
-| :--- | :--- | :--- |
-| Storage area | A place where products are kept | Fridge |
-| Product | What something is. It has only a name | Milk |
-| Amount | How much of a product there is, with a unit | 2 gallons |
-| Container | One physical package. It holds an amount of one product and has a bar code, a buy date and an expiration date | The jug in the fridge |
-| Package type | What is the same for every container of one kind: the product, the size and the bar code | 1 gallon jug of milk with its bar code |
-
-### Scenarios
+Each [product](product.md) in a storage area has an amount: a number with a unit, such as 2 gallons.
 
 ```gherkin
 Scenario: Put a product into an area
@@ -42,32 +30,18 @@ Scenario: Consume more of a product than recorded
     Then User should be asked how much "Milk" is really in "Fridge"
 ```
 
-### Decisions
+## Decisions
 
-#### A product is only a name
+### Each storage area has its own amounts
 
-Two products with the same name are the same product. The same product can be in several storage areas, such as milk in the fridge and in the pantry.
+The same product can be in several storage areas. Milk in the fridge and milk in the pantry are the same product with two amounts.
 
-In the code, a product is a value object: it has no ID and never changes.
-
-#### The storage area knows the amounts
-
-A storage area knows how much of each product is in it. Putting in more of a product that is already there increases the amount. With containers, the amount of a product is the sum of what its containers hold.
-
-In the code, the storage area is the aggregate root: every change to its contents goes through it.
-
-#### Bar code and dates belong to the container
-
-The bar code, the buy date and the expiration date can differ between two packages of the same product, so they are not part of the product.
-
-#### A package type saves typing
-
-A user who buys the same jug of milk again enters only its buy date and expiration date. The package type supplies the product, the bar code and the size, which is the amount in a full container.
-
-#### The user is right when the record does not match
+### The user is right when the record does not match
 
 When the user consumes more than recorded, data is missing. For example, a purchase was not recorded. The application asks how much is really there and corrects the record.
 
-#### The model grows with the scenarios
+## Related pages
 
-The scenarios above need only the storage area, the product and the amount. Containers ([#21](https://github.com/gritcsenko/HomeInventory/issues/21)) and package types ([#1893](https://github.com/gritcsenko/HomeInventory/issues/1893)) follow when a scenario needs them.
+- [Product](product.md): what makes two products the same
+- [Package](package.md): how to record single jugs, cartons or bottles
+- [Bar code](bar-code.md): how to recognise a kind of package
