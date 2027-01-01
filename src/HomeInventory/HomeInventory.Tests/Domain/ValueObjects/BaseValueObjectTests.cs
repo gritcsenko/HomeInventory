@@ -64,10 +64,7 @@ public abstract class BaseValueObjectTests<TGivenContext, TValueObject, TArg>(Fu
     [Fact]
     public void Equals_Should_ReturnFalse_When_ArgumentDiffers()
     {
-        Given
-            .New<TArg>(out var argVar, 2)
-            .Sut(out var sutVar, argVar[0])
-            .Sut(out var otherVar, argVar[1]);
+        GivenPair(out var sutVar, out var otherVar, 1);
 
         var then = When
             .Invoked(sutVar, otherVar, static (sut, other) => sut.Equals(other));
@@ -77,40 +74,25 @@ public abstract class BaseValueObjectTests<TGivenContext, TValueObject, TArg>(Fu
     }
 
     protected sealed override void GivenSame(out IVariable<TValueObject> sut, out IVariable<TValueObject> other) =>
+        GivenPair(out sut, out other, 0);
+
+    private void GivenPair(out IVariable<TValueObject> sut, out IVariable<TValueObject> other, int otherIndex) =>
         Given
-            .New<TArg>(out var argVar)
-            .Sut(out sut, argVar)
-            .Sut(out other, argVar);
+            .New<TArg>(out var argVar, 2)
+            .Sut(out sut, argVar[0])
+            .Sut(out other, argVar[otherIndex]);
 }
 
 public abstract class BaseValueObjectTests<TGivenContext, TValueObject, TArg1, TArg2>(Func<BaseTest<TGivenContext>, TGivenContext> createGiven) : BaseValueObjectTests<TGivenContext, TValueObject>(createGiven)
     where TGivenContext : GivenContext<TGivenContext, TValueObject, TArg1, TArg2>
     where TValueObject : ValueObject<TValueObject>
 {
-    [Fact]
-    public void Equals_Should_ReturnFalse_When_OnlyFirstArgumentDiffers()
+    [Theory]
+    [InlineData(1, 0)]
+    [InlineData(0, 1)]
+    public void Equals_Should_ReturnFalse_When_OneArgumentDiffers(int otherIndex1, int otherIndex2)
     {
-        Given
-            .New<TArg1>(out var arg1Var, 2)
-            .New<TArg2>(out var arg2Var)
-            .Sut(out var sutVar, arg1Var[0], arg2Var[0])
-            .Sut(out var otherVar, arg1Var[1], arg2Var[0]);
-
-        var then = When
-            .Invoked(sutVar, otherVar, static (sut, other) => sut.Equals(other));
-
-        then
-            .Result(static actual => actual.Should().BeFalse());
-    }
-
-    [Fact]
-    public void Equals_Should_ReturnFalse_When_OnlySecondArgumentDiffers()
-    {
-        Given
-            .New<TArg1>(out var arg1Var)
-            .New<TArg2>(out var arg2Var, 2)
-            .Sut(out var sutVar, arg1Var[0], arg2Var[0])
-            .Sut(out var otherVar, arg1Var[0], arg2Var[1]);
+        GivenPair(out var sutVar, out var otherVar, otherIndex1, otherIndex2);
 
         var then = When
             .Invoked(sutVar, otherVar, static (sut, other) => sut.Equals(other));
@@ -120,9 +102,12 @@ public abstract class BaseValueObjectTests<TGivenContext, TValueObject, TArg1, T
     }
 
     protected sealed override void GivenSame(out IVariable<TValueObject> sut, out IVariable<TValueObject> other) =>
+        GivenPair(out sut, out other, 0, 0);
+
+    private void GivenPair(out IVariable<TValueObject> sut, out IVariable<TValueObject> other, int otherIndex1, int otherIndex2) =>
         Given
-            .New<TArg1>(out var arg1Var)
-            .New<TArg2>(out var arg2Var)
-            .Sut(out sut, arg1Var, arg2Var)
-            .Sut(out other, arg1Var, arg2Var);
+            .New<TArg1>(out var arg1Var, 2)
+            .New<TArg2>(out var arg2Var, 2)
+            .Sut(out sut, arg1Var[0], arg2Var[0])
+            .Sut(out other, arg1Var[otherIndex1], arg2Var[otherIndex2]);
 }
