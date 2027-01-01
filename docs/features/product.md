@@ -2,7 +2,7 @@
 
 A product says what something is, such as milk or rice. It has only a name.
 
-This page is for everyone who plans, builds or tests features with products.
+This page is for everyone who plans, builds or tests features with products. Products are planned in [#32](https://github.com/gritcsenko/HomeInventory/issues/32), together with storage areas.
 
 ## The name decides what is the same
 
