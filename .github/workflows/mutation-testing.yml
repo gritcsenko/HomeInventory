@@ -14,6 +14,7 @@ jobs:
     permissions:
       actions: read
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       has-new-commits: ${{ steps.tested.outputs.has-new-commits }}
     steps:
@@ -35,6 +36,7 @@ jobs:
     needs: check-commits
     if: ${{ github.event_name == 'workflow_dispatch' || needs.check-commits.outputs.has-new-commits == 'true' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       CI: true
       DOTNET_NOLOGO: true

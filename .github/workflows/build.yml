@@ -27,6 +27,7 @@ jobs:
       packages: read
     name: Build .NET
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       CI: true
       # Disable the .NET logo in the console output.
@@ -78,6 +79,7 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       CI: true
       DOTNET_NOLOGO: true
@@ -118,6 +120,7 @@ jobs:
       checks: write
       pull-requests: write
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       CI: true
       DOTNET_NOLOGO: true
@@ -279,6 +282,7 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       CI: true
       DOTNET_NOLOGO: true
@@ -329,6 +333,7 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       CI: true
       DOTNET_NOLOGO: true
@@ -387,6 +392,7 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -492,6 +498,7 @@ jobs:
       issues: read
       pull-requests: read
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       is-latest-main: ${{ steps.latest.outputs.is-latest-main }}
     steps:
@@ -595,6 +602,7 @@ jobs:
       pages: write
       id-token: write
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     concurrency:
       group: pages
       cancel-in-progress: false
