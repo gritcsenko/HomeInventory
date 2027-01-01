@@ -19,7 +19,7 @@ public abstract class BaseTest : IAsyncLifetime
 
     protected internal ICancellation Cancellation => _lazyCancellation.Value;
 
-    protected TimeProvider DateTime => _lazyDateTime.Value;
+    protected internal TimeProvider DateTime => _lazyDateTime.Value;
 
     public virtual ValueTask InitializeAsync() => ValueTask.CompletedTask;
 
@@ -35,7 +35,7 @@ public abstract class BaseTest : IAsyncLifetime
 
     protected void AddDisposable(IDisposable disposable) => AddAsyncDisposable(disposable.ToAsyncDisposable());
 
-    protected void AddAsyncDisposable(IAsyncDisposable disposable) => _asyncDisposables.Add(disposable);
+    protected internal void AddAsyncDisposable(IAsyncDisposable disposable) => _asyncDisposables.Add(disposable);
 }
 
 public abstract class BaseTest<TGiven> : BaseTest

@@ -81,13 +81,17 @@ public class ProductRepositoryTests() : BaseTest<ProductRepositoryTestsGivenCont
 public sealed class ProductRepositoryTestsGivenContext : GivenContext<ProductRepositoryTestsGivenContext>
 {
     private readonly DbContextOptions<DatabaseContext> _options = DbContextFactory.CreateInMemoryOptions<DatabaseContext>();
-    private readonly TimeProvider _timeProvider = new FixedTimeProvider(TimeProvider.System);
+    private readonly DatabaseContext _database;
 
     public ProductRepositoryTestsGivenContext(BaseTest test)
-        : base(test) =>
+        : base(test)
+    {
         test.Fixture.CustomizeId<ProductId>();
+        _database = CreateContext();
+        test.AddAsyncDisposable(_database);
+    }
 
-    internal ProductRepositoryTestsGivenContext Database(out IVariable<DatabaseContext> database) => New(out database, CreateContext);
+    internal ProductRepositoryTestsGivenContext Database(out IVariable<DatabaseContext> database) => New(out database, () => _database);
 
     internal ProductRepositoryTestsGivenContext Sut(out IVariable<ProductRepository> sut, IVariable<DatabaseContext> database) =>
         New(out sut, database, static context => new(context, SpecificationEvaluator.Default, new EventsPersistenceService(context), new()));
@@ -107,5 +111,5 @@ public sealed class ProductRepositoryTestsGivenContext : GivenContext<ProductRep
         return context.GetDbSet<ProductModel>().Single();
     }
 
-    private DatabaseContext CreateContext() => DbContextFactory.Default.CreateInMemory(_timeProvider, _options);
+    private DatabaseContext CreateContext() => DbContextFactory.Default.CreateInMemory(DateTime, _options);
 }
