@@ -2,7 +2,7 @@ namespace HomeInventory.Core;
 
 public sealed class DirectedAcyclicGraph<TNode, TEdge>
 {
-    public System.Collections.Generic.HashSet<Node> Nodes { get; } = [];
+    public HashSet<Node> Nodes { get; } = [];
 
     public Node GetOrAddNode(TNode nodeValue, Func<Node, TNode, bool> filter) =>
         GetNodeOptional(nodeValue, filter).IfNone(() => AddNode(nodeValue));
@@ -64,8 +64,8 @@ public sealed class DirectedAcyclicGraph<TNode, TEdge>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1034:Nested types should not be visible", Justification = "By design")]
     public sealed class Node(TNode value)
     {
-        private readonly System.Collections.Generic.HashSet<Edge> _incoming = [];
-        private readonly System.Collections.Generic.HashSet<Edge> _outgoing = [];
+        private readonly HashSet<Edge> _incoming = [];
+        private readonly HashSet<Edge> _outgoing = [];
 
         public IReadOnlyCollection<Edge> Incoming => _incoming;
         public IReadOnlyCollection<Edge> Outgoing => _outgoing;
