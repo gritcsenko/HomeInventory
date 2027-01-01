@@ -6,21 +6,34 @@ using HomeInventory.Domain.UserManagement.ValueObjects;
 namespace HomeInventory.Tests.Domain;
 
 [UnitTest]
-public sealed class UserTests : BaseTest
+public sealed class UserTests() : BaseTest<UserTestsGivenContext>(static t => new(t))
 {
-    public UserTests() => Fixture.CustomizeId<UserId>();
-
     [Fact]
     public void OnUserCreated_Should_AddEventWithIdAndEmail()
     {
-        var sut = Fixture.Create<User>();
+        Given
+            .Sut(out var sutVar);
 
-        sut.OnUserCreated(IdSuppliers.Ulid, DateTime);
+        var then = When
+            .Invoked(sutVar, sut => sut.OnUserCreated(IdSuppliers.Ulid, DateTime));
 
-        var domainEvent = sut.GetDomainEvents().Should().ContainSingle()
-            .Which.Should().BeOfType<UserCreatedDomainEvent>().Subject;
-        domainEvent.UserId.Should().Be(sut.Id);
-        domainEvent.Email.Should().Be(sut.Email);
-        domainEvent.CreatedOn.Should().Be(DateTime.GetUtcNow());
+        then
+            .Ensure(sutVar, sut =>
+            {
+                var domainEvent = sut.GetDomainEvents().Should().ContainSingle()
+                    .Which.Should().BeOfType<UserCreatedDomainEvent>().Subject;
+                domainEvent.UserId.Should().Be(sut.Id);
+                domainEvent.Email.Should().Be(sut.Email);
+                domainEvent.CreatedOn.Should().Be(DateTime.GetUtcNow());
+            });
     }
+}
+
+public sealed class UserTestsGivenContext : GivenContext<UserTestsGivenContext, User>
+{
+    public UserTestsGivenContext(BaseTest test)
+        : base(test) =>
+        test.Fixture.CustomizeId<UserId>();
+
+    protected override User CreateSut() => Create<User>();
 }
