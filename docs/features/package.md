@@ -20,8 +20,8 @@ When several packages contain the same product, users say which one they consume
 
 ## A package type saves typing
 
-A package type describes what is the same for every package of one kind: the product, the size and the bar code. The size is the amount in a full package.
+A package type is a template for packages of one kind. It remembers the product, the bar code and the size, which is the amount in a full package. When users add a package, the package type fills in this data.
 
-The bar code is printed on each package, and packages of the same kind normally have the same one. That is why users enter it once for the package type and not again for each package.
+The bar code belongs to the package. The package type only remembers it, because packages of the same kind normally have the same one.
 
 For example, a user buys the same 1 gallon jug of milk every week. The package type fills in the product, the size and the bar code. The user enters only the buy date and the expiration date.
