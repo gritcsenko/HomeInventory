@@ -1,4 +1,3 @@
-using HomeInventory.Domain.Events;
 using HomeInventory.Domain.Primitives;
 using HomeInventory.Infrastructure.Framework;
 using HomeInventory.Infrastructure.Framework.Models.Configuration;
@@ -22,8 +21,6 @@ public sealed class InfrastructureDatabaseModule : BaseModule
         context.Services
             .AddScoped<IEventsPersistenceService, EventsPersistenceService>()
             .AddScoped<IDatabaseConfigurationApplier, OutboxDatabaseConfigurationApplier>()
-            .AddOutboxSupportFor<ProductAddedDomainEvent>()
-            .AddOutboxSupportFor<ProductRemovedDomainEvent>()
             .AddScoped<PolymorphicDomainEventTypeResolver>()
             .AddScoped<PublishDomainEventsInterceptor>()
             .AddDbContext<DatabaseContext>(static (sp, builder) =>

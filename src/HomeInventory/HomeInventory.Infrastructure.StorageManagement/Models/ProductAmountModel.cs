@@ -1,4 +1,4 @@
-namespace HomeInventory.Infrastructure.Persistence.Models;
+namespace HomeInventory.Infrastructure.StorageManagement.Models;
 
 internal class ProductAmountModel
 {

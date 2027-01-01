@@ -1,5 +1,5 @@
 using HomeInventory.Domain.Primitives;
-using HomeInventory.Domain.ValueObjects;
+using HomeInventory.Domain.StorageManagement.ValueObjects;
 
 namespace HomeInventory.Tests.Domain.ValueObjects;
 

@@ -3,7 +3,9 @@ using HomeInventory.Application.UserManagement;
 using HomeInventory.Contracts.UserManagement.Validators;
 using HomeInventory.Contracts.Validations;
 using HomeInventory.Domain;
+using HomeInventory.Domain.StorageManagement;
 using HomeInventory.Infrastructure;
+using HomeInventory.Infrastructure.StorageManagement;
 using HomeInventory.Infrastructure.UserManagement;
 using HomeInventory.Modules;
 using HomeInventory.Modules.Interfaces;
@@ -22,6 +24,7 @@ internal static class ApplicationModules
     public static IReadOnlyCollection<IModule> Instance { get; } = new ModulesCollection
     {
         new DomainModule(),
+        new DomainStorageManagementModule(),
         new LoggingModule(),
         new ContractsValidationsModule(),
         new ContractsUserManagementValidatorsModule(),
@@ -36,6 +39,7 @@ internal static class ApplicationModules
         new InfrastructureDatabaseModule(),
         new InfrastructurePersistenceHealthCheckModule(),
         new InfrastructureSpecificationModule(),
+        new InfrastructureStorageManagementModule(),
         new InfrastructureUserManagementDatabaseModule(),
         new InfrastructureUserManagementModule(),
     };

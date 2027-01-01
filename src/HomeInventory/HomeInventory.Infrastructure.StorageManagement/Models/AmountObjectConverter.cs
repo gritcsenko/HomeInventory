@@ -1,8 +1,7 @@
 using HomeInventory.Domain.Primitives;
-using HomeInventory.Domain.ValueObjects;
-using HomeInventory.Infrastructure.Persistence.Models;
+using HomeInventory.Domain.StorageManagement.ValueObjects;
 
-namespace HomeInventory.Infrastructure.Persistence.Mapping;
+namespace HomeInventory.Infrastructure.StorageManagement.Models;
 
 internal sealed class AmountObjectConverter(IAmountFactory factory) : ObjectConverter<ProductAmountModel, Amount>
 {

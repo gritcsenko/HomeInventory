@@ -1,5 +1,4 @@
 using HomeInventory.Domain.Primitives.Ids;
-using HomeInventory.Domain.ValueObjects;
 using HomeInventory.Modules.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -17,7 +16,6 @@ public sealed class DomainModule : BaseModule
             .AddSingleton<IScopeFactory, ScopeFactory>()
             .AddSingleton<IScopeContainer, ScopeContainer>()
             .AddSingleton<IScopeAccessor, ScopeAccessor>()
-            .AddSingleton<IAmountFactory, AmountFactory>()
             .TryAddTransient(static _ => TimeProvider.System);
     }
 }

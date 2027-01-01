@@ -1,6 +1,5 @@
-using HomeInventory.Domain.ValueObjects;
-using HomeInventory.Infrastructure.Persistence.Mapping;
-using HomeInventory.Infrastructure.Persistence.Models;
+using HomeInventory.Domain.StorageManagement.ValueObjects;
+using HomeInventory.Infrastructure.StorageManagement.Models;
 using HomeInventory.Tests.Domain.ValueObjects;
 
 namespace HomeInventory.Tests.Systems.Persistence;

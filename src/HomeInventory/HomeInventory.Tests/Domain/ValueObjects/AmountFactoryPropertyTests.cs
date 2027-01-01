@@ -1,6 +1,6 @@
 using FsCheck;
 using FsCheck.Xunit;
-using HomeInventory.Domain.ValueObjects;
+using HomeInventory.Domain.StorageManagement.ValueObjects;
 
 namespace HomeInventory.Tests.Domain.ValueObjects;
 

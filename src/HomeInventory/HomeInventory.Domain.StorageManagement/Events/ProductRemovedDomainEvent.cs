@@ -1,8 +1,8 @@
 using HomeInventory.Domain.Primitives;
 using HomeInventory.Domain.Primitives.Ids;
-using HomeInventory.Domain.ValueObjects;
+using HomeInventory.Domain.StorageManagement.ValueObjects;
 
-namespace HomeInventory.Domain.Events;
+namespace HomeInventory.Domain.StorageManagement.Events;
 
 public sealed record ProductRemovedDomainEvent(Ulid Id, DateTimeOffset CreatedOn, Product Product) : DomainEvent(Id, CreatedOn)
 {

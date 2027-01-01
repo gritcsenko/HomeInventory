@@ -2194,7 +2194,9 @@ HomeInventory.Application.UserManagement
 HomeInventory.Application.UserManagement.Interfaces
 HomeInventory.Contracts.UserManagement
 HomeInventory.Contracts.UserManagement.Validators
+HomeInventory.Domain.StorageManagement
 HomeInventory.Domain.UserManagement
+HomeInventory.Infrastructure.StorageManagement
 HomeInventory.Infrastructure.UserManagement
 HomeInventory.Infrastructure.Framework
 HomeInventory.Core

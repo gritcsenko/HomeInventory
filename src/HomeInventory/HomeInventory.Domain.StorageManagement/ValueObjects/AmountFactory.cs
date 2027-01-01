@@ -1,4 +1,4 @@
-namespace HomeInventory.Domain.ValueObjects;
+namespace HomeInventory.Domain.StorageManagement.ValueObjects;
 
 internal sealed class AmountFactory : IAmountFactory
 {
