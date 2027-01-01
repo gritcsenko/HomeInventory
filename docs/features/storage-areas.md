@@ -18,7 +18,7 @@ The user puts products into storage areas, such as a fridge or a pantry, and rec
 | Product | What something is. It has only a name | Milk |
 | Amount | How much of a product there is, with a unit | 2 gallons |
 | Container | One physical package with a product in it. It has a bar code, a buy date and an expiration date | The jug in the fridge |
-| Package type | What is the same for every container of one kind. It fills in this data, so that the user does not enter it each time | 1 gallon jug of milk with its bar code |
+| Package type | What is the same for every container of one kind: the product, the size and the bar code. The user enters only the buy date and the expiration date of each container | 1 gallon jug of milk with its bar code |
 
 ### Scenarios
 
