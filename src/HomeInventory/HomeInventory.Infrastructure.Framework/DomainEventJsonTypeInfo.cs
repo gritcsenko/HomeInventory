@@ -1,7 +1,6 @@
 using System.Text.Json.Serialization.Metadata;
-using HomeInventory.Infrastructure.Framework;
 
-namespace HomeInventory.Infrastructure.UserManagement.Models.Configurations;
+namespace HomeInventory.Infrastructure.Framework;
 
 internal sealed class DomainEventJsonTypeInfo(params Type[] types) : IJsonDerivedTypeInfo
 {

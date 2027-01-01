@@ -4,11 +4,10 @@ using HomeInventory.Domain.ValueObjects;
 
 namespace HomeInventory.Domain.Events;
 
-public sealed record ProductAddedDomainEvent : DomainEvent
+public sealed record ProductAddedDomainEvent(Ulid Id, DateTimeOffset CreatedOn, Product Product) : DomainEvent(Id, CreatedOn)
 {
-    public ProductAddedDomainEvent(IIdSupplier<Ulid> supplier, TimeProvider dateTimeService, Product product)
-        : base(supplier, dateTimeService) =>
-        Product = product;
-
-    public Product Product { get; }
+    internal ProductAddedDomainEvent(IIdSupplier<Ulid> supplier, TimeProvider dateTimeService, Product product)
+        : this(supplier.Supply(), dateTimeService.GetUtcNow(), product)
+    {
+    }
 }

@@ -1,7 +1,6 @@
 using HomeInventory.Application.UserManagement.Interfaces;
 using HomeInventory.Domain.UserManagement.Events;
 using HomeInventory.Infrastructure.Framework;
-using HomeInventory.Infrastructure.UserManagement.Models.Configurations;
 using HomeInventory.Infrastructure.UserManagement.Services;
 using HomeInventory.Modules.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,6 +15,6 @@ public sealed class InfrastructureUserManagementModule : BaseModule
 
         context.Services
             .AddSingleton<IPasswordHasher, BCryptPasswordHasher>()
-            .AddSingleton<IJsonDerivedTypeInfo>(static _ => new DomainEventJsonTypeInfo(typeof(UserCreatedDomainEvent)));
+            .AddOutboxSupportFor<UserCreatedDomainEvent>();
     }
 }

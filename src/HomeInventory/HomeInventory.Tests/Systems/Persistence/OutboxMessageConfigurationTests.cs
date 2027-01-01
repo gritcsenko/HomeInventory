@@ -3,9 +3,9 @@ using HomeInventory.Domain.Primitives.Ids;
 using HomeInventory.Domain.UserManagement.Aggregates;
 using HomeInventory.Domain.UserManagement.Events;
 using HomeInventory.Domain.UserManagement.ValueObjects;
+using HomeInventory.Infrastructure.Framework;
 using HomeInventory.Infrastructure.Persistence.Models;
 using HomeInventory.Infrastructure.Persistence.Models.Configurations;
-using HomeInventory.Infrastructure.UserManagement.Models.Configurations;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
@@ -110,13 +110,5 @@ public sealed class OutboxMessageConfigurationTestsGivenContext : GivenContext<O
         New(out domainEvent, user, u => new(IdSuppliers.Ulid, DateTime, u));
 
     internal OutboxMessageConfigurationTestsGivenContext ContentConverter(out IVariable<ValueConverter<IDomainEvent, string>> converter, IVariable<OutboxMessageConfiguration> configuration) =>
-        New(out converter, configuration, static c => CreateContentConverter(c));
-
-    private static ValueConverter<IDomainEvent, string> CreateContentConverter(OutboxMessageConfiguration configuration)
-    {
-        var type = new ModelBuilder().Entity<OutboxMessage>();
-        configuration.Configure(type);
-        return type.Property(static x => x.Content).Metadata.GetValueConverter()
-            .Should().BeAssignableTo<ValueConverter<IDomainEvent, string>>().Subject;
-    }
+        New(out converter, configuration, static c => c.CreateContentConverter());
 }
