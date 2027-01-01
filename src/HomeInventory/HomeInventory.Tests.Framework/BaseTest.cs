@@ -17,7 +17,7 @@ public abstract class BaseTest : IAsyncLifetime
 
     protected internal IFixture Fixture => _lazyFixture.Value;
 
-    protected ICancellation Cancellation => _lazyCancellation.Value;
+    protected internal ICancellation Cancellation => _lazyCancellation.Value;
 
     protected TimeProvider DateTime => _lazyDateTime.Value;
 

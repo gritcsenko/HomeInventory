@@ -38,11 +38,11 @@ public class ProductRepositoryTests() : BaseTest<ProductRepositoryTestsGivenCont
     [Fact]
     public async Task GetAllAsync_Should_ReturnSavedProduct()
     {
-        Given
+        await Given
             .New<Product>(out var productVar)
             .Database(out var databaseVar)
-            .Sut(out var sutVar, databaseVar);
-        await Given.SaveAsync(sutVar, databaseVar, productVar, Cancellation.Token);
+            .Sut(out var sutVar, databaseVar)
+            .SaveAsync(sutVar, databaseVar, productVar);
 
         var then = await When
             .InvokedAsync(sutVar[0], static async (sut, t) => await sut.GetAllAsync(t).ToArrayAsync(t));
@@ -59,12 +59,12 @@ public class ProductRepositoryTests() : BaseTest<ProductRepositoryTestsGivenCont
     [Fact]
     public async Task UpdateAsync_Should_SaveNewName()
     {
-        Given
+        await Given
             .New<Product>(out var productVar)
             .Renamed(out var renamedVar, productVar)
             .Database(out var databaseVar)
-            .Sut(out var sutVar, databaseVar);
-        await Given.SaveAsync(sutVar, databaseVar, productVar, Cancellation.Token);
+            .Sut(out var sutVar, databaseVar)
+            .SaveAsync(sutVar, databaseVar, productVar);
 
         var then = await When
             .InvokedAsync(sutVar, renamedVar, databaseVar, static async (sut, renamed, database, t) =>
@@ -95,10 +95,10 @@ public sealed class ProductRepositoryTestsGivenContext : GivenContext<ProductRep
     public ProductRepositoryTestsGivenContext Renamed(out IVariable<Product> renamed, IVariable<Product> product) =>
         New(out renamed, product, value => new(value.Id) { Name = Create<string>() });
 
-    internal async Task SaveAsync(IVariable<ProductRepository> repository, IVariable<DatabaseContext> database, IVariable<Product> product, CancellationToken cancellationToken)
+    internal async Task SaveAsync(IVariable<ProductRepository> repository, IVariable<DatabaseContext> database, IVariable<Product> product)
     {
-        await GetValue(repository).AddAsync(GetValue(product), cancellationToken);
-        await GetValue(database).SaveChangesAsync(cancellationToken);
+        await GetValue(repository).AddAsync(GetValue(product), Cancellation.Token);
+        await GetValue(database).SaveChangesAsync(Cancellation.Token);
     }
 
     internal ProductModel ReadSaved()

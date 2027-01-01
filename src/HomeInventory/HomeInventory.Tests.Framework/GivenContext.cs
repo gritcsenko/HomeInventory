@@ -9,6 +9,8 @@ public class GivenContext<TContext>(BaseTest test) : BaseContext(new())
 {
     private readonly IFixture _fixture = test.Fixture;
 
+    protected ICancellation Cancellation { get; } = test.Cancellation;
+
     protected TContext This => (TContext)this;
 
     protected TContext Customize<TCustomization>()
