@@ -12,17 +12,13 @@ public class ProductStorageTests : BaseTest
 {
     private readonly DbContextOptions<DatabaseContext> _options = DbContextFactory.CreateInMemoryOptions<DatabaseContext>();
 
-    public ProductStorageTests()
-    {
-        Fixture.CustomizeId<ProductId>();
-        Fixture.Customize(new AmountCustomization());
-    }
+    public ProductStorageTests() => Fixture.CustomizeId<ProductId>();
 
     [Fact]
     public async Task Product_Should_BeReadBack_AsItWasSaved()
     {
         var expected = Fixture.Create<Product>();
-        var sut = new ProductMapper(new(new AmountFactory()));
+        var sut = new ProductMapper();
         await SaveAsync(sut.ToPersistent(expected));
         var saved = await ReadAsync();
 
@@ -31,7 +27,6 @@ public class ProductStorageTests : BaseTest
         using var scope = new AssertionScope();
         actual.Id.Should().Be(expected.Id);
         actual.Name.Should().Be(expected.Name);
-        actual.Amount.Should().Be(expected.Amount);
     }
 
     private async Task SaveAsync(ProductModel model)

@@ -23,5 +23,19 @@ public class ProductModelConfigurationTests : BaseTest
         primaryKey.Properties.Should().ContainSingle(static x => x.Name == nameof(ProductModel.Id));
     }
 
+    [Fact]
+    public void ProductModel_Should_BeStoredInProductsTable()
+    {
+        var sut = CreateSut();
+        var builder = new ModelBuilder();
+
+        builder.ApplyConfiguration(sut);
+
+        var model = builder.FinalizeModel();
+        var type = model.FindRuntimeEntityType(typeof(ProductModel));
+        type.Should().NotBeNull();
+        type.GetTableName().Should().Be("Products");
+    }
+
     private static ProductModelConfiguration CreateSut() => new();
 }

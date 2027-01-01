@@ -16,12 +16,5 @@ internal sealed class ProductModelConfiguration : IEntityTypeConfiguration<Produ
 
         builder.Property(static x => x.Name)
             .IsRequired();
-
-        builder.HasOne(static x => x.Amount)
-            .WithOne()
-            .HasForeignKey<ProductAmountModel>(nameof(ProductModel.Id));
-        builder.Navigation(static x => x.Amount)
-            .IsRequired()
-            .AutoInclude();
     }
 }

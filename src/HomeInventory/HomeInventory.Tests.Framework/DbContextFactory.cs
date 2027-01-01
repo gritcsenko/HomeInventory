@@ -29,7 +29,6 @@ public class DbContextFactory
             options,
             new OutboxDatabaseConfigurationApplier(new([new DomainEventJsonTypeInfo(typeof(DomainEvent), typeof(UserCreatedDomainEvent))])),
             new ProductModelDatabaseConfigurationApplier(),
-            new ProductAmountModelDatabaseConfigurationApplier(),
             new UserModelDatabaseConfigurationApplier());
 
     public static DbContextOptions<TContext> CreateInMemoryOptions<TContext>(string dbNamePrefix = "db", Ulid? id = null)
