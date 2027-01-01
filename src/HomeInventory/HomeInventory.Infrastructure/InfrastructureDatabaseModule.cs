@@ -22,7 +22,8 @@ public sealed class InfrastructureDatabaseModule : BaseModule
         context.Services
             .AddScoped<IEventsPersistenceService, EventsPersistenceService>()
             .AddScoped<IDatabaseConfigurationApplier, OutboxDatabaseConfigurationApplier>()
-            .AddSingleton<IJsonDerivedTypeInfo>(static _ => new DomainEventJsonTypeInfo(typeof(ProductAddedDomainEvent), typeof(ProductRemovedDomainEvent)))
+            .AddDomainEvent<ProductAddedDomainEvent>()
+            .AddDomainEvent<ProductRemovedDomainEvent>()
             .AddScoped<PolymorphicDomainEventTypeResolver>()
             .AddScoped<PublishDomainEventsInterceptor>()
             .AddDbContext<DatabaseContext>(static (sp, builder) =>

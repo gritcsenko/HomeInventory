@@ -17,7 +17,7 @@ public class InfrastructureDatabaseModuleTests() : BaseModuleTest<Infrastructure
             .And.ContainSingleScoped<IDatabaseConfigurationApplier, OutboxDatabaseConfigurationApplier>()
             .And.ContainSingleScoped<IDatabaseContext>()
             .And.ContainSingleScoped<IUnitOfWork>()
-            .And.ContainSingleSingleton<IJsonDerivedTypeInfo>()
+            .And.ContainSingleton<IJsonDerivedTypeInfo>()
             .And.ContainSingleScoped<PolymorphicDomainEventTypeResolver>()
             .And.ContainSingleScoped<PublishDomainEventsInterceptor>()
             .And.ContainSingleScoped<DatabaseContext>();

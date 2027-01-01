@@ -2,7 +2,7 @@ using System.Text.Json.Serialization.Metadata;
 
 namespace HomeInventory.Infrastructure.Framework;
 
-public sealed class DomainEventJsonTypeInfo(params Type[] types) : IJsonDerivedTypeInfo
+internal sealed class DomainEventJsonTypeInfo(params Type[] types) : IJsonDerivedTypeInfo
 {
     private readonly Type[] _types = types;
 
