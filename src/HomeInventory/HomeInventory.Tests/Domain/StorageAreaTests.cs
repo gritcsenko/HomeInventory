@@ -110,6 +110,20 @@ public sealed class StorageAreaTests() : BaseTest<StorageAreaTestsGivenContext>(
             .Result(productVar, static (actual, product) => actual.Should().BeSome().Which.Should().BeOfType<NotFoundError>().Which.Message.Should().Contain(product.Name))
             .Ensure(sutVar, static sut => sut.GetDomainEvents().Should().BeEmpty());
     }
+
+    [Fact]
+    public void Products_Should_BeReadOnly()
+    {
+        Given
+            .New<Product>(out var productVar)
+            .SutWith(out var sutVar, productVar);
+
+        var then = When
+            .Invoked(sutVar, static sut => sut.Products);
+
+        then
+            .Result(static actual => actual.Should().BeAssignableTo<ICollection<Product>>().Which.IsReadOnly.Should().BeTrue());
+    }
 }
 
 public sealed class StorageAreaTestsGivenContext : GivenContext<StorageAreaTestsGivenContext, StorageArea>

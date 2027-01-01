@@ -9,14 +9,14 @@ namespace HomeInventory.Domain.Aggregates;
 
 public class StorageArea(StorageAreaId id) : AggregateRoot<StorageArea, StorageAreaId>(id)
 {
-    private readonly LinkedList<Product> _products = new();
+    private readonly List<Product> _products = [];
 
     public required StorageAreaName Name { get; init; }
 
     public IReadOnlyCollection<Product> Products
     {
-        get => _products;
-        init => _products = new(value);
+        get => _products.AsReadOnly();
+        init => _products = [.. value];
     }
 
     public Optional<DuplicateProductError> Add(IIdSupplier<Ulid> supplier, TimeProvider timeProvider, Product item)
@@ -26,7 +26,7 @@ public class StorageArea(StorageAreaId id) : AggregateRoot<StorageArea, StorageA
             return new DuplicateProductError(item);
         }
 
-        _products.AddLast(item);
+        _products.Add(item);
         AddDomainEvent(new ProductAddedDomainEvent(supplier, timeProvider, item));
         return None.Default;
     }
