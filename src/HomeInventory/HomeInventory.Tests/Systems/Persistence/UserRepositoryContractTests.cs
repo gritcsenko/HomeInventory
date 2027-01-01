@@ -1,19 +1,18 @@
 using Ardalis.Specification.EntityFrameworkCore;
 using HomeInventory.Domain.Primitives;
 using HomeInventory.Domain.UserManagement.Persistence;
-using HomeInventory.Infrastructure.Persistence;
 using HomeInventory.Infrastructure.Services;
 using HomeInventory.Infrastructure.UserManagement;
 
 namespace HomeInventory.Tests.Systems.Persistence;
 
 [UnitTest]
-public sealed class UserRepositoryContractTests() : BaseUserRepositoryContractTests(static t => ((UserRepositoryContractTests)t).CreateSut())
+public sealed class UserRepositoryContractTests() : BaseUserRepositoryContractTests<UserRepositoryContractTestsGivenContext>(static t => new(t))
 {
-    private (IUserRepository Repository, IUnitOfWork UnitOfWork) CreateSut()
-    {
-        var context = DbContextFactory.Default.CreateInMemory<DatabaseContext>(DateTime);
-        AddAsyncDisposable(context);
-        return (new UserRepository(context, SpecificationEvaluator.Default, new EventsPersistenceService(context), new(DateTime)), context);
-    }
+}
+
+public sealed class UserRepositoryContractTestsGivenContext(BaseTest test) : BaseUserRepositoryContractTestsGivenContext<UserRepositoryContractTestsGivenContext>(test)
+{
+    protected override (IUserRepository Repository, IUnitOfWork UnitOfWork) CreateSut() =>
+        (new UserRepository(Context, SpecificationEvaluator.Default, new EventsPersistenceService(Context), new(DateTime)), Context);
 }

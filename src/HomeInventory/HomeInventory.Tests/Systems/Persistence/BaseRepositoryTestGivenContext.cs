@@ -2,9 +2,8 @@ using HomeInventory.Infrastructure.Framework;
 
 namespace HomeInventory.Tests.Systems.Persistence;
 
-public abstract class BaseRepositoryTest : BaseDatabaseContextTest
+public abstract class BaseRepositoryTestGivenContext<TGiven>(BaseTest test) : BaseDatabaseContextTestGivenContext<TGiven>(test)
+    where TGiven : BaseRepositoryTestGivenContext<TGiven>
 {
     protected IEventsPersistenceService PersistenceService { get; } = Substitute.For<IEventsPersistenceService>();
-
-    protected TimeProvider TimeProvider { get; } = new FixedTimeProvider(TimeProvider.System);
 }

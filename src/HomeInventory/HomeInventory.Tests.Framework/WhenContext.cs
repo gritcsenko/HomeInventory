@@ -19,6 +19,15 @@ public class WhenContext(VariablesContainer variables, ICancellation cancellatio
         return new(Variables, variable);
     }
 
+    public ThenCaughtAsyncContext Caught<TSut>(IVariable<TSut> sut, Func<TSut, CancellationToken, Task> invoke)
+        where TSut : notnull
+    {
+        var variable = _result.OfType<Func<Task>>();
+        Task InvokeAsync() => invoke(GetValue(sut), _cancellation.Token);
+        Variables.Add(variable, () => InvokeAsync);
+        return new(Variables, variable);
+    }
+
     internal ThenContext Invoked<TSut>(IVariable<TSut> sut, Action<TSut> invoke)
         where TSut : notnull
     {
