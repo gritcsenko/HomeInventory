@@ -18,15 +18,10 @@
     ]
   },
   "minimumReleaseAge": "3 days",
-  "dockerfile": {
-    "enabled": true
-  },
-  "docker-compose": {
-    "enabled": true
-  },
-  "github-actions": {
-    "enabled": true
-  },
+  "assignees": [
+    "gritcsenko"
+  ],
+  "milestone": 1,
   "packageRules": [
     {
       "groupName": "GitHub Actions",
@@ -36,7 +31,8 @@
       "matchUpdateTypes": [
         "major",
         "minor",
-        "patch"
+        "patch",
+        "digest"
       ],
       "description": "Group GitHub Actions updates together"
     },
@@ -46,24 +42,6 @@
       "matchPackageNames": [
         "/^Reqnroll/",
         "/^Expressium\\.LivingDoc\\.ReqnrollPlugin$/"
-      ]
-    },
-    {
-      "groupName": "Entity Framework Core",
-      "description": "Group EF Core packages - must stay on same version",
-      "matchPackageNames": [
-        "/^Microsoft\\.EntityFrameworkCore/"
-      ]
-    },
-    {
-      "groupName": "Microsoft Extensions",
-      "matchUpdateTypes": [
-        "major",
-        "minor"
-      ],
-      "description": "Group Microsoft.Extensions.* packages for coordinated updates",
-      "matchPackageNames": [
-        "/^Microsoft\\.Extensions\\./"
       ]
     },
     {
