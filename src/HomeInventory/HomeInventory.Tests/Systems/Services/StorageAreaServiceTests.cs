@@ -136,6 +136,26 @@ public sealed class StorageAreaServiceTests() : BaseTest<StorageAreaServiceTests
             .Ensure(unitOfWorkVar, static unitOfWork => unitOfWork.ReceivedCalls().Should().BeEmpty());
     }
 
+    [Theory]
+    [InlineData(nameof(AmountUnit.Kelvin))]
+    [InlineData(nameof(AmountUnit.Celsius))]
+    public async Task PutProductAsync_Should_ReturnError_WhenUnitMeasuresTemperature(string unit)
+    {
+        Given
+            .New<StorageArea>(out var areaVar)
+            .New<Product>(out var productVar)
+            .New(out var commandVar, areaVar, productVar, (area, product) => new PutProductCommand(area.Id, product, 1M, unit))
+            .UnitOfWork(out var unitOfWorkVar)
+            .Sut(out var sutVar, areaVar);
+
+        var then = await When
+            .InvokedAsync(sutVar, commandVar, static (sut, command, t) => sut.PutProductAsync(command, t));
+
+        then
+            .Result(actual => actual.Should().BeFailure().Which.Should().BeOfType<ValidationError>().Which.Value.Should().Be(unit))
+            .Ensure(unitOfWorkVar, static unitOfWork => unitOfWork.ReceivedCalls().Should().BeEmpty());
+    }
+
     [Fact]
     public async Task PutProductAsync_Should_ReturnError_WhenAmountDoesNotFitUnit()
     {

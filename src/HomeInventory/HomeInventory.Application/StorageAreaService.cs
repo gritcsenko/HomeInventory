@@ -54,8 +54,9 @@ internal sealed class StorageAreaService(IScopeAccessor scopeAccessor, IAmountFa
 
     private Result<Amount> CreateAmount(PutProductCommand command) =>
         AmountUnit.TryParse(command.Unit)
+            .Where(static unit => unit.Measurement != MeasurementType.Temperature)
             .Select(unit => _amountFactory.Create(command.Amount, unit))
-            .ErrorIfNone(() => new ValidationError($"Unknown unit {command.Unit}", command.Unit));
+            .ErrorIfNone(() => new ValidationError($"{command.Unit} is not a unit for products", command.Unit));
 
     private async Task<Result<StorageArea>> FindAreaAsync(StorageAreaId id, CancellationToken cancellationToken)
     {
