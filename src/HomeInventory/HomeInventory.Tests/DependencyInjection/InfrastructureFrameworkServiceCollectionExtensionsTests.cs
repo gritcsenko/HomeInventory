@@ -7,13 +7,13 @@ namespace HomeInventory.Tests.DependencyInjection;
 public sealed class InfrastructureFrameworkServiceCollectionExtensionsTests() : BaseTest<InfrastructureFrameworkServiceCollectionExtensionsTestsGivenContext>(static t => new(t))
 {
     [Fact]
-    public void AddDomainEvent_Should_RegisterTypeOfEvent()
+    public void AddOutboxEvent_Should_RegisterTypeOfEvent()
     {
         Given
             .Sut(out var sutVar);
 
         var then = When
-            .Invoked(sutVar, static sut => sut.AddDomainEvent<ProductAddedDomainEvent>());
+            .Invoked(sutVar, static sut => sut.AddOutboxEvent<ProductAddedDomainEvent>());
 
         then
             .Result(static actual =>

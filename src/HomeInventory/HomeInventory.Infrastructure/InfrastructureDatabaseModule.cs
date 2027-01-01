@@ -22,8 +22,8 @@ public sealed class InfrastructureDatabaseModule : BaseModule
         context.Services
             .AddScoped<IEventsPersistenceService, EventsPersistenceService>()
             .AddScoped<IDatabaseConfigurationApplier, OutboxDatabaseConfigurationApplier>()
-            .AddDomainEvent<ProductAddedDomainEvent>()
-            .AddDomainEvent<ProductRemovedDomainEvent>()
+            .AddOutboxEvent<ProductAddedDomainEvent>()
+            .AddOutboxEvent<ProductRemovedDomainEvent>()
             .AddScoped<PolymorphicDomainEventTypeResolver>()
             .AddScoped<PublishDomainEventsInterceptor>()
             .AddDbContext<DatabaseContext>(static (sp, builder) =>

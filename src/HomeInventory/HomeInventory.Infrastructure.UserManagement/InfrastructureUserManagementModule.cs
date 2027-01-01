@@ -15,6 +15,6 @@ public sealed class InfrastructureUserManagementModule : BaseModule
 
         context.Services
             .AddSingleton<IPasswordHasher, BCryptPasswordHasher>()
-            .AddDomainEvent<UserCreatedDomainEvent>();
+            .AddOutboxEvent<UserCreatedDomainEvent>();
     }
 }
