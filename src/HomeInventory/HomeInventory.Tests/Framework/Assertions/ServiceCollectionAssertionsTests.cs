@@ -29,8 +29,10 @@ public class ServiceCollectionAssertionsTests() : BaseTest<ServiceCollectionAsse
                 .AddScoped<IService, FirstService>())
             .Sut(out var sutVar, servicesVar);
 
-        When
-            .Caught(sutVar, static sut => sut.ContainSingleScoped<IService, SecondService>())
+        var then = When
+            .Caught(sutVar, static sut => sut.ContainSingleScoped<IService, SecondService>());
+
+        then
             .Exception<XunitException>(static ex => ex.Which.Message.Should().Contain(nameof(SecondService)));
     }
 
@@ -43,8 +45,10 @@ public class ServiceCollectionAssertionsTests() : BaseTest<ServiceCollectionAsse
                 .AddScoped<IService, FirstService>())
             .Sut(out var sutVar, servicesVar);
 
-        When
-            .Caught(sutVar, static sut => sut.ContainSingleScoped<IService, FirstService>())
+        var then = When
+            .Caught(sutVar, static sut => sut.ContainSingleScoped<IService, FirstService>());
+
+        then
             .Exception<XunitException>(static ex => ex.Which.Message.Should().Contain(nameof(FirstService)));
     }
 
@@ -72,8 +76,10 @@ public class ServiceCollectionAssertionsTests() : BaseTest<ServiceCollectionAsse
                 .AddSingleton<IService, FirstService>())
             .Sut(out var sutVar, servicesVar);
 
-        When
-            .Caught(sutVar, static sut => sut.ContainScoped<IService>())
+        var then = When
+            .Caught(sutVar, static sut => sut.ContainScoped<IService>());
+
+        then
             .Exception<XunitException>(static ex => ex.Which.Message.Should().Contain(nameof(IService)));
     }
 
