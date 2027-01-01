@@ -2796,6 +2796,15 @@ Brief description of the feature and its purpose.
 - Integration tests: [Key scenarios covered]
 ```
 
+**4. Plain language in all documentation:**
+
+Documentation must follow ISO 24495-1, the international standard for plain language. This applies to every page in `docs` and to every README. Check each new or changed page against its four principles, and report a page that breaks one in a code review:
+
+- **Relevant**: Readers get what they need. Say who the page is for and what it covers, and leave out the rest.
+- **Findable**: Readers can easily find what they need. Put the most important information first, and use headings that say what the section tells.
+- **Understandable**: Readers can easily understand what they find. Use short sentences and familiar words, explain technical terms, and use one term for one thing.
+- **Usable**: Readers can easily use the information. Say what to do or what was decided, and give an example where it helps.
+
 **Documentation Best Practices:**
 - ✅ Document all public APIs with XML comments
 - ✅ Explain **why**, not **what** (code shows what)
@@ -4881,6 +4890,7 @@ When writing tests, watch for and fix these common warnings:
 2. **API documentation**: Use XML comments for Swagger/OpenAPI generation
 3. **Architecture decisions**: Document significant decisions
 4. **README updates**: Keep README.md current with badges and instructions
+5. **Plain language**: Follow ISO 24495-1, see [Documentation and Comments](#documentation-and-comments)
 
 ## Development Commands
 
