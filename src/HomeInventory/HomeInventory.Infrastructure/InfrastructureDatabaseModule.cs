@@ -1,3 +1,4 @@
+using HomeInventory.Domain;
 using HomeInventory.Domain.Events;
 using HomeInventory.Domain.Persistence;
 using HomeInventory.Domain.Primitives;
@@ -17,6 +18,12 @@ namespace HomeInventory.Infrastructure;
 
 public sealed class InfrastructureDatabaseModule : BaseModule
 {
+    public InfrastructureDatabaseModule()
+    {
+        DependsOn<DomainModule>();
+        DependsOn<InfrastructureSpecificationModule>();
+    }
+
     public override async Task AddServicesAsync(IModuleServicesContext context, CancellationToken cancellationToken = default)
     {
         await base.AddServicesAsync(context, cancellationToken);
