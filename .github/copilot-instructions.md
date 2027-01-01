@@ -2284,62 +2284,7 @@ This section provides explicit guidance on how to implement features following t
 - Changing data models or database schema
 - **Any code or configuration changes** (except copilot-instructions.md)
 
-**Plan structure:**
-```markdown
-## Proposed Changes: [Feature Name]
-
-### Overview
-Brief description of what will be implemented and why.
-
-### Scope
-- List of files to be created
-- List of files to be modified
-- List of tests to be added
-
-### Domain Models
-- **[Entity]**: Core entity representing [concept]
-- **[ValueObject]**: Value object for [property]
-
-### Dependencies
-List every dependency of the affected modules, also those that stay the same.
-
-**Initial state:**
-- [Module A] depends on [Module B]
-- [Module A] depends on [Module C]
-- [Module A] uses [Package X]
-
-**Changes needed:**
-- Add: [Module A] depends on [Module D], because [reason]
-- Remove: [Module A] depends on [Module C], because [reason]
-- Add: [Module A] uses [Package Y], because [reason]
-
-**End state:**
-- [Module A] depends on [Module B]
-- [Module A] depends on [Module D]
-- [Module A] uses [Package X]
-- [Module A] uses [Package Y]
-
-### Implementation Steps
-1. Step 1: Create domain models
-2. Step 2: Implement repository interfaces
-3. Step 3: Create application services
-4. Step 4: Add API endpoints
-5. Step 5: Write tests
-
-### Affected Areas
-- Modules: [List affected modules]
-- Layers: [List affected layers: Domain, Application, Infrastructure, Web]
-
-### Testing Strategy
-- Unit tests for [specific areas]
-- Integration tests for [key scenarios from the feature page]
-- Expected coverage: [percentage]
-
-### Risks & Considerations
-- Breaking changes: [Yes/No - describe]
-- Database migrations: [Yes/No]
-- Performance impact: [Low/Medium/High]
-```
+**Plan structure:** Use the [template for an implementation plan](../docs/implementation-plan-template.md).
 
 **Wait for user approval** before proceeding with implementation.
 
@@ -2787,7 +2732,7 @@ public bool IsEligibleForDiscount(decimal orderTotal, int customerTier)
 Copy the [template](../docs/features/TEMPLATE.md) to `docs/features/[feature-name].md` and add the page to the [list of features](../docs/features/README.md).
 
 - **Describe the behaviour, not the code.** Leave out class names, design patterns and sentences that start with "In the code". Code changes, and the page would then be wrong.
-- **Put domain models, dependencies between modules and integration tests into the implementation plan.** See [Plan-First Development Approach](#plan-first-development-approach).
+- **Put domain models, dependencies between modules and integration tests into the [implementation plan](../docs/implementation-plan-template.md).**
 - **Give each concept its own page**, such as [Product](../docs/features/product.md), when several features use it.
 - **Link to the related pages** instead of repeating what they say.
 
