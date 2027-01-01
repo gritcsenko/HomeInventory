@@ -46,7 +46,7 @@ Scenario: Consume more of a product than recorded
 
 ### Decisions
 
-**A product is a value object.** It has only a name, and nothing about it can change. Two products with the same name are the same product, so "Milk" cannot exist twice.
+**A product is a value object.** It has only a name, and nothing about it can change. Two products with the same name are the same product. The same product can be in several storage areas, such as milk in the fridge and in the pantry.
 
 **The storage area is the aggregate root.** It knows the amount of each product in it. Putting in a product that is already there increases the amount. With containers, the amount of a product is the sum of what its containers hold.
 
