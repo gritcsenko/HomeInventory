@@ -4991,12 +4991,11 @@ When a transitive dependency is explicitly listed, Central Package Management ov
    - `Expressium.LivingDoc.ReqnrollPlugin`
    - Both share transitive dependency on `Reqnroll` core
 
-2. **Microsoft.EntityFrameworkCore:**
-   - `Microsoft.EntityFrameworkCore`
-   - `Microsoft.EntityFrameworkCore.Relational`
-   - `Microsoft.EntityFrameworkCore.Analyzers`
-   - `Microsoft.EntityFrameworkCore.Tools`
-   - All must stay on same version
+2. **.NET:**
+   - `Microsoft.AspNetCore.*`
+   - `Microsoft.EntityFrameworkCore` and `Microsoft.EntityFrameworkCore.*`
+   - `Microsoft.Extensions.*`
+   - Renovate groups them by default, so `renovate.json` has no group for them
 
 3. **TngTech ArchUnit:**
    - `TngTech.ArchUnitNET`
