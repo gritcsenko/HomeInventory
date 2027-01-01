@@ -14,16 +14,15 @@ public sealed class UserRepositoryContractTests() : BaseUserRepositoryContractTe
 
 public sealed class UserRepositoryContractTestsGivenContext : BaseUserRepositoryContractTestsGivenContext<UserRepositoryContractTestsGivenContext>
 {
-    private readonly TimeProvider _timeProvider = new FixedTimeProvider(TimeProvider.System);
     private readonly DatabaseContext _context;
 
     public UserRepositoryContractTestsGivenContext(BaseTest test)
         : base(test)
     {
-        _context = DbContextFactory.Default.CreateInMemory<DatabaseContext>(_timeProvider);
+        _context = DbContextFactory.Default.CreateInMemory<DatabaseContext>(DateTime);
         test.AddAsyncDisposable(_context);
     }
 
     protected override (IUserRepository Repository, IUnitOfWork UnitOfWork) CreateSut() =>
-        (new UserRepository(_context, SpecificationEvaluator.Default, new EventsPersistenceService(_context), new(_timeProvider)), _context);
+        (new UserRepository(_context, SpecificationEvaluator.Default, new EventsPersistenceService(_context), new(DateTime)), _context);
 }

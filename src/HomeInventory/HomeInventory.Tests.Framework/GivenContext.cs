@@ -12,6 +12,8 @@ public class GivenContext<TContext>(BaseTest test) : BaseContext(new())
 
     protected ICancellation Cancellation => _test.Cancellation;
 
+    protected TimeProvider DateTime => _test.DateTime;
+
     protected TContext This => (TContext)this;
 
     protected TContext Customize<TCustomization>()

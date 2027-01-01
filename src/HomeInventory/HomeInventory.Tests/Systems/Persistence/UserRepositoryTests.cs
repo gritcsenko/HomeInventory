@@ -91,7 +91,7 @@ public sealed class UserRepositoryTestsGivenContext : BaseRepositoryTestGivenCon
     }
 
     internal UserRepositoryTestsGivenContext Sut(out IVariable<UserRepository> sut) =>
-        New(out sut, () => new(Context, SpecificationEvaluator.Default, PersistenceService, new(TimeProvider)));
+        New(out sut, () => new(Context, SpecificationEvaluator.Default, PersistenceService, new(DateTime)));
 
     internal UserRepositoryTestsGivenContext Model(out IVariable<UserModel> model, IVariable<User> user) =>
         New(out model, user, CreateModel);

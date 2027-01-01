@@ -74,7 +74,6 @@ public class PersistenceHealthCheckTests() : BaseTest<PersistenceHealthCheckTest
 public sealed class PersistenceHealthCheckTestsGivenContext(BaseTest test) : GivenContext<PersistenceHealthCheckTestsGivenContext>(test)
 {
     private readonly DbContextFactory _factory = new(new SubstitutionDbContextFactory());
-    private readonly TimeProvider _timeProvider = new FixedTimeProvider(TimeProvider.System);
 
     internal PersistenceHealthCheckTestsGivenContext HealthCheckContext(out IVariable<HealthCheckContext> context) =>
         New(out context, () => new()
@@ -87,7 +86,7 @@ public sealed class PersistenceHealthCheckTestsGivenContext(BaseTest test) : Giv
 
     private PersistenceHealthCheck CreateSut(string providerName, Action<DatabaseFacade> setup)
     {
-        var context = _factory.CreateInMemory<DatabaseContext>(_timeProvider);
+        var context = _factory.CreateInMemory<DatabaseContext>(DateTime);
         var database = Substitute.For<DatabaseFacade>(context);
         database.ProviderName.Returns(providerName);
         context.Database.Returns(database);

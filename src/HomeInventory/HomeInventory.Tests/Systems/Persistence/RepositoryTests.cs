@@ -251,7 +251,7 @@ public sealed class RepositoryTestsGivenContext : BaseRepositoryTestGivenContext
         test.Fixture.CustomizeId<UserId>();
 
     internal RepositoryTestsGivenContext Sut(out IVariable<FakeRepository> sut) =>
-        New(out sut, () => new(Context, PersistenceService, TimeProvider));
+        New(out sut, () => new(Context, PersistenceService, DateTime));
 
     internal RepositoryTestsGivenContext Filter(out IVariable<ByIdFilterSpecification<UserModel, UserId>> filter, IVariable<UserId> id) =>
         New(out filter, id, static value => new(value));

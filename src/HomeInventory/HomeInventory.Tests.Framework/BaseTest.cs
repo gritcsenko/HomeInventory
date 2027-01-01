@@ -19,7 +19,7 @@ public abstract class BaseTest : IAsyncLifetime
 
     protected internal ICancellation Cancellation => _lazyCancellation.Value;
 
-    protected TimeProvider DateTime => _lazyDateTime.Value;
+    protected internal TimeProvider DateTime => _lazyDateTime.Value;
 
     public virtual ValueTask InitializeAsync() => ValueTask.CompletedTask;
 

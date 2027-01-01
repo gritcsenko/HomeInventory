@@ -8,11 +8,9 @@ public abstract class BaseDatabaseContextTestGivenContext<TGiven> : GivenContext
     protected BaseDatabaseContextTestGivenContext(BaseTest test)
         : base(test)
     {
-        Context = DbContextFactory.Default.CreateInMemory<DatabaseContext>(TimeProvider);
+        Context = DbContextFactory.Default.CreateInMemory<DatabaseContext>(DateTime);
         test.AddAsyncDisposable(Context);
     }
-
-    protected TimeProvider TimeProvider { get; } = new FixedTimeProvider(TimeProvider.System);
 
     private protected DatabaseContext Context { get; }
 
