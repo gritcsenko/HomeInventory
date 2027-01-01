@@ -1,50 +1,80 @@
 namespace HomeInventory.Tests.Framework.Assertions;
 
 [UnitTest]
-public class ObjectExtensionsTests : BaseTest
+public class ObjectExtensionsTests() : BaseTest<ObjectExtensionsTestsGivenContext>(static t => new(t))
 {
     [Fact]
     public void GetComparer_ShouldReturnForValueType()
     {
-        Fixture.CustomizeUlid();
-        var value = Fixture.Create<Ulid>();
-        var actual = ObjectExtensions.GetComparer<Ulid>();
+        Given
+            .New<Ulid>(out var valueVar);
 
-        using var scope = new AssertionScope();
-        actual.Should().NotBeNull();
-        actual(value, value).Should().BeTrue();
+        var then = When
+            .Invoked(static () => ObjectExtensions.GetComparer<Ulid>());
+
+        then
+            .Result(valueVar, static (actual, value) =>
+            {
+                actual.Should().NotBeNull();
+                actual(value, value).Should().BeTrue();
+            });
     }
 
     [Fact]
     public void GetComparer_ShouldReturnForReferenceType()
     {
-        var value = Fixture.Create<string>();
-        var actual = ObjectExtensions.GetComparer<string>();
+        Given
+            .New<string>(out var valueVar);
 
-        using var scope = new AssertionScope();
-        actual.Should().NotBeNull();
-        actual(value, value).Should().BeTrue();
+        var then = When
+            .Invoked(static () => ObjectExtensions.GetComparer<string>());
+
+        then
+            .Result(valueVar, static (actual, value) =>
+            {
+                actual.Should().NotBeNull();
+                actual(value, value).Should().BeTrue();
+            });
     }
 
     [Fact]
     public void GetComparer_ShouldReturnForObject()
     {
-        var value = Fixture.Create<int>();
-        var actual = ObjectExtensions.GetComparer<object>();
+        Given
+            .New<int>(out var valueVar);
 
-        using var scope = new AssertionScope();
-        actual.Should().NotBeNull();
-        actual(value, (long)value).Should().BeTrue();
+        var then = When
+            .Invoked(static () => ObjectExtensions.GetComparer<object>());
+
+        then
+            .Result(valueVar, static (actual, value) =>
+            {
+                actual.Should().NotBeNull();
+                actual(value, (long)value).Should().BeTrue();
+            });
     }
 
     [Fact]
     public void GetComparer_ShouldReturnForNumeric()
     {
-        var value = Fixture.Create<int>();
-        var actual = ObjectExtensions.GetComparer<int>();
+        Given
+            .New<int>(out var valueVar);
 
-        using var scope = new AssertionScope();
-        actual.Should().NotBeNull();
-        actual(value, value).Should().BeTrue();
+        var then = When
+            .Invoked(static () => ObjectExtensions.GetComparer<int>());
+
+        then
+            .Result(valueVar, static (actual, value) =>
+            {
+                actual.Should().NotBeNull();
+                actual(value, value).Should().BeTrue();
+            });
     }
+}
+
+public sealed class ObjectExtensionsTestsGivenContext : GivenContext<ObjectExtensionsTestsGivenContext>
+{
+    public ObjectExtensionsTestsGivenContext(BaseTest test)
+        : base(test) =>
+        test.Fixture.CustomizeUlid();
 }

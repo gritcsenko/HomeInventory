@@ -3,108 +3,159 @@ using Xunit.Sdk;
 namespace HomeInventory.Tests.Framework.Assertions;
 
 [UnitTest]
-public class UlidAssertionsTests : BaseTest
+public class UlidAssertionsTests() : BaseTest<UlidAssertionsTestsGivenContext>(static t => new(t))
 {
-    private readonly Ulid _value = Ulid.NewUlid();
-    private readonly Ulid _other = Ulid.NewUlid();
-
     [Fact]
     public void BeEmpty_ShouldPass_WhenEmpty()
     {
-        var sut = Ulid.Empty.Should();
+        Given
+            .Empty(out var valueVar)
+            .Sut(out var sutVar, valueVar);
 
-        Action action = () => sut.BeEmpty();
+        var then = When
+            .Invoked(sutVar, static sut => sut.BeEmpty());
 
-        action.Should().NotThrow();
+        then
+            .Result(valueVar, static (actual, value) => actual.And.Subject.Should().Be(value));
     }
 
     [Fact]
     public void BeEmpty_ShouldFail_WhenNotEmpty()
     {
-        var sut = _value.Should();
+        Given
+            .New<Ulid>(out var valueVar)
+            .Sut(out var sutVar, valueVar);
 
-        Action action = () => sut.BeEmpty();
+        var then = When
+            .Caught(sutVar, static sut => sut.BeEmpty());
 
-        action.Should().Throw<XunitException>();
+        then
+            .Exception<XunitException>(static ex => ex.Which.Message.Should().Contain("to be empty"));
     }
 
     [Fact]
     public void NotBeEmpty_ShouldPass_WhenNotEmpty()
     {
-        var sut = _value.Should();
+        Given
+            .New<Ulid>(out var valueVar)
+            .Sut(out var sutVar, valueVar);
 
-        Action action = () => sut.NotBeEmpty();
+        var then = When
+            .Invoked(sutVar, static sut => sut.NotBeEmpty());
 
-        action.Should().NotThrow();
+        then
+            .Result(valueVar, static (actual, value) => actual.And.Subject.Should().Be(value));
     }
 
     [Fact]
     public void NotBeEmpty_ShouldFail_WhenEmpty()
     {
-        var sut = Ulid.Empty.Should();
+        Given
+            .Empty(out var valueVar)
+            .Sut(out var sutVar, valueVar);
 
-        Action action = () => sut.NotBeEmpty();
+        var then = When
+            .Caught(sutVar, static sut => sut.NotBeEmpty());
 
-        action.Should().Throw<XunitException>();
+        then
+            .Exception<XunitException>(static ex => ex.Which.Message.Should().Contain("to be empty"));
     }
 
     [Fact]
     public void Be_ShouldPass_WhenSame()
     {
-        var sut = _value.Should();
+        Given
+            .New<Ulid>(out var valueVar)
+            .Sut(out var sutVar, valueVar);
 
-        Action action = () => sut.Be(_value.ToString());
+        var then = When
+            .Invoked(sutVar, valueVar, static (sut, value) => sut.Be(value.ToString()));
 
-        action.Should().NotThrow();
+        then
+            .Result(valueVar, static (actual, value) => actual.And.Subject.Should().Be(value));
     }
 
     [Fact]
     public void Be_ShouldFail_WhenDifferent()
     {
-        var sut = _value.Should();
+        Given
+            .New<Ulid>(out var valueVar)
+            .New<Ulid>(out var otherVar)
+            .Sut(out var sutVar, valueVar);
 
-        Action action = () => sut.Be(_other.ToString());
+        var then = When
+            .Caught(sutVar, otherVar, static (sut, other) => sut.Be(other.ToString()));
 
-        action.Should().Throw<XunitException>();
+        then
+            .Exception<XunitException>(static ex => ex.Which.Message.Should().NotBeEmpty());
     }
 
     [Fact]
     public void Be_ShouldThrow_WhenNotUlid()
     {
-        var sut = _value.Should();
+        Given
+            .New<Ulid>(out var valueVar)
+            .Sut(out var sutVar, valueVar);
 
-        Action action = () => sut.Be("text");
+        var then = When
+            .Caught(sutVar, static sut => sut.Be("text"));
 
-        action.Should().Throw<ArgumentException>().WithMessage("*\"text\"*");
+        then
+            .Exception<ArgumentException>(static ex => ex.Which.Message.Should().Contain("\"text\""));
     }
 
     [Fact]
     public void NotBe_ShouldPass_WhenDifferent()
     {
-        var sut = _value.Should();
+        Given
+            .New<Ulid>(out var valueVar)
+            .New<Ulid>(out var otherVar)
+            .Sut(out var sutVar, valueVar);
 
-        Action action = () => sut.NotBe(_other.ToString());
+        var then = When
+            .Invoked(sutVar, otherVar, static (sut, other) => sut.NotBe(other.ToString()));
 
-        action.Should().NotThrow();
+        then
+            .Result(valueVar, static (actual, value) => actual.And.Subject.Should().Be(value));
     }
 
     [Fact]
     public void NotBe_ShouldFail_WhenSame()
     {
-        var sut = _value.Should();
+        Given
+            .New<Ulid>(out var valueVar)
+            .Sut(out var sutVar, valueVar);
 
-        Action action = () => sut.NotBe(_value.ToString());
+        var then = When
+            .Caught(sutVar, valueVar, static (sut, value) => sut.NotBe(value.ToString()));
 
-        action.Should().Throw<XunitException>();
+        then
+            .Exception<XunitException>(static ex => ex.Which.Message.Should().NotBeEmpty());
     }
 
     [Fact]
     public void NotBe_ShouldThrow_WhenNotUlid()
     {
-        var sut = _value.Should();
+        Given
+            .New<Ulid>(out var valueVar)
+            .Sut(out var sutVar, valueVar);
 
-        Action action = () => sut.NotBe("text");
+        var then = When
+            .Caught(sutVar, static sut => sut.NotBe("text"));
 
-        action.Should().Throw<ArgumentException>().WithMessage("*\"text\"*");
+        then
+            .Exception<ArgumentException>(static ex => ex.Which.Message.Should().Contain("\"text\""));
     }
+}
+
+public sealed class UlidAssertionsTestsGivenContext : GivenContext<UlidAssertionsTestsGivenContext, UlidAssertions, Ulid>
+{
+    public UlidAssertionsTestsGivenContext(BaseTest test)
+        : base(test) =>
+        test.Fixture.CustomizeUlid();
+
+    internal UlidAssertionsTestsGivenContext Empty(out IVariable<Ulid> empty) =>
+        New(out empty, static () => Ulid.Empty);
+
+    protected override UlidAssertions CreateSut(Ulid arg) => arg.Should();
 }
