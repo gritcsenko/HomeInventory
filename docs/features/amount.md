@@ -21,7 +21,7 @@ It calculates the total from these when it can. When something is missing, it sh
 | 60 meters of cable | 3 liters consumed | 60 meters and the change. It asks, because liters of cable cannot be converted to meters |
 | Unknown, such as a glass of water | 200 grams consumed | The change. It asks how much is left |
 
-The user can answer with the missing part, such as the weight of 1 meter, or with what is really there. What is really there becomes the new last known amount.
+The user can answer with the missing part, such as the weight of 1 meter, or with what is really there. What is really there becomes the new last known amount. The same happens when the user takes [inventory](storage-areas.md#users-take-inventory-from-time-to-time), without being asked.
 
 Because every change is kept, the total can also be calculated later. When the weight of 1 meter of cable becomes known after the cable was consumed, the application can still work out how much is left.
 
