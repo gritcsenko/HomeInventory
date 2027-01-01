@@ -234,5 +234,5 @@ public class UserServiceTests : BaseTest
     }
 
     private async Task<IEnumerable<User>> GetSavedUsersAsync() =>
-        await _userRepository.GetAllAsync(Cancellation.Token).ToArrayAsync(Cancellation.Token);
+        await _userRepository.GetAllAsync().ToArrayAsync(Cancellation.Token);
 }

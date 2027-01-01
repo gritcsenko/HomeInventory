@@ -2,40 +2,21 @@ using HomeInventory.Domain.Primitives;
 using HomeInventory.Domain.UserManagement.Aggregates;
 using HomeInventory.Domain.UserManagement.Persistence;
 using HomeInventory.Domain.UserManagement.ValueObjects;
-using Microsoft.EntityFrameworkCore;
 
 namespace HomeInventory.Tests.Framework;
 
 public sealed class FakeUserRepository : IUserRepository, IUnitOfWork
 {
-    private readonly Queue<Action> _changes = [];
+    private readonly Queue<User> _added = [];
     private readonly Dictionary<UserId, User> _users = [];
 
-    public Task AddAsync(User entity, CancellationToken cancellationToken = default) =>
-        AddRangeAsync([entity], cancellationToken);
+    public Task AddAsync(User user, CancellationToken cancellationToken = default)
+    {
+        _added.Enqueue(user);
+        return Task.CompletedTask;
+    }
 
-    public Task AddRangeAsync(IEnumerable<User> entities, CancellationToken cancellationToken = default) =>
-        EnqueueAsync(entities, Add);
-
-    public Task UpdateAsync(User entity, CancellationToken cancellationToken = default) =>
-        UpdateRangeAsync([entity], cancellationToken);
-
-    public Task UpdateRangeAsync(IEnumerable<User> entities, CancellationToken cancellationToken = default) =>
-        EnqueueAsync(entities, Update);
-
-    public Task DeleteAsync(User entity, CancellationToken cancellationToken = default) =>
-        DeleteRangeAsync([entity], cancellationToken);
-
-    public Task DeleteRangeAsync(IEnumerable<User> entities, CancellationToken cancellationToken = default) =>
-        EnqueueAsync(entities, Delete);
-
-    public Task<int> CountAsync(CancellationToken cancellationToken = default) =>
-        Task.FromResult(_users.Count);
-
-    public Task<bool> AnyAsync(CancellationToken cancellationToken = default) =>
-        Task.FromResult(_users.Count > 0);
-
-    public IAsyncEnumerable<User> GetAllAsync(CancellationToken cancellationToken = default) =>
+    public IAsyncEnumerable<User> GetAllAsync() =>
         _users.Values.ToAsyncEnumerable();
 
     public Task<bool> IsUserHasEmailAsync(Email email, CancellationToken cancellationToken = default) =>
@@ -49,38 +30,12 @@ public sealed class FakeUserRepository : IUserRepository, IUnitOfWork
 
     public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
-        var count = _changes.Count;
-        while (_changes.TryDequeue(out var change))
+        var count = _added.Count;
+        while (_added.TryDequeue(out var user))
         {
-            change();
+            _users.Add(user.Id, user);
         }
 
         return Task.FromResult(count);
-    }
-
-    private Task EnqueueAsync(IEnumerable<User> entities, Action<User> change)
-    {
-        foreach (var entity in entities)
-        {
-            _changes.Enqueue(() => change(entity));
-        }
-
-        return Task.CompletedTask;
-    }
-
-    private void Add(User user) => _users.Add(user.Id, user);
-
-    private void Update(User user)
-    {
-        Delete(user);
-        Add(user);
-    }
-
-    private void Delete(User user)
-    {
-        if (!_users.Remove(user.Id))
-        {
-            throw new DbUpdateConcurrencyException($"User {user.Id} is not saved");
-        }
     }
 }

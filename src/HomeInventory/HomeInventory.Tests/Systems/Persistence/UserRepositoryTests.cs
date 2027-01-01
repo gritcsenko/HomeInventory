@@ -1,6 +1,7 @@
 using Ardalis.Specification.EntityFrameworkCore;
 using HomeInventory.Domain.UserManagement.Aggregates;
 using HomeInventory.Domain.UserManagement.ValueObjects;
+using HomeInventory.Infrastructure.Framework;
 using HomeInventory.Infrastructure.UserManagement;
 using HomeInventory.Infrastructure.UserManagement.Models;
 
@@ -26,6 +27,21 @@ public class UserRepositoryTests() : BaseTest<UserRepositoryTestsGivenContext>(s
 
         then
             .Result(static actual => actual.Should().Be(1));
+    }
+
+    [Fact]
+    public async Task AddAsync_Should_SaveEvents()
+    {
+        Given
+            .New<User>(out var userVar)
+            .EventsPersistence(out var eventsPersistenceVar)
+            .Sut(out var sutVar);
+
+        var then = await When
+            .InvokedAsync(sutVar, userVar, static (sut, user, t) => sut.AddAsync(user, t));
+
+        then
+            .Ensure(eventsPersistenceVar, userVar, static (eventsPersistence, user) => eventsPersistence.ReceivedCalls().Should().ContainSingle().Which.GetArguments().Should().HaveElementAt(0, user));
     }
 
     [Fact]
@@ -92,6 +108,9 @@ public sealed class UserRepositoryTestsGivenContext : BaseRepositoryTestGivenCon
 
     internal UserRepositoryTestsGivenContext Sut(out IVariable<UserRepository> sut) =>
         New(out sut, () => new(Context, SpecificationEvaluator.Default, PersistenceService, new(DateTime)));
+
+    internal UserRepositoryTestsGivenContext EventsPersistence(out IVariable<IEventsPersistenceService> eventsPersistence) =>
+        New(out eventsPersistence, () => PersistenceService);
 
     internal UserRepositoryTestsGivenContext Model(out IVariable<UserModel> model, IVariable<User> user) =>
         New(out model, user, CreateModel);
