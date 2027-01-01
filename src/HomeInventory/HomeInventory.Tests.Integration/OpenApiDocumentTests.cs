@@ -15,6 +15,7 @@ public sealed class OpenApiDocumentTests : BaseTest
     [Theory]
     [InlineData("/api/users/manage/register", "post", "200", "400", "409")]
     [InlineData("/api/authentication/login", "post", "200", "400", "403")]
+    [InlineData("/api/areas", "get", "200", "401", "403")]
     [InlineData("/api/permissions", "get", "200", "401", "403")]
     public async Task Document_ListsResponses_OfEndpoint(string path, string method, params string[] expected)
     {

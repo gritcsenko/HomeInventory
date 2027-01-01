@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using HomeInventory.Application;
 using HomeInventory.Application.UserManagement;
 using HomeInventory.Contracts.UserManagement.Validators;
 using HomeInventory.Contracts.Validations;
@@ -32,6 +33,7 @@ internal static class ApplicationModules
         new WebHealthCheckModule(),
         new WebModule(),
         new WebCarterSupportModule(),
+        new ApplicationModule(),
         new ApplicationUserManagementModule(),
         new InfrastructureDatabaseModule(),
         new InfrastructurePersistenceHealthCheckModule(),

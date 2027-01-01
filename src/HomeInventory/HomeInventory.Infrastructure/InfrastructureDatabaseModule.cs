@@ -1,8 +1,10 @@
 using HomeInventory.Domain.Events;
+using HomeInventory.Domain.Persistence;
 using HomeInventory.Domain.Primitives;
 using HomeInventory.Infrastructure.Framework;
 using HomeInventory.Infrastructure.Framework.Models.Configuration;
 using HomeInventory.Infrastructure.Persistence;
+using HomeInventory.Infrastructure.Persistence.Mapping;
 using HomeInventory.Infrastructure.Persistence.Models.Configurations;
 using HomeInventory.Infrastructure.Persistence.Models.Interceptors;
 using HomeInventory.Infrastructure.Services;
@@ -21,7 +23,11 @@ public sealed class InfrastructureDatabaseModule : BaseModule
 
         context.Services
             .AddScoped<IEventsPersistenceService, EventsPersistenceService>()
+            .AddScoped<IStorageAreaRepository, StorageAreaRepository>()
             .AddScoped<IDatabaseConfigurationApplier, OutboxDatabaseConfigurationApplier>()
+            .AddScoped<IDatabaseConfigurationApplier, ProductAmountModelConfigurationApplier>()
+            .AddScoped<IDatabaseConfigurationApplier, StorageAreaModelConfigurationApplier>()
+            .AddScoped<StorageAreaMapper>()
             .AddOutboxSupportFor<ProductAddedDomainEvent>()
             .AddOutboxSupportFor<ProductRemovedDomainEvent>()
             .AddScoped<PolymorphicDomainEventTypeResolver>()

@@ -29,6 +29,8 @@ public class DbContextFactory
             dateTimeService,
             options,
             new OutboxDatabaseConfigurationApplier(new([new DomainEventJsonTypeInfo(typeof(DomainEvent), typeof(UserCreatedDomainEvent))])),
+            new ProductAmountModelConfigurationApplier(),
+            new StorageAreaModelConfigurationApplier(),
             new UserModelDatabaseConfigurationApplier());
 
     public static DbContextOptions<TContext> CreateInMemoryOptions<TContext>(string dbNamePrefix = "db", Ulid? id = null)

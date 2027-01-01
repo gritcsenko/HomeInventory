@@ -1,4 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
+using HomeInventory.Domain.Aggregates;
+using HomeInventory.Domain.Persistence;
+using HomeInventory.Domain.Primitives;
+using HomeInventory.Domain.Primitives.Ids;
 using HomeInventory.Infrastructure.Persistence;
 using HomeInventory.Tests.Framework;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,15 +16,19 @@ internal sealed class HomeInventoryApiDriver : ApiFactory<Api.AppBuilder>, IHome
     private static readonly TimeOnly _noon = new(12, 0, 0);
 
     private readonly ITestingConfiguration _configuration;
+    private readonly Lazy<IAreaApiDriver> _lazyArea;
     private readonly Lazy<IAuthenticationApiDriver> _lazyAuthentication;
     private readonly Lazy<IUserManagementApiDriver> _lazyUserManagement;
 
     public HomeInventoryApiDriver(ITestingConfiguration configuration)
     {
         _configuration = configuration;
+        _lazyArea = new(CreateArea, true);
         _lazyAuthentication = new(CreateAuthentication, true);
         _lazyUserManagement = new(CreateUserManagement, true);
     }
+
+    public IAreaApiDriver Area => _lazyArea.Value;
 
     public IAuthenticationApiDriver Authentication => _lazyAuthentication.Value;
 
@@ -28,6 +36,18 @@ internal sealed class HomeInventoryApiDriver : ApiFactory<Api.AppBuilder>, IHome
 
     public void SetToday(DateOnly today) =>
         Services.GetRequiredService<MutableDateTimeService>().SetUtcNow(today.ToDateTime(_noon));
+
+    public async Task AddAreasAsync(IEnumerable<string> names, CancellationToken cancellationToken)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var repository = scope.ServiceProvider.GetRequiredService<IStorageAreaRepository>();
+        foreach (var name in names)
+        {
+            await repository.AddAsync(new StorageArea(new(IdSuppliers.Ulid.Supply())) { Name = new(name) }, cancellationToken);
+        }
+
+        await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync(cancellationToken);
+    }
 
     protected override IHost CreateHost(IHostBuilder builder)
     {
@@ -43,6 +63,8 @@ internal sealed class HomeInventoryApiDriver : ApiFactory<Api.AppBuilder>, IHome
 
         return base.CreateHost(builder);
     }
+
+    private AreaApiDriver CreateArea() => new(CreateClient());
 
     private AuthenticationApiDriver CreateAuthentication() => new(CreateClient());
 
