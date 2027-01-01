@@ -91,6 +91,34 @@ public class EquatableComponentTests() : BaseTest<EquatableComponentTestsGivenCo
             .Invoked(sutVar[0], sutVar[1], static (sut, other) => sut.Equals(other))
             .Result(static actual => actual.Should().BeFalse());
     }
+
+    [Fact]
+    public void Equals_ShouldReturnTrue_WhenObjectIsComponentWithSameItems()
+    {
+        Given
+            .New<Ulid>(out var componentVar)
+            .Sut(out var sutVar, componentVar, 2);
+
+        var then = When
+            .Invoked(sutVar[0], sutVar[1], static (sut, other) => sut.Equals((object)other));
+
+        then
+            .Result(static actual => actual.Should().BeTrue());
+    }
+
+    [Fact]
+    public void Equals_ShouldReturnFalse_WhenObjectIsNotComponent()
+    {
+        Given
+            .New<object>(out var otherVar)
+            .Sut(out var sutVar);
+
+        var then = When
+            .Invoked(sutVar, otherVar, static (sut, other) => sut.Equals(other));
+
+        then
+            .Result(static actual => actual.Should().BeFalse());
+    }
 }
 
 public sealed class EquatableComponentTestsGivenContext : GivenContext<EquatableComponentTestsGivenContext, EquatableComponent<string>, Ulid>

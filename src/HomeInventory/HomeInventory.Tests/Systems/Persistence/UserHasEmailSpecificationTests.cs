@@ -9,6 +9,23 @@ namespace HomeInventory.Tests.Systems.Persistence;
 public class UserHasEmailSpecificationTests() : BaseTest<UserHasEmailSpecificationTestsGivenContext>(static t => new(t))
 {
     [Fact]
+    public void IsSatisfiedBy_Should_SelectOnlyMatchingUser()
+    {
+        Given
+            .New<UserModel>(out var userVar)
+            .New<UserModel>(out var otherVar)
+            .New(out var usersVar, userVar, otherVar, static (user, other) => new[] { user, other })
+            .New(out var emailVar, userVar, static user => user.Email)
+            .Sut(out var sutVar, emailVar);
+
+        var then = When
+            .Invoked(sutVar, usersVar, static (sut, users) => users.Where(sut.IsSatisfiedBy));
+
+        then
+            .Result(userVar, static (actual, user) => actual.Should().ContainSingle().Which.Should().BeSameAs(user));
+    }
+
+    [Fact]
     public void Should_SatisfyWithCorrectEmail()
     {
         Given
@@ -39,9 +56,43 @@ public class UserHasEmailSpecificationTests() : BaseTest<UserHasEmailSpecificati
         then
             .Result(static actual => actual.Should().BeEmpty());
     }
+
+    [Fact]
+    public async Task ExecuteAsync_Should_SatisfyWithCorrectEmail()
+    {
+        await Given
+            .Database(out var databaseVar)
+            .New<UserModel>(out var userVar)
+            .New(out var emailVar, userVar, static user => user.Email)
+            .Sut(out var sutVar, emailVar)
+            .SaveAsync(userVar);
+
+        var then = await When
+            .InvokedAsync(sutVar, databaseVar, static async (sut, database, t) => (await sut.ExecuteAsync(database, t)).NoneIfNull());
+
+        then
+            .Result(userVar, static (actual, user) => actual.Should().BeSome().Which.Should().BeSameAs(user));
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_Should_NotSatisfyWithWrongEmail()
+    {
+        await Given
+            .Database(out var databaseVar)
+            .New<UserModel>(out var userVar)
+            .New<string>(out var emailVar)
+            .Sut(out var sutVar, emailVar)
+            .SaveAsync(userVar);
+
+        var then = await When
+            .InvokedAsync(sutVar, databaseVar, static async (sut, database, t) => (await sut.ExecuteAsync(database, t)).NoneIfNull());
+
+        then
+            .Result(static actual => actual.Should().BeNone());
+    }
 }
 
-public sealed class UserHasEmailSpecificationTestsGivenContext : GivenContext<UserHasEmailSpecificationTestsGivenContext>
+public sealed class UserHasEmailSpecificationTestsGivenContext : BaseDatabaseContextTestGivenContext<UserHasEmailSpecificationTestsGivenContext>
 {
     public UserHasEmailSpecificationTestsGivenContext(BaseTest test)
         : base(test) =>

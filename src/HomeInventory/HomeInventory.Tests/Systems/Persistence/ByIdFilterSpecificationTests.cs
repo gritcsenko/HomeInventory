@@ -9,6 +9,23 @@ namespace HomeInventory.Tests.Systems.Persistence;
 public class ByIdFilterSpecificationTests() : BaseTest<ByIdFilterSpecificationTestsGivenContext>(static t => new(t))
 {
     [Fact]
+    public void IsSatisfiedBy_Should_SelectOnlyMatchingUser()
+    {
+        Given
+            .New<UserModel>(out var userVar)
+            .New<UserModel>(out var otherVar)
+            .New(out var usersVar, userVar, otherVar, static (user, other) => new[] { user, other })
+            .New(out var idVar, userVar, static user => user.Id)
+            .Sut(out var sutVar, idVar);
+
+        var then = When
+            .Invoked(sutVar, usersVar, static (sut, users) => users.Where(sut.IsSatisfiedBy));
+
+        then
+            .Result(userVar, static (actual, user) => actual.Should().ContainSingle().Which.Should().BeSameAs(user));
+    }
+
+    [Fact]
     public void Should_SatisfyWithCorrectId()
     {
         Given
