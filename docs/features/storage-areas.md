@@ -50,7 +50,7 @@ Scenario: Consume more of a product than recorded
 
 **The storage area is the aggregate root.** It knows the amount of each product in it. Putting in a product that is already there increases the amount.
 
-**Bar code, buy date and expiration date belong to the container.** They differ between two packages of the same product, so they are not part of the product.
+**Bar code, buy date and expiration date belong to the container.** They can differ between two packages of the same product, so they are not part of the product.
 
 **A mismatch means that data is missing.** When the user consumes more than recorded, the record is wrong and not the user. For example, a purchase was not recorded. The application asks what is really there, so that the record matches reality again.
 
