@@ -40,6 +40,7 @@ public sealed class StorageAreaTests() : BaseTest<StorageAreaTestsGivenContext>(
             {
                 var domainEvent = sut.GetDomainEvents().Should().ContainSingle()
                     .Which.Should().BeOfType<ProductAddedDomainEvent>().Subject;
+                domainEvent.StorageAreaId.Should().Be(sut.Id);
                 domainEvent.Product.Should().Be(product);
                 domainEvent.CreatedOn.Should().Be(DateTime.GetUtcNow());
             });
@@ -91,6 +92,7 @@ public sealed class StorageAreaTests() : BaseTest<StorageAreaTestsGivenContext>(
             {
                 var domainEvent = sut.GetDomainEvents().Should().ContainSingle()
                     .Which.Should().BeOfType<ProductRemovedDomainEvent>().Subject;
+                domainEvent.StorageAreaId.Should().Be(sut.Id);
                 domainEvent.Product.Should().Be(product);
                 domainEvent.CreatedOn.Should().Be(DateTime.GetUtcNow());
             });

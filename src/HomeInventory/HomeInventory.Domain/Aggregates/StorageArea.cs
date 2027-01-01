@@ -27,7 +27,7 @@ public class StorageArea(StorageAreaId id) : AggregateRoot<StorageArea, StorageA
         }
 
         _products.Add(item);
-        AddDomainEvent(new ProductAddedDomainEvent(supplier, timeProvider, item));
+        AddDomainEvent(new ProductAddedDomainEvent(supplier, timeProvider, this, item));
         return None.Default;
     }
 
@@ -38,7 +38,7 @@ public class StorageArea(StorageAreaId id) : AggregateRoot<StorageArea, StorageA
             return new NotFoundError($"Product {item.Name} not found");
         }
 
-        AddDomainEvent(new ProductRemovedDomainEvent(supplier, timeProvider, item));
+        AddDomainEvent(new ProductRemovedDomainEvent(supplier, timeProvider, this, item));
         return None.Default;
     }
 }

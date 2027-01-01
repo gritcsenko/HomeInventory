@@ -1,3 +1,4 @@
+using HomeInventory.Domain.Aggregates;
 using HomeInventory.Domain.Events;
 using HomeInventory.Domain.Primitives;
 using HomeInventory.Domain.Primitives.Ids;
@@ -21,8 +22,9 @@ public sealed class ProductEventsStorageTests() : BaseTest<ProductEventsStorageT
         await Given
             .InitializeModuleAsync();
         Given
+            .New<StorageArea>(out var areaVar)
             .New<Product>(out var productVar)
-            .ProductAdded(out var eventVar, productVar)
+            .ProductAdded(out var eventVar, areaVar, productVar)
             .Sut(out var sutVar)
             .Stored(out var storedVar, sutVar, eventVar);
 
@@ -39,8 +41,9 @@ public sealed class ProductEventsStorageTests() : BaseTest<ProductEventsStorageT
         await Given
             .InitializeModuleAsync();
         Given
+            .New<StorageArea>(out var areaVar)
             .New<Product>(out var productVar)
-            .ProductRemoved(out var eventVar, productVar)
+            .ProductRemoved(out var eventVar, areaVar, productVar)
             .Sut(out var sutVar)
             .Stored(out var storedVar, sutVar, eventVar);
 
@@ -52,9 +55,13 @@ public sealed class ProductEventsStorageTests() : BaseTest<ProductEventsStorageT
     }
 }
 
-public sealed class ProductEventsStorageTestsGivenContext(BaseTest test) : GivenContext<ProductEventsStorageTestsGivenContext, ValueConverter<IDomainEvent, string>>(test)
+public sealed class ProductEventsStorageTestsGivenContext : GivenContext<ProductEventsStorageTestsGivenContext, ValueConverter<IDomainEvent, string>>
 {
     private readonly ServiceCollection _services = [];
+
+    public ProductEventsStorageTestsGivenContext(BaseTest test)
+        : base(test) =>
+        test.Fixture.CustomizeId<StorageAreaId>();
 
     public async Task InitializeModuleAsync()
     {
@@ -62,11 +69,11 @@ public sealed class ProductEventsStorageTestsGivenContext(BaseTest test) : Given
         await new InfrastructureDatabaseModule().AddServicesAsync(context, Cancellation.Token);
     }
 
-    public ProductEventsStorageTestsGivenContext ProductAdded(out IVariable<IDomainEvent> domainEvent, IVariable<Product> product) =>
-        New(out domainEvent, product, p => new ProductAddedDomainEvent(IdSuppliers.Ulid, DateTime, p));
+    public ProductEventsStorageTestsGivenContext ProductAdded(out IVariable<IDomainEvent> domainEvent, IVariable<StorageArea> area, IVariable<Product> product) =>
+        New(out domainEvent, area, product, (a, p) => new ProductAddedDomainEvent(IdSuppliers.Ulid, DateTime, a, p));
 
-    public ProductEventsStorageTestsGivenContext ProductRemoved(out IVariable<IDomainEvent> domainEvent, IVariable<Product> product) =>
-        New(out domainEvent, product, p => new ProductRemovedDomainEvent(IdSuppliers.Ulid, DateTime, p));
+    public ProductEventsStorageTestsGivenContext ProductRemoved(out IVariable<IDomainEvent> domainEvent, IVariable<StorageArea> area, IVariable<Product> product) =>
+        New(out domainEvent, area, product, (a, p) => new ProductRemovedDomainEvent(IdSuppliers.Ulid, DateTime, a, p));
 
     public ProductEventsStorageTestsGivenContext Stored(out IVariable<string> stored, IVariable<ValueConverter<IDomainEvent, string>> sut, IVariable<IDomainEvent> domainEvent) =>
         New(out stored, sut, domainEvent, static (s, e) => s.ConvertToProviderTyped(e));
