@@ -4,72 +4,97 @@ using Xunit.Sdk;
 namespace HomeInventory.Tests.Framework.Assertions;
 
 [UnitTest]
-public class QueryResultAssertionsTests : BaseTest
+public class QueryResultAssertionsTests() : BaseTest<QueryResultAssertionsTestsGivenContext>(static t => new(t))
 {
     private const string _value = "value";
-    private readonly string _errorMessage = TestDummyError.Fail.Message;
-
-    private readonly IQueryResult<string> _success = QueryResult.From(_value);
-    private readonly IQueryResult<string> _fail = QueryResult.From<string>(TestDummyError.Fail);
+    private const string _other = "other";
 
     [Fact]
     public void Be_ShouldPass_WhenSameValue()
     {
-        var sut = _success.Should();
+        Given
+            .New(out var resultVar, static () => QueryResult.From(_value))
+            .Sut(out var sutVar, resultVar);
 
-        Action action = () => sut.Be(_value);
+        var then = When
+            .Invoked(sutVar, static sut => sut.Be(_value));
 
-        action.Should().NotThrow();
+        then
+            .Result(resultVar, static (actual, result) => actual.And.Subject.Should().BeSameAs(result));
     }
 
     [Fact]
     public void Be_ShouldReportExpectedAndActual_WhenDifferentValue()
     {
-        const string expected = "other";
-        var sut = _success.Should();
+        Given
+            .New(out var resultVar, static () => QueryResult.From(_value))
+            .Sut(out var sutVar, resultVar);
 
-        Action action = () => sut.Be(expected);
+        var then = When
+            .Caught(sutVar, static sut => sut.Be(_other));
 
-        action.Should().Throw<XunitException>().WithMessage($"*to be Success \"{expected}\", but found to be *{_value}*");
+        then
+            .Exception<XunitException>(static ex => ex.Which.Message.Should().Match($"*to be Success \"{_other}\", but found to be *{_value}*"));
     }
 
     [Fact]
     public void Be_ShouldReportExpectedAndActual_WhenFail()
     {
-        var sut = _fail.Should();
+        Given
+            .New(out var resultVar, static () => QueryResult.From<string>(TestDummyError.Fail))
+            .Sut(out var sutVar, resultVar);
 
-        Action action = () => sut.Be(_value);
+        var then = When
+            .Caught(sutVar, static sut => sut.Be(_value));
 
-        action.Should().Throw<XunitException>().WithMessage($"*to be Success \"{_value}\", but found to be *{_errorMessage}*");
+        then
+            .Exception<XunitException>(static ex => ex.Which.Message.Should().Match($"*to be Success \"{_value}\", but found to be *{TestDummyError.Fail.Message}*"));
     }
 
     [Fact]
     public void BeSuccess_ShouldReportActual_WhenFail()
     {
-        var sut = _fail.Should();
+        Given
+            .New(out var resultVar, static () => QueryResult.From<string>(TestDummyError.Fail))
+            .Sut(out var sutVar, resultVar);
 
-        Action action = () => sut.BeSuccess();
+        var then = When
+            .Caught(sutVar, static sut => sut.BeSuccess());
 
-        action.Should().Throw<XunitException>().WithMessage($"*to be Success, but found to be *{_errorMessage}*");
+        then
+            .Exception<XunitException>(static ex => ex.Which.Message.Should().Match($"*to be Success, but found to be *{TestDummyError.Fail.Message}*"));
     }
 
     [Fact]
     public void BeFail_ShouldReportActual_WhenSuccess()
     {
-        var sut = _success.Should();
+        Given
+            .New(out var resultVar, static () => QueryResult.From(_value))
+            .Sut(out var sutVar, resultVar);
 
-        Action action = () => sut.BeFail();
+        var then = When
+            .Caught(sutVar, static sut => sut.BeFail());
 
-        action.Should().Throw<XunitException>().WithMessage($"*to be Fail, but found to be *{_value}*");
+        then
+            .Exception<XunitException>(static ex => ex.Which.Message.Should().Match($"*to be Fail, but found to be *{_value}*"));
     }
 
     [Fact]
     public void BeNull_ShouldFail_WhenNotNull()
     {
-        var sut = _success.Should();
+        Given
+            .New(out var resultVar, static () => QueryResult.From(_value))
+            .Sut(out var sutVar, resultVar);
 
-        Action action = () => sut.BeNull();
+        var then = When
+            .Caught(sutVar, static sut => sut.BeNull());
 
-        action.Should().Throw<XunitException>();
+        then
+            .Exception<XunitException>(static ex => ex.Which.Message.Should().NotBeEmpty());
     }
+}
+
+public sealed class QueryResultAssertionsTestsGivenContext(BaseTest test) : GivenContext<QueryResultAssertionsTestsGivenContext, QueryResultAssertions<string>, IQueryResult<string>>(test)
+{
+    protected override QueryResultAssertions<string> CreateSut(IQueryResult<string> arg) => arg.Should();
 }

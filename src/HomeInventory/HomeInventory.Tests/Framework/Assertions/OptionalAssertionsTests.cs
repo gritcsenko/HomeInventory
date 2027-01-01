@@ -3,32 +3,40 @@ using Xunit.Sdk;
 namespace HomeInventory.Tests.Framework.Assertions;
 
 [UnitTest]
-public sealed class OptionalAssertionsTests
+public sealed class OptionalAssertionsTests() : BaseTest<OptionalAssertionsTestsGivenContext>(static t => new(t))
 {
-    private static readonly Guid _value = Guid.NewGuid();
-    private readonly Optional<Guid> _some = _value;
-    private readonly Optional<Guid> _none = None.Default;
-
     [Fact]
     public void BeSome_ShouldPassValueToAction_WhenHasValue()
     {
-        Guid? captured = null;
-        var sut = _some.Should();
+        Given
+            .New<Guid>(out var valueVar)
+            .New<List<Guid>>(out var capturedVar, static () => [])
+            .New<Optional<Guid>, Guid>(out var optionalVar, valueVar, static value => value)
+            .Sut(out var sutVar, optionalVar);
 
-        sut.BeSome(x => captured = x);
+        var then = When
+            .Invoked(sutVar, capturedVar, static (sut, captured) => sut.BeSome(captured.Add));
 
-        captured.Should().Be(_value);
+        then
+            .Result(capturedVar, valueVar, static (_, captured, value) => captured.Should().ContainSingle().Which.Should().Be(value));
     }
 
     [Fact]
     public void BeSome_ShouldFail_WhenNone()
     {
-        var invoked = false;
-        var sut = _none.Should();
+        Given
+            .New<Optional<Guid>>(out var optionalVar, static () => None.Default)
+            .Sut(out var sutVar, optionalVar);
 
-        Action action = () => sut.BeSome(_ => invoked = true);
+        var then = When
+            .Caught(sutVar, static sut => sut.BeSome(static _ => throw new InvalidOperationException("The action must not be invoked")));
 
-        action.Should().Throw<XunitException>();
-        invoked.Should().BeFalse();
+        then
+            .Exception<XunitException>(static ex => ex.Which.Message.Should().NotBeEmpty());
     }
+}
+
+public sealed class OptionalAssertionsTestsGivenContext(BaseTest test) : GivenContext<OptionalAssertionsTestsGivenContext, OptionalAssertions<Guid>, Optional<Guid>>(test)
+{
+    protected override OptionalAssertions<Guid> CreateSut(Optional<Guid> arg) => arg.Should();
 }
