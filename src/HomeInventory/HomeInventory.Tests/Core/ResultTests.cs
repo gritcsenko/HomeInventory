@@ -255,6 +255,22 @@ public sealed class ResultTests
     }
 
     [Fact]
+    public void ThrowIfFailed_ShouldReturnValue_WhenSuccessAndNoFactory()
+    {
+        var actual = _success.ThrowIfFailed();
+
+        actual.Should().Be(_value);
+    }
+
+    [Fact]
+    public void ThrowIfFailed_ShouldThrowExceptionOfError_WhenFailAndNoFactory()
+    {
+        Action action = () => _fail.ThrowIfFailed();
+
+        action.Should().Throw<ErrorException>().Which.Error.Should().BeSameAs(_error);
+    }
+
+    [Fact]
     public void ThrowIfSuccess_ShouldReturnError_WhenFail()
     {
         var actual = _fail.ThrowIfSuccess(static _ => new InvalidOperationException());

@@ -1,11 +1,13 @@
-using NetArchTest.Rules;
-using System.Reflection;
-using System.Runtime.CompilerServices;
+using ArchUnitNET.Domain;
+using ArchUnitNET.Domain.Extensions;
 using ArchUnitNET.Fluent;
+using ArchUnitNET.Fluent.Conditions;
+using ArchUnitNET.Fluent.Syntax.Elements.Types;
 using ArchUnitNET.xUnitV3;
-using HomeInventory.Api;
+using HomeInventory.Domain.Primitives;
 using HomeInventory.Modules.Interfaces;
-using Mono.Cecil;
+using HomeInventory.Web.Framework;
+using System.Text.RegularExpressions;
 using static ArchUnitNET.Fluent.ArchRuleDefinition;
 
 namespace HomeInventory.Tests.Architecture;
@@ -15,23 +17,25 @@ public class ArchitectureTests
 {
     [Theory]
     [ClassData<ArchitectureExpectedDependenciesTheoryData>]
-    public void Should_NotHaveBadDependencies(string name, string[] allowed)
-    {
-        var assemblyReference = ArchitectureExpectedDependenciesTheoryData.References[name];
-        var assembly = assemblyReference.Assembly;
-        var types = NetArchTest.Rules.Types.InAssembly(assembly);
-        var conditions = types.Should();
-        var conditionList = conditions.OnlyHaveDependenciesOn(allowed);
-        var result = conditionList.GetResult();
+    public void Should_NotHaveBadDependencies(string name, string[] allowed) =>
+        Types()
+            .That().ResideInAssembly(AssemblyReferences.References[name].Assembly)
+            .And().DoNotHaveNameEndingWith("Module")
+            .And().DoNotHaveNameEndingWith("Modules")
+            .And().DoNotHaveNameEndingWith("Mappings")
+            .And().DoNotHaveNameEndingWith("HealthCheck")
+            .Should().FollowCustomCondition(type => DependsOnlyOnNamespaces(type, allowed), "depend only on allowed namespaces")
+            .Check(ApplicationLayers.Architecture);
 
-        var failing = result.FailingTypes?.Where(static t =>
-            t.GetCustomAttribute<CompilerGeneratedAttribute>() is null
-            && t.FullName?.StartsWith("<>", StringComparison.Ordinal) != true
-            && !t.Name.EndsWith("Module", StringComparison.Ordinal)
-            && !t.Name.EndsWith("Modules", StringComparison.Ordinal)
-            && !t.Name.EndsWith("Mappings", StringComparison.Ordinal)
-            && !t.Name.EndsWith("HealthCheck", StringComparison.Ordinal)).ToArray();
-        failing.Should().BeNullOrEmpty();
+    [Fact]
+    public void Assemblies_Should_HaveExpectedDependencies()
+    {
+        var expected = new ArchitectureExpectedDependenciesTheoryData();
+
+        var actual = ApplicationLayers.Architecture.Assemblies.Where(static assembly => !assembly.IsOnlyReferenced);
+
+        actual.Select(static assembly => assembly.FullName)
+            .Should().BeSubsetOf(expected.Select(static row => AssemblyReferences.References[row.Data.Item1].Assembly.FullName));
     }
 
     [Fact]
@@ -49,85 +53,124 @@ public class ArchitectureTests
             .Check(ApplicationLayers.Architecture);
 
     [Fact]
-    public void CommandHandlers_Should_HaveDependencyOn_Domain()
-    {
-        var assembly = AssemblyReferences.Application.Assembly;
-
-        var result = NetArchTest.Rules.Types.InAssembly(assembly)
-            .That().HaveNameEndingWith("CommandHandler", StringComparison.Ordinal)
-            .Should().HaveDependencyOn(Namespaces.Domain)
-            .GetResult();
-
-        result.FailingTypeNames.Should().BeNullOrEmpty();
-    }
-
-    [Fact]
-    public void QueryHandlers_Should_HaveDependencyOn_Domain()
-    {
-        var assembly = AssemblyReferences.Application.Assembly;
-
-        var result = NetArchTest.Rules.Types.InAssembly(assembly)
-            .That().HaveNameEndingWith("QueryHandler", StringComparison.Ordinal)
-            .Should().HaveDependencyOn(Namespaces.Domain)
-            .GetResult();
-
-        result.FailingTypeNames.Should().BeNullOrEmpty();
-    }
-
-    [Fact]
-    public void Controllers_Should_HaveDependencyOn_MediatR()
-    {
-        var assembly = AssemblyReferences.WebUserManagement.Assembly;
-
-        var result = NetArchTest.Rules.Types.InAssembly(assembly)
-            .That().HaveNameEndingWith("Controller", StringComparison.Ordinal)
+    public void Services_Should_BeInternalAndSealed() =>
+        Classes()
+            .That().HaveNameEndingWith("Service")
             .And().AreNotAbstract()
-            .Should().HaveDependencyOn(Namespaces.MediatR)
-            .GetResult();
-
-        result.FailingTypeNames.Should().BeNullOrEmpty();
-    }
+            .Should().BeInternal()
+            .AndShould().BeSealed()
+            .Check(ApplicationLayers.Architecture);
 
     [Fact]
-    public void Controllers_Should_HaveDependencyOn_Automapper()
-    {
-        var assembly = AssemblyReferences.WebUserManagement.Assembly;
-
-        var result = NetArchTest.Rules.Types.InAssembly(assembly)
-            .That().HaveNameEndingWith("Controller", StringComparison.Ordinal)
-            .And().AreNotAbstract()
-            .Should().HaveDependencyOn(Namespaces.AutoMapper)
-            .GetResult();
-
-        result.FailingTypeNames.Should().BeNullOrEmpty();
-    }
+    public void Validators_Should_BeInternalAndSealed() =>
+        Classes()
+            .That().HaveNameEndingWith("Validator")
+            .Should().BeInternal()
+            .AndShould().BeSealed()
+            .Check(ApplicationLayers.Architecture);
 
     [Fact]
-    public void Modules_Should_EndWithModule()
-    {
-        _ = ApplicationModules.Instance;
-        var result = NetArchTest.Rules.Types.InCurrentDomain()
-            .That().MeetCustomRule(new RuntimeClassesRule())
-            .And().AreClasses()
-            .And().AreNotAbstract()
-            .And().Inherit(typeof(BaseModule))
+    public void Messages_Should_BeSealed() =>
+        Classes()
+            .That().HaveNameMatching("(Request|Response|Command|Query)$")
             .Should().BeSealed()
-            .And().HaveNameEndingWith("Module", StringComparison.Ordinal)
-            .GetResult();
-        result.FailingTypeNames.Should().BeNullOrEmpty();
-    }
-}
+            .Check(ApplicationLayers.Architecture);
 
-file sealed class RuntimeClassesRule : ICustomRule
-{
-    public bool MeetsRule(TypeDefinition type)
+    [Fact]
+    public void Modules_Should_EndWithModule() =>
+        Classes()
+            .That().AreAssignableTo(typeof(BaseModule))
+            .And().AreNotAbstract()
+            .Should().BeSealed()
+            .AndShould().HaveNameEndingWith("Module")
+            .Check(ApplicationLayers.Architecture);
+
+    [Fact]
+    public void Endpoints_Should_BeSealedAndEndWithCarterModule() =>
+        Classes()
+            .That().AreAssignableTo(typeof(ApiCarterModule))
+            .And().AreNotAbstract()
+            .Should().BeSealed()
+            .AndShould().HaveNameEndingWith("CarterModule")
+            .Check(ApplicationLayers.Architecture);
+
+    [Fact]
+    public void Domain_Should_NotDependOnFrameworks() =>
+        Types()
+            .That().Are(ApplicationLayers.Domain)
+            .And().DoNotHaveNameEndingWith("Module")
+            .Should().NotDependOnAny(TypesIn("Microsoft", "Ardalis", "Carter", "FluentValidation", "Serilog")
+                .And().DoNotResideInNamespace("Microsoft.Extensions.ObjectPool"))
+            .Check(ApplicationLayers.Architecture);
+
+    [Fact]
+    public void Application_Should_NotDependOnPersistenceOrWebFrameworks() =>
+        Types()
+            .That().Are(ApplicationLayers.Application)
+            .Should().NotDependOnAny(TypesIn("Microsoft.EntityFrameworkCore", "Microsoft.AspNetCore", "Ardalis", "Carter"))
+            .Check(ApplicationLayers.Architecture);
+
+    [Fact]
+    public void Interfaces_Should_StartWithI() =>
+        Interfaces()
+            .Should().HaveNameMatching("^I[A-Z]")
+            .Check(ApplicationLayers.Architecture);
+
+    [Fact]
+    public void Errors_Should_EndWithError() =>
+        Classes()
+            .That().AreAssignableTo(typeof(Error))
+            .Should().HaveNameEndingWith("Error")
+            .Check(ApplicationLayers.Architecture);
+
+    [Fact]
+    public void DomainEvents_Should_BeSealedAndEndWithDomainEvent() =>
+        Classes()
+            .That().AreAssignableTo(typeof(DomainEvent))
+            .And().AreNot(typeof(DomainEvent))
+            .Should().BeSealed()
+            .AndShould().HaveNameEndingWith("DomainEvent")
+            .Check(ApplicationLayers.Architecture);
+
+    [Fact]
+    public void Namespaces_Should_StartWithProjectName() =>
+        AssemblyReferences.References.Values
+            .Select(static reference => Types()
+                .That().ResideInAssembly(reference.Assembly)
+                .Should().ResideInNamespaceOrBelow(reference.Namespace))
+            .Cast<IArchRule>()
+            .Aggregate(static (a, b) => a.And(b))
+            .Check(ApplicationLayers.Architecture);
+
+    [Fact]
+    public void Repositories_Should_BeInternalAndSealed() =>
+        Classes()
+            .That().HaveNameEndingWith("Repository")
+            .And().AreNotAbstract()
+            .Should().BeInternal()
+            .AndShould().BeSealed()
+            .Check(ApplicationLayers.Architecture);
+
+    [Fact]
+    public void ValueObjects_Should_BeSealed() =>
+        Classes()
+            .That().ImplementInterface(typeof(IValueObject<>))
+            .And().AreNotAbstract()
+            .Should().BeSealed()
+            .Check(ApplicationLayers.Architecture);
+
+    private static GivenTypesConjunction TypesIn(params string[] namespaces) =>
+        Types(includeReferenced: true)
+            .That().ResideInNamespaceMatching($@"^({string.Join('|', namespaces.Select(Regex.Escape))})(\.|$)");
+
+    private static ConditionResult DependsOnlyOnNamespaces(IType type, string[] allowed)
     {
-        if (type.Namespace is not { } ns)
-        {
-            return false;
-        }
+        var unexpected = type.GetTypeDependencies()
+            .Where(dependency => dependency is not GenericParameter && !allowed.Any(dependency.ResidesInNamespaceOrBelow))
+            .Select(static dependency => dependency.FullName)
+            .Distinct()
+            .ToArray();
 
-        return ns.StartsWith("HomeInventory", StringComparison.Ordinal)
-               && !ns.Contains("Test", StringComparison.Ordinal);
+        return new(type, unexpected.Length == 0, $"depends on {string.Join(", ", unexpected)}");
     }
 }

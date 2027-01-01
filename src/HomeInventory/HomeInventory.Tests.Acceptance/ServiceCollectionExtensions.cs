@@ -5,15 +5,18 @@ namespace HomeInventory.Tests.Acceptance;
 
 internal static class ServiceCollectionExtensions
 {
-    public static IServiceCollection ReplaceWithSingleton<TService>(this IServiceCollection services, Func<IServiceProvider, TService> factory)
-        where TService : class =>
-        services.ReplaceWith(factory, ServiceLifetime.Singleton);
+    extension(IServiceCollection services)
+    {
+        public IServiceCollection ReplaceWithSingleton<TService>(Func<IServiceProvider, TService> factory)
+            where TService : class =>
+            services.ReplaceWith(factory, ServiceLifetime.Singleton);
 
-    public static IServiceCollection ReplaceWithScoped<TService>(this IServiceCollection services, Func<IServiceProvider, TService> factory)
-        where TService : class =>
-        services.ReplaceWith(factory, ServiceLifetime.Scoped);
+        public IServiceCollection ReplaceWithScoped<TService>(Func<IServiceProvider, TService> factory)
+            where TService : class =>
+            services.ReplaceWith(factory, ServiceLifetime.Scoped);
 
-    public static IServiceCollection ReplaceWith<TService>(this IServiceCollection services, Func<IServiceProvider, TService> factory, ServiceLifetime lifetime)
-        where TService : class =>
-        services.Replace(new(typeof(TService), factory, lifetime));
+        public IServiceCollection ReplaceWith<TService>(Func<IServiceProvider, TService> factory, ServiceLifetime lifetime)
+            where TService : class =>
+            services.Replace(new(typeof(TService), factory, lifetime));
+    }
 }

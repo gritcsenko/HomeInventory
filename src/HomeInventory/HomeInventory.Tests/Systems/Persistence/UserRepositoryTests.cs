@@ -1,79 +1,124 @@
 using Ardalis.Specification.EntityFrameworkCore;
 using HomeInventory.Domain.UserManagement.Aggregates;
 using HomeInventory.Domain.UserManagement.ValueObjects;
+using HomeInventory.Infrastructure.Framework;
 using HomeInventory.Infrastructure.UserManagement;
 using HomeInventory.Infrastructure.UserManagement.Models;
 
 namespace HomeInventory.Tests.Systems.Persistence;
 
 [UnitTest]
-public class UserRepositoryTests : BaseRepositoryTest
+public class UserRepositoryTests() : BaseTest<UserRepositoryTestsGivenContext>(static t => new(t))
 {
-    private readonly User _user;
-    private readonly UserModel _userModel;
-
-    public UserRepositoryTests()
-    {
-        Fixture.CustomizeId<UserId>();
-        Fixture.CustomizeEmail();
-
-        _user = Fixture.Create<User>();
-        _userModel = Fixture.Build<UserModel>()
-            .With(static x => x.Id, _user.Id)
-            .With(static x => x.Email, _user.Email.Value)
-            .With(static x => x.PasswordHash, _user.PasswordHash)
-            .Create();
-    }
-
     [Fact]
     public async Task AddAsync_Should_CreateUser_AccordingToSpec()
     {
-        var entitiesSaved = 0;
-        var sut = CreateSut();
-        Context.SavedChanges += (_, e) => entitiesSaved += e.EntitiesSavedCount;
+        Given
+            .Database(out var databaseVar)
+            .New<User>(out var userVar)
+            .Sut(out var sutVar);
 
-        await sut.AddAsync(_user, Cancellation.Token);
-        await Context.SaveChangesAsync(Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar, userVar, databaseVar, static async (sut, user, database, t) =>
+            {
+                await sut.AddAsync(user, t);
+                return await database.SaveChangesAsync(t);
+            });
 
-        entitiesSaved.Should().Be(1);
+        then
+            .Result(static actual => actual.Should().Be(1));
+    }
+
+    [Fact]
+    public async Task AddAsync_Should_SaveEvents()
+    {
+        Given
+            .New<User>(out var userVar)
+            .EventsPersistence(out var eventsPersistenceVar)
+            .Sut(out var sutVar);
+
+        var then = await When
+            .InvokedAsync(sutVar, userVar, static (sut, user, t) => sut.AddAsync(user, t));
+
+        then
+            .Ensure(eventsPersistenceVar, userVar, static (eventsPersistence, user) => eventsPersistence.ReceivedCalls().Should().ContainSingle().Which.GetArguments().Should().HaveElementAt(0, user));
     }
 
     [Fact]
     public async Task HasAsync_Should_ReturnTrue_WhenUserAdded()
     {
-        await Context.Set<UserModel>().AddAsync(_userModel, Cancellation.Token);
-        await Context.SaveChangesAsync(Cancellation.Token);
-        var sut = CreateSut();
+        await Given
+            .New<User>(out var userVar)
+            .Model(out var modelVar, userVar)
+            .Sut(out var sutVar)
+            .SaveAsync(modelVar);
 
-        var result = await sut.IsUserHasEmailAsync(_user.Email, Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar, userVar, static (sut, user, t) => sut.IsUserHasEmailAsync(user.Email, t));
 
-        result.Should().BeTrue();
+        then
+            .Result(static actual => actual.Should().BeTrue());
     }
 
     [Fact]
     public async Task FindFirstOrNotFoundAsync_Should_ReturnCorrectUser_WhenUserAdded()
     {
-        await Context.Set<UserModel>().AddAsync(_userModel, Cancellation.Token);
-        await Context.SaveChangesAsync(Cancellation.Token);
-        var sut = CreateSut();
+        await Given
+            .New<User>(out var userVar)
+            .Model(out var modelVar, userVar)
+            .Sut(out var sutVar)
+            .SaveAsync(modelVar);
 
-        var result = await sut.FindFirstByEmailUserOptionalAsync(_user.Email, Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar, userVar, static (sut, user, t) => sut.FindFirstByEmailUserOptionalAsync(user.Email, t));
 
-        result.Should().Be(_user);
+        then
+            .Result(userVar, static (actual, user) => actual.Should().Be(user));
     }
 
     [Fact]
     public async Task HasPermissionAsync_Should_ReturnTrue_WhenUserAdded()
     {
-        var permission = Fixture.Create<string>();
-        await Context.Set<UserModel>().AddAsync(_userModel, Cancellation.Token);
-        await Context.SaveChangesAsync(Cancellation.Token);
-        var sut = CreateSut();
+        await Given
+            .New<User>(out var userVar)
+            .Model(out var modelVar, userVar)
+            .New<string>(out var permissionVar)
+            .Sut(out var sutVar)
+            .SaveAsync(modelVar);
 
-        var result = await sut.HasPermissionAsync(_user.Id, permission, Cancellation.Token);
+        var then = await When
+            .InvokedAsync(sutVar, userVar, permissionVar, static (sut, user, permission, t) => sut.HasPermissionAsync(user.Id, permission, t));
 
-        result.Should().BeTrue();
+        then
+            .Result(static actual => actual.Should().BeTrue());
+    }
+}
+
+public sealed class UserRepositoryTestsGivenContext : BaseRepositoryTestGivenContext<UserRepositoryTestsGivenContext>
+{
+    private readonly IFixture _fixture;
+
+    public UserRepositoryTestsGivenContext(BaseTest test)
+        : base(test)
+    {
+        _fixture = test.Fixture;
+        _fixture.CustomizeId<UserId>();
+        _fixture.CustomizeEmail();
     }
 
-    private UserRepository CreateSut() => new(Context, SpecificationEvaluator.Default, PersistenceService, new(TimeProvider));
+    internal UserRepositoryTestsGivenContext Sut(out IVariable<UserRepository> sut) =>
+        New(out sut, () => new(Context, SpecificationEvaluator.Default, PersistenceService, new(DateTime)));
+
+    internal UserRepositoryTestsGivenContext EventsPersistence(out IVariable<IEventsPersistenceService> eventsPersistence) =>
+        New(out eventsPersistence, () => PersistenceService);
+
+    internal UserRepositoryTestsGivenContext Model(out IVariable<UserModel> model, IVariable<User> user) =>
+        New(out model, user, CreateModel);
+
+    private UserModel CreateModel(User user) =>
+        _fixture.Build<UserModel>()
+            .With(static x => x.Id, user.Id)
+            .With(static x => x.Email, user.Email.Value)
+            .With(static x => x.PasswordHash, user.PasswordHash)
+            .Create();
 }

@@ -9,9 +9,12 @@ internal static class LogEvents
     private static readonly Action<ILogger, string, int, Exception?> _unitOfWorkSaved = LoggerMessage.Define<string, int>(LogLevel.Information, _handleUnitOfWork, "{Request} was attempted to save changes and saved {Count}");
     private static readonly Action<ILogger, string, Exception?> _unitOfWorkNotSaved = LoggerMessage.Define<string>(LogLevel.Warning, _handleUnitOfWork, "{Request} was attempted to save changes and saved nothing");
 
-    public static void HandleUnitOfWorkNotSaved<TRequest>(this ILogger logger) =>
-        _unitOfWorkNotSaved(logger, typeof(TRequest).GetFormattedName(), null);
+    extension(ILogger logger)
+    {
+        public void HandleUnitOfWorkNotSaved<TRequest>() =>
+            _unitOfWorkNotSaved(logger, typeof(TRequest).GetFormattedName(), null);
 
-    public static void HandleUnitOfWorkSaved<TRequest>(this ILogger logger, int count) =>
-        _unitOfWorkSaved(logger, typeof(TRequest).GetFormattedName(), count, null);
+        public void HandleUnitOfWorkSaved<TRequest>(int count) =>
+            _unitOfWorkSaved(logger, typeof(TRequest).GetFormattedName(), count, null);
+    }
 }

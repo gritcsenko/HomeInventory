@@ -1,0 +1,13 @@
+{
+  "stryker-config": {
+    "project": "HomeInventory.Core.csproj",
+    "configuration": "Release",
+    "test-runner": "mtp",
+    "test-case-filter": "FullyQualifiedName!~.Architecture.",
+    "reporters": [
+      "cleartext",
+      "html",
+      "markdown"
+    ]
+  }
+}

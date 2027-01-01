@@ -23,10 +23,16 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  # A new commit in a pull request cancels the run of the previous commit. Each run on main has its own group, so it always finishes.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   analyze:
     name: Analyze
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       actions: read
       contents: read
@@ -35,21 +41,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: ["csharp"]
-        # CodeQL supports [ 'cpp', 'csharp', 'go', 'java', 'javascript', 'python', 'ruby' ]
-        # Learn more about CodeQL language support at https://aka.ms/codeql-docs/language-support
+        language: ["actions", "csharp"]
+        # Supported languages: https://aka.ms/codeql-docs/language-support
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # Initializes the CodeQL tools for scanning.
       - name: Initialize CodeQL
         uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
           languages: ${{ matrix.language }}
-          build-mode: manual
-          source-root: src/HomeInventory
+          build-mode: ${{ matrix.language == 'csharp' && 'manual' || 'none' }}
+          source-root: ${{ matrix.language == 'csharp' && 'src/HomeInventory' || '.' }}
           # If you wish to specify custom queries, you can do so here or in a config file.
           # By default, queries listed here will override any specified in a config file.
           # Prefix the list here with "+" to use these queries and those in the config file.
@@ -57,11 +64,14 @@ jobs:
           # Details on CodeQL's query packs refer to : https://docs.github.com/en/code-security/code-scanning/automatically-scanning-your-code-for-vulnerabilities-and-errors/configuring-code-scanning#using-queries-in-ql-packs
           # queries: security-extended,security-and-quality
       - name: "Install .NET SDK"
-        uses: ./.github/actions/setup-dotnet
+        if: matrix.language == 'csharp'
+        uses: $/.github/actions/setup-dotnet
       - name: Info
+        if: matrix.language == 'csharp'
         run: dotnet --info
         working-directory: ./src/HomeInventory
       - name: Download cached dependencies
+        if: matrix.language == 'csharp'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.nuget/packages
@@ -69,9 +79,11 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-nuget-
       - name: Restore dependencies
+        if: matrix.language == 'csharp'
         run: dotnet restore --locked-mode -v minimal
         working-directory: ./src/HomeInventory
       - name: Build Release
+        if: matrix.language == 'csharp'
         run: dotnet build -c Release -v minimal --nologo --no-incremental --no-restore -p:RunAnalyzers=false
         working-directory: ./src/HomeInventory
 

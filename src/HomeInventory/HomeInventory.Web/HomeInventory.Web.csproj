@@ -5,12 +5,11 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="AspNetCore.HealthChecks.ApplicationStatus" />
-    <PackageReference Include="AspNetCore.HealthChecks.System" />
-    <PackageReference Include="AspNetCore.HealthChecks.UI" />
-    <PackageReference Include="AspNetCore.HealthChecks.UI.Client" />
-    <PackageReference Include="AspNetCore.HealthChecks.UI.InMemory.Storage" />
-    <PackageReference Include="IdentityModel" />
+    <PackageReference Include="DotNetDiag.HealthChecks.ApplicationStatus" />
+    <PackageReference Include="DotNetDiag.HealthChecks.System" />
+    <PackageReference Include="DotNetDiag.HealthChecks.UI" />
+    <PackageReference Include="DotNetDiag.HealthChecks.UI.Client" />
+    <PackageReference Include="DotNetDiag.HealthChecks.UI.InMemory.Storage" />
     <PackageReference Include="KubernetesClient" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />

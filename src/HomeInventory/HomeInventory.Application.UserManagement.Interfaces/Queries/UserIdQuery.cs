@@ -3,5 +3,5 @@ using HomeInventory.Domain.UserManagement.ValueObjects;
 
 namespace HomeInventory.Application.UserManagement.Interfaces.Queries;
 
-public record UserIdQuery(
+public sealed record UserIdQuery(
     Email Email) : IQuery<UserIdResult>;

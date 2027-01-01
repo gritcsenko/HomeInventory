@@ -2,52 +2,94 @@ using System.Xml.Linq;
 
 namespace HomeInventory.Scripts.Reports;
 
-/// <summary>Draws a legend and bars for each of the last 30 days on a card.</summary>
+/// <summary>Draws the totals of the last 30 days and bars for each day on a card.</summary>
 /// <param name="card">The card to draw on.</param>
-/// <param name="max">The number of contributions that has the highest bar.</param>
-public sealed class DailyCard(Card card, int max)
+public sealed class DailyCard(Card card)
 {
-    /// <summary>The width that the bars of a day can share.</summary>
-    public const double BarWidth = _dayWidth - 1;
+    public const double Height = 200;
 
-    private const double _dayWidth = 8;
-    private const double _firstLegendY = 16;
-    private const double _legendLineHeight = 14;
-    private const int _legendLines = 3;
-    private const double _barsTop = _firstLegendY + ((_legendLines - 1) * _legendLineHeight) + 3;
+    private const double _titleY = 22;
+    private const double _firstRowY = _titleY + 17;
+    private const double _rowHeight = 14;
+    private const int _rows = 3;
+    private const double _barsTop = _firstRowY + ((_rows - 1) * _rowHeight) + 13;
+    private const double _barsBottom = Height - 6;
 
     private readonly Card _card = card;
-    private readonly int _max = max;
 
-    public IEnumerable<XElement> Draw(string title, Color color, IEnumerable<(string Name, Color Color)> legend, params IEnumerable<XElement> days) =>
-        _card.Draw(title, new(10, 24), color,
+    /// <summary>Draws a row for each number, with its change from the 30 days before, and then the days.</summary>
+    public IEnumerable<XElement> Draw(string title, Color color, IEnumerable<(string Name, Comparison Comparison, Color Color)> rows, params IEnumerable<XElement> days) =>
+        _card.Draw(title, new(10, _titleY), color,
         [
-            .. legend.Select((item, index) => _card.DrawTextAtRight($"● {item.Name}", new(10, _firstLegendY + (index * _legendLineHeight)), 11, item.Color)),
+            _card.DrawTextAtRight($"vs previous {MonthlyActivity.Days} days", new(10, _titleY), 11, Palette.Text),
+            .. rows.SelectMany((row, index) => DrawRow(row.Name, row.Comparison, row.Color, _firstRowY + (index * _rowHeight))),
             .. days,
         ]);
 
-    /// <summary>Draws a bar for each day, with bots stacked on top of people.</summary>
-    /// <param name="activity">The contributions of each day.</param>
-    /// <param name="start">The bottom left corner of the first bar.</param>
-    /// <param name="barWidth">The width of each bar.</param>
-    /// <param name="color">The color of the contributions of people.</param>
-    public IEnumerable<XElement> DrawDays(MonthlyActivity activity, Position start, double barWidth, Color color)
+    /// <summary>Draws bars that grow up from a line at the bottom.</summary>
+    public IEnumerable<XElement> DrawUp(MonthlyActivity activity, Color color)
     {
-        var maxBarHeight = start.Y - _barsTop;
-        foreach (var (day, (peopleCount, botsCount)) in activity.People.Zip(activity.Bots).Index())
-        {
-            var barX = start.X + (day * _dayWidth);
-            var people = (double)peopleCount / _max * maxBarHeight;
-            var bots = (double)botsCount / _max * maxBarHeight;
-            if (people > 0)
-            {
-                yield return _card.DrawBar(new(barX, start.Y - people), new(barWidth, people), color);
-            }
+        const double zero = _barsBottom - 1;
+        var scale = new LogScale(activity.All.Max(), zero - _barsTop);
+        var bars = new DailyBars(_card, scale, zero, VerticalDirection.Up);
+        return [.. DailyBars.DrawZero(_card, zero), .. bars.DrawAxis(), .. bars.Draw(activity, color)];
+    }
 
-            if (bots > 0)
+    /// <summary>Draws opened items up and closed items down from a line in the middle, with their daily and running differences over them.</summary>
+    public IEnumerable<XElement> DrawUpAndDown(OpenedAndClosed activity, Color openedColor, Color closedColor)
+    {
+        const double height = (_barsBottom - _barsTop) / 2;
+        const double zero = _barsTop + height;
+        const double legendY = _firstRowY + ((_rows - 1) * _rowHeight);
+        var (opened, closed) = activity;
+        var max = opened.All.Concat(closed.All).Concat(activity.RunningDifferences.Select(Math.Abs)).Max();
+        var scale = new LogScale(max, height);
+        var openedBars = new DailyBars(_card, scale, zero, VerticalDirection.Up);
+        var closedBars = new DailyBars(_card, scale, zero, VerticalDirection.Down);
+        return
+        [
+            .. DailyBars.DrawZero(_card, zero),
+            .. openedBars.DrawAxis(),
+            .. closedBars.DrawAxis(),
+            .. openedBars.Draw(opened, openedColor),
+            .. closedBars.Draw(closed, closedColor),
+            _card.DrawText("● Bots", new(10, legendY), 11, Palette.Bots),
+            _card.DrawText("Difference:", new(85, legendY), 11, Palette.Text),
+            _card.DrawText("● Daily", new(150, legendY), 11, Palette.Green),
+            _card.DrawTextAtRight("● Running", new(10, legendY), 11, Palette.Orange),
+            _card.DrawLine(activity.RunningDifferences.Select(Place), Palette.Orange),
+            .. DrawDailyDifferences(),
+        ];
+
+        IEnumerable<XElement> DrawDailyDifferences()
+        {
+            foreach (var (day, (openedCount, closedCount)) in opened.All.Zip(closed.All).Index())
             {
-                yield return _card.DrawBar(new(barX, start.Y - people - bots), new(barWidth, bots), Palette.Bots);
+                if (openedCount + closedCount > 0)
+                {
+                    yield return _card.DrawDot(Place(openedCount - closedCount, day), Palette.Green);
+                }
             }
         }
+
+        Position Place(int difference, int day) =>
+            new(DailyBars.GetMiddle(day), (zero - (Math.Sign(difference) * scale.GetDistance(Math.Abs(difference)))).RoundTo(10));
+    }
+
+    private IEnumerable<XElement> DrawRow(string name, Comparison comparison, Color color, double y)
+    {
+        var (prefix, trendColor) = comparison.Change switch
+        {
+            > 0 => ("↑ +", Palette.Green),
+            < 0 => ("↓ ", Palette.Red),
+            _ => ("", Palette.Text),
+        };
+        var percent = comparison.ChangeInPercent is { } value ? $" ({value}%)" : "";
+        return
+        [
+            _card.DrawText(name, new(10, y), 11, color),
+            _card.DrawTextAtRight($"{comparison.Current}", new(_card.Width - 96, y), 11, color),
+            _card.DrawTextAtRight($"{prefix}{comparison.Change}{percent}", new(10, y), 11, trendColor),
+        ];
     }
 }

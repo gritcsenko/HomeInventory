@@ -1,4 +1,5 @@
 using HomeInventory.Tests.Acceptance.Drivers;
+using HomeInventory.Tests.Framework;
 
 namespace HomeInventory.Tests.Acceptance.Support;
 
@@ -16,6 +17,7 @@ public sealed class ScenarioHooks(ScenarioContext scenarioContext)
             EnvironmentName = "Testing",
         };
         container.RegisterInstanceAs<ITestingConfiguration>(configuration);
+        container.RegisterTypeAs<CancellationImplementation, ICancellation>().InstancePerContext();
         container.RegisterTypeAs<HomeInventoryApiDriver, IHomeInventoryApiDriver>().InstancePerContext();
     }
 

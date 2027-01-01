@@ -1,4 +1,5 @@
 using System.Globalization;
+using HomeInventory.Logging;
 using HomeInventory.Modules.Interfaces;
 using Serilog;
 using Serilog.Core;
@@ -9,7 +10,7 @@ public sealed class LoggingModule : BaseModule
 {
     public static Logger CreateBootstrapLogger() =>
         new LoggerConfiguration()
-            .Enrich.WithDemystifiedStackTraces()
+            .Enrich.WithReadableStackTraces()
             .WriteTo.Console(formatProvider: CultureInfo.CurrentCulture, theme: Serilog.Sinks.SystemConsole.Themes.AnsiConsoleTheme.Code)
             .CreateLogger();
 

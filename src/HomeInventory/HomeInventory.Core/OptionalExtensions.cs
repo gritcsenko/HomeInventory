@@ -10,7 +10,7 @@ public static class OptionalExtensions
         [Pure]
         public bool IsSome([NotNullWhen(true)] out T? value)
         {
-            if (optional.Value is T t)
+            if (optional.Value is T t and not None)
             {
                 value = t;
                 return true;
@@ -23,7 +23,7 @@ public static class OptionalExtensions
         [Pure]
         public bool IsNone([NotNullWhen(false)] out T? value)
         {
-            if (optional.Value is T t)
+            if (optional.Value is T t and not None)
             {
                 value = t;
                 return false;

@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using HomeInventory.Application.UserManagement.Interfaces;
 using HomeInventory.Contracts.UserManagement;
+using HomeInventory.Tests.Framework.Http;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -15,7 +16,6 @@ namespace HomeInventory.Tests.Integration;
 [SuppressMessage("Usage", "CA2213:Disposable fields should be disposed", Justification = "Disposed by BaseTest via AddAsyncDisposable")]
 public sealed class UnexpectedErrorTests : BaseTest
 {
-    private static readonly Uri _registerRoute = new("/api/users/manage/register", UriKind.Relative);
     private readonly ApiFactory<Api.AppBuilder> _appFactory = new();
 
     public UnexpectedErrorTests()
@@ -31,10 +31,10 @@ public sealed class UnexpectedErrorTests : BaseTest
         await using var sut = CreateSut(Environments.Production, message);
         using var client = sut.CreateClient();
 
-        using var response = await client.PostAsJsonAsync(_registerRoute, Fixture.Create<RegisterRequest>(), Cancellation.Token);
+        using var response = await client.Request(ApiRoutes.Register).AllowAnyHttpStatus().PostJsonAsync(Fixture.Create<RegisterRequest>(), Cancellation.Token);
 
         response.StatusCode.Should().Be(HttpStatusCode.InternalServerError);
-        var body = await response.Content.ReadAsStringAsync(Cancellation.Token);
+        var body = await response.GetStringAsync(Cancellation.Token);
         body.Should().NotBeEmpty()
             .And.NotContain(message);
     }
@@ -46,10 +46,10 @@ public sealed class UnexpectedErrorTests : BaseTest
         await using var sut = CreateSut(Environments.Development, message);
         using var client = sut.CreateClient();
 
-        using var response = await client.PostAsJsonAsync(_registerRoute, Fixture.Create<RegisterRequest>(), Cancellation.Token);
+        using var response = await client.Request(ApiRoutes.Register).AllowAnyHttpStatus().PostJsonAsync(Fixture.Create<RegisterRequest>(), Cancellation.Token);
 
         response.StatusCode.Should().Be(HttpStatusCode.InternalServerError);
-        var problem = (await response.Content.ReadFromJsonAsync<ProblemDetails>(Cancellation.Token))!;
+        var problem = await response.GetJsonAsync<ProblemDetails>(Cancellation.Token);
         problem.Detail.Should().Be(message);
     }
 

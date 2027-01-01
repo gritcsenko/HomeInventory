@@ -20,8 +20,7 @@ public class UserServiceTests : BaseTest
     private readonly IAuthenticationTokenGenerator _tokenGenerator = Substitute.For<IAuthenticationTokenGenerator>();
     private readonly IPasswordHasher _hasher = Substitute.For<IPasswordHasher>();
     private readonly ScopeAccessor _scopeAccessor = new(new ScopeContainer(new ScopeFactory()));
-    private readonly IUserRepository _userRepository = Substitute.For<IUserRepository>();
-    private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>();
+    private readonly FakeUserRepository _userRepository = new();
     private readonly ILogger<UserService> _logger = Substitute.For<ILogger<UserService>>();
     private readonly User _user;
 
@@ -33,7 +32,7 @@ public class UserServiceTests : BaseTest
         _user = Fixture.Create<User>();
 
         AddDisposable(_scopeAccessor.GetScope<IUserRepository>().Set(_userRepository));
-        AddDisposable(_scopeAccessor.GetScope<IUnitOfWork>().Set(_unitOfWork));
+        AddDisposable(_scopeAccessor.GetScope<IUnitOfWork>().Set(_userRepository));
     }
 
     private UserService CreateSut() => new(_tokenGenerator, _hasher, _scopeAccessor, DateTime, IdSuppliers.Ulid, _logger);
@@ -47,7 +46,7 @@ public class UserServiceTests : BaseTest
         var query = new AuthenticateQuery(_user.Email, _user.PasswordHash);
         var token = Fixture.Create<string>();
 
-        _userRepository.FindFirstByEmailUserOptionalAsync(query.Email, Cancellation.Token).Returns(_user);
+        await SaveUserAsync(_user);
         _tokenGenerator.GenerateTokenAsync(_user, Cancellation.Token).Returns(token);
         _hasher.VarifyHashAsync(query.Password, _user.PasswordHash, Cancellation.Token).Returns(true);
 
@@ -68,7 +67,6 @@ public class UserServiceTests : BaseTest
     {
         // Given
         var query = Fixture.Create<AuthenticateQuery>();
-        _userRepository.FindFirstByEmailUserOptionalAsync(query.Email, Cancellation.Token).Returns(None.Default);
 
         var sut = CreateSut();
 
@@ -89,7 +87,7 @@ public class UserServiceTests : BaseTest
     {
         // Given
         var query = new AuthenticateQuery(_user.Email, Fixture.Create<string>());
-        _userRepository.FindFirstByEmailUserOptionalAsync(query.Email, Cancellation.Token).Returns(_user);
+        await SaveUserAsync(_user);
 
         var sut = CreateSut();
 
@@ -115,7 +113,7 @@ public class UserServiceTests : BaseTest
         // Given
         var query = new UserIdQuery(_user.Email);
 
-        _userRepository.FindFirstByEmailUserOptionalAsync(query.Email, Cancellation.Token).Returns(_user);
+        await SaveUserAsync(_user);
 
         var sut = CreateSut();
 
@@ -132,7 +130,6 @@ public class UserServiceTests : BaseTest
     {
         // Given
         var query = Fixture.Create<UserIdQuery>();
-        _userRepository.FindFirstByEmailUserOptionalAsync(query.Email, Cancellation.Token).Returns(None.Default);
 
         var sut = CreateSut();
 
@@ -154,14 +151,7 @@ public class UserServiceTests : BaseTest
     public async Task RegisterAsync_OnSuccess_ReturnsNone()
     {
         // Given
-        Fixture.CustomizeFromFactory<RegisterCommand, Email, IIdSupplier<Ulid>>(static (e, s) => new(e, s.Supply().ToString()));
-        var command = Fixture.Create<RegisterCommand>();
-
-        _userRepository.IsUserHasEmailAsync(command.Email, Cancellation.Token).Returns(false);
-#pragma warning disable CA2012 // Use ValueTasks correctly
-        _userRepository.AddAsync(Arg.Any<User>(), Cancellation.Token).Returns(Task.CompletedTask);
-#pragma warning restore CA2012 // Use ValueTasks correctly
-        _unitOfWork.SaveChangesAsync(Cancellation.Token).Returns(1);
+        var command = CreateRegisterCommand();
 
         var sut = CreateSut();
 
@@ -169,21 +159,36 @@ public class UserServiceTests : BaseTest
         var result = await sut.RegisterAsync(command, Cancellation.Token);
 
         // Then
-        using var scope = new AssertionScope();
         result.Should().BeSuccess();
+    }
 
-        await _userRepository.Received(1).AddAsync(Arg.Any<User>(), Cancellation.Token);
-        _ = _unitOfWork.Received(1).SaveChangesAsync(Cancellation.Token);
+    [Fact]
+    public async Task RegisterAsync_OnSuccess_StoresUser()
+    {
+        // Given
+        var command = CreateRegisterCommand();
+        var passwordHash = Fixture.Create<string>();
+        _hasher.HashAsync(command.Password, Cancellation.Token).Returns(passwordHash);
+
+        var sut = CreateSut();
+
+        // When
+        _ = await sut.RegisterAsync(command, Cancellation.Token);
+
+        // Then
+        using var scope = new AssertionScope();
+        var users = await GetSavedUsersAsync();
+        var user = users.Should().ContainSingle().Subject;
+        user.Email.Should().Be(command.Email);
+        user.PasswordHash.Should().Be(passwordHash);
     }
 
     [Fact]
     public async Task RegisterAsync_OnDuplicateEmail_ReturnsError()
     {
         // Given
-        Fixture.CustomizeFromFactory<RegisterCommand, Email, IIdSupplier<Ulid>>(static (e, s) => new(e, s.Supply().ToString()));
-        var command = Fixture.Create<RegisterCommand>();
-
-        _userRepository.IsUserHasEmailAsync(command.Email, Cancellation.Token).Returns(true);
+        await SaveUserAsync(_user);
+        var command = new RegisterCommand(_user.Email, Fixture.Create<string>());
 
         var sut = CreateSut();
 
@@ -191,24 +196,15 @@ public class UserServiceTests : BaseTest
         var result = await sut.RegisterAsync(command, Cancellation.Token);
 
         // Then
-        using var scope = new AssertionScope();
         result.Should().BeFailure().Which.Should().BeOfType<DuplicateEmailError>();
-        await _userRepository.DidNotReceiveWithAnyArgs().AddAsync(Arg.Any<User>(), Cancellation.Token);
-        _ = _unitOfWork.DidNotReceiveWithAnyArgs().SaveChangesAsync(Cancellation.Token);
     }
 
     [Fact]
-    public async Task RegisterAsync_CallsSaveChanges_OnSuccess()
+    public async Task RegisterAsync_OnDuplicateEmail_ChangesNothing()
     {
         // Given
-        Fixture.CustomizeFromFactory<RegisterCommand, Email, IIdSupplier<Ulid>>(static (e, s) => new(e, s.Supply().ToString()));
-        var command = Fixture.Create<RegisterCommand>();
-
-        _userRepository.IsUserHasEmailAsync(command.Email, Cancellation.Token).Returns(false);
-#pragma warning disable CA2012 // Use ValueTasks correctly
-        _userRepository.AddAsync(Arg.Any<User>(), Cancellation.Token).Returns(Task.CompletedTask);
-#pragma warning restore CA2012 // Use ValueTasks correctly
-        _unitOfWork.SaveChangesAsync(Cancellation.Token).Returns(1);
+        await SaveUserAsync(_user);
+        var command = new RegisterCommand(_user.Email, Fixture.Create<string>());
 
         var sut = CreateSut();
 
@@ -216,27 +212,27 @@ public class UserServiceTests : BaseTest
         _ = await sut.RegisterAsync(command, Cancellation.Token);
 
         // Then
-        _ = _unitOfWork.Received(1).SaveChangesAsync(Cancellation.Token);
-    }
-
-    [Fact]
-    public async Task RegisterAsync_DoesNotCallSaveChanges_OnValidationError()
-    {
-        // Given
-        Fixture.CustomizeFromFactory<RegisterCommand, Email, IIdSupplier<Ulid>>(static (e, s) => new(e, s.Supply().ToString()));
-        var command = Fixture.Create<RegisterCommand>();
-
-        _userRepository.IsUserHasEmailAsync(command.Email, Cancellation.Token).Returns(true);
-
-        var sut = CreateSut();
-
-        // When
-        _ = await sut.RegisterAsync(command, Cancellation.Token);
-
-        // Then
-        _ = _unitOfWork.Received(0).SaveChangesAsync(Cancellation.Token);
+        using var scope = new AssertionScope();
+        var unsavedChanges = await _userRepository.SaveChangesAsync(Cancellation.Token);
+        unsavedChanges.Should().Be(0);
+        var users = await GetSavedUsersAsync();
+        users.Should().ContainSingle().Which.Should().BeSameAs(_user);
     }
 
     #endregion
-}
 
+    private RegisterCommand CreateRegisterCommand()
+    {
+        Fixture.CustomizeFromFactory<RegisterCommand, Email, IIdSupplier<Ulid>>(static (e, s) => new(e, s.Supply().ToString()));
+        return Fixture.Create<RegisterCommand>();
+    }
+
+    private async Task SaveUserAsync(User user)
+    {
+        await _userRepository.AddAsync(user, Cancellation.Token);
+        await _userRepository.SaveChangesAsync(Cancellation.Token);
+    }
+
+    private async Task<IEnumerable<User>> GetSavedUsersAsync() =>
+        await _userRepository.GetAllAsync().ToArrayAsync(Cancellation.Token);
+}

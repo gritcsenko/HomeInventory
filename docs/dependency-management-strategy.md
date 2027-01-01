@@ -1,6 +1,6 @@
 # Dependency Management Strategy
 
-**Last Updated:** December 18, 2025
+**Last Updated:** December 30, 2026
 
 ## Overview
 
@@ -12,7 +12,7 @@ The project uses **Renovate** for all dependency updates.
 
 | Tool | Handles | Configuration File | Why |
 |------|---------|-------------------|-----|
-| **Renovate** | NuGet packages, Docker images, GitHub Actions | `renovate.json` | Supports sophisticated package grouping to prevent transitive conflicts |
+| **Renovate** | NuGet packages, Docker images, GitHub Actions, tools in workflows | `renovate.json` | Supports sophisticated package grouping to prevent transitive conflicts |
 
 **Note:** Dependabot was previously configured but has been removed to avoid duplicate PRs and leverage Renovate's superior grouping capabilities.
 
@@ -83,6 +83,59 @@ Two separate PRs:
 - ✅ Prevents conflicts proactively
 - ✅ Automated - no manual intervention needed
 - ✅ Scales to any number of related packages
+
+### Minimum Release Age
+
+`"minimumReleaseAge": "3 days"` in `renovate.json` makes Renovate wait until a release is 3 days old before it offers the update. This leaves time for a broken or malicious release to be found and withdrawn.
+
+- Updates that are still too new are listed under "Pending Status Checks" on the Dependency Dashboard. Select the checkbox there to get one earlier.
+- Security updates do not wait.
+- Images from `mcr.microsoft.com` do not wait, because that registry has no release timestamps and Renovate would hold their updates forever.
+- Pins, replacements and rollbacks do not wait, because Renovate does not support a minimum release age for them.
+
+### Pinning by Hash
+
+A tag such as `v7` or `11.0` can be moved to different content, a hash cannot. Renovate therefore offers to pin every GitHub Action (`helpers:pinGitHubActionDigests`) and container image (`docker:pinDigests`) that has no hash yet, and updates the hashes later.
+
+### Tools in Workflows
+
+A step of a workflow can install a tool whose version is in a variable that ends with `_VERSION`. Renovate updates the version (`customManagers:githubActionsVersions`) if the line above it names the package:
+
+```yaml
+# renovate: datasource=rubygems depName=[package]
+TOOL_VERSION: 1.2.3
+```
+
+### Renovate Configuration
+
+When Renovate renames or replaces a setting, it opens a pull request that updates `renovate.json` (`:configMigration`).
+
+### Dependency Dashboard
+
+Renovate keeps the [Dependency Dashboard](https://github.com/gritcsenko/HomeInventory/issues/4) issue up to date. Besides the updates, it lists:
+
+- **Abandoned packages:** packages with no release for more than a year (`abandonments:recommended`). This is only a report. Some of these packages may be finished rather than abandoned.
+- **Known vulnerabilities:** CVEs from [OSV.dev](https://osv.dev/) for direct dependencies, with and without a fix (`osvVulnerabilitySummary`).
+
+Renovate also pins the issue and sets its labels. Change the labels in `renovate.json`, because Renovate restores them on each run.
+
+### Alternatives to Abandoned Packages
+
+What to use instead of an abandoned package when it has to be replaced. Each package has one entry, in alphabetical order:
+
+- **Issue:** says when to replace the package and why it has not been replaced yet.
+- **Alternatives:** the preferred one first, each with what the switch takes.
+
+Remove the entry together with the package.
+
+#### Bogus
+
+**Issue:** [#1821](https://github.com/gritcsenko/HomeInventory/issues/1821)
+
+**Alternatives:**
+
+1. [Phoney](https://github.com/Quattordici/Phoney): a separate library, not a fork, so the code that uses Bogus has to change. See its [migration guide](https://github.com/Quattordici/Phoney/blob/main/docs/coming-from-bogus.md).
+2. Our own generator in `HomeInventory.Tests.Framework`: needs lists of names and words that we maintain.
 
 ### Layer 2: Explicit Transitive Dependency Pinning (Fallback)
 
@@ -179,7 +232,7 @@ These package groups must be updated together because they share transitive depe
 **Reason:** Tight coupling between core and EF Core implementation.
 
 ### 7. Health Checks
-- All `AspNetCore.HealthChecks.*` packages
+- All `DotNetDiag.HealthChecks.*` packages
 
 **Reason:** Related packages from same ecosystem.
 
@@ -296,6 +349,7 @@ Before merging a grouped package update PR:
 
 - [NuGet Central Package Management](https://learn.microsoft.com/en-us/nuget/consume-packages/central-package-management)
 - [Renovate Package Rules](https://docs.renovatebot.com/configuration-options/#packagerules)
+- [Renovate Minimum Release Age](https://docs.renovatebot.com/key-concepts/minimum-release-age/)
 - [NU1107 Error Documentation](https://learn.microsoft.com/en-us/nuget/reference/errors-and-warnings/nu1107)
 
 ---

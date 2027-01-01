@@ -21,13 +21,13 @@ internal sealed class ModuleMetadataCollection(IEnumerable<IModule> modules) : I
         var graph = new DirectedAcyclicGraph<ModuleMetadata, Type>();
         foreach (var meta in loadableModules)
         {
-            var source = graph.GetOrAddNode(meta, static (n, v) => n.Value == v);
+            var dependent = graph.GetOrAddNode(meta, static (n, v) => n.Value == v);
             foreach (var reference in meta.GetDependencies(loadableModules))
             {
                 reference.IfSome(r =>
                 {
-                    var target = graph.GetOrAddNode(r, static (n, v) => n.Value == v);
-                    graph.AddEdge(source, target, r.ModuleType);
+                    var dependency = graph.GetOrAddNode(r, static (n, v) => n.Value == v);
+                    graph.AddEdge(dependency, dependent, r.ModuleType);
                 });
             }
         }

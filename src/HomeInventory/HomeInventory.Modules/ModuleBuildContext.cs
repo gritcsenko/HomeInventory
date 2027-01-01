@@ -11,5 +11,11 @@ public sealed record ModuleBuildContext<TApp>(TApp App) : IModuleBuildContext
 
     public IEndpointRouteBuilder EndpointRouteBuilder => App;
 
-    internal Task BuildAppAsync(IEnumerable<IModule> modules, CancellationToken cancellationToken = default) => Task.WhenAll(modules.Select(m => m.BuildAppAsync(this, cancellationToken)));
+    internal async Task BuildAppAsync(IEnumerable<IModule> modules, CancellationToken cancellationToken = default)
+    {
+        foreach (var module in modules)
+        {
+            await module.BuildAppAsync(this, cancellationToken);
+        }
+    }
 }

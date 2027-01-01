@@ -4,11 +4,19 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace HomeInventory.Web.UserManagement.Configuration;
 
-internal class JwtBearerOptionsSetup(IOptions<JwtOptions> optionsAccessor) : IConfigureOptions<JwtBearerOptions>
+internal class JwtBearerOptionsSetup(IOptions<JwtOptions> optionsAccessor) : IConfigureNamedOptions<JwtBearerOptions>
 {
     private readonly JwtOptions _jwtOptions = optionsAccessor.Value;
 
-    public void Configure(JwtBearerOptions options) => options.TokenValidationParameters = CreateTokenValidationParameters();
+    public void Configure(JwtBearerOptions options) => Configure(Options.DefaultName, options);
+
+    public void Configure(string? name, JwtBearerOptions options)
+    {
+        if (name == JwtBearerDefaults.AuthenticationScheme)
+        {
+            options.TokenValidationParameters = CreateTokenValidationParameters();
+        }
+    }
 
     private TokenValidationParameters CreateTokenValidationParameters() => new()
     {

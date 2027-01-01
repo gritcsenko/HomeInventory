@@ -33,15 +33,17 @@ public sealed class GitHubJsonTests
     public void Issues_Should_ReadPages()
     {
         const string json = """
-            [[{"user":{"login":"ann","type":"User"},"created_at":"2026-12-29T10:00:00Z","closed_at":null,"type":{"name":"Bug"}},
-              {"user":{"login":"ann","type":"User"},"created_at":"2026-12-29T10:00:00Z","closed_at":"2026-12-29T10:00:00Z","type":null,"pull_request":{"merged_at":"2026-12-29T10:00:00Z"}}]]
+            [[{"user":{"login":"ann","type":"User"},"created_at":"2026-12-29T10:00:00Z","closed_at":null,"labels":[{"name":"area | back end"}],"type":{"name":"Bug"}},
+              {"user":{"login":"ann","type":"User"},"created_at":"2026-12-29T10:00:00Z","closed_at":"2026-12-29T10:00:00Z","labels":[],"type":null,"pull_request":{"merged_at":"2026-12-29T10:00:00Z"}}]]
             """;
 
         var actual = JsonSerializer.Deserialize(json, GitHubJson.Default.IssueArrayArray);
 
-        actual.Should().ContainSingle().Which.Should().Equal(
-            new Issue(new("ann", "User"), _time, ClosedAt: null, new("Bug")),
-            new Issue(new("ann", "User"), _time, _time, Type: null, new(_time)));
+        actual.Should().ContainSingle().Which.Should().BeEquivalentTo(
+        [
+            new Issue(new("ann", "User"), _time, ClosedAt: null, [new("area | back end")], new("Bug")),
+            new Issue(new("ann", "User"), _time, _time, Labels: [], Type: null, new(_time)),
+        ]);
     }
 
     [Fact]
