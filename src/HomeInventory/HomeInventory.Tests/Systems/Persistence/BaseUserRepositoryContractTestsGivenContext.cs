@@ -22,24 +22,20 @@ public abstract class BaseUserRepositoryContractTestsGivenContext<TGiven> : Base
             .New(out unitOfWork, () => work);
     }
 
-    public TGiven Updated(out IVariable<User> updated, IVariable<User> user) =>
-        New(out updated, user, CreateUpdated);
+    public async Task SaveAsync(IVariable<IUserRepository> sut, IVariable<IUnitOfWork> unitOfWork, IVariable<User> user)
+    {
+        await AddAsync(sut, user);
+        await GetValue(unitOfWork).SaveChangesAsync(Cancellation.Token);
+    }
 
-    public TGiven Updated(out IVariable<User[]> updated, IVariable<User[]> users) =>
-        New(out updated, users, values => [.. values.Select(CreateUpdated)]);
-
-    public Task UpdateAsync(IVariable<IUserRepository> sut, IVariable<User> user) =>
-        GetValue(sut).UpdateAsync(GetValue(user), Cancellation.Token);
-
-    public Task DeleteAsync(IVariable<IUserRepository> sut, IVariable<User> user) =>
-        GetValue(sut).DeleteAsync(GetValue(user), Cancellation.Token);
+    public async Task AddAsync(IVariable<IUserRepository> sut, IVariable<User> user)
+    {
+        var repository = GetValue(sut);
+        foreach (var value in Variables.GetMany(user))
+        {
+            await repository.AddAsync(value, Cancellation.Token);
+        }
+    }
 
     protected abstract (IUserRepository Repository, IUnitOfWork UnitOfWork) CreateSut();
-
-    private User CreateUpdated(User user) =>
-        new(user.Id)
-        {
-            Email = Create<Email>(),
-            PasswordHash = Create<string>(),
-        };
 }

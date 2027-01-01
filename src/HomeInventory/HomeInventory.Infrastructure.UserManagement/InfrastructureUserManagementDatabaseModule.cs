@@ -1,7 +1,5 @@
 using HomeInventory.Domain;
-using HomeInventory.Domain.UserManagement.Aggregates;
 using HomeInventory.Domain.UserManagement.Persistence;
-using HomeInventory.Infrastructure.Framework;
 using HomeInventory.Infrastructure.Framework.Models.Configuration;
 using HomeInventory.Infrastructure.UserManagement.Models;
 using HomeInventory.Infrastructure.UserManagement.Models.Configurations;
@@ -24,7 +22,7 @@ public sealed class InfrastructureUserManagementDatabaseModule : BaseModule
         await base.AddServicesAsync(context, cancellationToken);
 
         context.Services
-            .AddRepository<User, IUserRepository, UserRepository>()
+            .AddScoped<IUserRepository, UserRepository>()
             .AddScoped<IDatabaseConfigurationApplier, UserModelDatabaseConfigurationApplier>()
             .AddScoped<UserMapper>();
     }

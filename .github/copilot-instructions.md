@@ -117,7 +117,7 @@ Throughout this document, placeholders represent project-specific values. Use th
 
 When you see:
 ```csharp
-public interface I[Entity]Repository : IRepository<[Entity]>
+public interface I[Entity]Repository
 {
     Task<Optional<[Entity]>> GetByIdAsync([Entity]Id id, CancellationToken ct);
 }
@@ -125,7 +125,7 @@ public interface I[Entity]Repository : IRepository<[Entity]>
 
 Apply to your context as:
 ```csharp
-public interface IUserRepository : IRepository<User>
+public interface IUserRepository
 {
     Task<Optional<User>> GetByIdAsync(UserId id, CancellationToken ct);
 }
@@ -474,7 +474,7 @@ Quick reference index of all patterns. Click pattern name to jump to detailed se
     minimal_api: "ASP.NET Core API style with less ceremony."
   
   infrastructure:
-    repository_impl: "Data access abstraction. Uses Ardalis.Specification."
+    repository_impl: "Stores and finds one aggregate. Queries with Ardalis.Specification."
     unit_of_work: "Coordinates writing changes. DbContext implements this."
     specification_ardalis: "Query object pattern. Encapsulates query logic."
     db_context: "EF Core database session. Manages entity state."
@@ -1169,9 +1169,9 @@ When updating these instructions, follow these principles to keep them useful fo
 
 ✅ GOOD - Explicit and coherent:
 **Repository Pattern Implementation:**
-1. Define interface in `HomeInventory.Application.[Module]` with `I[Entity]Repository : IRepository<[Entity]>`
-2. Implement in `HomeInventory.Infrastructure.[Module]` inheriting from `RepositoryBase<[Entity]>`
-3. Create specifications in `Infrastructure.[Module].Specifications` for complex queries
+1. Define `I[Entity]Repository` in `HomeInventory.Domain.[Module]/Persistence` with only the methods that the application uses
+2. Implement it in `HomeInventory.Infrastructure.[Module]` as an internal sealed class
+3. Create specifications in `HomeInventory.Infrastructure.[Module]/Specifications` for the queries
 4. Inject via `IScopeAccessor` in services
 ```
 
@@ -1352,14 +1352,20 @@ Generic pattern with placeholders:
 \`\`\`csharp
 namespace [Project].[Layer].[Module];
 
-public interface I[Entity]Repository : IRepository<[Entity]> { }
+public interface I[Entity]Repository
+{
+    Task AddAsync([Entity] entity, CancellationToken cancellationToken = default);
+}
 \`\`\`
 
 **Example (Project-Specific: HomeInventory):**
 \`\`\`csharp
-namespace HomeInventory.Application.UserManagement;
+namespace HomeInventory.Domain.UserManagement.Persistence;
 
-public interface IUserRepository : IRepository<User> { }
+public interface IUserRepository
+{
+    Task AddAsync(User user, CancellationToken cancellationToken = default);
+}
 \`\`\`
 ```
 
@@ -1430,7 +1436,7 @@ repository.Add(entity);
 \`\`\`csharp
 public async Task<Result<None>> CreateAsync(CreateCommand command)
 {
-    var repository = _scopeAccessor.GetRequiredContext<IRepository>();
+    var repository = _scopeAccessor.GetRequiredContext<IEntityRepository>();
     var entity = Entity.Create(command.Name);
     await repository.AddAsync(entity, cancellationToken);
     return None.Default;
@@ -2233,7 +2239,7 @@ HomeInventory.Tests.Acceptance
     functional: "HomeInventory.Core (Optional, Result, Error)"
     validation: "FluentValidation"
     mapping: "Riok.Mapperly (compile-time)"
-    repository: "Ardalis.Specification"
+    specifications: "Ardalis.Specification"
     password: "BCrypt.Net-Next"
     openapi: "Swashbuckle"
     ids: "Ulid"
@@ -2394,70 +2400,83 @@ var unitOfWork = _scopeAccessor.GetRequiredContext<IUnitOfWork>();
 
 ### Repository Pattern Implementation
 
-**The project uses Ardalis.Specification for the repository pattern.**
+**Each aggregate that the application stores has its own small repository.** The repository has only the methods that the application uses, named in terms of the domain. There is no generic repository: Entity Framework Core already provides one with `DbSet<T>`.
 
 **Step-by-step repository creation:**
 
-1. **Define repository interface** in `[Project].Application.[Module]`:
+1. **Define the repository interface** in `[Project].Domain.[Module]/Persistence`:
 
 ```csharp
-namespace [Project].Application.[Module];
+namespace [Project].Domain.[Module].Persistence;
 
-public interface I[Entity]Repository : IRepository<[Entity]>
+public interface I[Entity]Repository
 {
-    // Specification-based queries (preferred)
-    // No need to define additional methods - specifications handle complex queries
-}
+    Task AddAsync([Entity] entity, CancellationToken cancellationToken = default);
 
-// For read-only scenarios
-public interface I[Entity]ReadOnlyRepository : IReadOnlyRepository<[Entity]>
-{
+    Task<Optional<[Entity]>> FindFirstByEmailAsync(Email email, CancellationToken cancellationToken = default);
 }
 ```
 
 **Example (Project-Specific: HomeInventory):**
 ```csharp
-namespace HomeInventory.Application.UserManagement;
+namespace HomeInventory.Domain.UserManagement.Persistence;
 
-public interface IUserRepository : IRepository<User>
+public interface IUserRepository
 {
-    // Specification-based queries (preferred)
+    Task AddAsync(User user, CancellationToken cancellationToken = default);
+
+    Task<bool> IsUserHasEmailAsync(Email email, CancellationToken cancellationToken = default);
+
+    Task<Optional<User>> FindFirstByEmailUserOptionalAsync(Email email, CancellationToken cancellationToken = default);
+
+    Task<bool> HasPermissionAsync(UserId userId, string permission, CancellationToken cancellationToken = default);
 }
 ```
 
-2. **Implement repository** in `[Project].Infrastructure.[Module]`:
-
-```csharp
-namespace [Project].Infrastructure.[Module];
-
-internal sealed class [Entity]Repository(DatabaseContext context) 
-    : RepositoryBase<[Entity]>(context), I[Entity]Repository
-{
-    // Most functionality inherited from RepositoryBase
-    // Add custom methods only if specifications can't handle the scenario
-}
-```
-
-3. **Create specifications** for complex queries:
+2. **Create a specification for each query** in `[Project].Infrastructure.[Module]/Specifications`:
 
 ```csharp
 namespace [Project].Infrastructure.[Module].Specifications;
 
-public sealed class [Entity]ByEmailSpec : Specification<[Entity]>
+internal sealed class [Entity]HasEmailSpecification : Specification<[Entity]Model>, ISingleResultSpecification<[Entity]Model>
 {
-    public [Entity]ByEmailSpec(string email)
+    public [Entity]HasEmailSpecification(Email email) =>
+        Query.Where(x => x.Email == email.Value);
+}
+```
+
+To find a model by its ID, use the existing `ByIdFilterSpecification<TModel, TId>`.
+
+A specification that finds one model can also have a compiled query. It then implements `ICompiledSingleResultSpecification<TModel>` and keeps the result of `EF.CompileAsyncQuery` in a static field, see `UserHasEmailSpecification`.
+
+3. **Implement the repository** in `[Project].Infrastructure.[Module]`:
+
+```csharp
+namespace [Project].Infrastructure.[Module];
+
+internal sealed class [Entity]Repository(IDatabaseContext context, ISpecificationEvaluator evaluator, IEventsPersistenceService eventsPersistenceService, [Entity]Mapper mapper) : I[Entity]Repository
+{
+    private readonly IDatabaseContext _context = context;
+    private readonly ISpecificationEvaluator _evaluator = evaluator;
+    private readonly IEventsPersistenceService _eventsPersistenceService = eventsPersistenceService;
+    private readonly [Entity]Mapper _mapper = mapper;
+
+    public async Task AddAsync([Entity] entity, CancellationToken cancellationToken = default)
     {
-        Query
-            .Where(e => e.Email == email)
-            .Include(e => e.RelatedEntity)
-            .AsNoTracking(); // For read-only queries
+        _context.GetDbSet<[Entity]Model>().Add(_mapper.ToPersistent(entity));
+        await _eventsPersistenceService.SaveEventsAsync(entity, cancellationToken);
+    }
+
+    public async Task<Optional<[Entity]>> FindFirstByEmailAsync(Email email, CancellationToken cancellationToken = default)
+    {
+        var models = _context.GetDbSet<[Entity]Model>().WithSpecification(new [Entity]HasEmailSpecification(email), _evaluator);
+        var entity = await _mapper.FromPersistent(models).FirstOrDefaultAsync(cancellationToken);
+        return entity.NoneIfNull();
     }
 }
-
-// Usage in service:
-var spec = new [Entity]ByEmailSpec(email);
-var entity = await repository.FirstOrDefaultAsync(spec, cancellationToken);
 ```
+
+Register it in the database module of the feature with `AddScoped<I[Entity]Repository, [Entity]Repository>()`. That module depends on `InfrastructureSpecificationModule`, which registers the `ISpecificationEvaluator`.
 
 4. **Use repository in services** via scope accessor:
 
@@ -2481,16 +2500,22 @@ public async Task<Result<None>> CreateAsync(CreateCommand command, CancellationT
 }
 ```
 
+5. **Test the specification and the repository separately:**
+   - Test which models a specification selects with `IsSatisfiedBy`. This needs no database, and it does not prove that the database can run the query.
+   - Test the repository against a database context. See [Choosing a Test Double](#choosing-a-test-double) for the tests that it shares with its fake.
+
 **Repository Best Practices:**
-- ✅ Use specifications for complex queries
-- ✅ Keep repository interfaces in application layer
-- ✅ Keep implementations in infrastructure layer
-- ✅ Use `AsNoTracking()` for read-only queries
-- ✅ Include related entities explicitly with `.Include()`
-- ✅ Use `FirstOrDefaultAsync` and check for null
+- ✅ Keep repository interfaces in the domain layer
+- ✅ Keep implementations and specifications in the infrastructure layer
+- ✅ Add a method only when the application needs it
+- ✅ Save the domain events of the aggregate together with the aggregate
+- ✅ Return `Optional<T>` when an aggregate may not exist
+- ✅ Use `AsNoTracking()` in the specification of a read-only query
+- ✅ Include related entities explicitly with `.Include()` in the specification
+- ❌ Don't call `SaveChangesAsync` in a repository. The service does that through `IUnitOfWork`
+- ❌ Don't derive from `RepositoryBase<T>` of Ardalis. It saves every change immediately and bypasses `IUnitOfWork`
 - ❌ Don't put business logic in repositories
-- ❌ Don't expose `IQueryable<T>` from repositories
-- ❌ Don't create a repository method for every query
+- ❌ Don't expose `IQueryable<T>` or specifications from repositories
 
 ### DTOs, Contracts, and Models
 
@@ -2669,10 +2694,9 @@ HomeInventory.Contracts.[Module].Validators/
 HomeInventory.Infrastructure.[Module]/
 ├── Configurations/
 │   └── [Entity]Configuration.cs    // EF Core configuration
-├── Repositories/
-│   └── [Entity]Repository.cs       // Repository implementation
 ├── Specifications/
-│   └── [Entity]ByIdSpec.cs        // Ardalis specifications
+│   └── [Entity]HasEmailSpecification.cs // Ardalis specifications
+├── [Entity]Repository.cs           // Repository implementation (internal)
 └── [Module]Module.cs              // Module registration
 
 HomeInventory.Web.[Module]/
@@ -3135,9 +3159,9 @@ public sealed class [Feature]CarterModule(
 ### Persistence & Data Access
 
 1. **Entity Framework Core**: Use EF Core 11.0 for data access
-2. **Repository Pattern**: Use Ardalis.Specification for repository pattern
-   - Define specifications in `HomeInventory.Infrastructure.[Module]`
-   - Inherit from `IRepository<TEntity>` or `IReadOnlyRepository<TEntity>`
+2. **Repository Pattern**: Give each aggregate that the application stores its own small repository
+   - Define the interface in `HomeInventory.Domain.[Module]/Persistence`, without a generic base interface
+   - Define the queries as Ardalis specifications in `HomeInventory.Infrastructure.[Module]/Specifications`
 3. **Unit of Work**:
    - `IUnitOfWork` is implemented by `DatabaseContext`
    - Injected via `IScopeAccessor` at endpoint level

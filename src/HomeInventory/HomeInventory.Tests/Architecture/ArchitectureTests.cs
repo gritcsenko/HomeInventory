@@ -145,7 +145,7 @@ public class ArchitectureTests
     [Fact]
     public void Repositories_Should_BeInternalAndSealed() =>
         Classes()
-            .That().ImplementInterface(typeof(IReadOnlyRepository<>))
+            .That().HaveNameEndingWith("Repository")
             .And().AreNotAbstract()
             .Should().BeInternal()
             .AndShould().BeSealed()
