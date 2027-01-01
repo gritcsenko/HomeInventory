@@ -44,7 +44,7 @@ public abstract class BaseUserRepositoryContractTests<TGiven>(Func<BaseTest<TGiv
         Given
             .New<User>(out var userVar)
             .Sut(out var sutVar, out _);
-        await Given.AddAsync(sutVar, userVar, Cancellation.Token);
+        await Given.QueueAddAsync(sutVar, userVar, Cancellation.Token);
 
         var then = await When
             .InvokedAsync(sutVar, userVar, static (sut, user, t) => sut.IsUserHasEmailAsync(user.Email, t));
@@ -274,7 +274,7 @@ public abstract class BaseUserRepositoryContractTests<TGiven>(Func<BaseTest<TGiv
         Given
             .New<User[]>(out var usersVar)
             .Sut(out var sutVar, out var unitOfWorkVar);
-        await Given.AddAsync(sutVar, usersVar, Cancellation.Token);
+        await Given.QueueAddAsync(sutVar, usersVar, Cancellation.Token);
 
         var then = await When
             .InvokedAsync(unitOfWorkVar[0], static (unitOfWork, t) => unitOfWork.SaveChangesAsync(t));
@@ -305,7 +305,7 @@ public abstract class BaseUserRepositoryContractTests<TGiven>(Func<BaseTest<TGiv
             .New<User>(out var userVar)
             .Sut(out var sutVar, out var unitOfWorkVar);
         await Given.SaveAsync(sutVar, unitOfWorkVar, userVar, Cancellation.Token);
-        await Given.AddAsync(sutVar, userVar, Cancellation.Token);
+        await Given.QueueAddAsync(sutVar, userVar, Cancellation.Token);
 
         var then = await When
             .InvokedAsync(unitOfWorkVar[0], static async (unitOfWork, t) => (await Record.ExceptionAsync(() => unitOfWork.SaveChangesAsync(t)))!);
@@ -320,7 +320,7 @@ public abstract class BaseUserRepositoryContractTests<TGiven>(Func<BaseTest<TGiv
         Given
             .New<User>(out var userVar)
             .Sut(out var sutVar, out var unitOfWorkVar);
-        await Given.UpdateAsync(sutVar, userVar, Cancellation.Token);
+        await Given.QueueUpdateAsync(sutVar, userVar, Cancellation.Token);
 
         var then = await When
             .InvokedAsync(unitOfWorkVar[0], static async (unitOfWork, t) => (await Record.ExceptionAsync(() => unitOfWork.SaveChangesAsync(t)))!);
@@ -335,7 +335,7 @@ public abstract class BaseUserRepositoryContractTests<TGiven>(Func<BaseTest<TGiv
         Given
             .New<User>(out var userVar)
             .Sut(out var sutVar, out var unitOfWorkVar);
-        await Given.DeleteAsync(sutVar, userVar, Cancellation.Token);
+        await Given.QueueDeleteAsync(sutVar, userVar, Cancellation.Token);
 
         var then = await When
             .InvokedAsync(unitOfWorkVar[0], static async (unitOfWork, t) => (await Record.ExceptionAsync(() => unitOfWork.SaveChangesAsync(t)))!);
