@@ -6,8 +6,8 @@ namespace HomeInventory.Tests.Framework.Assertions;
 [UnitTest]
 public class QueryResultAssertionsTests() : BaseTest<QueryResultAssertionsTestsGivenContext>(static t => new(t))
 {
-    private const string _value = "value";
-    private const string _other = "other";
+    private static readonly string _value = Guid.NewGuid().ToString();
+    private static readonly string _other = Guid.NewGuid().ToString();
 
     [Fact]
     public void Be_ShouldPass_WhenSameValue()
