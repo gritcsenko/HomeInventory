@@ -8,39 +8,58 @@ using Microsoft.EntityFrameworkCore;
 namespace HomeInventory.Tests.Systems.Persistence;
 
 [UnitTest]
-public class ProductStorageTests : BaseTest
+public class ProductStorageTests() : BaseTest<ProductStorageTestsGivenContext>(static t => new(t))
+{
+    [Fact]
+    public void Product_Should_BeReadBack_AsItWasSaved()
+    {
+        Given
+            .New<Product>(out var productVar)
+            .Sut(out var sutVar)
+            .Saved(out var savedVar, sutVar, productVar);
+
+        var then = When
+            .Invoked(sutVar, savedVar, static (sut, saved) => sut.FromPersistent(saved));
+
+        then
+            .Result(productVar, static (actual, expected) =>
+            {
+                actual.Id.Should().Be(expected.Id);
+                actual.Name.Should().Be(expected.Name);
+            });
+    }
+}
+
+public sealed class ProductStorageTestsGivenContext : GivenContext<ProductStorageTestsGivenContext>
 {
     private readonly DbContextOptions<DatabaseContext> _options = DbContextFactory.CreateInMemoryOptions<DatabaseContext>();
+    private readonly TimeProvider _timeProvider = new FixedTimeProvider(TimeProvider.System);
 
-    public ProductStorageTests() => Fixture.CustomizeId<ProductId>();
+    public ProductStorageTestsGivenContext(BaseTest test)
+        : base(test) =>
+        test.Fixture.CustomizeId<ProductId>();
 
-    [Fact]
-    public async Task Product_Should_BeReadBack_AsItWasSaved()
+    internal ProductStorageTestsGivenContext Sut(out IVariable<ProductMapper> sut) => New(out sut, static () => new());
+
+    internal ProductStorageTestsGivenContext Saved(out IVariable<ProductModel> saved, IVariable<ProductMapper> mapper, IVariable<Product> product) =>
+        New(out saved, mapper, product, (m, p) =>
+        {
+            Save(m.ToPersistent(p));
+            return Read();
+        });
+
+    private void Save(ProductModel model)
     {
-        var expected = Fixture.Create<Product>();
-        var sut = new ProductMapper();
-        await SaveAsync(sut.ToPersistent(expected));
-        var saved = await ReadAsync();
-
-        var actual = sut.FromPersistent(saved);
-
-        using var scope = new AssertionScope();
-        actual.Id.Should().Be(expected.Id);
-        actual.Name.Should().Be(expected.Name);
-    }
-
-    private async Task SaveAsync(ProductModel model)
-    {
-        await using var context = CreateContext();
+        using var context = CreateContext();
         context.GetDbSet<ProductModel>().Add(model);
-        await context.SaveChangesAsync(Cancellation.Token);
+        context.SaveChanges();
     }
 
-    private async Task<ProductModel> ReadAsync()
+    private ProductModel Read()
     {
-        await using var context = CreateContext();
-        return await context.GetDbSet<ProductModel>().SingleAsync(Cancellation.Token);
+        using var context = CreateContext();
+        return context.GetDbSet<ProductModel>().Single();
     }
 
-    private DatabaseContext CreateContext() => DbContextFactory.Default.CreateInMemory(DateTime, _options);
+    private DatabaseContext CreateContext() => DbContextFactory.Default.CreateInMemory(_timeProvider, _options);
 }

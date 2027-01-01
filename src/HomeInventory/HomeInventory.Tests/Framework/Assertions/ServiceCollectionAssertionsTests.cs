@@ -3,69 +3,78 @@ using Xunit.Sdk;
 namespace HomeInventory.Tests.Framework.Assertions;
 
 [UnitTest]
-public class ServiceCollectionAssertionsTests : BaseTest
+public class ServiceCollectionAssertionsTests() : BaseTest<ServiceCollectionAssertionsTestsGivenContext>(static t => new(t))
 {
     [Fact]
     public void ContainSingleScoped_ShouldPass_WhenServiceHasSeveralImplementations()
     {
-        var services = new ServiceCollection()
-            .AddScoped<IService, FirstService>()
-            .AddScoped<IService, SecondService>();
-        var sut = services.Should();
+        Given
+            .New(out var servicesVar, static () => new ServiceCollection()
+                .AddScoped<IService, FirstService>()
+                .AddScoped<IService, SecondService>())
+            .Sut(out var sutVar, servicesVar);
 
-        Action action = () => sut.ContainSingleScoped<IService, SecondService>();
+        var then = When
+            .Invoked(sutVar, static sut => sut.ContainSingleScoped<IService, SecondService>());
 
-        action.Should().NotThrow();
+        then
+            .Result(static actual => actual.Which.ImplementationType.Should().Be<SecondService>());
     }
 
     [Fact]
     public void ContainSingleScoped_ShouldThrow_WhenImplementationIsMissing()
     {
-        var services = new ServiceCollection()
-            .AddScoped<IService, FirstService>();
-        var sut = services.Should();
+        Given
+            .New(out var servicesVar, static () => new ServiceCollection()
+                .AddScoped<IService, FirstService>())
+            .Sut(out var sutVar, servicesVar);
 
-        Action action = () => sut.ContainSingleScoped<IService, SecondService>();
-
-        action.Should().Throw<XunitException>();
+        When
+            .Caught(sutVar, static sut => sut.ContainSingleScoped<IService, SecondService>())
+            .Exception<XunitException>(static ex => ex.Which.Message.Should().Contain(nameof(SecondService)));
     }
 
     [Fact]
     public void ContainSingleScoped_ShouldThrow_WhenImplementationIsRegisteredTwice()
     {
-        var services = new ServiceCollection()
-            .AddScoped<IService, FirstService>()
-            .AddScoped<IService, FirstService>();
-        var sut = services.Should();
+        Given
+            .New(out var servicesVar, static () => new ServiceCollection()
+                .AddScoped<IService, FirstService>()
+                .AddScoped<IService, FirstService>())
+            .Sut(out var sutVar, servicesVar);
 
-        Action action = () => sut.ContainSingleScoped<IService, FirstService>();
-
-        action.Should().Throw<XunitException>();
+        When
+            .Caught(sutVar, static sut => sut.ContainSingleScoped<IService, FirstService>())
+            .Exception<XunitException>(static ex => ex.Which.Message.Should().Contain(nameof(FirstService)));
     }
 
     [Fact]
     public void ContainScoped_ShouldPass_WhenServiceIsRegisteredTwice()
     {
-        var services = new ServiceCollection()
-            .AddScoped<IService, FirstService>()
-            .AddScoped<IService, SecondService>();
-        var sut = services.Should();
+        Given
+            .New(out var servicesVar, static () => new ServiceCollection()
+                .AddScoped<IService, FirstService>()
+                .AddScoped<IService, SecondService>())
+            .Sut(out var sutVar, servicesVar);
 
-        Action action = () => sut.ContainScoped<IService>();
+        var then = When
+            .Invoked(sutVar, static sut => sut.ContainScoped<IService>());
 
-        action.Should().NotThrow();
+        then
+            .Result(sutVar, static (actual, sut) => actual.And.Subject.Should().BeSameAs(sut.Subject));
     }
 
     [Fact]
     public void ContainScoped_ShouldThrow_WhenServiceHasAnotherLifetime()
     {
-        var services = new ServiceCollection()
-            .AddSingleton<IService, FirstService>();
-        var sut = services.Should();
+        Given
+            .New(out var servicesVar, static () => new ServiceCollection()
+                .AddSingleton<IService, FirstService>())
+            .Sut(out var sutVar, servicesVar);
 
-        Action action = () => sut.ContainScoped<IService>();
-
-        action.Should().Throw<XunitException>();
+        When
+            .Caught(sutVar, static sut => sut.ContainScoped<IService>())
+            .Exception<XunitException>(static ex => ex.Which.Message.Should().Contain(nameof(IService)));
     }
 
     private interface IService;
@@ -73,4 +82,9 @@ public class ServiceCollectionAssertionsTests : BaseTest
     private sealed class FirstService : IService;
 
     private sealed class SecondService : IService;
+}
+
+public sealed class ServiceCollectionAssertionsTestsGivenContext(BaseTest test) : GivenContext<ServiceCollectionAssertionsTestsGivenContext, ServiceCollectionAssertions, IServiceCollection>(test)
+{
+    protected override ServiceCollectionAssertions CreateSut(IServiceCollection arg) => arg.Should();
 }
