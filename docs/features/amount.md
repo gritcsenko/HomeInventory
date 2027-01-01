@@ -29,7 +29,7 @@ Because every change is kept, the total can also be calculated later. When the w
 
 Each unit measures one kind of thing: pieces, length, area, volume or weight. Units of the same kind can always be converted, and the conversion is the same for every product.
 
-A temperature is never an amount. Temperatures cannot be added up or consumed.
+A temperature is never an amount. Temperatures cannot be added up or consumed, so "1 kelvin of milk" is refused.
 
 ## Units of different kinds
 
@@ -38,6 +38,7 @@ To convert between kinds, such as grams to meters, the application needs to know
 - **Mass links all kinds.** With one density for each kind, every kind can be converted to every other.
 - **A density belongs to one product.** 1 meter of cable and 1 meter of rope have different weights.
 - **A density can be unknown.** Then the application asks when it needs it.
+- **A density can be measured.** A user who measures and weighs the same piece of cable, such as 10 meters and 400 grams, knows that 1 meter weighs 40 grams.
 - **A density is a constant.** This is not exact for products such as apples or flour. Small errors add up until the user says what is really there.
 
 Products with clearly different densities need different names, such as two types of cable.
@@ -47,6 +48,27 @@ Products with clearly different densities need different names, such as two type
 - An amount with an unknown density could not be stored.
 - Users who put in 1 gallon expect to see 1 gallon, not a converted and rounded value.
 - When a density is corrected, amounts that were already converted would stay wrong.
+
+## Rules that did not work
+
+Simpler rules were considered. Each of them failed for an ordinary example:
+
+| Rule | Example that it gets wrong |
+| :--- | :--- |
+| Allow every unit except temperatures, without any other check | 2 miles of milk would be accepted |
+| Allow only pieces, volume and weight | 60 meters of cable would be refused |
+| Allow only units of the same kind as the last known amount | Consuming 200 grams from a glass of water would be refused |
+| Make the total unknown when it cannot be calculated | 60 meters of cable minus 400 grams would be lost, although the total can be calculated when the weight of 1 meter becomes known |
+
+The application cannot tell that 2 miles of milk is wrong when nothing is known about milk. The name of a product does not say how it is measured.
+
+## Open questions
+
+These cases are not decided as of January 1, 2027. They are listed in [#32](https://github.com/gritcsenko/HomeInventory/issues/32).
+
+- **Corrections:** a user typed 10 gallons instead of 1. Is the correction a new change, or does the wrong change disappear?
+- **Moving:** a user moves milk from the pantry to the fridge. Is this one change or two?
+- **Time:** a user records today what they consumed yesterday. In between, another user said what is really there. Does the change still count?
 
 ## Related pages
 
