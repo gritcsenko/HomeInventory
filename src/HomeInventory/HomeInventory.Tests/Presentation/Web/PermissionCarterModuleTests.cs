@@ -23,7 +23,7 @@ public sealed class PermissionCarterModuleTests() : BaseApiModuleTests<Permissio
             .Invoked(sutVar, routeBuilderVar, static (sut, routeBuilder) => sut.AddRoutes(routeBuilder));
 
         then
-            .Ensure(sutVar, dataSourcesVar, static (module, dataSources) =>
+            .EnsureThat(sutVar, dataSourcesVar, static (module, dataSources) =>
             {
                 var metadata = dataSources.Should().ContainSingle()
                     .Which.Endpoints.OfType<RouteEndpoint>().Should().ContainSingle()

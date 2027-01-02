@@ -53,6 +53,6 @@ public sealed class FluentOptionsValidatorTests() : BaseTest<FluentOptionsValida
 
         then
             .Result(actual => actual.Should().BeSameAs(ValidateOptionsResult.Success))
-            .Ensure(validatorVar, validationContextVar, static (validator, context) => validator.Received(1).Validate(context));
+            .EnsureThat(validatorVar, validationContextVar, static (validator, context) => validator.Received(1).Validate(context));
     }
 }

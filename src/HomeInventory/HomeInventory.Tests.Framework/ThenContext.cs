@@ -46,22 +46,22 @@ public class ThenContext<TResult>(VariablesContainer variables, IVariable<TResul
 
 public class ThenContext(VariablesContainer variables) : BaseContext(variables)
 {
-    public ThenContext Ensure<TArg1, TArg2, TArg3>(IVariable<TArg1> arg1Variable, IVariable<TArg2> arg2Variable, IVariable<TArg3> arg3Variable, Action<TArg1, TArg2, TArg3> assert)
+    public ThenContext EnsureThat<TArg1, TArg2, TArg3>(IVariable<TArg1> arg1Variable, IVariable<TArg2> arg2Variable, IVariable<TArg3> arg3Variable, Action<TArg1, TArg2, TArg3> assert)
         where TArg1 : notnull
         where TArg2 : notnull
         where TArg3 : notnull =>
-        Ensure(arg1Variable, arg2Variable, (arg1, arg2) => assert(arg1, arg2, GetValue(arg3Variable)));
+        EnsureThat(arg1Variable, arg2Variable, (arg1, arg2) => assert(arg1, arg2, GetValue(arg3Variable)));
 
-    public ThenContext Ensure<TArg1, TArg2>(IVariable<TArg1> arg1Variable, IVariable<TArg2> arg2Variable, Action<TArg1, TArg2> assert)
+    public ThenContext EnsureThat<TArg1, TArg2>(IVariable<TArg1> arg1Variable, IVariable<TArg2> arg2Variable, Action<TArg1, TArg2> assert)
         where TArg1 : notnull
         where TArg2 : notnull =>
-        Ensure(arg1Variable, arg1 => assert(arg1, GetValue(arg2Variable)));
+        EnsureThat(arg1Variable, arg1 => assert(arg1, GetValue(arg2Variable)));
 
-    public ThenContext Ensure<TArg1>(IVariable<TArg1> argVariable, Action<TArg1> assert)
+    public ThenContext EnsureThat<TArg1>(IVariable<TArg1> argVariable, Action<TArg1> assert)
         where TArg1 : notnull =>
-        Ensure(() => assert(GetValue(argVariable)));
+        EnsureThat(() => assert(GetValue(argVariable)));
 
-    public ThenContext Ensure(Action assert)
+    public ThenContext EnsureThat(Action assert)
     {
         using var scope = new AssertionScope();
         assert();

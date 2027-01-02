@@ -41,7 +41,7 @@ public class UserRepositoryTests() : BaseTest<UserRepositoryTestsGivenContext>(s
             .InvokedAsync(sutVar, userVar, static (sut, user, t) => sut.AddAsync(user, t));
 
         then
-            .Ensure(eventsPersistenceVar, userVar, static (eventsPersistence, user) => eventsPersistence.ReceivedCalls().Should().ContainSingle().Which.GetArguments().Should().HaveElementAt(0, user));
+            .EnsureThat(eventsPersistenceVar, userVar, static (eventsPersistence, user) => eventsPersistence.ReceivedCalls().Should().ContainSingle().Which.GetArguments().Should().HaveElementAt(0, user));
     }
 
     [Fact]

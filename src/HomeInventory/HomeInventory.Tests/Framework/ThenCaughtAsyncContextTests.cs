@@ -17,7 +17,7 @@ public sealed class ThenCaughtAsyncContextTests() : BaseTest<ThenCaughtAsyncCont
             .InvokedAsync(sutVar, caughtVar, static (sut, caught, _) => sut.ExceptionAsync<InvalidOperationException>(ex => caught.Add(ex.Which)));
 
         then
-            .Ensure(caughtVar, expectedVar, static (caught, expected) => caught.Should().ContainSingle().Which.Should().BeSameAs(expected));
+            .EnsureThat(caughtVar, expectedVar, static (caught, expected) => caught.Should().ContainSingle().Which.Should().BeSameAs(expected));
     }
 
     [Fact]
@@ -32,7 +32,7 @@ public sealed class ThenCaughtAsyncContextTests() : BaseTest<ThenCaughtAsyncCont
             .InvokedAsync(sutVar, caughtVar, static (sut, caught, _) => sut.ExceptionAsync<InvalidOperationException>(ex => caught.Add(ex.Which)));
 
         then
-            .Ensure(caughtVar, expectedVar, static (caught, expected) => caught.Should().ContainSingle().Which.Should().BeSameAs(expected));
+            .EnsureThat(caughtVar, expectedVar, static (caught, expected) => caught.Should().ContainSingle().Which.Should().BeSameAs(expected));
     }
 
     [Fact]
@@ -50,7 +50,7 @@ public sealed class ThenCaughtAsyncContextTests() : BaseTest<ThenCaughtAsyncCont
             .InvokedAsync(sutVar[0], static (sut, _) => sut.ExceptionAsync<InvalidOperationException>(static _ => { }));
 
         then
-            .Ensure(tokensVar, tokens => tokens.Should().ContainSingle().Which.Should().Be(Cancellation.Token));
+            .EnsureThat(tokensVar, tokens => tokens.Should().ContainSingle().Which.Should().Be(Cancellation.Token));
     }
 
     [Fact]

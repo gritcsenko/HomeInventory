@@ -29,7 +29,7 @@ public class BaseModuleTests() : BaseTest<FunctionalModuleTestGivenContext<Subje
             .Invoked(sutVar, static sut => sut.DependsOn<SubjectDependentModule>());
 
         then
-            .Ensure(sutVar,
+            .EnsureThat(sutVar,
                 sut => sut.Dependencies.Should().ContainSingle(t => t == typeof(SubjectDependentModule)));
     }
 
@@ -87,11 +87,11 @@ public class BaseModuleTests() : BaseTest<FunctionalModuleTestGivenContext<Subje
             .InvokedAsync(sutVar, contextVar, static (sut, ctx, ct) => sut.AddServicesAsync(ctx, ct));
 
         then
-            .Ensure(sutVar, static sut => sut.Dependencies.Should().BeEmpty())
-            .Ensure(contextVar, static ctx => _ = ctx.DidNotReceive().Modules)
-            .Ensure(contextVar, static ctx => _ = ctx.DidNotReceive().Configuration)
-            .Ensure(contextVar, static ctx => _ = ctx.DidNotReceive().Services)
-            .Ensure(contextVar, static ctx => _ = ctx.DidNotReceive().FeatureManager);
+            .EnsureThat(sutVar, static sut => sut.Dependencies.Should().BeEmpty())
+            .EnsureThat(contextVar, static ctx => _ = ctx.DidNotReceive().Modules)
+            .EnsureThat(contextVar, static ctx => _ = ctx.DidNotReceive().Configuration)
+            .EnsureThat(contextVar, static ctx => _ = ctx.DidNotReceive().Services)
+            .EnsureThat(contextVar, static ctx => _ = ctx.DidNotReceive().FeatureManager);
     }
 
     [Fact]
@@ -105,8 +105,8 @@ public class BaseModuleTests() : BaseTest<FunctionalModuleTestGivenContext<Subje
             .InvokedAsync(sutVar, contextVar, static (sut, ctx, ct) => sut.BuildAppAsync(ctx, ct));
 
         then
-            .Ensure(sutVar, static sut => sut.Dependencies.Should().BeEmpty())
-            .Ensure(contextVar, static ctx => _ = ctx.DidNotReceive().ApplicationBuilder)
-            .Ensure(contextVar, static ctx => _ = ctx.DidNotReceive().EndpointRouteBuilder);
+            .EnsureThat(sutVar, static sut => sut.Dependencies.Should().BeEmpty())
+            .EnsureThat(contextVar, static ctx => _ = ctx.DidNotReceive().ApplicationBuilder)
+            .EnsureThat(contextVar, static ctx => _ = ctx.DidNotReceive().EndpointRouteBuilder);
     }
 }
