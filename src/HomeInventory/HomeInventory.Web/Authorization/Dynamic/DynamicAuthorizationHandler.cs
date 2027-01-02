@@ -20,7 +20,7 @@ public class DynamicAuthorizationHandler : AuthorizationHandler<DynamicPermissio
 
         if (httpContext.GetEndpoint() is not { } endpoint)
         {
-            Fail("HTTP context has ho endpoint");
+            Fail("HTTP context has no endpoint");
             return;
         }
 

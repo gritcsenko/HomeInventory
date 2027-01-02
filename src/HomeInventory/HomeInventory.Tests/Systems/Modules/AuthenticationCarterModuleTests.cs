@@ -16,7 +16,7 @@ using Microsoft.AspNetCore.Routing;
 namespace HomeInventory.Tests.Systems.Modules;
 
 [UnitTest]
-public class AuthenticationModuleTests() : BaseApiModuleTests<AuthenticationModuleTestContext>(static t => new(t))
+public class AuthenticationCarterModuleTests() : BaseApiModuleTests<AuthenticationCarterModuleTestContext>(static t => new(t))
 {
     [Fact]
     public async Task AddRoutes_ShouldRegister()
@@ -48,8 +48,6 @@ public class AuthenticationModuleTests() : BaseApiModuleTests<AuthenticationModu
             .HttpContext(out var contextVar)
             .New<LoginRequest>(out var loginRequestVar)
             .New<AuthenticateResult>(out var authenticateResultVar)
-            // .Map<LoginRequest>(out var loginRequestVar).To<AuthenticateQuery>(out var authenticateQueryVar)
-            // .Map<AuthenticateResult>(out var authenticateResultVar).To<LoginResponse>(out var loginResponseVar)
             .SubstituteFor(out IVariable<IUserService> userServiceVar, loginRequestVar, authenticateResultVar, (s, l, r) =>
                 s.AuthenticateAsync(Arg.Is<AuthenticateQuery>(q => q != null && q.Email.Value == l.Email && q.Password == l.Password), Cancellation.Token)
                     .Returns(QueryResult.From(r)))

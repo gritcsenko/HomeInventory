@@ -100,7 +100,7 @@ internal sealed class UserService(IAuthenticationTokenGenerator tokenGenerator, 
     }
 
     private async Task<bool> IsPasswordMatchAsync(User user, string password, CancellationToken cancellationToken) =>
-        await _hasher.VarifyHashAsync(password, user.PasswordHash, cancellationToken);
+        await _hasher.VerifyHashAsync(password, user.PasswordHash, cancellationToken);
 
     private async Task<Result<User>> CreateUserAsync(RegisterCommand command, CancellationToken cancellationToken = default) =>
         await UserId

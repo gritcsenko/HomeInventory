@@ -32,7 +32,7 @@ public class MeasurementTypeTests : BaseTest
     }
 
     [Fact]
-    public void FieldsShoulHaveMatchedName()
+    public void FieldsShouldHaveMatchedName()
     {
         var fields = typeof(MeasurementType).GetFieldsOfType<MeasurementType>().ToArray();
 

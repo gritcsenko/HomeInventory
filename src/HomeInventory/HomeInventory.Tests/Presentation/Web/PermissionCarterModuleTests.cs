@@ -1,4 +1,5 @@
 using HomeInventory.Tests.Systems.Modules;
+using HomeInventory.Web.Authorization.Dynamic;
 using HomeInventory.Web.Modules;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Routing;
@@ -7,7 +8,7 @@ using Microsoft.AspNetCore.Routing.Patterns;
 namespace HomeInventory.Tests.Presentation.Web;
 
 [UnitTest]
-public sealed class PermissionModuleTests() : BaseApiModuleTests<PermissionModuleTestsGivenContext>(t => new(t))
+public sealed class PermissionCarterModuleTests() : BaseApiModuleTests<PermissionCarterModuleTestsGivenContext>(t => new(t))
 {
     [Fact]
     public async Task AddRoutes_ShouldRegister()
@@ -31,7 +32,7 @@ public sealed class PermissionModuleTests() : BaseApiModuleTests<PermissionModul
 
                 metadata
                     .And.Subject.GetMetadata<AuthorizeAttribute>().Should().NotBeNull()
-                    .And.Subject.Policy.Should().Be("Dynamic");
+                    .And.Subject.Policy.Should().Be(AuthorizationPolicyNames.Dynamic);
 
                 metadata
                     .And.Subject.GetMetadata<HttpMethodMetadata>().Should().NotBeNull()

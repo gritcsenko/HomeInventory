@@ -50,7 +50,7 @@ public sealed class DynamicAuthorizationHandlerTests() : BaseTest<DynamicAuthori
             {
                 context.HasFailed.Should().BeTrue();
                 context.FailureReasons.Should().ContainSingle()
-                    .Which.Message.Should().Be("HTTP context has ho endpoint");
+                    .Which.Message.Should().Be("HTTP context has no endpoint");
             });
     }
 
