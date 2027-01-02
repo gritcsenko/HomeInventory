@@ -1003,8 +1003,8 @@
       "homeinventory.domain.storagemanagement": {
         "type": "Project",
         "dependencies": {
-          "HomeInventory.Domain.Primitives": "[1.0.0, )",
-          "HomeInventory.Modules.Interfaces": "[1.0.0, )"
+          "HomeInventory.Domain": "[1.0.0, )",
+          "HomeInventory.Domain.Primitives": "[1.0.0, )"
         }
       },
       "homeinventory.domain.usermanagement": {

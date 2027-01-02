@@ -110,9 +110,9 @@ public sealed class ArchitectureExpectedDependenciesTheoryData : TheoryData<stri
         ]);
         Add(AssemblyReferences.DomainStorageManagement,
         [
+            AssemblyReferences.Domain,
             AssemblyReferences.DomainPrimitives,
             AssemblyReferences.Core,
-            modulesInterfaces,
         ]);
         Add(AssemblyReferences.DomainUserManagement,
         [
@@ -128,6 +128,7 @@ public sealed class ArchitectureExpectedDependenciesTheoryData : TheoryData<stri
         [
             AssemblyReferences.InfrastructureFramework,
             AssemblyReferences.DomainStorageManagement,
+            AssemblyReferences.Domain,
             AssemblyReferences.DomainPrimitives,
             AssemblyReferences.Core,
             modulesInterfaces,

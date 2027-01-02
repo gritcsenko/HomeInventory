@@ -2,7 +2,7 @@ using HomeInventory.Domain.Primitives;
 using HomeInventory.Domain.Primitives.Ids;
 using System.Runtime.CompilerServices;
 
-namespace HomeInventory.Domain.StorageManagement.ValueObjects;
+namespace HomeInventory.Domain.ValueObjects;
 
 public sealed class MeasurementType : BaseEnumeration<MeasurementType, Ulid>
 {

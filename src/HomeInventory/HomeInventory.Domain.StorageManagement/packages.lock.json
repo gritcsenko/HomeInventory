@@ -32,6 +32,13 @@
           "System.Reactive": "[7.0.0, )"
         }
       },
+      "homeinventory.domain": {
+        "type": "Project",
+        "dependencies": {
+          "HomeInventory.Domain.Primitives": "[1.0.0, )",
+          "HomeInventory.Modules.Interfaces": "[1.0.0, )"
+        }
+      },
       "homeinventory.domain.primitives": {
         "type": "Project",
         "dependencies": {

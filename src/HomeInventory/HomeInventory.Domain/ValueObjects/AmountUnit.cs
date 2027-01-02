@@ -2,7 +2,7 @@ using System.Runtime.CompilerServices;
 using HomeInventory.Domain.Primitives;
 using HomeInventory.Domain.Primitives.Ids;
 
-namespace HomeInventory.Domain.StorageManagement.ValueObjects;
+namespace HomeInventory.Domain.ValueObjects;
 
 public sealed class AmountUnit : BaseEnumeration<AmountUnit, Ulid>
 {

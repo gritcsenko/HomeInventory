@@ -1,6 +1,6 @@
 using HomeInventory.Domain.Primitives;
 
-namespace HomeInventory.Domain.StorageManagement.ValueObjects;
+namespace HomeInventory.Domain.ValueObjects;
 
 public sealed class Amount : ValueObject<Amount>
 {

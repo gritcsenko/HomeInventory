@@ -53,6 +53,8 @@ All projects are in link:../../src/HomeInventory[src/HomeInventory]. This docume
 |Types without domain knowledge, such as `Optional`, `Result` and `DirectedAcyclicGraph`
 |===
 
+A concept that any feature can need, such as an amount with its unit, belongs to `Domain`. No feature then has to depend on another feature to use it.
+
 === Project dependencies
 
 An arrow points from a project to a project that it references. The diagram omits the test projects and the references that also follow from a longer path.
@@ -108,8 +110,7 @@ graph TD
     Domain --> DomainPrimitives
     Domain --> ModulesInterfaces
     DomainPrimitives --> Core
-    DomainStorageManagement --> DomainPrimitives
-    DomainStorageManagement --> ModulesInterfaces
+    DomainStorageManagement --> Domain
     DomainUserManagement --> DomainPrimitives
     Infrastructure --> Application
     Infrastructure --> InfrastructureFramework

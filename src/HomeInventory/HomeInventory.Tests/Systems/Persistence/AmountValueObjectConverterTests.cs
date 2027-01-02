@@ -1,4 +1,4 @@
-using HomeInventory.Domain.StorageManagement.ValueObjects;
+using HomeInventory.Domain.ValueObjects;
 using HomeInventory.Infrastructure.StorageManagement.Models;
 using HomeInventory.Tests.Domain.ValueObjects;
 

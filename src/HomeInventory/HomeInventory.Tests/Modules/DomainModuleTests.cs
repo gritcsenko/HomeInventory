@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using HomeInventory.Domain;
 using HomeInventory.Domain.Primitives.Ids;
+using HomeInventory.Domain.ValueObjects;
 
 namespace HomeInventory.Tests.Modules;
 
@@ -12,5 +13,6 @@ public sealed class DomainModuleTests() : BaseModuleTest<DomainModule>(static ()
             .And.ContainSingleSingleton<IScopeFactory>()
             .And.ContainSingleSingleton<IScopeContainer>()
             .And.ContainSingleSingleton<IScopeAccessor>()
+            .And.ContainSingleSingleton<IAmountFactory>()
             .And.ContainSingleTransient<TimeProvider>();
 }
