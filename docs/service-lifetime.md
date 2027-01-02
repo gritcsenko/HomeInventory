@@ -44,6 +44,7 @@ If a service keeps data of more than one kind, that is a [conflict](#when-the-an
 Look at each constructor parameter. A service keeps what it receives for as long as it lives.
 
 - A singleton shall not receive a scoped service. It would keep the service of the first request forever.
+- A singleton shall not receive a transient service that in turn receives a scoped one, however many services are in between. It would keep the scoped service through them.
 - A singleton should not receive a transient service that keeps state. That state would then be shared by all requests.
 
 If the service breaks one of these rules, that is a [conflict](#when-the-answers-conflict).
@@ -65,6 +66,14 @@ Run the integration tests, or start the application in the development environme
 Cannot consume scoped service '…' from singleton '…'.
 ```
 
+If a factory method creates the service, .NET cannot see what the service receives. Then the application starts, and the error appears only when the service is used for the first time:
+
+```text
+Cannot resolve scoped service '…' from root provider.
+```
+
+Outside the development environment there is no error at all: the singleton silently keeps the service of the first request. So a service that a factory method creates needs a test that uses it in the development environment.
+
 The application does not find the other mistakes on this page. Look for them in the code review.
 
 ## When one interface has several implementations
@@ -81,10 +90,28 @@ The class that receives the interface does not know which implementation it gets
 
 - **A new implementation can cause a conflict** in a class that nobody changed. Do step 4 for the new implementation before you register it.
 - **The error names the interface**, not the implementation. Look at the lifetime of each implementation to find the cause.
-- **Do not give all implementations the same lifetime to solve a conflict.** Solve it for the implementation that causes it, as described in the next section.
+- **Do not give all implementations the same lifetime to solve a conflict.** Solve it for the implementation that causes it, as described in [When the answers conflict](#when-the-answers-conflict).
 - **A method that registers implementations** should not set one lifetime for all of them, unless the steps give the same answer for each.
 
 Example: a singleton receives all checks for a new password as a collection. The check for the length keeps nothing and is transient. A new check compares the password with the data of the current request and is scoped. The singleton is now in conflict, although neither it nor the first check changed.
+
+## When a service wraps another one
+
+Two patterns wrap a service:
+
+- A **decorator** has the same interface as the service inside it and adds something, such as a cache or a log message.
+- An **adapter** gives the service inside it a different interface.
+
+The wrapper and the service inside it are two services, so do the steps for each of them, starting with the inner one. These points need attention:
+
+- **The wrapper keeps the inner service for as long as it lives.** Step 3 applies: a singleton wrapper shall not receive a scoped inner service. A wrapper that lives shorter than the inner service is fine.
+- **Ask whose state the wrapper itself keeps.** A wrapper that only passes calls on keeps nothing. A cache is state that all requests share, even if the inner service is scoped.
+- **The users of the service now get the lifetime of the wrapper.** If you put a scoped decorator around a singleton, every singleton that uses it is in conflict. Do step 4 for the wrapper.
+- **In a chain of decorators, check every link.** The users see only the outermost one, but a scoped service further inside causes the same conflict.
+- **Register the inner service on its own**, and let the container create it. If a factory method creates the inner service with `new`, the container does not dispose of it.
+- **Decorators are often created by a factory method.** Then step 6 finds a wrong lifetime only when the service is used.
+
+Example: a repository is scoped, because it works with the data of one request. A decorator caches what the repository reads, and all requests share the cache. The cache makes the decorator a singleton, but a singleton shall not receive the repository. Both answers are right, so the design changes: the cache moves into its own singleton. The decorator then keeps nothing and becomes transient. It receives the cache and the repository.
 
 ## When the answers conflict
 
@@ -94,7 +121,7 @@ A conflict has one of three causes:
 
 - **A service changed inside.** Its lifetime was right, but one of the changes listed at the top of this page made it wrong. This happens even if everyone follows the steps.
 - **A service was registered without these steps.** Its lifetime was wrong from the start.
-- **An implementation was added** to an [interface that has several](#when-one-interface-has-several-implementations). All lifetimes can be right, but a class that receives the interface now also gets a service with another lifetime.
+- **An implementation was added** to an [interface that has several](#when-one-interface-has-several-implementations). All lifetimes can be right, but a class that receives the interface now also gets a service with another lifetime. The same happens when a decorator is put around a service.
 
 **First check both services.** A conflict is between two services, and the lifetime of one or both can change. Do steps 1 and 2 for each of them. Then do steps 3 and 4 for each service whose lifetime changes, and continue until no conflict is left.
 
@@ -111,6 +138,7 @@ Example of a change that affects both services:
 |:---|:---|
 | The service keeps data of more than one kind | Split it into one service for each kind. |
 | A singleton needs a scoped service | Pass the scoped service, or the data from it, to the method that needs it. If the singleton works outside a request, let it create a scope for each piece of work and dispose of that scope afterwards. |
+| A [wrapper](#when-a-service-wraps-another-one) keeps data that all requests share, and the service inside it is scoped | Move the shared data into its own singleton. |
 | A singleton needs a transient service that keeps state | Let the singleton create a new instance for each piece of work. |
 | A service that keeps nothing is a singleton only because it is expensive to create, and it needs a scoped service | Move the expensive part into its own singleton. The rest is then cheap to create, so step 2 applies to it. |
 | A singleton is not safe to use from several threads | Make its state safe to share, or stop sharing it. |
