@@ -1,0 +1,95 @@
+# How to choose the lifetime of a service
+
+This page is for developers who register a service. Follow the steps in order. Choose the lifetime from what the service does, not from how a similar service is registered.
+
+Repeat the steps whenever a service gets a new field or a new constructor parameter, because either can change the answer.
+
+## Terms
+
+| Term | Meaning |
+|:---|:---|
+| Singleton | One instance for the whole application |
+| Scoped | One instance for each request |
+| Transient | A new instance each time a service is needed |
+| State | Data that the service keeps between two calls and that can change |
+
+"Shall" marks a requirement. "Should" marks a recommendation: you can choose differently if you have a reason, and you write that reason in the pull request.
+
+## Step 1: Ask whose state the service keeps
+
+Data that a method receives, uses and forgets is not state.
+
+| The service keeps | Lifetime | If you choose wrongly |
+|:---|:---|:---|
+| Data of one request | Scoped | As a singleton, it shows the data of one user to another. As a transient, each part of the request sees different data. |
+| Data that all requests share | Singleton | With any other lifetime, each request starts without the shared data. |
+| Data of the one object that uses it | Transient | With any other lifetime, two users of the service change each other's data. |
+| Nothing | Go on with step 2 | Every lifetime gives the right result. |
+
+If a service keeps data of more than one kind, that is a [conflict](#when-the-answers-conflict).
+
+## Step 2: If it keeps nothing, ask what it costs to create
+
+- **Cheap to create:** the service should be transient. If someone later adds state by mistake, the data is lost, which a test can show. In a singleton, the same mistake can show the data of one user to another.
+- **Expensive to create:** the service should be a singleton. Examples are a service that reads a file or compiles a pattern in its constructor.
+
+## Step 3: Check what the service receives
+
+Look at each constructor parameter. A service keeps what it receives for as long as it lives.
+
+- A singleton shall not receive a scoped service. It would keep the service of the first request forever.
+- A singleton should not receive a transient service that keeps state. That state would then be shared by all requests.
+
+If the service breaks one of these rules, that is a [conflict](#when-the-answers-conflict).
+
+## Step 4: Check who receives the service
+
+Look at each class that has the service as a constructor parameter, and apply step 3 to that class. If you make a service scoped, a singleton that uses it is now in [conflict](#when-the-answers-conflict).
+
+## Step 5: Check the demands of the lifetime
+
+- **Singleton:** it shall be safe to use from several threads at once, because requests run at the same time.
+- **Transient:** it shall not need to be disposed of by the container. The container keeps every such instance until the request ends, or until the application stops if a singleton uses it. If the service has to be disposed of, that is a [conflict](#when-the-answers-conflict).
+
+## Step 6: Start the application
+
+Run the integration tests, or start the application in the development environment. If a singleton receives a scoped service, the application does not start, and the error names both services:
+
+```text
+Cannot consume scoped service '…' from singleton '…'.
+```
+
+The application does not find the other mistakes on this page. Look for them in the code review.
+
+## When the answers conflict
+
+A conflict shows that the design has to change. Do not pick a lifetime that only makes the error go away: the service would then lose data or share data it must not share.
+
+| Conflict | Change |
+|:---|:---|
+| The service keeps data of more than one kind | Split it into one service for each kind. |
+| A singleton needs a scoped service | Pass the scoped service, or the data from it, to the method that needs it. If the singleton works outside a request, let it create a scope for each piece of work and dispose of that scope afterwards. |
+| A singleton needs a transient service that keeps state | Let the singleton create a new instance for each piece of work. |
+| A service that keeps nothing is a singleton only because it is expensive to create, and it needs a scoped service | Move the expensive part into its own singleton. The rest is then cheap to create, so step 2 applies to it. |
+| A singleton is not safe to use from several threads | Make its state safe to share, or stop sharing it. |
+| A transient service has to be disposed of | Create it with a factory, and let the code that uses it dispose of it. |
+| An existing registration differs from the answer of these steps | Change the registration. That it exists is no reason to keep it. |
+
+After the change, start again with step 1 for each service that you changed.
+
+## Examples
+
+| Service | What decides | Lifetime |
+|:---|:---|:---|
+| Keeps the ID of the request for log messages | Data of one request | Scoped |
+| Keeps entities that were read, to save their changes together | Data of one request | Scoped |
+| Keeps exchange rates so that they are read only once a day | Data that all requests share | Singleton |
+| Collects the parts of one text and then joins them | Data of the one object that uses it | Transient |
+| Converts liters to gallons | Keeps nothing, cheap to create | Transient |
+| Checks text with patterns that it compiles in its constructor | Keeps nothing that changes, expensive to create | Singleton |
+
+## Sources
+
+- [Dependency injection guidelines for .NET](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection/guidelines)
+- [Service lifetimes in .NET](https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection/service-lifetimes)
+- [Captive dependency](https://blog.ploeh.dk/2014/06/02/captive-dependency/), the article that named the mistake in step 3

@@ -2348,10 +2348,7 @@ public sealed class Contracts[Module]ValidatorsModule : BaseModuleWithCarter
 }
 ```
 
-3. **Service lifetimes**:
-   - **Scoped**: Most services, repositories, DbContext
-   - **Singleton**: Mappers (static), caching services, configuration
-   - **Transient**: Stateless utilities, validators
+3. **Service lifetimes**: follow the steps in [How to choose the lifetime of a service](../docs/service-lifetime.md). Choose the lifetime from what the service does, not from how a similar service is registered.
 
 4. **Constructor injection** (preferred):
 
