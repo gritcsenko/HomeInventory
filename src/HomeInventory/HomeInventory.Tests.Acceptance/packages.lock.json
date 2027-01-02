@@ -969,6 +969,7 @@
           "HomeInventory.Contracts.UserManagement.Validators": "[1.0.0, )",
           "HomeInventory.Contracts.Validations": "[1.0.0, )",
           "HomeInventory.Infrastructure": "[1.0.0, )",
+          "HomeInventory.Infrastructure.StorageManagement": "[1.0.0, )",
           "HomeInventory.Infrastructure.UserManagement": "[1.0.0, )",
           "HomeInventory.Logging": "[1.0.0, )",
           "HomeInventory.Modules": "[1.0.0, )",
@@ -1064,6 +1065,13 @@
           "Ulid": "[2.0.1, )"
         }
       },
+      "homeinventory.domain.storagemanagement": {
+        "type": "Project",
+        "dependencies": {
+          "HomeInventory.Domain": "[1.0.0, )",
+          "HomeInventory.Domain.Primitives": "[1.0.0, )"
+        }
+      },
       "homeinventory.domain.usermanagement": {
         "type": "Project",
         "dependencies": {
@@ -1095,6 +1103,13 @@
           "HomeInventory.Domain.Primitives": "[1.0.0, )",
           "Microsoft.EntityFrameworkCore": "[11.0.1, )",
           "Riok.Mapperly": "[4.3.1, )"
+        }
+      },
+      "homeinventory.infrastructure.storagemanagement": {
+        "type": "Project",
+        "dependencies": {
+          "HomeInventory.Domain.StorageManagement": "[1.0.0, )",
+          "HomeInventory.Infrastructure.Framework": "[1.0.0, )"
         }
       },
       "homeinventory.infrastructure.usermanagement": {

@@ -34,6 +34,7 @@ public sealed class ArchitectureExpectedDependenciesTheoryData : TheoryData<stri
             contractsUserManagement,
             AssemblyReferences.WebFramework,
             AssemblyReferences.Core,
+            modulesInterfaces,
         ]);
         Add(AssemblyReferences.Logging,
         [
@@ -44,6 +45,7 @@ public sealed class ArchitectureExpectedDependenciesTheoryData : TheoryData<stri
         [
             contracts,
             AssemblyReferences.WebFramework,
+            modulesInterfaces,
         ]);
         Add(AssemblyReferences.DomainPrimitives,
         [
@@ -108,6 +110,12 @@ public sealed class ArchitectureExpectedDependenciesTheoryData : TheoryData<stri
             AssemblyReferences.Core,
             modulesInterfaces,
         ]);
+        Add(AssemblyReferences.DomainStorageManagement,
+        [
+            AssemblyReferences.Domain,
+            AssemblyReferences.DomainPrimitives,
+            AssemblyReferences.Core,
+        ]);
         Add(AssemblyReferences.DomainUserManagement,
         [
             AssemblyReferences.DomainPrimitives,
@@ -117,6 +125,15 @@ public sealed class ArchitectureExpectedDependenciesTheoryData : TheoryData<stri
         [
             AssemblyReferences.DomainPrimitives,
             AssemblyReferences.Core,
+        ]);
+        Add(AssemblyReferences.InfrastructureStorageManagement,
+        [
+            AssemblyReferences.InfrastructureFramework,
+            AssemblyReferences.DomainStorageManagement,
+            AssemblyReferences.Domain,
+            AssemblyReferences.DomainPrimitives,
+            AssemblyReferences.Core,
+            modulesInterfaces,
         ]);
         Add(AssemblyReferences.InfrastructureUserManagement,
         [
@@ -155,7 +172,7 @@ public sealed class ArchitectureExpectedDependenciesTheoryData : TheoryData<stri
             AssemblyReferences.DomainPrimitives,
             AssemblyReferences.Core,
             modulesInterfaces,
-        ]);
+        ], "HealthChecks", "Scalar");
 
         Add(AssemblyReferences.Api,
         [

@@ -9,9 +9,11 @@ using HomeInventory.Contracts.UserManagement.Validators;
 using HomeInventory.Contracts.Validations;
 using HomeInventory.Domain;
 using HomeInventory.Domain.Primitives;
+using HomeInventory.Domain.StorageManagement.Aggregates;
 using HomeInventory.Domain.UserManagement.Aggregates;
 using HomeInventory.Infrastructure;
 using HomeInventory.Infrastructure.Framework;
+using HomeInventory.Infrastructure.StorageManagement;
 using HomeInventory.Infrastructure.UserManagement;
 using HomeInventory.Logging;
 using HomeInventory.Modules;
@@ -44,7 +46,9 @@ public static class AssemblyReferences
     public static IAssemblyReference ApplicationUserManagement { get; } = new BaseAssemblyReference(typeof(ApplicationUserManagementModule));
     public static IAssemblyReference ApplicationUserManagementInterfaces { get; } = new BaseAssemblyReference(typeof(IUserService));
     public static IAssemblyReference InfrastructureFramework { get; } = new BaseAssemblyReference(typeof(IDatabaseContext));
+    public static IAssemblyReference InfrastructureStorageManagement { get; } = new BaseAssemblyReference(typeof(InfrastructureStorageManagementModule));
     public static IAssemblyReference InfrastructureUserManagement { get; } = new BaseAssemblyReference(typeof(InfrastructureUserManagementModule));
+    public static IAssemblyReference DomainStorageManagement { get; } = new BaseAssemblyReference(typeof(Stock));
     public static IAssemblyReference DomainUserManagement { get; } = new BaseAssemblyReference(typeof(User));
 
     public static readonly IReadOnlyDictionary<string, IAssemblyReference> References = new Dictionary<string, IAssemblyReference>
@@ -69,7 +73,9 @@ public static class AssemblyReferences
         [nameof(ApplicationUserManagement)] = ApplicationUserManagement,
         [nameof(ApplicationUserManagementInterfaces)] = ApplicationUserManagementInterfaces,
         [nameof(InfrastructureFramework)] = InfrastructureFramework,
+        [nameof(InfrastructureStorageManagement)] = InfrastructureStorageManagement,
         [nameof(InfrastructureUserManagement)] = InfrastructureUserManagement,
+        [nameof(DomainStorageManagement)] = DomainStorageManagement,
         [nameof(DomainUserManagement)] = DomainUserManagement,
     };
 }

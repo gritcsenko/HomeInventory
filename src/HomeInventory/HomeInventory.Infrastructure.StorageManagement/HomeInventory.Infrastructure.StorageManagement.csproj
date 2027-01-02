@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\HomeInventory.Domain.StorageManagement\HomeInventory.Domain.StorageManagement.csproj" />
+    <ProjectReference Include="..\HomeInventory.Infrastructure.Framework\HomeInventory.Infrastructure.Framework.csproj" />
+  </ItemGroup>
+</Project>

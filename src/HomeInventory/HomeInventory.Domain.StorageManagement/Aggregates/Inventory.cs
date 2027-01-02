@@ -1,6 +1,6 @@
 using HomeInventory.Domain.Entities;
 
-namespace HomeInventory.Domain.Aggregates;
+namespace HomeInventory.Domain.StorageManagement.Aggregates;
 
 public class Inventory : Stock
 {

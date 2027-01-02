@@ -4,6 +4,7 @@ using HomeInventory.Contracts.UserManagement.Validators;
 using HomeInventory.Contracts.Validations;
 using HomeInventory.Domain;
 using HomeInventory.Infrastructure;
+using HomeInventory.Infrastructure.StorageManagement;
 using HomeInventory.Infrastructure.UserManagement;
 using HomeInventory.Modules;
 using HomeInventory.Modules.Interfaces;
@@ -36,6 +37,7 @@ internal static class ApplicationModules
         new InfrastructureDatabaseModule(),
         new InfrastructurePersistenceHealthCheckModule(),
         new InfrastructureSpecificationModule(),
+        new InfrastructureStorageManagementModule(),
         new InfrastructureUserManagementDatabaseModule(),
         new InfrastructureUserManagementModule(),
     };

@@ -33,11 +33,11 @@ All projects are in link:../../src/HomeInventory[src/HomeInventory]. This docume
 |Use cases, commands and queries
 
 |Domain
-|`Domain`, `Domain.Primitives`, `Domain.UserManagement`
+|`Domain`, `Domain.Primitives`, `Domain.StorageManagement`, `Domain.UserManagement`
 |Aggregates, entities, value objects, domain events and repository interfaces
 
 |Infrastructure
-|`Infrastructure`, `Infrastructure.Framework`, `Infrastructure.UserManagement`
+|`Infrastructure`, `Infrastructure.Framework`, `Infrastructure.StorageManagement`, `Infrastructure.UserManagement`
 |Database, repositories, outbox and password hashing
 
 |Logging
@@ -52,6 +52,8 @@ All projects are in link:../../src/HomeInventory[src/HomeInventory]. This docume
 |`Core`
 |Types without domain knowledge, such as `Optional`, `Result` and `DirectedAcyclicGraph`
 |===
+
+A concept that any feature can need, such as a product or an amount with its unit, belongs to `Domain`. No feature then has to depend on another feature to use it.
 
 === Project dependencies
 
@@ -72,9 +74,11 @@ graph TD
     Core["Core"]
     Domain["Domain"]
     DomainPrimitives["Domain.Primitives"]
+    DomainStorageManagement["Domain.StorageManagement"]
     DomainUserManagement["Domain.UserManagement"]
     Infrastructure["Infrastructure"]
     InfrastructureFramework["Infrastructure.Framework"]
+    InfrastructureStorageManagement["Infrastructure.StorageManagement"]
     InfrastructureUserManagement["Infrastructure.UserManagement"]
     Logging["Logging"]
     Modules["Modules"]
@@ -85,6 +89,7 @@ graph TD
     Api --> ApplicationUserManagement
     Api --> ContractsUserManagementValidators
     Api --> ContractsValidations
+    Api --> InfrastructureStorageManagement
     Api --> InfrastructureUserManagement
     Api --> Logging
     Api --> Modules
@@ -105,10 +110,13 @@ graph TD
     Domain --> DomainPrimitives
     Domain --> ModulesInterfaces
     DomainPrimitives --> Core
+    DomainStorageManagement --> Domain
     DomainUserManagement --> DomainPrimitives
     Infrastructure --> Application
     Infrastructure --> InfrastructureFramework
     InfrastructureFramework --> DomainPrimitives
+    InfrastructureStorageManagement --> DomainStorageManagement
+    InfrastructureStorageManagement --> InfrastructureFramework
     InfrastructureUserManagement --> Infrastructure
     Logging --> Core
     Modules --> Core

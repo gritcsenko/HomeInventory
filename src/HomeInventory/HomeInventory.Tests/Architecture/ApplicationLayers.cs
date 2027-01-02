@@ -22,13 +22,13 @@ public static class ApplicationLayers
         CreateLayer("Modules SDK Layer", AssemblyReferences.Modules, AssemblyReferences.ModulesInterfaces);
 
     public static IObjectProvider<IType> Domain { get; } =
-        CreateLayer("Domain Layer", AssemblyReferences.Domain, AssemblyReferences.DomainPrimitives, AssemblyReferences.DomainUserManagement);
+        CreateLayer("Domain Layer", AssemblyReferences.Domain, AssemblyReferences.DomainPrimitives, AssemblyReferences.DomainStorageManagement, AssemblyReferences.DomainUserManagement);
 
     public static IObjectProvider<IType> Application { get; } =
         CreateLayer("Application Layer", AssemblyReferences.Application, AssemblyReferences.ApplicationFramework, AssemblyReferences.ApplicationUserManagement, AssemblyReferences.ApplicationUserManagementInterfaces);
 
     public static IObjectProvider<IType> Infrastructure { get; } =
-        CreateLayer("Infrastructure Layer", AssemblyReferences.Infrastructure, AssemblyReferences.InfrastructureFramework, AssemblyReferences.InfrastructureUserManagement);
+        CreateLayer("Infrastructure Layer", AssemblyReferences.Infrastructure, AssemblyReferences.InfrastructureFramework, AssemblyReferences.InfrastructureStorageManagement, AssemblyReferences.InfrastructureUserManagement);
 
     public static IObjectProvider<IType> Web { get; } =
         CreateLayer("Web Layer", AssemblyReferences.Web, AssemblyReferences.WebFramework, AssemblyReferences.WebUserManagement);
