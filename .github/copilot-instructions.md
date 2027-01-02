@@ -309,7 +309,7 @@ Quick reference index of all patterns. Click pattern name to jump to detailed se
       description: Data access abstraction with specifications
       section: "#repository-pattern-implementation"
     scope_accessor:
-      description: Cross-layer dependency management
+      description: Passing an object to code further down in the same call
       section: "#scope-accessor-pattern"
     dependency_injection:
       description: Module-based service registration
@@ -490,7 +490,7 @@ Quick reference index of all patterns. Click pattern name to jump to detailed se
     dependency_injection: "Objects receive dependencies rather than creating them."
     ioc_container: "Framework managing object creation and DI."
     service_registration: "Telling DI container how to create services."
-    scope_accessor: "Custom pattern for passing scoped dependencies across layers."
+    scope_accessor: "Passes an object to code further down in the same call."
   
   security:
     authentication: "Verifying identity ('Who are you?'). Uses JWT."
@@ -1169,7 +1169,7 @@ When updating these instructions, follow these principles to keep them useful fo
 1. Define `I[Entity]Repository` in `HomeInventory.Domain.[Module]/Persistence` with only the methods that the application uses
 2. Implement it in `HomeInventory.Infrastructure.[Module]` as an internal sealed class
 3. Create specifications in `HomeInventory.Infrastructure.[Module]/Specifications` for the queries
-4. Inject via `IScopeAccessor` in services
+4. Inject it into the constructor of the services that use it
 ```
 
 ## Instructions Style Guide
@@ -1283,7 +1283,7 @@ public class Example { }
 ```markdown
 - Use **HomeInventory.Core** unions for functional patterns
 - The *aggregate root* controls access to the cluster
-- Call `IScopeAccessor.GetRequiredContext<T>()` to retrieve dependencies
+- Call `SaveChangesAsync()` to save all changes of a request
 - ~~AutoMapper~~ (deprecated - use Mapperly instead)
 ```
 
@@ -1433,9 +1433,8 @@ repository.Add(entity);
 \`\`\`csharp
 public async Task<Result<None>> CreateAsync(CreateCommand command)
 {
-    var repository = _scopeAccessor.GetRequiredContext<IEntityRepository>();
     var entity = Entity.Create(command.Name);
-    await repository.AddAsync(entity, cancellationToken);
+    await _repository.AddAsync(entity, cancellationToken);
     return None.Default;
 }
 \`\`\`
@@ -2352,27 +2351,16 @@ public sealed class Contracts[Module]ValidatorsModule : BaseModuleWithCarter
 
 ```csharp
 internal sealed class [Module]Service(
-    IScopeAccessor scopeAccessor,
+    I[Entity]Repository repository,
+    IUnitOfWork unitOfWork,
     ILogger<[Module]Service> logger,
     IPasswordHasher passwordHasher) : I[Module]Service
 {
-    private readonly IScopeAccessor _scopeAccessor = scopeAccessor;
+    private readonly I[Entity]Repository _repository = repository;
+    private readonly IUnitOfWork _unitOfWork = unitOfWork;
     private readonly ILogger<[Module]Service> _logger = logger;
     private readonly IPasswordHasher _passwordHasher = passwordHasher;
 }
-```
-
-5. **Scope accessor pattern** for cross-layer dependencies:
-
-```csharp
-// In endpoint: SET scoped instances
-using var scopes = new CompositeDisposable(
-    scopeAccessor.GetScope<IUserRepository>().Set(repository),
-    scopeAccessor.GetScope<IUnitOfWork>().Set(unitOfWork));
-
-// In service: GET scoped instances
-var repository = _scopeAccessor.GetRequiredContext<IUserRepository>();
-var unitOfWork = _scopeAccessor.GetRequiredContext<IUnitOfWork>();
 ```
 
 **DI Best Practices:**
@@ -2380,7 +2368,7 @@ var unitOfWork = _scopeAccessor.GetRequiredContext<IUnitOfWork>();
 - ✅ Use `internal sealed` for service implementations
 - ✅ Expose public interfaces from `[Module].Interfaces` projects
 - ✅ Prefer constructor injection over property injection
-- ✅ Use `IScopeAccessor` for request-scoped cross-layer dependencies
+- ✅ Inject repositories and the unit of work into the service that uses them, not into the endpoint
 - ❌ Never use service locator pattern
 - ❌ Don't inject `IServiceProvider` directly
 
@@ -2388,7 +2376,7 @@ var unitOfWork = _scopeAccessor.GetRequiredContext<IUnitOfWork>();
 
 **Related Topics:**
 - [Module Development Workflow](#module-development-workflow) - Registering services in modules
-- [Scope Accessor Pattern](#scope-accessor-pattern) - Cross-layer dependency management
+- [Scope Accessor Pattern](#scope-accessor-pattern) - Passing an object that the container cannot create
 - [Endpoint Development](#endpoint-development-carter) - Injecting services in endpoints
 - [Application Services Pattern](#application-services-pattern) - Service implementation patterns
 - [Testing Guidelines](#testing-guidelines) - Replacing dependencies in tests
@@ -2475,23 +2463,19 @@ internal sealed class [Entity]Repository(IDatabaseContext context, ISpecificatio
 
 Register it in the database module of the feature with `AddTransient<I[Entity]Repository, [Entity]Repository>()`. The repository keeps nothing itself: the database context keeps the entities. That module depends on `InfrastructureSpecificationModule`, which registers the `ISpecificationEvaluator`.
 
-4. **Use repository in services** via scope accessor:
+4. **Use the repository in services.** The service receives it and the unit of work in its constructor:
 
 ```csharp
 public async Task<Result<None>> CreateAsync(CreateCommand command, CancellationToken cancellationToken)
 {
-    // Get repository from scope (set in endpoint)
-    var repository = _scopeAccessor.GetRequiredContext<I[Entity]Repository>();
-    var unitOfWork = _scopeAccessor.GetRequiredContext<IUnitOfWork>();
-
     // Create entity
     var entity = [Entity].Create(command.Name, command.Email);
 
     // Add to repository
-    await repository.AddAsync(entity, cancellationToken);
+    await _repository.AddAsync(entity, cancellationToken);
 
     // Save changes
-    await unitOfWork.SaveChangesAsync(cancellationToken);
+    await _unitOfWork.SaveChangesAsync(cancellationToken);
 
     return None.Default; // Success
 }
@@ -3046,19 +3030,11 @@ public sealed class [Feature]CarterModule : ApiCarterModule
     public static async Task<Results<Ok<[Operation]Response>, ProblemHttpResult>> [Operation]Async(
         [FromBody] [Operation]Request body,
         [FromServices] I[Module]Service service,
-        [FromServices] I[Entity]Repository repository,
-        [FromServices] IUnitOfWork unitOfWork,
         HttpContext context,
-        [FromServices] IScopeAccessor scopeAccessor,
         [FromServices] IProblemDetailsFactory problemDetailsFactory,
         [FromServices] ContractsMapper mapper,
         CancellationToken cancellationToken = default)
     {
-        // Set scoped context for use in service methods
-        using var scopes = new CompositeDisposable(
-            scopeAccessor.GetScope<I[Entity]Repository>().Set(repository),
-            scopeAccessor.GetScope<IUnitOfWork>().Set(unitOfWork));
-
         // Map the request and call the service
         var query = mapper.ToQuery(body);
         var result = await service.[Operation]Async(query, cancellationToken);
@@ -3074,22 +3050,20 @@ public sealed class [Feature]CarterModule : ApiCarterModule
 - Override `BasePath` with the segments of the path after `api` (required), for example `["users", "manage"]`
 - Define the segments in the routes class of the Contracts project, for example `Routes`
 - Make handlers `public static`, so that tests can call them
-- Inject every service as a parameter of the handler with `[FromServices]`:
-  - `IScopeAccessor` for scoped dependency management
+- Inject every service that the handler itself uses as a parameter with `[FromServices]`:
   - `IProblemDetailsFactory` for standardized error responses
   - `ContractsMapper` for mapping between DTOs and commands/queries
   - application services, for example `IUserService`
 - Use `WithValidationOf<T>()` (not `WithValidation<T>()`) for validation
 - Return typed results: `Results<Ok<TResponse>, ProblemHttpResult>`
 - Always include `CancellationToken` parameter with `default` value
-- Set scoped context before calling service methods
+- Do not take a repository or the unit of work as a parameter: the application service receives them in its constructor
 - Use mapper to convert requests to commands/queries
 
 ---
 
 **Related Topics:**
 - [Using Dependency Injection](#using-dependency-injection) - Injecting services in endpoints
-- [Scope Accessor Pattern](#scope-accessor-pattern) - Setting scoped dependencies
 - [Application Services Pattern](#application-services-pattern) - Calling service methods
 - [DTOs, Contracts, and Models](#dtos-contracts-and-models) - Request/Response models
 - [Validation](#validation) - FluentValidation integration
@@ -3122,7 +3096,7 @@ public sealed class [Feature]CarterModule : ApiCarterModule
    - Define the queries as Ardalis specifications in `HomeInventory.Infrastructure.[Module]/Specifications`
 3. **Unit of Work**:
    - `IUnitOfWork` is implemented by `DatabaseContext`
-   - Injected via `IScopeAccessor` at endpoint level
+   - Application services receive it in their constructor
 4. **Database Context**:
    - One `DatabaseContext` per application
    - Module-specific configurations via `IDatabaseConfigurationApplier`, registered with `AddApplier<[Entity]ModelDatabaseConfigurationApplier>()`
@@ -3137,7 +3111,7 @@ public sealed class [Feature]CarterModule : ApiCarterModule
 **Related Topics:**
 - [Repository Pattern Implementation](#repository-pattern-implementation) - Step-by-step repository creation
 - [Domain Development](#domain-development) - Entities and aggregates
-- [Scope Accessor Pattern](#scope-accessor-pattern) - Accessing repositories in services
+- [Application Services Pattern](#application-services-pattern) - Using repositories in services
 - [Testing Guidelines](#testing-guidelines) - Testing infrastructure code
 
 ---
@@ -3189,33 +3163,28 @@ public interface I[Module]Service
 namespace HomeInventory.Application.[Module];
 
 internal sealed class [Module]Service(
-    IScopeAccessor scopeAccessor,
+    I[Entity]Repository repository,
+    IUnitOfWork unitOfWork
     // ... other dependencies
     ) : I[Module]Service
 {
-    private readonly IScopeAccessor _scopeAccessor = scopeAccessor;
+    private readonly I[Entity]Repository _repository = repository;
+    private readonly IUnitOfWork _unitOfWork = unitOfWork;
 
     public async Task<Result<None>> [CommandName]Async([Command] command, CancellationToken cancellationToken = default)
     {
-        // Retrieve scoped dependencies set in endpoint
-        var repository = _scopeAccessor.GetRequiredContext<I[Repository]>();
-        var unitOfWork = _scopeAccessor.GetRequiredContext<IUnitOfWork>();
-
         // Implementation - business logic
         // ...
 
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return None.Default; // Success
     }
 
     public async Task<IQueryResult<[Result]>> [QueryName]Async([Query] query, CancellationToken cancellationToken = default)
     {
-        // Retrieve scoped dependencies set in endpoint
-        var repository = _scopeAccessor.GetRequiredContext<I[Repository]>();
-
         // Implementation
-        var result = await repository.GetByIdAsync(query.Id, cancellationToken);
+        var result = await _repository.GetByIdAsync(query.Id, cancellationToken);
         var validationResult = result
             .Select(entity => /* map to result */)
             .ErrorIfNone(new NotFoundError("Not found"));
@@ -3229,7 +3198,7 @@ internal sealed class [Module]Service(
 - Services are `internal sealed` classes implementing public interfaces
 - Service interfaces defined in `HomeInventory.Application.[Module].Interfaces`
 - Service implementations in `HomeInventory.Application.[Module]`
-- Use `IScopeAccessor` to retrieve scoped dependencies (set in endpoints)
+- Receive repositories and the unit of work in the constructor
 - Commands return `Result<None>` - `None` for success, the error for failure
 - Queries return `IQueryResult<T>` wrapping `Result<T>`
 - Service methods named as `[OperationName]Async` with async suffix
@@ -3323,68 +3292,27 @@ public sealed class MyCarterModule : ApiCarterModule
 
 ### Scope Accessor Pattern
 
-The project uses a custom **Scope Accessor** pattern for managing scoped dependencies across layers:
+`IScopeAccessor` passes an object to code further down in the same call, without a parameter in every method in between.
 
-**Setting Scope (in Endpoints):**
+**Use the constructor first.** Repositories, the unit of work and other registered services belong in the constructor of the service that needs them. Then everyone can see what the service needs, and the container reports a missing registration.
+
+**Use the scope accessor only if** the object exists only during the call, so that the container cannot create it, and a parameter would have to go through methods that do not use it.
+
 ```csharp
-// In Carter module endpoint handler
-public static async Task<Results<Ok<Response>, ProblemHttpResult>> HandleAsync(
-    [FromBody] Request request,
-    [FromServices] IUserService userService,
-    [FromServices] IUserRepository repository,
-    [FromServices] IUnitOfWork unitOfWork,
-    [FromServices] IScopeAccessor scopeAccessor,
-    [FromServices] ContractsMapper mapper,
-    HttpContext context,
-    CancellationToken cancellationToken = default)
-{
-    // Set scoped context before calling service
-    using var scopes = new CompositeDisposable(
-        scopeAccessor.GetScope<IUserRepository>().Set(repository),
-        scopeAccessor.GetScope<IUnitOfWork>().Set(unitOfWork));
+// Set the object for the calls that follow
+using var scope = _scopeAccessor.GetScope<[Context]>().Set(value);
 
-    var command = mapper.ToCommand(request);
-    var result = await userService.RegisterAsync(command, cancellationToken);
-
-    // Handle result...
-}
+// Read it further down. This throws an exception if nobody has set it
+var value = _scopeAccessor.GetRequiredContext<[Context]>();
 ```
 
-**Retrieving Scope (in Services):**
-```csharp
-// In application service implementation
-internal sealed class UserService(
-    IScopeAccessor scopeAccessor,
-    // ... other dependencies
-    ) : IUserService
-{
-    private readonly IScopeAccessor _scopeAccessor = scopeAccessor;
-
-    public async Task<Result<None>> RegisterAsync(RegisterCommand command, CancellationToken cancellationToken = default)
-    {
-        // Retrieve scoped dependencies that were set in endpoint
-        var repository = _scopeAccessor.GetRequiredContext<IUserRepository>();
-        var unitOfWork = _scopeAccessor.GetRequiredContext<IUnitOfWork>();
-
-        // Use dependencies for business logic...
-    }
-}
-```
-
-**Why use Scope Accessor?**
-- Allows passing request-scoped dependencies from Web layer to Application layer
-- Avoids parameter pollution in service methods
-- Maintains Clean Architecture dependency rules
-- Repositories and UnitOfWork are injected at the endpoint level and accessed in services
-- **Important:** Always dispose scopes using `using` or `CompositeDisposable`
+Always dispose of the scope with `using`.
 
 ---
 
 **Related Topics:**
 - [Using Dependency Injection](#using-dependency-injection) - Service registration and lifetimes
-- [Endpoint Development](#endpoint-development-carter) - Setting scoped dependencies in endpoints
-- [Application Services Pattern](#application-services-pattern) - Retrieving scoped dependencies in services
-- [Repository Pattern Implementation](#repository-pattern-implementation) - Using repositories via scope accessor
+- [Application Services Pattern](#application-services-pattern) - Services that receive their dependencies in the constructor
 
 ---
 
@@ -5244,7 +5172,7 @@ When reviewing code or providing feedback on pull requests, check for these crit
 - OpenAPI documentation attributes
 - Authentication/authorization applied correctly
 - Cancellation tokens in signatures
-- Scope accessor used for dependencies
+- No repository or unit of work as a parameter
 - DTOs mapped with Mapperly
 
 **❌ Red Flags:**

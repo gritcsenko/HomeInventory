@@ -52,9 +52,6 @@ public class BaseApiModuleGivenTestContext<TGiven, TModule> : GivenContext<TGive
 
     protected virtual void AddServices(IServiceCollection services, IConfiguration configuration) =>
         services
-            .AddSingleton<IScopeFactory, ScopeFactory>()
-            .AddSingleton<IScopeContainer, ScopeContainer>()
-            .AddSingleton<IScopeAccessor, ScopeAccessor>()
             .AddSubstitute<IValidatorLocator>()
             .AddSingleton(ErrorMappingBuilder.CreateDefault().Build())
             .AddOptions(new ApiBehaviorOptions())

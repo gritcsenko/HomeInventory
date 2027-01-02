@@ -4,12 +4,9 @@ using HomeInventory.Application.UserManagement.Interfaces;
 using HomeInventory.Application.UserManagement.Interfaces.Commands;
 using HomeInventory.Application.UserManagement.Interfaces.Queries;
 using HomeInventory.Contracts.UserManagement;
-using HomeInventory.Domain.Primitives;
 using HomeInventory.Domain.UserManagement.Errors;
-using HomeInventory.Domain.UserManagement.Persistence;
 using HomeInventory.Web.Framework.Infrastructure;
 using HomeInventory.Web.UserManagement;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Routing.Patterns;
@@ -58,7 +55,13 @@ public class UserManagementCarterModuleTests() : BaseApiModuleTests<UserManageme
             .HttpContext(out var contextVar);
 
         var then = await When
-            .InvokedAsync(userServiceVar, registerRequestVar, contextVar, RegisterAsync);
+            .InvokedAsync(userServiceVar, registerRequestVar, contextVar, static (userService, body, context, ct) => UserManagementCarterModule.RegisterAsync(
+                body,
+                userService,
+                context,
+                context.RequestServices.GetRequiredService<IProblemDetailsFactory>(),
+                context.RequestServices.GetRequiredService<ContractsMapper>(),
+                ct));
 
         then
             .Result(userIdResultVar, static (actual, expected) =>
@@ -78,7 +81,13 @@ public class UserManagementCarterModuleTests() : BaseApiModuleTests<UserManageme
             .HttpContext(out var contextVar);
 
         var then = await When
-            .InvokedAsync(userServiceVar, registerRequestVar, contextVar, RegisterAsync);
+            .InvokedAsync(userServiceVar, registerRequestVar, contextVar, static (userService, body, context, ct) => UserManagementCarterModule.RegisterAsync(
+                body,
+                userService,
+                context,
+                context.RequestServices.GetRequiredService<IProblemDetailsFactory>(),
+                context.RequestServices.GetRequiredService<ContractsMapper>(),
+                ct));
 
         then
             .Result(errorVar, (actual, error) =>
@@ -86,16 +95,4 @@ public class UserManagementCarterModuleTests() : BaseApiModuleTests<UserManageme
                     .Which.ProblemDetails.Should().Match(x => x.Title == error.GetType().Name)
                     .And.Match(x => x.Detail == error.Message));
     }
-
-    private static Task<Results<Ok<RegisterResponse>, ProblemHttpResult>> RegisterAsync(IUserService userService, RegisterRequest body, HttpContext context, CancellationToken cancellationToken) =>
-        UserManagementCarterModule.RegisterAsync(
-            body,
-            userService,
-            context.RequestServices.GetRequiredService<IUserRepository>(),
-            context.RequestServices.GetRequiredService<IUnitOfWork>(),
-            context,
-            context.RequestServices.GetRequiredService<IScopeAccessor>(),
-            context.RequestServices.GetRequiredService<IProblemDetailsFactory>(),
-            context.RequestServices.GetRequiredService<ContractsMapper>(),
-            cancellationToken);
 }

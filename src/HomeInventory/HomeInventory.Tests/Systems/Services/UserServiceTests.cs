@@ -3,12 +3,10 @@ using HomeInventory.Application.UserManagement.Interfaces;
 using HomeInventory.Application.UserManagement.Interfaces.Commands;
 using HomeInventory.Application.UserManagement.Interfaces.Queries;
 using HomeInventory.Domain.Errors;
-using HomeInventory.Domain.Primitives;
 using HomeInventory.Domain.Primitives.Errors;
 using HomeInventory.Domain.Primitives.Ids;
 using HomeInventory.Domain.UserManagement.Aggregates;
 using HomeInventory.Domain.UserManagement.Errors;
-using HomeInventory.Domain.UserManagement.Persistence;
 using HomeInventory.Domain.UserManagement.ValueObjects;
 using Microsoft.Extensions.Logging;
 
@@ -19,7 +17,6 @@ public class UserServiceTests : BaseTest
 {
     private readonly IAuthenticationTokenGenerator _tokenGenerator = Substitute.For<IAuthenticationTokenGenerator>();
     private readonly IPasswordHasher _hasher = Substitute.For<IPasswordHasher>();
-    private readonly ScopeAccessor _scopeAccessor = new(new ScopeContainer(new ScopeFactory()));
     private readonly FakeUserRepository _userRepository = new();
     private readonly ILogger<UserService> _logger = Substitute.For<ILogger<UserService>>();
     private readonly User _user;
@@ -30,12 +27,9 @@ public class UserServiceTests : BaseTest
         Fixture.CustomizeEmail();
         Fixture.CustomizeUlid();
         _user = Fixture.Create<User>();
-
-        AddDisposable(_scopeAccessor.GetScope<IUserRepository>().Set(_userRepository));
-        AddDisposable(_scopeAccessor.GetScope<IUnitOfWork>().Set(_userRepository));
     }
 
-    private UserService CreateSut() => new(_tokenGenerator, _hasher, _scopeAccessor, DateTime, IdSuppliers.Ulid, _logger);
+    private UserService CreateSut() => new(_tokenGenerator, _hasher, _userRepository, _userRepository, DateTime, IdSuppliers.Ulid, _logger);
 
     #region AuthenticateAsync Tests
 
