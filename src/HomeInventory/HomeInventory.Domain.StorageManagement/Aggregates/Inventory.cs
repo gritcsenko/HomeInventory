@@ -1,4 +1,4 @@
-using HomeInventory.Domain.StorageManagement.Entities;
+using HomeInventory.Domain.Entities;
 
 namespace HomeInventory.Domain.StorageManagement.Aggregates;
 

@@ -1,7 +1,7 @@
 using HomeInventory.Domain.Primitives;
 using HomeInventory.Domain.Primitives.Ids;
 using HomeInventory.Domain.StorageManagement.Events;
-using HomeInventory.Domain.StorageManagement.ValueObjects;
+using HomeInventory.Domain.ValueObjects;
 using HomeInventory.Infrastructure;
 using HomeInventory.Infrastructure.Persistence.Models.Configurations;
 using HomeInventory.Infrastructure.StorageManagement;

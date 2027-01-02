@@ -1,6 +1,6 @@
 using HomeInventory.Domain.Primitives.Ids;
 
-namespace HomeInventory.Domain.StorageManagement.ValueObjects;
+namespace HomeInventory.Domain.ValueObjects;
 
 public sealed class MaterialId(Ulid value) : UlidIdentifierObject<MaterialId>(value), IUlidBuildable<MaterialId>
 {

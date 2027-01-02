@@ -53,7 +53,7 @@ All projects are in link:../../src/HomeInventory[src/HomeInventory]. This docume
 |Types without domain knowledge, such as `Optional`, `Result` and `DirectedAcyclicGraph`
 |===
 
-A concept that any feature can need, such as an amount with its unit, belongs to `Domain`. No feature then has to depend on another feature to use it.
+A concept that any feature can need, such as a product or an amount with its unit, belongs to `Domain`. No feature then has to depend on another feature to use it.
 
 === Project dependencies
 

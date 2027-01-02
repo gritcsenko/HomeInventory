@@ -1,8 +1,7 @@
 using HomeInventory.Domain.Primitives;
-using HomeInventory.Domain.StorageManagement.ValueObjects;
 using HomeInventory.Domain.ValueObjects;
 
-namespace HomeInventory.Domain.StorageManagement.Entities;
+namespace HomeInventory.Domain.Entities;
 
 public class Material(MaterialId id) : Entity<Material, MaterialId>(id)
 {

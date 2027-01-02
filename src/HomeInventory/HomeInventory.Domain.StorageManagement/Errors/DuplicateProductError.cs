@@ -1,6 +1,6 @@
 using System.Runtime.Serialization;
 using HomeInventory.Domain.Primitives.Errors;
-using HomeInventory.Domain.StorageManagement.ValueObjects;
+using HomeInventory.Domain.ValueObjects;
 
 namespace HomeInventory.Domain.StorageManagement.Errors;
 
