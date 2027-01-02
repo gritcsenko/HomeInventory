@@ -5,7 +5,7 @@ This page is for developers who register a service. Follow the steps in order. C
 In short:
 
 1. A service that keeps data of one request is scoped. One that keeps data for all requests is a singleton. One that keeps data of the object that uses it is transient.
-2. A service that keeps nothing is transient if it is cheap to create, and a singleton if it is expensive to create.
+2. A service that keeps nothing is transient if it is cheap to create, and a singleton if it is expensive to create. If the container has to dispose of it, it is scoped.
 3. A singleton never keeps a scoped service.
 4. If these answers conflict, a lifetime or the design changes.
 
@@ -37,6 +37,8 @@ Repeat the steps whenever the inside of a service changes in one of these ways, 
 
 Data that a method receives, uses and forgets is not state. This is also true for data that the method gets through an accessor, an object that returns the data of the current request. A service can keep the accessor, but not the data.
 
+A service that it receives in the constructor is not its state either. Step 3 covers those.
+
 | The service keeps | Lifetime | If you choose wrongly |
 |:---|:---|:---|
 | Data of one request | Scoped | As a singleton, it shows the data of one user to another. As a transient, each part of the request sees different data. |
@@ -47,6 +49,8 @@ Data that a method receives, uses and forgets is not state. This is also true fo
 If a service keeps data of more than one kind, that is a [conflict](#when-the-answers-conflict).
 
 ## Step 2: If it keeps nothing, ask what it costs to create
+
+If the container has to dispose of the service, make it scoped. Then there is only one instance to dispose of in each scope. Otherwise:
 
 - **Cheap to create:** the service should be transient. If someone later adds state by mistake, the data is lost, which a test can show. In a singleton, the same mistake can show the data of one user to another.
 - **Expensive to create:** the service should be a singleton. Examples are a service that reads a file or compiles a pattern in its constructor.
@@ -61,7 +65,7 @@ Look at each constructor parameter. A service keeps what it receives for as long
 
 Two things are easy to miss:
 
-- **Some classes are singletons although nobody registers them as such**, for example middleware and background services. The rules apply to them too. Middleware can receive a scoped service as a parameter of its `InvokeAsync` method.
+- **Some classes are singletons although nobody registers them as such:** background services, and middleware that does not implement `IMiddleware`. The rules apply to them too. Such middleware can receive a scoped service as a parameter of its `InvokeAsync` method. Middleware that implements `IMiddleware` is registered like any other service, so do the steps for it.
 - **A service provider as a parameter hides what the service receives.** A singleton that asks it for a scoped service breaks the first rule.
 
 If the service breaks one of these rules, that is a [conflict](#when-the-answers-conflict).
@@ -74,7 +78,7 @@ Look at each class that has the service as a constructor parameter, and apply st
 
 - **Singleton:** it shall be safe to use from several threads at once, because requests run at the same time.
 - **Scoped:** it shall not be used by several tasks at the same time, unless it is safe for that. Parts of one request can also run in parallel.
-- **Transient:** it shall not need to be disposed of by the container. The container keeps every such instance until the request ends, or until the application stops if a singleton uses it. If the service has to be disposed of, that is a [conflict](#when-the-answers-conflict).
+- **Transient:** it shall not need to be disposed of by the container. The container keeps every such instance until the scope ends, or until the application stops if a singleton uses it. If the service has to be disposed of, that is a [conflict](#when-the-answers-conflict).
 
 ## Step 6: Start the application
 
@@ -111,7 +115,7 @@ The class that receives the interface does not know which implementation it gets
 - **Do not give all implementations the same lifetime to solve a conflict.** Solve it for the implementation that causes it, as described in [When the answers conflict](#when-the-answers-conflict).
 - **A method that registers implementations** should not set one lifetime for all of them, unless the steps give the same answer for each.
 
-Example: a singleton receives all checks for a new password as a collection. The check for the length keeps nothing and is transient. A new check compares the password with the data of the current request and is scoped. The singleton is now in conflict, although neither it nor the first check changed.
+Example: a singleton receives all checks for a new password as a collection. The check for the length keeps nothing and is transient. A new check keeps the name of the current user, which the password must not contain, so it is scoped. The singleton is now in conflict, although neither it nor the first check changed.
 
 ## When a service wraps another one
 
@@ -129,7 +133,7 @@ The wrapper and the service inside it are two services, so do the steps for each
 - **Register the inner service on its own**, and let the container create it. If a factory method creates the inner service with `new`, the container does not dispose of it.
 - **Decorators are often created by a factory method.** Then step 6 finds a wrong lifetime only when the service is used.
 
-Example: a repository is scoped, because it works with the data of one request. A decorator caches what the repository reads, and all requests share the cache. The cache makes the decorator a singleton, but a singleton shall not receive the repository. Both answers are right, so the design changes: the cache moves into its own singleton. The decorator then keeps nothing and becomes transient. It receives the cache and the repository.
+Example: a repository is scoped, because it keeps the entities that it read for the current request. A decorator caches what the repository reads, and all requests share the cache. The cache makes the decorator a singleton, but a singleton shall not receive the repository. Both answers are right, so the design changes: the cache moves into its own singleton. The decorator then keeps nothing and becomes transient. It receives the cache and the repository. The cache keeps copies of the data, not the entities themselves, because those belong to the repository of one request.
 
 ## When the answers conflict
 
@@ -162,7 +166,7 @@ Example of a change that affects both services:
 | A singleton needs a transient service that keeps state | Let the singleton create a new instance for each piece of work. |
 | A service that keeps nothing is a singleton only because it is expensive to create, and it needs a scoped service | Move the expensive part into its own singleton. The rest is then cheap to create, so step 2 applies to it. |
 | A singleton is not safe to use from several threads | Make its state safe to share, or stop sharing it. |
-| A transient service has to be disposed of | Create it with a factory, and let the code that uses it dispose of it. |
+| A transient service that keeps data of the object that uses it has to be disposed of | Create it with a factory, and let the code that uses it dispose of it. |
 
 After the change, start again with step 1 for each service that you changed.
 
@@ -178,7 +182,7 @@ This table helps in two ways: to find the cause of a problem, and to know what t
 | A singleton keeps a scoped service | It uses the service of the first request for all others | In development, an error at the start, or at the first use if a factory method or a service provider is involved. Elsewhere, no error. | Steps 3, 4 and 6 |
 | A singleton is not safe for several threads | Data is damaged, or calls fail now and then | Under load, and hard to repeat | Step 5 |
 | A scoped service is used by several tasks at once | The same | Now and then | Wait for one task before you start the next, or create a scope for each task |
-| One class is registered for two interfaces | There are two instances, and each has only a part of the data | No error, but data is missing | Register the class once, and let both interfaces return that instance |
+| One class that keeps data is registered for two interfaces | There are two instances, and each has only a part of the data | No error, but data is missing | Register the class once. Register each interface with the same lifetime and a factory method that returns the instance of the class. |
 | Code creates its own scope during a request | It gets other instances than the request, so changes are not saved together | No error, but data is missing | Create a scope only for work that is independent of the request |
 | The application runs in several copies | Each copy has its own singletons, so the data differs | Results depend on the copy that answers | Keep such data outside the application, for example in the database |
 | A singleton keeps settings that it read when it was created | New settings have no effect | Only a restart helps | Read the settings when they are needed |
