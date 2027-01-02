@@ -14,12 +14,12 @@ public class WebErrorHandlingModuleTests() : BaseModuleTest<WebErrorHandlingModu
 {
     protected override void EnsureRegistered(IServiceCollection services) =>
         services.Should()
-            .ContainSingleSingleton<ErrorMappingBuilder>()
-            .And.ContainSingleSingleton<ErrorMapping>()
+            .ContainSingleTransient<ErrorMappingBuilder>()
+            .And.ContainSingleTransient<ErrorMapping>()
             .And.ContainSingleTransient<HomeInventoryProblemDetailsFactory>()
             .And.ContainSingleTransient<ProblemDetailsFactory>()
             .And.ContainSingleTransient<IProblemDetailsFactory>()
             .And.ContainSingleScoped<ICorrelationIdContainer>()
-            .And.ContainSingleScoped<CorrelationIdMiddleware>()
+            .And.ContainSingleTransient<CorrelationIdMiddleware>()
             .And.ContainSingleSingleton<IConfigureOptions<JsonOptions>>();
 }

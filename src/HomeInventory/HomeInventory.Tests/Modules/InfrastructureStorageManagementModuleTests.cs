@@ -8,5 +8,5 @@ namespace HomeInventory.Tests.Modules;
 public sealed class InfrastructureStorageManagementModuleTests() : BaseModuleTest<InfrastructureStorageManagementModule>(static () => new())
 {
     protected override void EnsureRegistered(IServiceCollection services) =>
-        services.Should().ContainSingleton<IJsonDerivedTypeInfo>();
+        services.Should().ContainTransient<IJsonDerivedTypeInfo>();
 }

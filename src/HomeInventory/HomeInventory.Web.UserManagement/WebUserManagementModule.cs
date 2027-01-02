@@ -21,13 +21,13 @@ public sealed class WebUserManagementModule : BaseModuleWithCarter
             .AddJwtBearer();
         context.Services
             .ConfigureOptions<JwtBearerOptionsSetup>()
-            .AddSingleton<IJwtIdentityGenerator, UlidJwtIdentityGenerator>()
+            .AddTransient<IJwtIdentityGenerator, UlidJwtIdentityGenerator>()
             .AddOptionsWithValidator<JwtOptions>();
         context.Services
             .AddScoped<IAuthenticationTokenGenerator, JwtAuthenticationTokenGenerator>();
 
         context.Services
-            .AddSingleton<ContractsMapper>();
+            .AddTransient<ContractsMapper>();
     }
 
     public override void Configure(CarterConfigurator configurator)

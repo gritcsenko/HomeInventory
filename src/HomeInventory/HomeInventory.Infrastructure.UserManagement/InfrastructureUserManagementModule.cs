@@ -14,7 +14,7 @@ public sealed class InfrastructureUserManagementModule : BaseModule
         await base.AddServicesAsync(context, cancellationToken);
 
         context.Services
-            .AddSingleton<IPasswordHasher, BCryptPasswordHasher>()
+            .AddTransient<IPasswordHasher, BCryptPasswordHasher>()
             .AddOutboxSupportFor<UserCreatedDomainEvent>();
     }
 }

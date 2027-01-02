@@ -19,10 +19,10 @@ public sealed class InfrastructureDatabaseModule : BaseModule
         await base.AddServicesAsync(context, cancellationToken);
 
         context.Services
-            .AddScoped<IEventsPersistenceService, EventsPersistenceService>()
-            .AddScoped<IDatabaseConfigurationApplier, OutboxDatabaseConfigurationApplier>()
+            .AddTransient<IEventsPersistenceService, EventsPersistenceService>()
+            .AddTransient<IDatabaseConfigurationApplier, OutboxDatabaseConfigurationApplier>()
             .AddScoped<PolymorphicDomainEventTypeResolver>()
-            .AddScoped<PublishDomainEventsInterceptor>()
+            .AddTransient<PublishDomainEventsInterceptor>()
             .AddDbContext<DatabaseContext>(static (sp, builder) =>
             {
                 var env = sp.GetRequiredService<IHostEnvironment>();

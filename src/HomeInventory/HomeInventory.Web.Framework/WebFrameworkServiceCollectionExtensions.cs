@@ -38,7 +38,7 @@ public static class WebFrameworkServiceCollectionExtensions
         {
             var services = builder.Services;
             var name = builder.Name;
-            services.AddSingleton(sp => FluentOptionsValidator.Create(name, sp.GetValidator<TOptions>(), validationOptions));
+            services.AddTransient(sp => FluentOptionsValidator.Create(name, sp.GetValidator<TOptions>(), validationOptions));
             return builder;
         }
     }
