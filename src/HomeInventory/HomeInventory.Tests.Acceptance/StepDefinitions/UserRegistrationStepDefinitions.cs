@@ -19,13 +19,13 @@ internal sealed class UserRegistrationStepDefinitions(ScenarioContext context, I
     private readonly IHomeInventoryApiDriver _apiDriver = apiDriver;
     private readonly ICancellation _cancellation = cancellation;
 
-    [Given(@$"User e-mail {Patterns.QuotedName}")]
+    [Given($"User e-mail {Patterns.QuotedName}")]
     public void GivenUserEmail(string email) => _context.Set(email, Keys.Email);
 
-    [Given(@$"User password {Patterns.QuotedName}")]
+    [Given($"User password {Patterns.QuotedName}")]
     public void GivenUserPassword(string password) => _context.Set(password, Keys.Password);
 
-    [When(@"User registers new account")]
+    [When("User registers new account")]
     public async Task WhenUserRegistersNewAccount()
     {
         var request = new RegisterRequest(_context.Get<string>(Keys.Email), _context.Get<string>(Keys.Password));
@@ -33,7 +33,7 @@ internal sealed class UserRegistrationStepDefinitions(ScenarioContext context, I
         _context.Set(response.UserId, Keys.UserId);
     }
 
-    [Then(@"User should get an ID as a confirmation of the successful registration")]
+    [Then("User should get an ID as a confirmation of the successful registration")]
     public void ThenUserShouldGetAnIdAsAConfirmationOfTheSuccessfulRegistration()
     {
         var userId = _context.Get<string>(Keys.UserId);
