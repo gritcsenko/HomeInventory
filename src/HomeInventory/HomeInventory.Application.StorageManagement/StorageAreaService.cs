@@ -30,18 +30,10 @@ internal sealed class StorageAreaService(IScopeAccessor scopeAccessor, TimeProvi
         return QueryResult.From(area.Select(static a => new AreaProductsResult(a.Products)));
     }
 
-    public async Task<Result<None>> PutProductAsync(PutProductCommand command, CancellationToken cancellationToken = default)
-    {
-        var result = await FindAreaAsync(command.AreaId, cancellationToken);
-        if (!result.IsSuccess(out var area, out var error)
-            || area.Add(_eventIdSupplier, _timeProvider, command.Product, command.Amount).IsFailure(out error))
-        {
-            return error;
-        }
-
-        await SaveAsync(area, cancellationToken);
-        return None.Default;
-    }
+    public async Task<Result<None>> PutProductAsync(PutProductCommand command, CancellationToken cancellationToken = default) =>
+        await FindAreaAsync(command.AreaId, cancellationToken)
+            .SelectManyAsync(area => area.Add(_eventIdSupplier, _timeProvider, command.Product, command.Amount).Select(_ => area))
+            .SelectAsync(area => SaveAsync(area, cancellationToken));
 
     private async Task<Result<StorageArea>> FindAreaAsync(StorageAreaId id, CancellationToken cancellationToken)
     {
@@ -50,12 +42,13 @@ internal sealed class StorageAreaService(IScopeAccessor scopeAccessor, TimeProvi
         return area.ErrorIfNone(new NotFoundError($"Storage area {id} not found"));
     }
 
-    private async Task SaveAsync(StorageArea area, CancellationToken cancellationToken)
+    private async Task<None> SaveAsync(StorageArea area, CancellationToken cancellationToken)
     {
         var repository = _scopeAccessor.GetRequiredContext<IStorageAreaRepository>();
         var unitOfWork = _scopeAccessor.GetRequiredContext<IUnitOfWork>();
 
         await repository.UpdateAsync(area, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        return None.Default;
     }
 }
