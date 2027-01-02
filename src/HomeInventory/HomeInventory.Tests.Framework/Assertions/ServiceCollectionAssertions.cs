@@ -17,6 +17,11 @@ public sealed class ServiceCollectionAssertions(IServiceCollection value, Assert
         where T : class =>
         ContainSingle<T>(ServiceLifetime.Transient);
 
+    public AndWhichConstraint<ServiceCollectionAssertions, ServiceDescriptor> ContainSingleTransient<TService, TImplementation>()
+        where TService : class
+        where TImplementation : class, TService =>
+        ContainSingle(typeof(TService), typeof(TImplementation), ServiceLifetime.Transient);
+
     public AndWhichConstraint<ServiceCollectionAssertions, ServiceDescriptor> ContainSingleSingleton<T>()
         where T : class =>
         ContainSingle<T>(ServiceLifetime.Singleton);
