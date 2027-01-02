@@ -20,7 +20,7 @@ public sealed class InfrastructureDatabaseModule : BaseModule
         context.Services
             .AddTransient<IEventsPersistenceService, EventsPersistenceService>()
             .AddApplier<OutboxDatabaseConfigurationApplier>()
-            .AddScoped<PolymorphicDomainEventTypeResolver>()
+            .AddTransient<PolymorphicDomainEventTypeResolver>()
             .AddTransient<PublishDomainEventsInterceptor>()
             .AddDbContext<DatabaseContext>(static (sp, builder) =>
             {
