@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Reactive.Disposables;
 using HomeInventory.Application.StorageManagement.Interfaces;
 using HomeInventory.Contracts.StorageManagement;
@@ -14,6 +15,7 @@ using Microsoft.AspNetCore.Routing;
 
 namespace HomeInventory.Web.StorageManagement;
 
+[SuppressMessage("ReSharper", "ClassNeverInstantiated.Global")]
 public sealed class AreaCarterModule : ApiCarterModule
 {
     protected override IEnumerable<string> BasePath => AreaRoutes.Base;
