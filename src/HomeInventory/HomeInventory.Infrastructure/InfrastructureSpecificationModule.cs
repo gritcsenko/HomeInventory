@@ -11,6 +11,6 @@ public sealed class InfrastructureSpecificationModule : BaseModule
     {
         await base.AddServicesAsync(context, cancellationToken);
 
-        context.Services.TryAddSingleton<ISpecificationEvaluator>(SpecificationEvaluator.Default);
+        context.Services.TryAddTransient<ISpecificationEvaluator>(static _ => SpecificationEvaluator.Default);
     }
 }
