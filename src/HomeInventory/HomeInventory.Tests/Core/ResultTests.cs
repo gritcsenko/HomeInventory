@@ -58,6 +58,74 @@ public sealed class ResultTests
     }
 
     [Fact]
+    public void IsSuccess_ShouldReturnTrue_WhenSuccessWithoutValue()
+    {
+        Result<None> sut = None.Default;
+
+        var actual = sut.IsSuccess(out var error);
+
+        using var scope = new AssertionScope();
+        actual.Should().BeTrue();
+        error.Should().BeNull();
+    }
+
+    [Fact]
+    public void IsSuccess_ShouldReturnError_WhenFailWithoutValue()
+    {
+        Result<None> sut = _error;
+
+        var actual = sut.IsSuccess(out var error);
+
+        using var scope = new AssertionScope();
+        actual.Should().BeFalse();
+        error.Should().BeSameAs(_error);
+    }
+
+    [Fact]
+    public void IsFailure_ShouldReturnFalse_WhenSuccessWithoutValue()
+    {
+        Result<None> sut = None.Default;
+
+        var actual = sut.IsFailure(out var error);
+
+        using var scope = new AssertionScope();
+        actual.Should().BeFalse();
+        error.Should().BeNull();
+    }
+
+    [Fact]
+    public void IsFailure_ShouldReturnError_WhenFailWithoutValue()
+    {
+        Result<None> sut = _error;
+
+        var actual = sut.IsFailure(out var error);
+
+        using var scope = new AssertionScope();
+        actual.Should().BeTrue();
+        error.Should().BeSameAs(_error);
+    }
+
+    [Fact]
+    public void IsSuccess_ShouldThrow_WhenDefaultWithoutValue()
+    {
+        Result<None> sut = default;
+
+        Action action = () => _ = sut.IsSuccess(out _);
+
+        action.Should().Throw<InvalidOperationException>();
+    }
+
+    [Fact]
+    public void IsFailure_ShouldThrow_WhenDefaultWithoutValue()
+    {
+        Result<None> sut = default;
+
+        Action action = () => _ = sut.IsFailure(out _);
+
+        action.Should().Throw<InvalidOperationException>();
+    }
+
+    [Fact]
     public void Equals_ShouldReturnTrue_WhenSameSuccess()
     {
         Result<Guid> same = _value;
@@ -397,6 +465,126 @@ public sealed class ResultTests
         var invoked = false;
 
         var actual = await _fail.SelectAsync(x =>
+        {
+            invoked = true;
+            return Task.FromResult(x.ToString());
+        });
+
+        using var scope = new AssertionScope();
+        actual.Should().BeFailure().Which.Should().BeSameAs(_error);
+        invoked.Should().BeFalse();
+    }
+
+    [Fact]
+    public void SelectMany_ShouldReturnInner_WhenSuccess()
+    {
+        var actual = _success.SelectMany(static x => (Result<string>)x.ToString());
+
+        actual.Should().BeSuccess().Which.Should().Be(_value.ToString());
+    }
+
+    [Fact]
+    public void SelectMany_ShouldReturnInnerError_WhenInnerIsFail()
+    {
+        var actual = _success.SelectMany(static _ => (Result<string>)_error);
+
+        actual.Should().BeFailure().Which.Should().BeSameAs(_error);
+    }
+
+    [Fact]
+    public void SelectMany_ShouldKeepError_WhenFail()
+    {
+        var invoked = false;
+
+        var actual = _fail.SelectMany(x =>
+        {
+            invoked = true;
+            return (Result<string>)x.ToString();
+        });
+
+        using var scope = new AssertionScope();
+        actual.Should().BeFailure().Which.Should().BeSameAs(_error);
+        invoked.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task SelectManyAsync_ShouldReturnInner_WhenSuccess()
+    {
+        var actual = await _success.SelectManyAsync(static x => Task.FromResult((Result<string>)x.ToString()));
+
+        actual.Should().BeSuccess().Which.Should().Be(_value.ToString());
+    }
+
+    [Fact]
+    public async Task SelectManyAsync_ShouldReturnInnerError_WhenSelectorFails()
+    {
+        var actual = await _success.SelectManyAsync(static _ => Task.FromResult((Result<string>)_error));
+
+        actual.Should().BeFailure().Which.Should().BeSameAs(_error);
+    }
+
+    [Fact]
+    public async Task SelectManyAsync_ShouldKeepError_WhenFail()
+    {
+        var invoked = false;
+
+        var actual = await _fail.SelectManyAsync(x =>
+        {
+            invoked = true;
+            return Task.FromResult((Result<string>)x.ToString());
+        });
+
+        using var scope = new AssertionScope();
+        actual.Should().BeFailure().Which.Should().BeSameAs(_error);
+        invoked.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task SelectManyAsync_ShouldReturnInner_WhenTaskOfSuccess()
+    {
+        var actual = await Task.FromResult(_success).SelectManyAsync(static x => (Result<string>)x.ToString());
+
+        actual.Should().BeSuccess().Which.Should().Be(_value.ToString());
+    }
+
+    [Fact]
+    public async Task SelectManyAsync_ShouldReturnInnerError_WhenInnerIsFail()
+    {
+        var actual = await Task.FromResult(_success).SelectManyAsync(static _ => (Result<string>)_error);
+
+        actual.Should().BeFailure().Which.Should().BeSameAs(_error);
+    }
+
+    [Fact]
+    public async Task SelectManyAsync_ShouldKeepError_WhenTaskOfFail()
+    {
+        var invoked = false;
+
+        var actual = await Task.FromResult(_fail).SelectManyAsync(x =>
+        {
+            invoked = true;
+            return (Result<string>)x.ToString();
+        });
+
+        using var scope = new AssertionScope();
+        actual.Should().BeFailure().Which.Should().BeSameAs(_error);
+        invoked.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task SelectAsync_ShouldProject_WhenTaskOfSuccess()
+    {
+        var actual = await Task.FromResult(_success).SelectAsync(static x => Task.FromResult(x.ToString()));
+
+        actual.Should().BeSuccess().Which.Should().Be(_value.ToString());
+    }
+
+    [Fact]
+    public async Task SelectAsync_ShouldKeepError_WhenTaskOfFail()
+    {
+        var invoked = false;
+
+        var actual = await Task.FromResult(_fail).SelectAsync(x =>
         {
             invoked = true;
             return Task.FromResult(x.ToString());
