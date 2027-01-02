@@ -4,6 +4,7 @@ using HomeInventory.Domain.UserManagement.ValueObjects;
 using HomeInventory.Infrastructure.Framework;
 using HomeInventory.Infrastructure.UserManagement;
 using HomeInventory.Infrastructure.UserManagement.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace HomeInventory.Tests.Systems.Persistence;
 
@@ -27,6 +28,29 @@ public class UserRepositoryTests() : BaseTest<UserRepositoryTestsGivenContext>(s
 
         then
             .Result(static actual => actual.Should().Be(1));
+    }
+
+    [Fact]
+    public async Task AddAsync_Should_SaveLastValues_WhenUserIsAddedTwice()
+    {
+        Given
+            .Database(out var databaseVar)
+            .New<User>(out var userVar)
+            .New<Email>(out var emailVar)
+            .WithEmail(out var changedVar, userVar, emailVar)
+            .Sut(out var sutVar);
+
+        var then = await When
+            .InvokedAsync(sutVar, userVar, changedVar, databaseVar, static async (sut, user, changed, database, t) =>
+            {
+                await sut.AddAsync(user, t);
+                await sut.AddAsync(changed, t);
+                await database.SaveChangesAsync(t);
+                return await database.GetDbSet<UserModel>().ToArrayAsync(t);
+            });
+
+        then
+            .Result(changedVar, static (actual, changed) => actual.Should().ContainSingle().Which.Email.Should().Be(changed.Email.Value));
     }
 
     [Fact]
@@ -111,6 +135,9 @@ public sealed class UserRepositoryTestsGivenContext : BaseRepositoryTestGivenCon
 
     internal UserRepositoryTestsGivenContext EventsPersistence(out IVariable<IEventsPersistenceService> eventsPersistence) =>
         New(out eventsPersistence, () => PersistenceService);
+
+    internal UserRepositoryTestsGivenContext WithEmail(out IVariable<User> changed, IVariable<User> user, IVariable<Email> email) =>
+        New(out changed, user, email, static (u, e) => new User(u.Id) { Email = e, PasswordHash = u.PasswordHash });
 
     internal UserRepositoryTestsGivenContext Model(out IVariable<UserModel> model, IVariable<User> user) =>
         New(out model, user, CreateModel);
