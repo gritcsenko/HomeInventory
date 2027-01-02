@@ -10,8 +10,10 @@ public sealed partial class JobLog(IEnumerable<string> lines)
 
     private readonly IEnumerable<string> _lines = lines;
 
-    /// <summary>Finds the output of a failed step, without its command.</summary>
-    public IEnumerable<string> FindLines(JobStep step)
+    /// <summary>Reads the output of a failed step, without its command.</summary>
+    public StepOutput ReadOutput(JobStep step) => new([.. FindLines(step)]);
+
+    private IEnumerable<string> FindLines(JobStep step)
     {
         var lines = FindLinesByTime(step).TakeWhile(static line => line != "Post job cleanup.").ToArray();
         var end = Array.FindLastIndex(lines, static line => line.StartsWith(_error, StringComparison.Ordinal)) switch
@@ -30,7 +32,7 @@ public sealed partial class JobLog(IEnumerable<string> lines)
     private IEnumerable<string> FindLinesByTime(JobStep step) =>
         from line in ReadLines()
         where line.Time >= step.StartedAt && line.Time < step.CompletedAt?.AddSeconds(1)
-        select Color.Replace(line.Text, "");
+        select ColorCode.Replace(line.Text, "");
 
     private IEnumerable<(DateTimeOffset Time, string Text)> ReadLines()
     {
@@ -51,5 +53,5 @@ public sealed partial class JobLog(IEnumerable<string> lines)
     private static partial Regex EntryStart { get; }
 
     [GeneratedRegex(@"\e\[[\d;]*m")]
-    private static partial Regex Color { get; }
+    private static partial Regex ColorCode { get; }
 }

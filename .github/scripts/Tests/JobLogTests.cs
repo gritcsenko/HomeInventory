@@ -9,7 +9,7 @@ public sealed class JobLogTests
     private static readonly DateTimeOffset _time = new(2026, 12, 29, 10, 0, 0, TimeSpan.Zero);
 
     [Fact]
-    public void FindLines_Should_FindLinesThatStepWrote()
+    public void ReadOutput_Should_FindLinesThatStepWrote()
     {
         var sut = new JobLog([
             "2026-12-29T09:59:59.9999999Z before",
@@ -18,13 +18,13 @@ public sealed class JobLogTests
             "2026-12-29T10:00:03.0000000Z after",
         ]);
 
-        var actual = sut.FindLines(Step());
+        var actual = sut.ReadOutput(Step());
 
-        actual.Should().Equal("first", "last");
+        actual.TakeLast(10).Should().Equal("first", "last");
     }
 
     [Fact]
-    public void FindLines_Should_KeepLineWithoutTimeWithLineBeforeIt()
+    public void ReadOutput_Should_KeepLineWithoutTimeWithLineBeforeIt()
     {
         var sut = new JobLog([
             "2026-12-29T09:59:59.0000000Z before",
@@ -34,13 +34,13 @@ public sealed class JobLogTests
             "same step",
         ]);
 
-        var actual = sut.FindLines(Step());
+        var actual = sut.ReadOutput(Step());
 
-        actual.Should().Equal("first", "", "same step");
+        actual.TakeLast(10).Should().Equal("first", "", "same step");
     }
 
     [Fact]
-    public void FindLines_Should_SkipCommandOfStep()
+    public void ReadOutput_Should_SkipCommandOfStep()
     {
         var sut = new JobLog([
             "2026-12-29T10:00:00.0000000Z end of the step before",
@@ -50,13 +50,13 @@ public sealed class JobLogTests
             "2026-12-29T10:00:01.0000000Z output",
         ]);
 
-        var actual = sut.FindLines(Step());
+        var actual = sut.ReadOutput(Step());
 
-        actual.Should().Equal("output");
+        actual.TakeLast(10).Should().Equal("output");
     }
 
     [Fact]
-    public void FindLines_Should_EndWithLastError()
+    public void ReadOutput_Should_EndWithLastError()
     {
         var sut = new JobLog([
             "2026-12-29T10:00:00.0000000Z ##[group]Run dotnet test",
@@ -68,13 +68,13 @@ public sealed class JobLogTests
             "2026-12-29T10:00:02.0000000Z next output",
         ]);
 
-        var actual = sut.FindLines(Step());
+        var actual = sut.ReadOutput(Step());
 
-        actual.Should().Equal("output", "Error: Process completed with exit code 1.");
+        actual.TakeLast(10).Should().Equal("output", "Error: Process completed with exit code 1.");
     }
 
     [Fact]
-    public void FindLines_Should_EndBeforeCleanupOfJob()
+    public void ReadOutput_Should_EndBeforeCleanupOfJob()
     {
         var sut = new JobLog([
             "2026-12-29T10:00:01.0000000Z output",
@@ -82,19 +82,19 @@ public sealed class JobLogTests
             "2026-12-29T10:00:02.0000000Z [command]/usr/bin/git version",
         ]);
 
-        var actual = sut.FindLines(Step());
+        var actual = sut.ReadOutput(Step());
 
-        actual.Should().Equal("output");
+        actual.TakeLast(10).Should().Equal("output");
     }
 
     [Fact]
-    public void FindLines_Should_RemoveColors()
+    public void ReadOutput_Should_RemoveColors()
     {
         var sut = new JobLog(["2026-12-29T10:00:01.0000000Z \e[33mbuild.yml\e[0m\e[90m:\e[0m \e[1;31merror\e[0m"]);
 
-        var actual = sut.FindLines(Step());
+        var actual = sut.ReadOutput(Step());
 
-        actual.Should().Equal("build.yml: error");
+        actual.TakeLast(10).Should().Equal("build.yml: error");
     }
 
     private static JobStep Step() => new("Test", "failure", _time, _time.AddSeconds(2));
