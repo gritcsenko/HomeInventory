@@ -18,7 +18,7 @@ public sealed class InfrastructureFrameworkServiceCollectionExtensionsTests() : 
         then
             .Result(static actual =>
             {
-                actual.Should().ContainSingleSingleton<IJsonDerivedTypeInfo>();
+                actual.Should().ContainSingleTransient<IJsonDerivedTypeInfo>();
                 using var provider = actual.BuildServiceProvider();
                 provider.GetRequiredService<IJsonDerivedTypeInfo>().DerivedTypes.Should().ContainSingle()
                     .Which.DerivedType.Should().Be<ProductAddedDomainEvent>();

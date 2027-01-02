@@ -22,8 +22,8 @@ public sealed class InfrastructureUserManagementDatabaseModule : BaseModule
         await base.AddServicesAsync(context, cancellationToken);
 
         context.Services
-            .AddScoped<IUserRepository, UserRepository>()
-            .AddScoped<IDatabaseConfigurationApplier, UserModelDatabaseConfigurationApplier>()
-            .AddScoped<UserMapper>();
+            .AddTransient<IUserRepository, UserRepository>()
+            .AddTransient<IDatabaseConfigurationApplier, UserModelDatabaseConfigurationApplier>()
+            .AddTransient<UserMapper>();
     }
 }

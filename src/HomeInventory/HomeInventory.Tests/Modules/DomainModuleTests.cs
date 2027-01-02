@@ -10,9 +10,9 @@ public sealed class DomainModuleTests() : BaseModuleTest<DomainModule>(static ()
 {
     protected override void EnsureRegistered(IServiceCollection services) =>
         services.Should().ContainSingleSingleton<IIdSupplier<Ulid>>()
-            .And.ContainSingleSingleton<IScopeFactory>()
+            .And.ContainSingleTransient<IScopeFactory>()
             .And.ContainSingleSingleton<IScopeContainer>()
-            .And.ContainSingleSingleton<IScopeAccessor>()
-            .And.ContainSingleSingleton<IAmountFactory>()
+            .And.ContainSingleTransient<IScopeAccessor>()
+            .And.ContainSingleTransient<IAmountFactory>()
             .And.ContainSingleTransient<TimeProvider>();
 }

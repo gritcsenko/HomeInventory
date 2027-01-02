@@ -28,7 +28,7 @@ public sealed class WebErrorHandlingModule : BaseModule
             .AddTransient<ProblemDetailsFactory>(static sp => sp.GetRequiredService<HomeInventoryProblemDetailsFactory>())
             .AddTransient<IProblemDetailsFactory>(static sp => sp.GetRequiredService<HomeInventoryProblemDetailsFactory>())
             .AddScoped<ICorrelationIdContainer, CorrelationIdContainer>()
-            .AddScoped<CorrelationIdMiddleware>()
+            .AddTransient<CorrelationIdMiddleware>()
             .Configure<RouteHandlerOptions>(static o => o.ThrowOnBadRequest = true)
             .Configure<JsonOptions>(static o =>
             {

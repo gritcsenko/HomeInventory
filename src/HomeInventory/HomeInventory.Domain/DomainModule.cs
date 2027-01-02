@@ -14,10 +14,10 @@ public sealed class DomainModule : BaseModule
 
         context.Services
             .AddSingleton(IdSuppliers.Ulid)
-            .AddSingleton<IScopeFactory, ScopeFactory>()
+            .AddTransient<IScopeFactory, ScopeFactory>()
             .AddSingleton<IScopeContainer, ScopeContainer>()
-            .AddSingleton<IScopeAccessor, ScopeAccessor>()
-            .AddSingleton<IAmountFactory, AmountFactory>()
+            .AddTransient<IScopeAccessor, ScopeAccessor>()
+            .AddTransient<IAmountFactory, AmountFactory>()
             .TryAddTransient(static _ => TimeProvider.System);
     }
 }

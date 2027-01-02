@@ -13,11 +13,11 @@ namespace HomeInventory.Tests.Modules;
 public class InfrastructureDatabaseModuleTests() : BaseModuleTest<InfrastructureDatabaseModule>(static () => new())
 {
     protected override void EnsureRegistered(IServiceCollection services) =>
-        services.Should().ContainSingleScoped<IEventsPersistenceService>()
-            .And.ContainSingleScoped<IDatabaseConfigurationApplier, OutboxDatabaseConfigurationApplier>()
+        services.Should().ContainSingleTransient<IEventsPersistenceService>()
+            .And.ContainSingleTransient<IDatabaseConfigurationApplier, OutboxDatabaseConfigurationApplier>()
             .And.ContainSingleScoped<IDatabaseContext>()
             .And.ContainSingleScoped<IUnitOfWork>()
             .And.ContainSingleScoped<PolymorphicDomainEventTypeResolver>()
-            .And.ContainSingleScoped<PublishDomainEventsInterceptor>()
+            .And.ContainSingleTransient<PublishDomainEventsInterceptor>()
             .And.ContainSingleScoped<DatabaseContext>();
 }

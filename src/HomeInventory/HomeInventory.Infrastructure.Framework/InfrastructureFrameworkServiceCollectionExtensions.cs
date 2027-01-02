@@ -7,5 +7,5 @@ public static class InfrastructureFrameworkServiceCollectionExtensions
 {
     public static IServiceCollection AddOutboxSupportFor<TEvent>(this IServiceCollection services)
         where TEvent : class, IDomainEvent =>
-        services.AddSingleton<IJsonDerivedTypeInfo>(static _ => new DomainEventJsonTypeInfo(typeof(TEvent)));
+        services.AddTransient<IJsonDerivedTypeInfo>(static _ => new DomainEventJsonTypeInfo(typeof(TEvent)));
 }

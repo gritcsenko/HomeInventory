@@ -20,6 +20,6 @@ public class WebErrorHandlingModuleTests() : BaseModuleTest<WebErrorHandlingModu
             .And.ContainSingleTransient<ProblemDetailsFactory>()
             .And.ContainSingleTransient<IProblemDetailsFactory>()
             .And.ContainSingleScoped<ICorrelationIdContainer>()
-            .And.ContainSingleScoped<CorrelationIdMiddleware>()
+            .And.ContainSingleTransient<CorrelationIdMiddleware>()
             .And.ContainSingleSingleton<IConfigureOptions<JsonOptions>>();
 }
