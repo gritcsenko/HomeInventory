@@ -35,7 +35,7 @@ public class BCryptPasswordHasherTests() : BaseTest<BCryptPasswordHasherTestsGiv
     }
 
     [Fact]
-    public async Task VerifyAsync_ShouldConfirmHashed()
+    public async Task VerifyHashAsync_ShouldConfirmHashed()
     {
         Given
             .New<string>(out var passwordVar)
@@ -45,7 +45,7 @@ public class BCryptPasswordHasherTests() : BaseTest<BCryptPasswordHasherTestsGiv
             .InvokedAsync(sutVar, passwordVar, static async (sut, password, ct) =>
             {
                 var hash = await sut.HashAsync(password, ct);
-                return await sut.VarifyHashAsync(password, hash, ct);
+                return await sut.VerifyHashAsync(password, hash, ct);
             });
 
         then

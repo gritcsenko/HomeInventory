@@ -8,7 +8,7 @@ internal sealed class PasswordValidator<T>(IEnumerable<IPasswordCharacterSet> re
 {
     private readonly IEnumerable<IPasswordCharacterSet> _requiredSets = [.. requiredSets];
 
-    public override string Name => "PasswordValidator";
+    public override string Name => nameof(PasswordValidator<>);
 
     public override bool IsValid(ValidationContext<T> context, string? value) =>
         value == null
