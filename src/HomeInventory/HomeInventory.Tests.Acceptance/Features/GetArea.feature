@@ -21,8 +21,8 @@ Background:
 
 @WI32
 Scenario: Get areas
-    When User "Causal.User@someorg.email" logs in
-    And User gets all available areas
+    Given User "Causal.User@someorg.email" is logged in
+    When User gets all available areas
     Then List of areas should contain
         | Area   |
         | Fridge |
