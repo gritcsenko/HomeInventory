@@ -14,7 +14,7 @@ internal sealed class BCryptPasswordHasher : IPasswordHasher
     public Task<string> HashAsync(string password, CancellationToken cancellationToken = default) =>
         Task.FromResult(InternalHash(password));
 
-    public Task<bool> VarifyHashAsync(string password, string hash, CancellationToken cancellationToken = default) =>
+    public Task<bool> VerifyHashAsync(string password, string hash, CancellationToken cancellationToken = default) =>
         Task.FromResult(InternalVerify(password, hash));
 
     private string InternalHash(string password)
