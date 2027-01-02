@@ -10,7 +10,7 @@ Background:
 
 @WI287
 Scenario: Register new user
-    Given User e-mail "Anna.User@someorg.email"
+    Given User e-mail "Alice@someorg.email"
     And User password "Pa$$w0rd"
     When User registers new account
     Then User should get an ID as a confirmation of the successful registration
