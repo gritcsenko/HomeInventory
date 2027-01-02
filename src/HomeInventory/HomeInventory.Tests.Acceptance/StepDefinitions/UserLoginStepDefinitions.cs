@@ -18,7 +18,7 @@ internal sealed class UserLoginStepDefinitions(ScenarioContext context, IHomeInv
     private readonly IHomeInventoryApiDriver _apiDriver = apiDriver;
     private readonly ICancellation _cancellation = cancellation;
 
-    [Given(@"Registered users")]
+    [Given("Registered users")]
     public async Task GivenRegisteredUsers(DataTable table)
     {
         var requests = table.Rows.Select(CreateRegisterRequest).ToArray();
@@ -36,7 +36,7 @@ internal sealed class UserLoginStepDefinitions(ScenarioContext context, IHomeInv
     [When($"User {Patterns.QuotedName} logs in")]
     public async Task WhenUserLogsIn(string email) => await LogInAsync(email);
 
-    [Then(@"User should get an access token")]
+    [Then("User should get an access token")]
     public void ThenUserShouldGetAnAccessToken()
     {
         var response = _context.Get<LoginResponse>(Keys.Login);

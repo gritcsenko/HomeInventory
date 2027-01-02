@@ -22,13 +22,13 @@ internal sealed class GetAreaStepDefinitions(ScenarioContext context, IHomeInven
     private readonly ICancellation _cancellation = cancellation;
     private readonly CultureInfo _culture = CultureInfo.CurrentCulture;
 
-    [Given(@"Following environment")]
+    [Given("Following environment")]
     public void GivenFollowingEnvironment(DataTable table) => _context.SetAll(table.Rows.Select(CreateAvailableProduct), Keys.Products);
 
-    [Given(@"Following areas")]
+    [Given("Following areas")]
     public async Task GivenFollowingAreas(DataTable table) => await _apiDriver.AddAreasAsync(GetNames(table), _cancellation.Token);
 
-    [When(@"User gets all available areas")]
+    [When("User gets all available areas")]
     public async Task WhenUserGetsAllAvailableAreas()
     {
         var login = _context.Get<LoginResponse>(Keys.Login);
@@ -36,7 +36,7 @@ internal sealed class GetAreaStepDefinitions(ScenarioContext context, IHomeInven
         _context.SetAll(areas, Keys.Areas);
     }
 
-    [Then(@"List of areas should contain")]
+    [Then("List of areas should contain")]
     public void ThenListOfAreasShouldContain(DataTable table) =>
         _context.GetAll<AreaResponse>(Keys.Areas)
             .Select(static a => a.Name)
