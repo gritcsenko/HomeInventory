@@ -16,13 +16,13 @@ internal sealed class StorageAreaMapper(AmountObjectConverter amountConverter) :
         {
             Id = entity.Id,
             Name = entity.Name.Value,
-            Products = [.. entity.Products.Select(ToPersistent)],
+            Products = [.. entity.Products.Select(p => ToPersistent(p, entity.Id))],
         };
 
     public StorageAreaModel ToPersistent(StorageArea entity, StorageAreaModel existing)
     {
         existing.Name = entity.Name.Value;
-        existing.Products = [.. entity.Products.Select(p => ToPersistent(p, existing.Products))];
+        existing.Products = [.. entity.Products.Select(p => ToPersistent(p, existing))];
         return existing;
     }
 
@@ -40,13 +40,13 @@ internal sealed class StorageAreaMapper(AmountObjectConverter amountConverter) :
             Products = FromPersistent(model.Products, _amountConverter),
         };
 
-    private static ProductAmountModel ToPersistent(ProductAmount product, IEnumerable<ProductAmountModel> existing) =>
-        existing
+    private static ProductAmountModel ToPersistent(ProductAmount product, StorageAreaModel existing) =>
+        existing.Products
             .Where(m => m.ProductName == product.Product.Name)
             .ToOptional()
             .Match(
                 onSome: model => ToPersistent(product, model),
-                onNone: () => ToPersistent(product));
+                onNone: () => ToPersistent(product, existing.Id));
 
     private static ProductAmountModel ToPersistent(ProductAmount product, ProductAmountModel existing)
     {
@@ -55,9 +55,10 @@ internal sealed class StorageAreaMapper(AmountObjectConverter amountConverter) :
         return existing;
     }
 
-    private static ProductAmountModel ToPersistent(ProductAmount product) =>
+    private static ProductAmountModel ToPersistent(ProductAmount product, StorageAreaId areaId) =>
         new()
         {
+            StorageAreaId = areaId,
             ProductName = product.Product.Name,
             Amount = ToPersistent(product.Amount),
         };

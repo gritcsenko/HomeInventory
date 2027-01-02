@@ -17,7 +17,7 @@ internal sealed class StorageAreaModelConfiguration : IEntityTypeConfiguration<S
 
         builder.HasMany(static x => x.Products)
             .WithOne()
-            .HasForeignKey(ProductAmountModelConfiguration.StorageAreaId)
+            .HasForeignKey(static x => x.StorageAreaId)
             .IsRequired();
     }
 }
