@@ -20,29 +20,29 @@ internal sealed class UserLoginStepDefinitions(ScenarioContext context, IHomeInv
     [Given("Registered users")]
     public async Task GivenRegisteredUsers(DataTable table)
     {
-        var requests = table.Rows.ToDictionary(static row => row["Name"], CreateRegisterRequest);
-        foreach (var request in requests.Values)
+        var requests = table.Rows.Select(CreateRegisterRequest).ToArray();
+        foreach (var request in requests)
         {
             await _apiDriver.UserManagement.RegisterAsync(request, _cancellation.Token);
         }
 
-        _context.Set(requests, Keys.RegisteredUsers);
+        _context.SetAll(requests, Keys.RegisteredUsers);
     }
 
-    [Given($"User {Patterns.QuotedName} is logged in")]
-    public async Task GivenUserIsLoggedIn(string user) => await LogInAsync(user);
+    [Given($"User {Patterns.QuotedName} logged in as {Patterns.QuotedName}")]
+    public async Task GivenUserLoggedIn(string email, string alias) => await LogInAsync(email, alias);
 
-    [When($"User {Patterns.QuotedName} logs in")]
-    public async Task WhenUserLogsIn(string user) => await LogInAsync(user);
+    [When($"User {Patterns.QuotedName} logs in as {Patterns.QuotedName}")]
+    public async Task WhenUserLogsIn(string email, string alias) => await LogInAsync(email, alias);
 
     [Then($"User {Patterns.QuotedName} should get an access token")]
-    public void ThenUserShouldGetAnAccessToken(string user) => _context.GetToken(user).Should().NotBeEmpty();
+    public void ThenUserShouldGetAnAccessToken(string alias) => _context.GetToken(alias).Should().NotBeEmpty();
 
-    private async Task LogInAsync(string user)
+    private async Task LogInAsync(string email, string alias)
     {
-        var registered = _context.Get<Dictionary<string, RegisterRequest>>(Keys.RegisteredUsers)[user];
-        var response = await _apiDriver.Authentication.LoginAsync(new(registered.Email, registered.Password), _cancellation.Token);
-        _context.SetLogin(user, response);
+        var user = _context.GetAll<RegisterRequest>(Keys.RegisteredUsers).Single(u => u.Email == email);
+        var response = await _apiDriver.Authentication.LoginAsync(new(user.Email, user.Password), _cancellation.Token);
+        _context.SetLogin(alias, response);
     }
 
     private static RegisterRequest CreateRegisterRequest(DataTableRow row) => new(row["Email"], row["Password"]);

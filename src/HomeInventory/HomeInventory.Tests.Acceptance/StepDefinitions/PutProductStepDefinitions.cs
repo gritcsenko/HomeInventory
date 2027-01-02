@@ -24,19 +24,19 @@ internal sealed class PutProductStepDefinitions(ScenarioContext context, IHomeIn
     public async Task GivenAreaIsEmpty(string area) => await _apiDriver.AddAreasAsync([area], _cancellation.Token);
 
     [Given($"User {Patterns.QuotedName} has put {Patterns.CountWithDecimals} {Patterns.Unit} of {Patterns.QuotedName} into {Patterns.QuotedName}")]
-    public async Task GivenUserHasPutProductIntoArea(string user, string amount, string unit, string product, string area) =>
-        await PutProductAsync(user, area, product, amount, unit);
+    public async Task GivenUserHasPutProductIntoArea(string alias, string amount, string unit, string product, string area) =>
+        await PutProductAsync(alias, area, product, amount, unit);
 
     [When($"User {Patterns.QuotedName} puts {Patterns.CountWithDecimals} {Patterns.Unit} of {Patterns.QuotedName} into {Patterns.QuotedName}")]
-    public async Task WhenUserPutsProductIntoArea(string user, string amount, string unit, string product, string area) =>
-        await PutProductAsync(user, area, product, amount, unit);
+    public async Task WhenUserPutsProductIntoArea(string alias, string amount, string unit, string product, string area) =>
+        await PutProductAsync(alias, area, product, amount, unit);
 
     [When($"User {Patterns.QuotedName} looks into {Patterns.QuotedName}")]
-    public async Task WhenUserLooksIntoArea(string user, string area)
+    public async Task WhenUserLooksIntoArea(string alias, string area)
     {
-        var token = _context.GetToken(user);
+        var token = _context.GetToken(alias);
         var products = await _apiDriver.Area.GetProductsAsync(token, await GetAreaIdAsync(token, area), _cancellation.Token);
-        _context.SetAll(products, GetProductsKey(user));
+        _context.SetAll(products, GetProductsKey(alias));
     }
 
     [Then($"{Patterns.QuotedName} should contain {Patterns.CountWithDecimals} {Patterns.Unit} of {Patterns.QuotedName}")]
@@ -47,12 +47,12 @@ internal sealed class PutProductStepDefinitions(ScenarioContext context, IHomeIn
     }
 
     [Then($"User {Patterns.QuotedName} should see {Patterns.CountWithDecimals} {Patterns.Unit} of {Patterns.QuotedName}")]
-    public void ThenUserShouldSeeProduct(string user, string amount, string unit, string product) =>
-        _context.GetAll<AreaProductResponse>(GetProductsKey(user)).Should().Equal(new AreaProductResponse(product, ParseAmount(amount), ParseUnit(unit)));
+    public void ThenUserShouldSeeProduct(string alias, string amount, string unit, string product) =>
+        _context.GetAll<AreaProductResponse>(GetProductsKey(alias)).Should().Equal(new AreaProductResponse(product, ParseAmount(amount), ParseUnit(unit)));
 
-    private async Task PutProductAsync(string user, string area, string product, string amount, string unit)
+    private async Task PutProductAsync(string alias, string area, string product, string amount, string unit)
     {
-        var token = _context.GetToken(user);
+        var token = _context.GetToken(alias);
         await _apiDriver.Area.PutProductAsync(token, await GetAreaIdAsync(token, area), new(product, ParseAmount(amount), ParseUnit(unit)), _cancellation.Token);
     }
 
@@ -66,5 +66,5 @@ internal sealed class PutProductStepDefinitions(ScenarioContext context, IHomeIn
 
     private string ParseUnit(string unit) => _culture.TextInfo.ToTitleCase(unit);
 
-    private static string GetProductsKey(string user) => $"{Keys.Products} {user}";
+    private static string GetProductsKey(string alias) => $"{Keys.Products} {alias}";
 }

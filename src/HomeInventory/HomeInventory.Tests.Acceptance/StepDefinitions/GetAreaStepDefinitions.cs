@@ -27,9 +27,9 @@ internal sealed class GetAreaStepDefinitions(ScenarioContext context, IHomeInven
     public async Task GivenFollowingAreas(DataTable table) => await _apiDriver.AddAreasAsync(GetNames(table), _cancellation.Token);
 
     [When($"User {Patterns.QuotedName} gets all available areas")]
-    public async Task WhenUserGetsAllAvailableAreas(string user)
+    public async Task WhenUserGetsAllAvailableAreas(string alias)
     {
-        var areas = await _apiDriver.Area.GetAllAsync(_context.GetToken(user), _cancellation.Token);
+        var areas = await _apiDriver.Area.GetAllAsync(_context.GetToken(alias), _cancellation.Token);
         _context.SetAll(areas, Keys.Areas);
     }
 
