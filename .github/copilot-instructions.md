@@ -3567,7 +3567,7 @@ When creating a new feature module (e.g., "Inventory"):
 
 1. **Unit Tests**: Test domain logic and business rules in isolation
 2. **Integration Tests**: Test with real dependencies (database, external services, middleware pipelines)
-3. **Acceptance Tests**: BDD scenarios using Reqnroll. Name the users as described in [Actors in scenarios](../docs/features/README.md#actors-in-scenarios)
+3. **Acceptance Tests**: BDD scenarios using Reqnroll. Follow [How to write a scenario](../docs/scenarios.md)
 4. **Test project structure**: Mirror source project structure
 5. **Test naming**: `[MethodName]_[Scenario]_[ExpectedResult]`
 6. **Coverage targets**:

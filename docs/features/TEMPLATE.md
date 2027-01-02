@@ -6,7 +6,7 @@ This page is for [readers]. The feature is planned in [link to the issue].
 
 ## What users can do
 
-[Describe the scenarios, with an example for each. To name users, see [Actors in scenarios](README.md#actors-in-scenarios).]
+[Describe the scenarios, with an example for each. See [How to write a scenario](../scenarios.md).]
 
 ## Rules
 
