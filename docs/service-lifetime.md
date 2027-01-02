@@ -2,7 +2,13 @@
 
 This page is for developers who register a service. Follow the steps in order. Choose the lifetime from what the service does, not from how a similar service is registered.
 
-Repeat the steps whenever a service gets a new field or a new constructor parameter, because either can change the answer.
+Repeat the steps whenever the inside of a service changes in one of these ways, even if its interface stays the same:
+
+- It keeps other data than before, or stops keeping data.
+- It receives another service.
+- It becomes more expensive or cheaper to create.
+- It is no longer safe to use from several threads.
+- It now has to be disposed of.
 
 ## Terms
 
@@ -67,7 +73,7 @@ A conflict shows that something has to change: the lifetime of one service, the 
 
 A conflict has one of two causes:
 
-- **A service changed.** Its lifetime was right, but it now keeps other data or receives another service. This happens even if everyone follows the steps.
+- **A service changed inside.** Its lifetime was right, but one of the changes listed at the top of this page made it wrong. This happens even if everyone follows the steps.
 - **A service was registered without these steps.** Its lifetime was wrong from the start.
 
 **First check both services.** A conflict is between two services, and the lifetime of one or both can change. Do steps 1 and 2 for each of them. Then do steps 3 and 4 for each service whose lifetime changes, and continue until no conflict is left.
