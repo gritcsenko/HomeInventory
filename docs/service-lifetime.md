@@ -35,7 +35,7 @@ Repeat the steps whenever the inside of a service changes in one of these ways, 
 
 ## Step 1: Ask whose state the service keeps
 
-Data that a method receives, uses and forgets is not state. This is also true for data that the method gets through an accessor, an object that returns the data of the current request. A service can keep the accessor, but not the data.
+Data that a method receives, uses and forgets is not state. This is also true for data that the method gets through an accessor, an object that returns the data of the current request. A service can keep the accessor, but not the data. The accessor itself can be a singleton, because it keeps the data of each request apart.
 
 A service that it receives in the constructor is not its state either. Step 3 covers those.
 
@@ -43,7 +43,7 @@ A service that it receives in the constructor is not its state either. Step 3 co
 |:---|:---|:---|
 | Data of one request | Scoped | As a singleton, it shows the data of one user to another. As a transient, each part of the request sees different data. |
 | Data that all requests share | Singleton | With any other lifetime, each request starts without the shared data. |
-| Data of the one object that uses it | Transient | With any other lifetime, two users of the service change each other's data. |
+| Data of the one object that uses it | Transient | With any other lifetime, two objects that use the service change each other's data. |
 | Nothing | Go on with step 2 | Every lifetime gives the right result. |
 
 If a service keeps data of more than one kind, that is a [conflict](#when-the-answers-conflict).
@@ -77,7 +77,7 @@ Look at each class that has the service as a constructor parameter, and apply st
 
 - **Singleton:** it shall be safe to use from several threads at once, because requests run at the same time.
 - **Scoped:** it shall not be used by several tasks at the same time, unless it is safe for that. Parts of one request can also run in parallel.
-- **Transient:** it shall not need to be disposed of by the container. The container keeps every such instance until the scope ends, or until the application stops if a singleton uses it. If the service has to be disposed of, that is a [conflict](#when-the-answers-conflict).
+- **Transient:** it shall not need to be disposed of by the container. The container keeps every such instance until the scope ends, or until the application stops if a singleton uses it. Step 2 already makes such a service scoped or a singleton if it keeps nothing. If it keeps data of the object that uses it, that is a [conflict](#when-the-answers-conflict).
 
 ## Step 6: Start the application
 
@@ -127,12 +127,12 @@ The wrapper and the service inside it are two services, so do the steps for each
 
 - **The wrapper keeps the inner service for as long as it lives.** Step 3 applies: a singleton wrapper shall not receive a scoped inner service. A wrapper that lives shorter than the inner service is fine.
 - **Ask whose state the wrapper itself keeps.** A wrapper that only passes calls on keeps nothing. A cache is state that all requests share, even if the inner service is scoped.
-- **The users of the service now get the lifetime of the wrapper.** If you put a scoped decorator around a singleton, every singleton that uses it is in conflict. Do step 4 for the wrapper.
-- **In a chain of decorators, check every link.** The users see only the outermost one, but a scoped service further inside causes the same conflict.
+- **The classes that use the service now depend on the lifetime of the wrapper.** If you put a scoped decorator around a singleton, every singleton that uses it is in conflict. Do step 4 for the wrapper.
+- **In a chain of decorators, check every link.** The class that uses the service sees only the outermost one, but a scoped service further inside causes the same conflict.
 - **Register the inner service on its own**, and let the container create it. If a factory method creates the inner service with `new`, the container does not dispose of it.
 - **Decorators are often created by a factory method.** Then step 6 finds a wrong lifetime only when the service is used.
 
-Example: a repository is scoped, because it keeps the entities that it read for the current request. A decorator caches what the repository reads, and all requests share the cache. The cache makes the decorator a singleton, but a singleton shall not receive the repository. Both answers are right, so the design changes: the cache moves into its own singleton. The decorator then keeps nothing and becomes transient. It receives the cache and the repository. The cache keeps copies of the data, not the entities themselves, because those belong to the repository of one request.
+Example: a service that loads products is scoped, because it keeps the entities that it read for the current request. A decorator caches what this service loads, and all requests share the cache. The cache makes the decorator a singleton, but a singleton shall not receive the scoped service. Both answers are right, so the design changes: the cache moves into its own singleton. The decorator then keeps nothing and becomes transient. It receives the cache and the service that loads products. The cache keeps copies of the data, not the entities themselves, because those belong to one request.
 
 ## When the answers conflict
 
@@ -189,7 +189,7 @@ This table helps in two ways: to find the cause of a problem, and to know what t
 | A singleton uses a transient service that has to be disposed of | It is not disposed of until the application stops | Memory or connections run out slowly | Step 5 |
 | You create the instance yourself and register it, or a factory method creates an inner service with `new` | The container does not dispose of it | Files or connections stay open | Let the container create it |
 | Work continues after the request has ended | The scoped services that it uses are already disposed of | An error in the background that nobody may see | Create a scope for that work |
-| A transient service keeps data that others expect to share | Each user has its own data | Wrong results at once, so a test finds it | Step 1 |
+| A transient service keeps data that others expect to share | Each object that uses the service has its own data | Wrong results at once, so a test finds it | Step 1 |
 
 ## Examples
 
@@ -200,7 +200,8 @@ This table helps in two ways: to find the cause of a problem, and to know what t
 | Keeps exchange rates so that they are read only once a day | Data that all requests share | Singleton |
 | Collects the parts of one text and then joins them | Data of the one object that uses it | Transient |
 | Converts liters to gallons | Keeps nothing, cheap to create | Transient |
-| Checks text with patterns that it compiles in its constructor | Keeps nothing that changes, expensive to create | Singleton |
+| Encrypts text with a key object that has to be disposed of | Keeps nothing, cheap to create, has to be disposed of | Scoped |
+| Checks text with patterns that it compiles in its constructor | Keeps nothing, expensive to create | Singleton |
 
 ## Sources
 
