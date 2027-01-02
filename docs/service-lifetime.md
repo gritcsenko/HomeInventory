@@ -63,12 +63,13 @@ The application does not find the other mistakes on this page. Look for them in 
 
 ## When the answers conflict
 
-A conflict shows that something has to change: the lifetime of one of the services, or the design. Do not pick a lifetime that only makes the error go away: the service would then lose data or share data it must not share.
+A conflict shows that something has to change: the lifetime of one service, the lifetimes of both, or the design. Do not pick a lifetime that only makes the error go away: the service would then lose data or share data it must not share.
 
-**First check both services.** A conflict is between two services, and either of them can have the wrong lifetime. Do steps 1 and 2 for the other service too, even if it was registered long ago. For example, a singleton needs a scoped service:
+**First check both services.** A conflict is between two services, and one or both can have the wrong lifetime. Do steps 1 and 2 for each of them, even if it was registered long ago. For example, a singleton needs a scoped service:
 
 - The scoped service keeps nothing of the request. Steps 1 and 2 give it another lifetime, and the conflict is gone.
 - The singleton keeps nothing and is cheap to create. Step 2 makes it transient, and the conflict is gone.
+- Both are wrong. The singleton keeps data of one request, so step 1 makes it scoped. The scoped service keeps nothing and is cheap to create, so step 2 makes it transient.
 
 Changing the lifetime of a service can cause a conflict with the services that it receives or that receive it. Do steps 3 and 4 for it, and continue until no conflict is left.
 
