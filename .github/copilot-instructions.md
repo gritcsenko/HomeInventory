@@ -3125,7 +3125,7 @@ public sealed class [Feature]CarterModule : ApiCarterModule
    - Injected via `IScopeAccessor` at endpoint level
 4. **Database Context**:
    - One `DatabaseContext` per application
-   - Module-specific configurations via `IDatabaseConfigurationApplier`
+   - Module-specific configurations via `IDatabaseConfigurationApplier`, registered with `AddApplier<[Entity]ModelDatabaseConfigurationApplier>()`
 5. **Interceptors**: Domain events published via `PublishDomainEventsInterceptor`
 6. **Auditing**:
    - Use `ICreationAuditableEntity` for creation tracking

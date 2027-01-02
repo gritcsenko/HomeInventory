@@ -63,7 +63,7 @@ public class WebDependencyInjectionTests : BaseDependencyInjectionTest
         Services.Should().ContainConfigureOptions<JwtOptions>();
         Services.Should().ContainConfigureOptions<JwtBearerOptions>();
         Services.Should().ContainSingleTransient<IJwtIdentityGenerator>();
-        Services.Should().ContainSingleScoped<IAuthenticationTokenGenerator>();
+        Services.Should().ContainSingleTransient<IAuthenticationTokenGenerator>();
         Services.Should().ContainSingleSingleton<HealthCheckService>();
         Services.Should().ContainSingleTransient<HomeInventoryProblemDetailsFactory>();
         Services.Should().ContainSingleTransient<ProblemDetailsFactory>();

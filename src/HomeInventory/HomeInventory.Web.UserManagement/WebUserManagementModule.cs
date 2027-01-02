@@ -24,7 +24,7 @@ public sealed class WebUserManagementModule : BaseModuleWithCarter
             .AddTransient<IJwtIdentityGenerator, UlidJwtIdentityGenerator>()
             .AddOptionsWithValidator<JwtOptions>();
         context.Services
-            .AddScoped<IAuthenticationTokenGenerator, JwtAuthenticationTokenGenerator>();
+            .AddTransient<IAuthenticationTokenGenerator, JwtAuthenticationTokenGenerator>();
 
         context.Services
             .AddTransient<ContractsMapper>();
