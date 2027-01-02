@@ -26,7 +26,7 @@ Repeat the steps whenever the inside of a service changes in one of these ways, 
 | Singleton | One instance for the whole application |
 | Scoped | One instance for each scope |
 | Transient | A new instance each time a service is needed |
-| Scope | The time in which scoped services live. Each request has its own scope. Code can also create one, for example for work in the background. |
+| Scope | The time in which scoped services live. Each request has its own scope. Code can also create one, for example for work in the background. The "Scope Accessor" pattern of this project is something else: it passes a service from an endpoint to the methods that it calls. |
 | Container | The part of .NET that creates the registered services and disposes of them |
 | Factory method | A method that you register to create a service, instead of letting the container call the constructor |
 | State | Data that the service keeps between two calls and that can change |
@@ -35,7 +35,7 @@ Repeat the steps whenever the inside of a service changes in one of these ways, 
 
 ## Step 1: Ask whose state the service keeps
 
-Data that a method receives, uses and forgets is not state. This is also true for data that the method gets through an accessor, an object that returns the data of the current request. A service can keep the accessor, but not the data. The accessor itself can be a singleton, because it keeps the data of each request apart.
+Data that a method receives, uses and forgets is not state. This is also true for data, or a service, that the method gets through an accessor: an object that returns what belongs to the current request. A service can keep the accessor, but not what it returns. The accessor itself can be a singleton, because it keeps the requests apart.
 
 A service that it receives in the constructor is not its state either. Step 3 covers those.
 
@@ -138,8 +138,9 @@ Example: a service that loads products is scoped, because it keeps the entities 
 
 A conflict shows that something has to change: the lifetime of one service, the lifetimes of both, or the design. Do not pick a lifetime that only makes the error go away: the service would then lose data or share data it must not share.
 
-A conflict has one of three causes:
+A conflict has one of these causes:
 
+- **A new service does not fit.** The steps give a lifetime that the services around it do not allow, or the service keeps data of more than one kind.
 - **A service changed inside.** Its lifetime was right, but one of the changes listed at the top of this page made it wrong. This happens even if everyone follows the steps.
 - **A service was registered without these steps.** Its lifetime was wrong from the start.
 - **An implementation was added** to an [interface that has several](#when-one-interface-has-several-implementations). All lifetimes can be right, but a class that receives the interface now also gets a service with another lifetime. The same happens when a decorator is put around a service.
@@ -160,7 +161,7 @@ Example of a change that affects both services:
 | Conflict | Change |
 |:---|:---|
 | The service keeps data of more than one kind | Split it into one service for each kind. |
-| A singleton needs a scoped service | Pass the scoped service, or the data from it, to the method that needs it. If the singleton works outside a request, let it create a scope for each piece of work and dispose of that scope afterwards. |
+| A singleton needs a scoped service | Pass the scoped service, or the data from it, to the method that needs it. If the singleton works outside a request, let it receive `IServiceScopeFactory`, create a scope for each piece of work and dispose of that scope afterwards. |
 | A [wrapper](#when-a-service-wraps-another-one) keeps data that all requests share, and the service inside it is scoped | Move the shared data into its own singleton. |
 | A singleton needs a transient service that keeps state | Let the singleton create a new instance for each piece of work. |
 | A service that keeps nothing is a singleton only because it is expensive to create, and it needs a scoped service | Move the expensive part into its own singleton. The rest is then cheap to create, so step 2 applies to it. |
@@ -179,16 +180,16 @@ This table helps in two ways: to find the cause of a problem, and to know what t
 |:---|:---|:---|:---|
 | A singleton keeps data of one request in a field | One user sees the data of another | No error. A user reports it. | Step 1 |
 | A singleton keeps a scoped service | It uses the service of the first request for all others | In development, an error at the start, or at the first use if a factory method or a service provider is involved. Elsewhere, no error. | Steps 3, 4 and 6 |
-| A singleton is not safe for several threads | Data is damaged, or calls fail now and then | Under load, and hard to repeat | Step 5 |
-| A scoped service is used by several tasks at once | The same | Now and then | Wait for one task before you start the next, or create a scope for each task |
 | One class that keeps data is registered for two interfaces | There are two instances, and each has only a part of the data | No error, but data is missing | Register the class once. Register each interface with the same lifetime and a factory method that returns the instance of the class. |
 | Code creates its own scope during a request | It gets other instances than the request, so changes are not saved together | No error, but data is missing | Create a scope only for work that is independent of the request |
+| Work continues after the request has ended | The scoped services that it uses are already disposed of | An error in the background that nobody may see | Create a scope for that work |
+| A singleton is not safe for several threads | Data is damaged, or calls fail now and then | Under load, and hard to repeat | Step 5 |
+| A scoped service is used by several tasks at once | Data is damaged, or calls fail now and then | When calls happen to overlap, and hard to repeat | Wait for one task before you start the next, or create a scope for each task |
 | The application runs in several copies | Each copy has its own singletons, so the data differs | Results depend on the copy that answers | Keep such data outside the application, for example in the database |
-| A singleton keeps settings that it read when it was created | New settings have no effect | Only a restart helps | Read the settings when they are needed |
 | A service listens to an event of a singleton and never stops | The singleton keeps every such service in memory | Memory use grows slowly | Stop listening when the service is disposed of |
 | A singleton uses a transient service that has to be disposed of | It is not disposed of until the application stops | Memory or connections run out slowly | Step 5 |
 | You create the instance yourself and register it, or a factory method creates an inner service with `new` | The container does not dispose of it | Files or connections stay open | Let the container create it |
-| Work continues after the request has ended | The scoped services that it uses are already disposed of | An error in the background that nobody may see | Create a scope for that work |
+| A singleton keeps settings that it read when it was created | New settings have no effect | Only a restart helps | Read the settings when they are needed |
 | A transient service keeps data that others expect to share | Each object that uses the service has its own data | Wrong results at once, so a test finds it | Step 1 |
 
 ## Examples
