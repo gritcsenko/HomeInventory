@@ -74,8 +74,8 @@ public sealed class StorageAreaServiceTests() : BaseTest<StorageAreaServiceTests
 
         then
             .Result(static actual => actual.Should().BeSuccess())
-            .Ensure(areaVar, productVar, static (area, product) => area.Products.Should().Contain(product))
-            .Ensure(repositoryVar, unitOfWorkVar, areaVar, (repository, unitOfWork, area) =>
+            .EnsureThat(areaVar, productVar, static (area, product) => area.Products.Should().Contain(product))
+            .EnsureThat(repositoryVar, unitOfWorkVar, areaVar, (repository, unitOfWork, area) =>
                 Received.InOrder(() =>
                 {
                     repository.UpdateAsync(area, Cancellation.Token);
@@ -99,7 +99,7 @@ public sealed class StorageAreaServiceTests() : BaseTest<StorageAreaServiceTests
 
         then
             .Result(unknownVar, static (actual, unknown) => actual.Should().BeFailure().Which.Should().BeOfType<NotFoundError>().Which.Message.Should().Contain(unknown.Id.ToString()))
-            .Ensure(unitOfWorkVar, static unitOfWork => unitOfWork.ReceivedCalls().Should().BeEmpty());
+            .EnsureThat(unitOfWorkVar, static unitOfWork => unitOfWork.ReceivedNoCalls());
     }
 
     [Fact]
@@ -117,7 +117,7 @@ public sealed class StorageAreaServiceTests() : BaseTest<StorageAreaServiceTests
 
         then
             .Result(productVar, static (actual, product) => actual.Should().BeFailure().Which.Should().Be(new DuplicateProductError(product.Product)))
-            .Ensure(unitOfWorkVar, static unitOfWork => unitOfWork.ReceivedCalls().Should().BeEmpty());
+            .EnsureThat(unitOfWorkVar, static unitOfWork => unitOfWork.ReceivedNoCalls());
     }
 }
 

@@ -24,7 +24,7 @@ public sealed class StorageAreaTests() : BaseTest<StorageAreaTestsGivenContext>(
 
         then
             .Result(static actual => actual.Should().BeSuccess())
-            .Ensure(sutVar, productVar, amountVar, static (sut, product, amount) => sut.Products.Should().Contain(new ProductAmount(product, amount)));
+            .EnsureThat(sutVar, productVar, amountVar, static (sut, product, amount) => sut.Products.Should().Contain(new ProductAmount(product, amount)));
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public sealed class StorageAreaTests() : BaseTest<StorageAreaTestsGivenContext>(
             .Invoked(sutVar, productVar, amountVar, (sut, product, amount) => sut.Add(IdSuppliers.Ulid, DateTime, product, amount));
 
         then
-            .Ensure(sutVar, productVar, (sut, product) =>
+            .EnsureThat(sutVar, productVar, (sut, product) =>
             {
                 var domainEvent = sut.GetDomainEvents().Should().ContainSingle()
                     .Which.Should().BeOfType<ProductAddedDomainEvent>().Subject;
@@ -62,8 +62,8 @@ public sealed class StorageAreaTests() : BaseTest<StorageAreaTestsGivenContext>(
 
         then
             .Result(productVar, static (actual, product) => actual.Should().BeFailure().Which.Should().Be(new DuplicateProductError(product)))
-            .Ensure(sutVar, static sut => sut.Products.Should().ContainSingle())
-            .Ensure(sutVar, static sut => sut.GetDomainEvents().Should().BeEmpty());
+            .EnsureThat(sutVar, static sut => sut.Products.Should().ContainSingle())
+            .EnsureThat(sutVar, static sut => sut.GetDomainEvents().Should().BeEmpty());
     }
 
     [Theory]
@@ -82,8 +82,8 @@ public sealed class StorageAreaTests() : BaseTest<StorageAreaTestsGivenContext>(
 
         then
             .Result(amountVar, static (actual, amount) => actual.Should().BeFailure().Which.Should().BeOfType<ValidationError>().Which.Value.Should().Be(amount))
-            .Ensure(sutVar, expectedVar, static (sut, expected) => sut.Products.Should().Equal(expected))
-            .Ensure(sutVar, static sut => sut.GetDomainEvents().Should().BeEmpty());
+            .EnsureThat(sutVar, expectedVar, static (sut, expected) => sut.Products.Should().Equal(expected))
+            .EnsureThat(sutVar, static sut => sut.GetDomainEvents().Should().BeEmpty());
     }
 
     [Fact]
@@ -98,7 +98,7 @@ public sealed class StorageAreaTests() : BaseTest<StorageAreaTestsGivenContext>(
 
         then
             .Result(static actual => actual.Should().BeSuccess())
-            .Ensure(sutVar, static sut => sut.Products.Should().BeEmpty());
+            .EnsureThat(sutVar, static sut => sut.Products.Should().BeEmpty());
     }
 
     [Fact]
@@ -112,7 +112,7 @@ public sealed class StorageAreaTests() : BaseTest<StorageAreaTestsGivenContext>(
             .Invoked(sutVar, productVar, (sut, product) => sut.Remove(IdSuppliers.Ulid, DateTime, product));
 
         then
-            .Ensure(sutVar, productVar, (sut, product) =>
+            .EnsureThat(sutVar, productVar, (sut, product) =>
             {
                 var domainEvent = sut.GetDomainEvents().Should().ContainSingle()
                     .Which.Should().BeOfType<ProductRemovedDomainEvent>().Subject;
@@ -134,7 +134,7 @@ public sealed class StorageAreaTests() : BaseTest<StorageAreaTestsGivenContext>(
 
         then
             .Result(productVar, static (actual, product) => actual.Should().BeFailure().Which.Should().BeOfType<NotFoundError>().Which.Message.Should().Contain(product.Name))
-            .Ensure(sutVar, static sut => sut.GetDomainEvents().Should().BeEmpty());
+            .EnsureThat(sutVar, static sut => sut.GetDomainEvents().Should().BeEmpty());
     }
 
     [Fact]

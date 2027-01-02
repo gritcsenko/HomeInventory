@@ -234,7 +234,7 @@ public sealed class StorageAreaRepositoryTests() : BaseTest<StorageAreaRepositor
             .InvokedAsync(sutVar, areaVar, static (sut, area, t) => sut.UpdateAsync(area, t));
 
         then
-            .Ensure(eventsPersistenceVar, areaVar, static (eventsPersistence, area) => eventsPersistence.ReceivedCalls().Should().ContainSingle().Which.GetArguments().Should().HaveElementAt(0, area));
+            .EnsureThat(eventsPersistenceVar, areaVar, static (eventsPersistence, area) => eventsPersistence.ReceivedCalls().Should().ContainSingle().Which.GetArguments().Should().HaveElementAt(0, area));
     }
 
     [Fact]
@@ -249,7 +249,7 @@ public sealed class StorageAreaRepositoryTests() : BaseTest<StorageAreaRepositor
             .InvokedAsync(sutVar, areaVar, static (sut, area, t) => sut.AddAsync(area, t));
 
         then
-            .Ensure(eventsPersistenceVar, areaVar, static (eventsPersistence, area) => eventsPersistence.ReceivedCalls().Should().ContainSingle().Which.GetArguments().Should().HaveElementAt(0, area));
+            .EnsureThat(eventsPersistenceVar, areaVar, static (eventsPersistence, area) => eventsPersistence.ReceivedCalls().Should().ContainSingle().Which.GetArguments().Should().HaveElementAt(0, area));
     }
 }
 

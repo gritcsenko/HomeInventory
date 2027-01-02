@@ -37,7 +37,7 @@ public sealed class AreaCarterModuleTests() : BaseApiModuleTests<AreaCarterModul
             .Invoked(sutVar, routeBuilderVar, static (sut, routeBuilder) => sut.AddRoutes(routeBuilder));
 
         then
-            .Ensure(sutVar, dataSourcesVar, static (module, dataSources) =>
+            .EnsureThat(sutVar, dataSourcesVar, static (module, dataSources) =>
                 dataSources.Should().ContainSingle()
                     .Which.Endpoints.OfType<RouteEndpoint>().Should().SatisfyRespectively(
                         endpoint => EnsureEndpoint(endpoint, module, RoutePatternFactory.Parse(""), HttpMethod.Get),
@@ -189,7 +189,7 @@ public sealed class AreaCarterModuleTests() : BaseApiModuleTests<AreaCarterModul
             .Result(static actual =>
                 actual.Result.Should().BeOfType<ProblemHttpResult>()
                     .Which.StatusCode.Should().Be(StatusCodes.Status400BadRequest))
-            .Ensure(areaServiceVar, static areaService => areaService.ReceivedCalls().Should().BeEmpty());
+            .EnsureThat(areaServiceVar, static areaService => areaService.ReceivedNoCalls());
     }
 
     private static void EnsureEndpoint(RouteEndpoint endpoint, AreaCarterModule module, RoutePattern pattern, HttpMethod method)
