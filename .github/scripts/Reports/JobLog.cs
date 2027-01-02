@@ -7,6 +7,9 @@ namespace HomeInventory.Scripts.Reports;
 public sealed partial class JobLog(IEnumerable<string> lines)
 {
     private const string _error = "##[error]";
+    private const string _command = "##[group]Run ";
+    private const string _endOfCommand = "##[endgroup]";
+    private const string _cleanup = "Post job cleanup.";
 
     private readonly IEnumerable<string> _lines = lines;
 
@@ -15,23 +18,22 @@ public sealed partial class JobLog(IEnumerable<string> lines)
 
     private IEnumerable<string> FindLines(JobStep step)
     {
-        var lines = FindLinesByTime(step).TakeWhile(static line => line != "Post job cleanup.").ToArray();
+        var lines = FindLinesByTime(step).TakeWhile(static line => line != _cleanup).ToArray();
         var end = Array.FindLastIndex(lines, static line => line.StartsWith(_error, StringComparison.Ordinal)) switch
         {
             < 0 => lines.Length,
             var error => error + 1,
         };
         var output = lines[..end];
-        var command = Array.FindLastIndex(output, static line => line.StartsWith("##[group]Run ", StringComparison.Ordinal));
+        var command = Array.FindLastIndex(output, static line => line.StartsWith(_command, StringComparison.Ordinal));
         return
-            from line in command < 0 ? output : output.Skip(command).SkipWhile(static line => line != "##[endgroup]").Skip(1)
-            select line.Replace(_error, "Error: ", StringComparison.Ordinal);
+            from line in command < 0 ? output : output.Skip(command).SkipWhile(static line => line != _endOfCommand).Skip(1)
+            select line.Replace(_error, StepOutput.ErrorPrefix, StringComparison.Ordinal);
     }
 
-    // GitHub gives the time of a step without fractions of a second, so other steps can have lines in the same second.
     private IEnumerable<string> FindLinesByTime(JobStep step) =>
         from line in ReadLines()
-        where line.Time >= step.StartedAt && line.Time < step.CompletedAt?.AddSeconds(1)
+        where step.CouldRunAt(line.Time)
         select ColorCode.Replace(line.Text, "");
 
     private IEnumerable<(DateTimeOffset Time, string Text)> ReadLines()

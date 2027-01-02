@@ -17,9 +17,9 @@ public sealed class FailureReportTests
         var actual = sut.Describe();
 
         actual.Should().Equal(
-            "## Build failed",
+            "## ❌ Build failed",
             "",
-            "### [Unit tests](https://example.com/job/1)",
+            "### 🔎 [Unit tests](https://example.com/job/1)",
             "",
             "Failed step: Check formatting",
             "",
