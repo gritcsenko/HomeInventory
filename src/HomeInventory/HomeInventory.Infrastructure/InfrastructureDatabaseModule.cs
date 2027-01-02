@@ -1,7 +1,6 @@
 using HomeInventory.Domain;
 using HomeInventory.Domain.Primitives;
 using HomeInventory.Infrastructure.Framework;
-using HomeInventory.Infrastructure.Framework.Models.Configuration;
 using HomeInventory.Infrastructure.Persistence;
 using HomeInventory.Infrastructure.Persistence.Mapping;
 using HomeInventory.Infrastructure.Persistence.Models.Configurations;
@@ -24,7 +23,7 @@ public sealed class InfrastructureDatabaseModule : BaseModule
 
         context.Services
             .AddScoped<IEventsPersistenceService, EventsPersistenceService>()
-            .AddScoped<IDatabaseConfigurationApplier, OutboxDatabaseConfigurationApplier>()
+            .AddDatabaseConfigurationApplier<OutboxDatabaseConfigurationApplier>()
             .AddScoped<AmountObjectConverter>()
             .AddScoped<PolymorphicDomainEventTypeResolver>()
             .AddScoped<PublishDomainEventsInterceptor>()

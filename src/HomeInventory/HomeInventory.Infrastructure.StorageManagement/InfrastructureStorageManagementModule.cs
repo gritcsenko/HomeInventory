@@ -1,7 +1,6 @@
 using HomeInventory.Domain.StorageManagement.Events;
 using HomeInventory.Domain.StorageManagement.Persistence;
 using HomeInventory.Infrastructure.Framework;
-using HomeInventory.Infrastructure.Framework.Models.Configuration;
 using HomeInventory.Infrastructure.StorageManagement.Models;
 using HomeInventory.Infrastructure.StorageManagement.Models.Configurations;
 using HomeInventory.Modules.Interfaces;
@@ -23,8 +22,8 @@ public sealed class InfrastructureStorageManagementModule : BaseModule
 
         context.Services
             .AddScoped<IStorageAreaRepository, StorageAreaRepository>()
-            .AddScoped<IDatabaseConfigurationApplier, ProductAmountModelConfigurationApplier>()
-            .AddScoped<IDatabaseConfigurationApplier, StorageAreaModelConfigurationApplier>()
+            .AddDatabaseConfigurationApplier<ProductAmountModelConfigurationApplier>()
+            .AddDatabaseConfigurationApplier<StorageAreaModelConfigurationApplier>()
             .AddScoped<StorageAreaMapper>()
             .AddOutboxSupportFor<ProductAddedDomainEvent>()
             .AddOutboxSupportFor<ProductRemovedDomainEvent>();

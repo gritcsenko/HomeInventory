@@ -1,6 +1,6 @@
 using HomeInventory.Domain;
 using HomeInventory.Domain.UserManagement.Persistence;
-using HomeInventory.Infrastructure.Framework.Models.Configuration;
+using HomeInventory.Infrastructure.Framework;
 using HomeInventory.Infrastructure.UserManagement.Models;
 using HomeInventory.Infrastructure.UserManagement.Models.Configurations;
 using HomeInventory.Modules.Interfaces;
@@ -23,7 +23,7 @@ public sealed class InfrastructureUserManagementDatabaseModule : BaseModule
 
         context.Services
             .AddScoped<IUserRepository, UserRepository>()
-            .AddScoped<IDatabaseConfigurationApplier, UserModelDatabaseConfigurationApplier>()
+            .AddDatabaseConfigurationApplier<UserModelDatabaseConfigurationApplier>()
             .AddScoped<UserMapper>();
     }
 }

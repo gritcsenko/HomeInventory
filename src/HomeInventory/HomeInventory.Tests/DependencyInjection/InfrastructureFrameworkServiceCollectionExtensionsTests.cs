@@ -1,5 +1,7 @@
 using HomeInventory.Domain.StorageManagement.Events;
 using HomeInventory.Infrastructure.Framework;
+using HomeInventory.Infrastructure.Framework.Models.Configuration;
+using HomeInventory.Infrastructure.StorageManagement.Models.Configurations;
 
 namespace HomeInventory.Tests.DependencyInjection;
 
@@ -23,6 +25,20 @@ public sealed class InfrastructureFrameworkServiceCollectionExtensionsTests() : 
                 provider.GetRequiredService<IJsonDerivedTypeInfo>().DerivedTypes.Should().ContainSingle()
                     .Which.DerivedType.Should().Be<ProductAddedDomainEvent>();
             });
+    }
+
+    [Fact]
+    public void AddDatabaseConfigurationApplier_Should_RegisterApplier()
+    {
+        Given
+            .Sut(out var sutVar);
+
+        var then = When
+            .Invoked(sutVar, static sut => sut.AddDatabaseConfigurationApplier<StorageAreaModelConfigurationApplier>());
+
+        then
+            .Result(static actual =>
+                actual.Should().ContainSingleScoped<IDatabaseConfigurationApplier, StorageAreaModelConfigurationApplier>());
     }
 }
 
