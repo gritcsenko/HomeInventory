@@ -17,6 +17,18 @@ These features are planned. Each link to an issue shows where the work is tracke
 - [User management](user-management.md): what is available for users, and how to log in
 - [User registration](user-registration.md): add a new user
 
+## Actors in scenarios
+
+When a scenario needs to name its users, it uses these names. Each name always has the same role, so readers know at once who the scenario is about.
+
+| Name | Role | Example |
+| :--- | :--- | :--- |
+| Alice | Main actor: the scenario is about what Alice does or sees | Alice looks into the fridge |
+| Bob | Secondary actor: what Bob does affects Alice | Bob has put milk into the fridge |
+| Charlie | Third or background actor: also uses the application, but the scenario is not about Charlie | Charlie puts rice into the pantry at the same time |
+
+Start with Alice. Add Bob when the scenario needs a second user, and Charlie when it needs a third one.
+
 ## Add a page
 
 Copy the [template](TEMPLATE.md) and add the new page to this list.
