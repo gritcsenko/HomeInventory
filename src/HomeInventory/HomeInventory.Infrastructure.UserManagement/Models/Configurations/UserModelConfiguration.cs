@@ -8,9 +8,7 @@ internal sealed class UserModelConfiguration : IEntityTypeConfiguration<UserMode
 {
     public void Configure(EntityTypeBuilder<UserModel> builder)
     {
-        builder.HasKey(static x => x.Id);
-        builder.Property(static x => x.Id)
-            .HasIdConversion();
+        builder.HasId(static x => x.Id);
 
         builder.Property(static x => x.Email)
             .IsRequired();

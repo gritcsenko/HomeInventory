@@ -2,5 +2,6 @@
   <ItemGroup>
     <ProjectReference Include="..\HomeInventory.Domain.StorageManagement\HomeInventory.Domain.StorageManagement.csproj" />
     <ProjectReference Include="..\HomeInventory.Infrastructure.Framework\HomeInventory.Infrastructure.Framework.csproj" />
+    <ProjectReference Include="..\HomeInventory.Infrastructure\HomeInventory.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

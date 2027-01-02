@@ -85,6 +85,13 @@ If an answer is bad, leave the addition out. These ideas were rejected:
 | Emails that match the names, such as `Alice@someorg.email` | The role of a user can differ between scenarios, but the registered users are shared by all scenarios of a feature. A new role would change them. |
 | Numbers instead of names, such as "first user" | A number depends on the order of the rows in a table. |
 
+## Open questions
+
+These questions are open as of January 2, 2027:
+
+- The step "Following environment" describes shops, prices and expiration dates, but no step uses them. What should it do?
+- The step "List of areas should contain" does not say whose list it checks. This matters as soon as two users look at areas in the same scenario.
+
 ## Related pages
 
 - [Features](features/README.md): the feature pages, which contain scenarios

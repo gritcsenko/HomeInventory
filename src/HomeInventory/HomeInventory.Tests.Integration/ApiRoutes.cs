@@ -1,4 +1,5 @@
 using HomeInventory.Contracts;
+using HomeInventory.Contracts.StorageManagement;
 using HomeInventory.Contracts.UserManagement;
 using HomeInventory.Web.Framework;
 
@@ -13,4 +14,6 @@ internal static class ApiRoutes
     public static IEnumerable<string> Permissions { get; } = ApiCarterModule.GetFullPath(PermissionRoutes.Base);
 
     public static IEnumerable<string> OpenApiDocument { get; } = ["openapi", "v1.json"];
+
+    public static IEnumerable<string> AreaProducts(Ulid areaId) => ApiCarterModule.GetFullPath([.. AreaRoutes.Base, areaId.ToString(), AreaRoutes.Products]);
 }

@@ -21,15 +21,15 @@ All projects are in link:../../src/HomeInventory[src/HomeInventory]. This docume
 |Starts the application and lists its modules
 
 |Presentation
-|`Web`, `Web.Framework`, `Web.UserManagement`
+|`Web`, `Web.Framework`, `Web.StorageManagement`, `Web.UserManagement`
 |HTTP endpoints, authentication, authorization, error responses, health checks, OpenAPI
 
 |Contracts
-|`Contracts`, `Contracts.UserManagement`, `Contracts.Validations`, `Contracts.UserManagement.Validators`
+|`Contracts`, `Contracts.StorageManagement`, `Contracts.UserManagement`, `Contracts.Validations`, `Contracts.StorageManagement.Validators`, `Contracts.UserManagement.Validators`
 |Requests and responses of the API and their validators
 
 |Application
-|`Application`, `Application.Framework`, `Application.UserManagement`, `Application.UserManagement.Interfaces`
+|`Application`, `Application.Framework`, `Application.StorageManagement`, `Application.StorageManagement.Interfaces`, `Application.UserManagement`, `Application.UserManagement.Interfaces`
 |Use cases, commands and queries
 
 |Domain
@@ -65,9 +65,13 @@ graph TD
     Api["Api"]
     Application["Application"]
     ApplicationFramework["Application.Framework"]
+    ApplicationStorageManagement["Application.StorageManagement"]
+    ApplicationStorageManagementInterfaces["Application.StorageManagement.Interfaces"]
     ApplicationUserManagement["Application.UserManagement"]
     ApplicationUserManagementInterfaces["Application.UserManagement.Interfaces"]
     Contracts["Contracts"]
+    ContractsStorageManagement["Contracts.StorageManagement"]
+    ContractsStorageManagementValidators["Contracts.StorageManagement.Validators"]
     ContractsUserManagement["Contracts.UserManagement"]
     ContractsUserManagementValidators["Contracts.UserManagement.Validators"]
     ContractsValidations["Contracts.Validations"]
@@ -85,24 +89,32 @@ graph TD
     ModulesInterfaces["Modules.Interfaces"]
     Web["Web"]
     WebFramework["Web.Framework"]
+    WebStorageManagement["Web.StorageManagement"]
     WebUserManagement["Web.UserManagement"]
+    Api --> ApplicationStorageManagement
     Api --> ApplicationUserManagement
+    Api --> ContractsStorageManagementValidators
     Api --> ContractsUserManagementValidators
     Api --> ContractsValidations
     Api --> InfrastructureStorageManagement
     Api --> InfrastructureUserManagement
     Api --> Logging
     Api --> Modules
-    Api --> Web
+    Api --> WebStorageManagement
     Api --> WebUserManagement
     Application --> ApplicationUserManagementInterfaces
     Application --> Domain
     ApplicationFramework --> DomainPrimitives
     ApplicationFramework --> ModulesInterfaces
+    ApplicationStorageManagement --> ApplicationStorageManagementInterfaces
+    ApplicationStorageManagementInterfaces --> ApplicationFramework
+    ApplicationStorageManagementInterfaces --> DomainStorageManagement
     ApplicationUserManagement --> ApplicationUserManagementInterfaces
     ApplicationUserManagement --> Domain
     ApplicationUserManagementInterfaces --> ApplicationFramework
     ApplicationUserManagementInterfaces --> DomainUserManagement
+    ContractsStorageManagementValidators --> ContractsStorageManagement
+    ContractsStorageManagementValidators --> WebFramework
     ContractsUserManagementValidators --> ContractsUserManagement
     ContractsUserManagementValidators --> WebFramework
     ContractsValidations --> Contracts
@@ -116,7 +128,7 @@ graph TD
     Infrastructure --> InfrastructureFramework
     InfrastructureFramework --> DomainPrimitives
     InfrastructureStorageManagement --> DomainStorageManagement
-    InfrastructureStorageManagement --> InfrastructureFramework
+    InfrastructureStorageManagement --> Infrastructure
     InfrastructureUserManagement --> Infrastructure
     Logging --> Core
     Modules --> Core
@@ -125,6 +137,9 @@ graph TD
     Web --> Contracts
     Web --> WebFramework
     WebFramework --> ApplicationFramework
+    WebStorageManagement --> ApplicationStorageManagementInterfaces
+    WebStorageManagement --> ContractsStorageManagement
+    WebStorageManagement --> Web
     WebUserManagement --> ApplicationUserManagementInterfaces
     WebUserManagement --> ContractsUserManagement
     WebUserManagement --> WebFramework

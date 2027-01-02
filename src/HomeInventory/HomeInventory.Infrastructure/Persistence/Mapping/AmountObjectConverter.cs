@@ -4,7 +4,7 @@ using HomeInventory.Infrastructure.Persistence.Models;
 
 namespace HomeInventory.Infrastructure.Persistence.Mapping;
 
-internal sealed class AmountObjectConverter(IAmountFactory factory) : ObjectConverter<AmountModel, Amount>
+public sealed class AmountObjectConverter(IAmountFactory factory) : ObjectConverter<AmountModel, Amount>
 {
     private readonly IAmountFactory _factory = factory;
 

@@ -2186,9 +2186,14 @@ The solution follows a **vertical slice/modular architecture** with clear separa
 **Example (Project-Specific: HomeInventory):**
 ```
 HomeInventory.Api
+HomeInventory.Web.StorageManagement
 HomeInventory.Web.UserManagement
+HomeInventory.Application.StorageManagement
+HomeInventory.Application.StorageManagement.Interfaces
 HomeInventory.Application.UserManagement
 HomeInventory.Application.UserManagement.Interfaces
+HomeInventory.Contracts.StorageManagement
+HomeInventory.Contracts.StorageManagement.Validators
 HomeInventory.Contracts.UserManagement
 HomeInventory.Contracts.UserManagement.Validators
 HomeInventory.Domain.StorageManagement

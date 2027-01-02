@@ -9,4 +9,7 @@ public interface IDatabaseContext
 
     Optional<TEntity> FindTracked<TEntity>(Func<TEntity, bool> condition)
         where TEntity : class;
+
+    TEntity SetValues<TEntity>(TEntity tracked, TEntity values)
+        where TEntity : class;
 }

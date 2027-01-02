@@ -28,6 +28,13 @@ internal class DatabaseContext(DbContextOptions<DatabaseContext> options, Publis
             .Where(condition)
             .ToOptional();
 
+    public TEntity SetValues<TEntity>(TEntity tracked, TEntity values)
+        where TEntity : class
+    {
+        Entry(tracked).CurrentValues.SetValues(values);
+        return tracked;
+    }
+
     public DbSet<TEntity> GetDbSet<TEntity>()
         where TEntity : class =>
         Set<TEntity>();

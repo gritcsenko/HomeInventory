@@ -3,6 +3,7 @@ using HomeInventory.Domain.UserManagement.Events;
 using HomeInventory.Infrastructure.Framework;
 using HomeInventory.Infrastructure.Framework.Models.Configuration;
 using HomeInventory.Infrastructure.Persistence.Models.Configurations;
+using HomeInventory.Infrastructure.StorageManagement.Models.Configurations;
 using HomeInventory.Infrastructure.UserManagement.Models.Configurations;
 using Microsoft.EntityFrameworkCore;
 
@@ -29,6 +30,8 @@ public class DbContextFactory
             dateTimeService,
             options,
             new OutboxDatabaseConfigurationApplier(new([new DomainEventJsonTypeInfo(typeof(DomainEvent), typeof(UserCreatedDomainEvent))])),
+            new ProductAmountModelConfigurationApplier(),
+            new StorageAreaModelConfigurationApplier(),
             new UserModelDatabaseConfigurationApplier());
 
     public static DbContextOptions<TContext> CreateInMemoryOptions<TContext>(string dbNamePrefix = "db", Ulid? id = null)

@@ -49,8 +49,13 @@
     <File Path="..\..\.github\ISSUE_TEMPLATE\TASK.yml" />
   </Folder>
   <Folder Name="/StorageManagement/">
+    <Project Path="HomeInventory.Application.StorageManagement.Interfaces\HomeInventory.Application.StorageManagement.Interfaces.csproj" />
+    <Project Path="HomeInventory.Application.StorageManagement\HomeInventory.Application.StorageManagement.csproj" />
+    <Project Path="HomeInventory.Contracts.StorageManagement.Validators\HomeInventory.Contracts.StorageManagement.Validators.csproj" />
+    <Project Path="HomeInventory.Contracts.StorageManagement\HomeInventory.Contracts.StorageManagement.csproj" />
     <Project Path="HomeInventory.Domain.StorageManagement\HomeInventory.Domain.StorageManagement.csproj" />
     <Project Path="HomeInventory.Infrastructure.StorageManagement\HomeInventory.Infrastructure.StorageManagement.csproj" />
+    <Project Path="HomeInventory.Web.StorageManagement\HomeInventory.Web.StorageManagement.csproj" />
   </Folder>
   <Folder Name="/Tests/">
     <Project Path="HomeInventory.Tests.Acceptance\HomeInventory.Tests.Acceptance.csproj" />

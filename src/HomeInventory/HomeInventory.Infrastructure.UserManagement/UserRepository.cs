@@ -42,6 +42,6 @@ internal sealed class UserRepository(IDatabaseContext context, ISpecificationEva
     private UserModel ToModel(User user) =>
         _context.FindTracked<UserModel>(m => m.Id.Equals(user.Id))
             .Match(
-                onSome: existing => _mapper.ToPersistent(user, existing),
+                onSome: existing => _context.SetValues(existing, _mapper.ToPersistent(user, existing)),
                 onNone: () => _mapper.ToPersistent(user));
 }

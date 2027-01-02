@@ -35,7 +35,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\HomeInventory.Application.StorageManagement\HomeInventory.Application.StorageManagement.csproj" />
     <ProjectReference Include="..\HomeInventory.Application.UserManagement\HomeInventory.Application.UserManagement.csproj" />
+    <ProjectReference Include="..\HomeInventory.Contracts.StorageManagement.Validators\HomeInventory.Contracts.StorageManagement.Validators.csproj" />
     <ProjectReference Include="..\HomeInventory.Contracts.UserManagement.Validators\HomeInventory.Contracts.UserManagement.Validators.csproj" />
     <ProjectReference Include="..\HomeInventory.Contracts.Validations\HomeInventory.Contracts.Validations.csproj" />
     <ProjectReference Include="..\HomeInventory.Infrastructure.StorageManagement\HomeInventory.Infrastructure.StorageManagement.csproj" />
@@ -43,6 +45,7 @@
     <ProjectReference Include="..\HomeInventory.Infrastructure\HomeInventory.Infrastructure.csproj" />
     <ProjectReference Include="..\HomeInventory.Logging\HomeInventory.Logging.csproj" />
     <ProjectReference Include="..\HomeInventory.Modules\HomeInventory.Modules.csproj" />
+    <ProjectReference Include="..\HomeInventory.Web.StorageManagement\HomeInventory.Web.StorageManagement.csproj" />
     <ProjectReference Include="..\HomeInventory.Web.UserManagement\HomeInventory.Web.UserManagement.csproj" />
     <ProjectReference Include="..\HomeInventory.Web\HomeInventory.Web.csproj" />
   </ItemGroup>

@@ -900,7 +900,9 @@
       "homeinventory.api": {
         "type": "Project",
         "dependencies": {
+          "HomeInventory.Application.StorageManagement": "[1.0.0, )",
           "HomeInventory.Application.UserManagement": "[1.0.0, )",
+          "HomeInventory.Contracts.StorageManagement.Validators": "[1.0.0, )",
           "HomeInventory.Contracts.UserManagement.Validators": "[1.0.0, )",
           "HomeInventory.Contracts.Validations": "[1.0.0, )",
           "HomeInventory.Infrastructure": "[1.0.0, )",
@@ -909,6 +911,7 @@
           "HomeInventory.Logging": "[1.0.0, )",
           "HomeInventory.Modules": "[1.0.0, )",
           "HomeInventory.Web": "[1.0.0, )",
+          "HomeInventory.Web.StorageManagement": "[1.0.0, )",
           "HomeInventory.Web.UserManagement": "[1.0.0, )",
           "Microsoft.VisualStudio.Azure.Containers.Tools.Targets": "[1.23.0, )",
           "Serilog": "[4.4.2, )",
@@ -943,6 +946,20 @@
           "Riok.Mapperly": "[4.3.1, )"
         }
       },
+      "homeinventory.application.storagemanagement": {
+        "type": "Project",
+        "dependencies": {
+          "HomeInventory.Application.StorageManagement.Interfaces": "[1.0.0, )",
+          "HomeInventory.Domain": "[1.0.0, )"
+        }
+      },
+      "homeinventory.application.storagemanagement.interfaces": {
+        "type": "Project",
+        "dependencies": {
+          "HomeInventory.Application.Framework": "[1.0.0, )",
+          "HomeInventory.Domain.StorageManagement": "[1.0.0, )"
+        }
+      },
       "homeinventory.application.usermanagement": {
         "type": "Project",
         "dependencies": {
@@ -961,6 +978,16 @@
       },
       "homeinventory.contracts": {
         "type": "Project"
+      },
+      "homeinventory.contracts.storagemanagement": {
+        "type": "Project"
+      },
+      "homeinventory.contracts.storagemanagement.validators": {
+        "type": "Project",
+        "dependencies": {
+          "HomeInventory.Contracts.StorageManagement": "[1.0.0, )",
+          "HomeInventory.Web.Framework": "[1.0.0, )"
+        }
       },
       "homeinventory.contracts.usermanagement": {
         "type": "Project"
@@ -1044,6 +1071,7 @@
         "type": "Project",
         "dependencies": {
           "HomeInventory.Domain.StorageManagement": "[1.0.0, )",
+          "HomeInventory.Infrastructure": "[1.0.0, )",
           "HomeInventory.Infrastructure.Framework": "[1.0.0, )"
         }
       },
@@ -1093,6 +1121,7 @@
           "HomeInventory.Domain.UserManagement": "[1.0.0, )",
           "HomeInventory.Infrastructure": "[1.0.0, )",
           "HomeInventory.Infrastructure.Framework": "[1.0.0, )",
+          "HomeInventory.Infrastructure.StorageManagement": "[1.0.0, )",
           "HomeInventory.Infrastructure.UserManagement": "[1.0.0, )",
           "Microsoft.AspNetCore.Mvc.Testing": "[11.0.1, )",
           "NSubstitute": "[6.2.0, )",
@@ -1128,6 +1157,15 @@
           "Microsoft.CodeAnalysis.CSharp.Workspaces": "[5.13.0, )",
           "Microsoft.Extensions.Caching.Memory": "[11.0.1, )",
           "Microsoft.FeatureManagement.AspNetCore": "[4.8.0, )"
+        }
+      },
+      "homeinventory.web.storagemanagement": {
+        "type": "Project",
+        "dependencies": {
+          "HomeInventory.Application.StorageManagement.Interfaces": "[1.0.0, )",
+          "HomeInventory.Contracts.StorageManagement": "[1.0.0, )",
+          "HomeInventory.Web": "[1.0.0, )",
+          "HomeInventory.Web.Framework": "[1.0.0, )"
         }
       },
       "homeinventory.web.usermanagement": {

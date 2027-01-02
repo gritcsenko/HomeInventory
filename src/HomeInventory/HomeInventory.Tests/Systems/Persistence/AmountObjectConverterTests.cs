@@ -45,21 +45,8 @@ internal sealed class AmountObjectConverterTestsGivenContext : GivenContext<Amou
 {
     public AmountObjectConverterTestsGivenContext(BaseTest test)
         : base(test) =>
-        Customize<AmountUnitCustomization>()
-            .Customize<AmountModelCustomization>()
-            .Customize<AmountCustomization>();
+        Customize<AmountCustomization>()
+            .Customize<AmountModelCustomization>();
 
     protected override AmountObjectConverter CreateSut(IAmountFactory factory) => new(factory);
-
-    private sealed class AmountModelCustomization : ICustomization
-    {
-        public void Customize(IFixture fixture) =>
-            fixture.Customize<AmountModel>(static c => c
-                .With<string, AmountUnit>(static m => m.UnitName, static u => u.Name));
-    }
-
-    private sealed class AmountCustomization : ICustomization
-    {
-        public void Customize(IFixture fixture) => fixture.Customize<Amount>(static c => c.FromFactory<decimal, AmountUnit>(static (v, u) => new(v, u)));
-    }
 }

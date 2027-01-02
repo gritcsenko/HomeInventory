@@ -14,7 +14,7 @@ public sealed class WebScalarModule : BaseModule
         // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
         context.Services
             .AddEndpointsApiExplorer()
-            .AddOpenApi();
+            .AddOpenApi(static options => options.AddSchemaTransformer<UlidSchemaTransformer>());
     }
 
     public override async Task BuildAppAsync(IModuleBuildContext context, CancellationToken cancellationToken = default)

@@ -13,24 +13,11 @@ internal partial class UserMapper(TimeProvider timeProvider) : IPersistentMapper
     public UserModel ToPersistent(User entity)
     {
         var now = _timeProvider.GetUtcNow();
-        return new()
-        {
-            Id = entity.Id,
-            Email = entity.Email.Value,
-            PasswordHash = entity.PasswordHash,
-            CreatedOn = now,
-            ModifiedOn = now,
-        };
+        return ToPersistent(entity, createdOn: now, modifiedOn: now);
     }
 
-    public UserModel ToPersistent(User entity, UserModel existing)
-    {
-        var now = _timeProvider.GetUtcNow();
-        existing.Email = entity.Email.Value;
-        existing.PasswordHash = entity.PasswordHash;
-        existing.ModifiedOn = now;
-        return existing;
-    }
+    public UserModel ToPersistent(User entity, UserModel existing) =>
+        ToPersistent(entity, existing.CreatedOn, modifiedOn: _timeProvider.GetUtcNow());
 
     public IQueryable<User> FromPersistent(IQueryable<UserModel> queryable)
         => queryable.Select(x => new User(x.Id)
@@ -38,4 +25,14 @@ internal partial class UserMapper(TimeProvider timeProvider) : IPersistentMapper
             Email = new(x.Email),
             PasswordHash = x.PasswordHash,
         });
+
+    private static UserModel ToPersistent(User entity, DateTimeOffset createdOn, DateTimeOffset modifiedOn) =>
+        new()
+        {
+            Id = entity.Id,
+            Email = entity.Email.Value,
+            PasswordHash = entity.PasswordHash,
+            CreatedOn = createdOn,
+            ModifiedOn = modifiedOn,
+        };
 }

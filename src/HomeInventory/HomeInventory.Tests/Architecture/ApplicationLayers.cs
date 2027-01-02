@@ -25,13 +25,13 @@ public static class ApplicationLayers
         CreateLayer("Domain Layer", AssemblyReferences.Domain, AssemblyReferences.DomainPrimitives, AssemblyReferences.DomainStorageManagement, AssemblyReferences.DomainUserManagement);
 
     public static IObjectProvider<IType> Application { get; } =
-        CreateLayer("Application Layer", AssemblyReferences.Application, AssemblyReferences.ApplicationFramework, AssemblyReferences.ApplicationUserManagement, AssemblyReferences.ApplicationUserManagementInterfaces);
+        CreateLayer("Application Layer", AssemblyReferences.Application, AssemblyReferences.ApplicationFramework, AssemblyReferences.ApplicationStorageManagement, AssemblyReferences.ApplicationStorageManagementInterfaces, AssemblyReferences.ApplicationUserManagement, AssemblyReferences.ApplicationUserManagementInterfaces);
 
     public static IObjectProvider<IType> Infrastructure { get; } =
         CreateLayer("Infrastructure Layer", AssemblyReferences.Infrastructure, AssemblyReferences.InfrastructureFramework, AssemblyReferences.InfrastructureStorageManagement, AssemblyReferences.InfrastructureUserManagement);
 
     public static IObjectProvider<IType> Web { get; } =
-        CreateLayer("Web Layer", AssemblyReferences.Web, AssemblyReferences.WebFramework, AssemblyReferences.WebUserManagement);
+        CreateLayer("Web Layer", AssemblyReferences.Web, AssemblyReferences.WebFramework, AssemblyReferences.WebStorageManagement, AssemblyReferences.WebUserManagement);
 
     private static GivenTypesConjunctionWithDescription CreateLayer(string name, params IAssemblyReference[] references) =>
         Types()
