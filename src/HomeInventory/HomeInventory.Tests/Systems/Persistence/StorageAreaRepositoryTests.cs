@@ -94,6 +94,46 @@ public sealed class StorageAreaRepositoryTests() : BaseTest<StorageAreaRepositor
     }
 
     [Fact]
+    public async Task UpdateAsync_Should_SaveChangedName()
+    {
+        await Given
+            .New<StorageArea>(out var areaVar)
+            .New<StorageAreaName>(out var nameVar)
+            .WithName(out var changedVar, areaVar, nameVar)
+            .Sut(out var sutVar)
+            .AnotherSut(out var anotherSutVar)
+            .SaveAsync(sutVar, areaVar);
+        await Given
+            .UpdateAsync(sutVar, changedVar);
+
+        var then = await When
+            .InvokedAsync(anotherSutVar[0], static (sut, t) => sut.GetAllAsync().ToArrayAsync(t).AsTask());
+
+        then
+            .Result(nameVar, static (actual, name) => actual.Should().ContainSingle().Which.Name.Should().Be(name));
+    }
+
+    [Fact]
+    public async Task UpdateAsync_Should_RemoveProduct()
+    {
+        await Given
+            .New<StorageArea>(out var changedVar)
+            .New<ProductAmount>(out var removedVar)
+            .WithProduct(out var areaVar, changedVar, removedVar)
+            .Sut(out var sutVar)
+            .AnotherSut(out var anotherSutVar)
+            .SaveAsync(sutVar, areaVar);
+        await Given
+            .UpdateAsync(sutVar, changedVar);
+
+        var then = await When
+            .InvokedAsync(anotherSutVar[0], static (sut, t) => sut.GetAllAsync().ToArrayAsync(t).AsTask());
+
+        then
+            .Result(changedVar, static (actual, changed) => actual.Should().ContainSingle().Which.Products.Should().BeEquivalentTo(changed.Products));
+    }
+
+    [Fact]
     public async Task UpdateAsync_Should_KeepProduct_WhenAnotherUserPutItMeanwhile()
     {
         await Given
@@ -233,6 +273,9 @@ public sealed class StorageAreaRepositoryTestsGivenContext : BaseRepositoryTestG
 
     internal StorageAreaRepositoryTestsGivenContext EventsPersistence(out IVariable<IEventsPersistenceService> eventsPersistence) =>
         New(out eventsPersistence, () => PersistenceService);
+
+    internal StorageAreaRepositoryTestsGivenContext WithName(out IVariable<StorageArea> changed, IVariable<StorageArea> area, IVariable<StorageAreaName> areaName, [CallerArgumentExpression(nameof(changed))] string? name = null) =>
+        New(out changed, area, areaName, static (a, n) => new StorageArea(a.Id) { Name = n, Products = a.Products }, name: name);
 
     internal StorageAreaRepositoryTestsGivenContext WithProduct(out IVariable<StorageArea> changed, IVariable<StorageArea> area, IVariable<ProductAmount> product, [CallerArgumentExpression(nameof(changed))] string? name = null) =>
         New(out changed, area, product, static (a, p) => new StorageArea(a.Id) { Name = a.Name, Products = [.. a.Products, p] }, name: name);

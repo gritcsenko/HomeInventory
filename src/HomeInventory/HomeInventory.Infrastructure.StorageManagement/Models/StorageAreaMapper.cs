@@ -12,19 +12,10 @@ internal sealed class StorageAreaMapper(AmountObjectConverter amountConverter) :
     private readonly AmountObjectConverter _amountConverter = amountConverter;
 
     public StorageAreaModel ToPersistent(StorageArea entity) =>
-        new()
-        {
-            Id = entity.Id,
-            Name = entity.Name.Value,
-            Products = [.. entity.Products.Select(p => ToPersistent(p, entity.Id))],
-        };
+        ToPersistent(entity, entity.Id);
 
-    public StorageAreaModel ToPersistent(StorageArea entity, StorageAreaModel existing)
-    {
-        existing.Name = entity.Name.Value;
-        existing.Products = [.. entity.Products.Select(p => ToPersistent(p, existing))];
-        return existing;
-    }
+    public StorageAreaModel ToPersistent(StorageArea entity, StorageAreaModel existing) =>
+        ToPersistent(entity, existing.Id);
 
     public IQueryable<StorageArea> FromPersistent(IQueryable<StorageAreaModel> queryable) =>
         queryable.Select(x => new StorageArea(x.Id)
@@ -40,20 +31,13 @@ internal sealed class StorageAreaMapper(AmountObjectConverter amountConverter) :
             Products = FromPersistent(model.Products, _amountConverter),
         };
 
-    private static ProductAmountModel ToPersistent(ProductAmount product, StorageAreaModel existing) =>
-        existing.Products
-            .Where(m => m.ProductName == product.Product.Name)
-            .ToOptional()
-            .Match(
-                onSome: model => ToPersistent(product, model),
-                onNone: () => ToPersistent(product, existing.Id));
-
-    private static ProductAmountModel ToPersistent(ProductAmount product, ProductAmountModel existing)
-    {
-        existing.Amount.Value = product.Amount.Value;
-        existing.Amount.UnitName = product.Amount.Unit.Name;
-        return existing;
-    }
+    private static StorageAreaModel ToPersistent(StorageArea entity, StorageAreaId id) =>
+        new()
+        {
+            Id = id,
+            Name = entity.Name.Value,
+            Products = [.. entity.Products.Select(p => ToPersistent(p, id))],
+        };
 
     private static ProductAmountModel ToPersistent(ProductAmount product, StorageAreaId areaId) =>
         new()

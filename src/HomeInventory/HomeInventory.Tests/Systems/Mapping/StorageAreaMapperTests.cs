@@ -29,7 +29,7 @@ public sealed class StorageAreaMapperTests() : BaseTest<StorageAreaMapperTestsGi
     }
 
     [Fact]
-    public void ToPersistent_Should_UpdateExistingModel()
+    public void ToPersistent_Should_CreateModelWithIdOfExistingModel()
     {
         Given
             .New<StorageArea>(out var areaVar)
@@ -42,26 +42,11 @@ public sealed class StorageAreaMapperTests() : BaseTest<StorageAreaMapperTestsGi
         then
             .Result(areaVar, existingVar, static (actual, area, existing) =>
             {
-                actual.Should().BeSameAs(existing);
+                actual.Should().NotBeSameAs(existing);
+                actual.Id.Should().Be(existing.Id);
                 actual.Name.Should().Be(area.Name.Value);
                 actual.Products.Select(static m => (m.ProductName, m.Amount.Value, m.Amount.UnitName)).Should().Equal(area.Products.Select(static p => (p.Product.Name, p.Amount.Value, p.Amount.Unit.Name)));
             });
-    }
-
-    [Fact]
-    public void ToPersistent_Should_KeepModelsOfProductsThatStay()
-    {
-        Given
-            .New<StorageArea>(out var areaVar)
-            .Sut(out var sutVar)
-            .Persistent(out var existingVar, sutVar, areaVar)
-            .New(out var expectedVar, existingVar, static existing => existing.Products.ToArray());
-
-        var then = When
-            .Invoked(sutVar, areaVar, existingVar, static (sut, area, existing) => sut.ToPersistent(area, existing));
-
-        then
-            .Result(expectedVar, static (actual, expected) => actual.Products.Should().Equal(expected, ReferenceEquals));
     }
 
     [Fact]
@@ -94,7 +79,4 @@ public sealed class StorageAreaMapperTestsGivenContext : GivenContext<StorageAre
             .Customize<AmountModelCustomization>();
 
     internal StorageAreaMapperTestsGivenContext Sut(out IVariable<StorageAreaMapper> sut) => New(out sut, static () => new(new(new AmountFactory())));
-
-    internal StorageAreaMapperTestsGivenContext Persistent(out IVariable<StorageAreaModel> model, IVariable<StorageAreaMapper> sut, IVariable<StorageArea> area) =>
-        New(out model, sut, area, static (s, a) => s.ToPersistent(a));
 }
