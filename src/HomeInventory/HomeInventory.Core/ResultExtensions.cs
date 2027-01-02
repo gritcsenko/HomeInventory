@@ -25,4 +25,28 @@ public static class ResultExtensions
             throw new InvalidOperationException("Result contains neither a value nor a error");
         }
     }
+
+    extension<T>(Task<Result<T>> resultTask)
+    {
+        public async Task<Result<TResult>> SelectAsync<TResult>(Func<T, Task<TResult>> asyncSelector)
+        {
+            var result = await resultTask;
+            return await result.SelectAsync(asyncSelector);
+        }
+
+        public async Task<Result<TResult>> SelectManyAsync<TResult>(Func<T, Result<TResult>> selector)
+        {
+            var result = await resultTask;
+            return result.SelectMany(selector);
+        }
+    }
+
+    extension(Result<None> result)
+    {
+        [Pure]
+        public bool IsSuccess([NotNullWhen(false)] out Error? error) => result.IsSuccess(out _, out error);
+
+        [Pure]
+        public bool IsFailure([NotNullWhen(true)] out Error? error) => !result.IsSuccess(out error);
+    }
 }
