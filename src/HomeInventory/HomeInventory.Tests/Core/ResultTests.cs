@@ -58,6 +58,74 @@ public sealed class ResultTests
     }
 
     [Fact]
+    public void IsSuccess_ShouldReturnTrue_WhenSuccessWithoutValue()
+    {
+        Result<None> sut = None.Default;
+
+        var actual = sut.IsSuccess(out var error);
+
+        using var scope = new AssertionScope();
+        actual.Should().BeTrue();
+        error.Should().BeNull();
+    }
+
+    [Fact]
+    public void IsSuccess_ShouldReturnError_WhenFailWithoutValue()
+    {
+        Result<None> sut = _error;
+
+        var actual = sut.IsSuccess(out var error);
+
+        using var scope = new AssertionScope();
+        actual.Should().BeFalse();
+        error.Should().BeSameAs(_error);
+    }
+
+    [Fact]
+    public void IsFailure_ShouldReturnFalse_WhenSuccessWithoutValue()
+    {
+        Result<None> sut = None.Default;
+
+        var actual = sut.IsFailure(out var error);
+
+        using var scope = new AssertionScope();
+        actual.Should().BeFalse();
+        error.Should().BeNull();
+    }
+
+    [Fact]
+    public void IsFailure_ShouldReturnError_WhenFailWithoutValue()
+    {
+        Result<None> sut = _error;
+
+        var actual = sut.IsFailure(out var error);
+
+        using var scope = new AssertionScope();
+        actual.Should().BeTrue();
+        error.Should().BeSameAs(_error);
+    }
+
+    [Fact]
+    public void IsSuccess_ShouldThrow_WhenDefaultWithoutValue()
+    {
+        Result<None> sut = default;
+
+        Action action = () => _ = sut.IsSuccess(out _);
+
+        action.Should().Throw<InvalidOperationException>();
+    }
+
+    [Fact]
+    public void IsFailure_ShouldThrow_WhenDefaultWithoutValue()
+    {
+        Result<None> sut = default;
+
+        Action action = () => _ = sut.IsFailure(out _);
+
+        action.Should().Throw<InvalidOperationException>();
+    }
+
+    [Fact]
     public void Equals_ShouldReturnTrue_WhenSameSuccess()
     {
         Result<Guid> same = _value;

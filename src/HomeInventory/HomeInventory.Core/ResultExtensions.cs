@@ -25,4 +25,13 @@ public static class ResultExtensions
             throw new InvalidOperationException("Result contains neither a value nor a error");
         }
     }
+
+    extension(Result<None> result)
+    {
+        [Pure]
+        public bool IsSuccess([NotNullWhen(false)] out Error? error) => result.IsSuccess(out _, out error);
+
+        [Pure]
+        public bool IsFailure([NotNullWhen(true)] out Error? error) => !result.IsSuccess(out error);
+    }
 }

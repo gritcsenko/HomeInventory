@@ -38,7 +38,7 @@ internal sealed class StorageAreaService(IScopeAccessor scopeAccessor, TimeProvi
             return areaError;
         }
 
-        if (!area.Add(_eventIdSupplier, _timeProvider, command.Product, command.Amount).IsSuccess(out _, out var productError))
+        if (area.Add(_eventIdSupplier, _timeProvider, command.Product, command.Amount).IsFailure(out var productError))
         {
             return productError;
         }
