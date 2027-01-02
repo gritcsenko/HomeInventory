@@ -5,7 +5,7 @@ This page is for developers who register a service. Follow the steps in order. C
 In short:
 
 1. A service that keeps data of one request is scoped. One that keeps data for all requests is a singleton. One that keeps data of the object that uses it is transient.
-2. A service that keeps nothing is transient if it is cheap to create, and a singleton if it is expensive to create. If the container has to dispose of it, it is scoped.
+2. A service that keeps nothing is transient if it is cheap to create, and a singleton if it is expensive to create. If it is cheap but the container has to dispose of it, it is scoped.
 3. A singleton never keeps a scoped service.
 4. If these answers conflict, a lifetime or the design changes.
 
@@ -50,10 +50,9 @@ If a service keeps data of more than one kind, that is a [conflict](#when-the-an
 
 ## Step 2: If it keeps nothing, ask what it costs to create
 
-If the container has to dispose of the service, make it scoped. Then there is only one instance to dispose of in each scope. Otherwise:
-
 - **Cheap to create:** the service should be transient. If someone later adds state by mistake, the data is lost, which a test can show. In a singleton, the same mistake can show the data of one user to another.
-- **Expensive to create:** the service should be a singleton. Examples are a service that reads a file or compiles a pattern in its constructor.
+- **Cheap to create, but the container has to dispose of it:** the service should be scoped. Then there is only one instance to dispose of in each scope.
+- **Expensive to create:** the service should be a singleton. Examples are a service that reads a file or compiles a pattern in its constructor. If it has to be disposed of, the container does that when the application stops.
 
 ## Step 3: Check what the service receives
 
