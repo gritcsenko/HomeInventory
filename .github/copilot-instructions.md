@@ -350,9 +350,6 @@ Quick reference index of all patterns. Click pattern name to jump to detailed se
     carter_module:
       description: Minimal API endpoints
       section: "#endpoint-development-carter"
-    api_versioning:
-      description: Version-based routing
-      section: "#coding-standards--conventions"
     validation:
       description: FluentValidation integration
       section: "#validation"
@@ -2317,10 +2314,12 @@ For detailed guidance on building API endpoints using Carter, see [Endpoint Deve
 1. **Register services in module's `AddServicesAsync` method**:
 
 ```csharp
-public sealed class [Module]Module : IModule
+public sealed class [Layer][Module]Module : BaseModule
 {
-    public async Task AddServicesAsync(IModuleServicesContext context, CancellationToken cancellationToken)
+    public override async Task AddServicesAsync(IModuleServicesContext context, CancellationToken cancellationToken = default)
     {
+        await base.AddServicesAsync(context, cancellationToken);
+
         var services = context.Services;
 
         // Application services (internal implementations, public interfaces): keep nothing, cheap to create
@@ -2329,12 +2328,11 @@ public sealed class [Module]Module : IModule
         // Repositories (infrastructure): keep nothing, cheap to create
         services.AddTransient<I[Entity]Repository, [Entity]Repository>();
 
-        // Mappers (static partial classes, no registration needed)
-        // Mapperly generates implementations at compile-time
+        // Mappers (Mapperly generates the implementation at compile time): keep nothing, cheap to create
+        services.AddTransient<ContractsMapper>();
 
-        // Options with validation
-        services.AddOptionsWithValidation<[Module]Options, [Module]OptionsValidator>(
-            context.Configuration, [Module]Options.SectionPath);
+        // Options with validation: the section comes from [Module]Options.Section
+        services.AddOptionsWithValidator<[Module]Options>();
     }
 }
 ```
@@ -2369,8 +2367,8 @@ internal sealed class [Module]Service(
 ```csharp
 // In endpoint: SET scoped instances
 using var scopes = new CompositeDisposable(
-    _scopeAccessor.GetScope<IUserRepository>().Set(repository),
-    _scopeAccessor.GetScope<IUnitOfWork>().Set(unitOfWork));
+    scopeAccessor.GetScope<IUserRepository>().Set(repository),
+    scopeAccessor.GetScope<IUnitOfWork>().Set(unitOfWork));
 
 // In service: GET scoped instances
 var repository = _scopeAccessor.GetRequiredContext<IUserRepository>();
@@ -2577,7 +2575,7 @@ public sealed record [Entities]ListResponse(
 ```csharp
 namespace HomeInventory.Contracts.[Module].Validators;
 
-public sealed class Create[Entity]RequestValidator : AbstractValidator<Create[Entity]Request>
+internal sealed class Create[Entity]RequestValidator : AbstractValidator<Create[Entity]Request>
 {
     public Create[Entity]RequestValidator()
     {
@@ -2600,39 +2598,8 @@ public sealed class Create[Entity]RequestValidator : AbstractValidator<Create[En
 }
 ```
 
-**4. Mappers (Mapperly):**
+**4. Mappers (Mapperly):** see [Response Mapping (Mapperly)](#response-mapping-mapperly).
 
-```csharp
-namespace [Project].Contracts.[Module];
-
-[Mapper]
-public static partial class [Module]Mapper
-{
-    // Request to Command
-    public static partial Create[Entity]Command ToCommand(this Create[Entity]Request request);
-
-    // Entity to Response
-    public static partial [Entity]Response ToResponse(this [Entity] entity);
-
-    // Collection mapping
-    public static partial IReadOnlyCollection<[Entity]Response> ToResponses(
-        this IReadOnlyCollection<[Entity]> entities);
-
-    // Custom mapping with attribute
-    [MapProperty(nameof([Entity].PropertyName), nameof([Entity]Response.MappedName))]
-    public static partial [Entity]Response ToResponseWithMapping(this [Entity] entity);
-}
-```
-
-**Example (Project-Specific: HomeInventory):**
-```csharp
-namespace HomeInventory.Contracts.UserManagement;
-
-[Mapper]
-public static partial class UserManagementMapper
-{
-    public static partial CreateUserCommand ToCommand(this CreateUserRequest request);
-    public static partial UserResponse ToResponse(this User entity);
 **DTOs/Contracts Best Practices:**
 - ✅ Use `record` types for immutability
 - ✅ Validate all inputs with FluentValidation
@@ -2679,13 +2646,11 @@ HomeInventory.Application.[Module].Interfaces/
 └── I[Module]Service.cs             // Public service contracts
 
 HomeInventory.Contracts.[Module]/
-├── Requests/
-│   ├── Create[Entity]Request.cs
-│   └── Update[Entity]Request.cs
-├── Responses/
-│   ├── [Entity]Response.cs
-│   └── [Entities]ListResponse.cs
-└── [Module]Mapper.cs               // Mapperly mapper
+├── Create[Entity]Request.cs
+├── Update[Entity]Request.cs
+├── [Entity]Response.cs
+├── [Entities]ListResponse.cs
+└── Routes.cs                       // Route segments of the endpoints
 
 HomeInventory.Contracts.[Module].Validators/
 └── Create[Entity]RequestValidator.cs
@@ -2696,10 +2661,12 @@ HomeInventory.Infrastructure.[Module]/
 ├── Specifications/
 │   └── [Entity]HasEmailSpecification.cs // Ardalis specifications
 ├── [Entity]Repository.cs           // Repository implementation (internal)
-└── [Module]Module.cs              // Module registration
+└── Infrastructure[Module]Module.cs // Module registration
 
 HomeInventory.Web.[Module]/
-└── [Feature]CarterModule.cs        // Carter endpoints
+├── [Feature]CarterModule.cs        // Carter endpoints
+├── ContractsMapper.cs              // Mapperly mapper
+└── Web[Module]Module.cs            // Module registration
 ```
 
 **File organization rules:**
@@ -3065,61 +3032,53 @@ public TResult GetOrAdd<TResult>(TKey key, Func<TKey, TResult> createValueFunc)
 When creating new endpoints, inherit from `ApiCarterModule` (not the base `CarterModule`):
 
 ```csharp
-namespace HomeInventory.Web.[ModuleName];
+namespace HomeInventory.Web.[Module];
 
-public sealed class [Feature]CarterModule(
-    IScopeAccessor scopeAccessor,
-    IProblemDetailsFactory problemDetailsFactory,
-    ContractsMapper mapper)
-    : ApiCarterModule
+public sealed class [Feature]CarterModule : ApiCarterModule
 {
-    private readonly IScopeAccessor _scopeAccessor = scopeAccessor;
-    private readonly IProblemDetailsFactory _problemDetailsFactory = problemDetailsFactory;
-    private readonly ContractsMapper _mapper = mapper;
+    protected override IEnumerable<string> BasePath => Routes.Base;
 
-    protected override string PathPrefix => "/api/[resource]";
+    protected override void AddRoutes(RouteGroupBuilder group) =>
+        group.MapPost(Routes.[Operation], [Operation]Async)
+            .WithValidationOf<[Operation]Request>()
+            .ProducesProblem(StatusCodes.Status409Conflict);
 
-    protected override void AddRoutes(RouteGroupBuilder group)
-    {
-        group.MapPost("/", HandleAsync)
-            .WithName("[OperationName]")
-            .WithValidationOf<[RequestType]>()
-            .Produces<[ResponseType]>()
-            .ProducesProblem(StatusCodes.Status400BadRequest);
-    }
-
-    private async Task<Results<Ok<[Response]>, ProblemHttpResult>> HandleAsync(
-        [FromBody] [RequestType] request,
-        [FromServices] I[Service] service,
-        [FromServices] I[Repository] repository,
+    public static async Task<Results<Ok<[Operation]Response>, ProblemHttpResult>> [Operation]Async(
+        [FromBody] [Operation]Request body,
+        [FromServices] I[Module]Service service,
+        [FromServices] I[Entity]Repository repository,
         [FromServices] IUnitOfWork unitOfWork,
         HttpContext context,
+        [FromServices] IScopeAccessor scopeAccessor,
+        [FromServices] IProblemDetailsFactory problemDetailsFactory,
+        [FromServices] ContractsMapper mapper,
         CancellationToken cancellationToken = default)
     {
         // Set scoped context for use in service methods
         using var scopes = new CompositeDisposable(
-            _scopeAccessor.GetScope<I[Repository]>().Set(repository),
-            _scopeAccessor.GetScope<IUnitOfWork>().Set(unitOfWork));
+            scopeAccessor.GetScope<I[Entity]Repository>().Set(repository),
+            scopeAccessor.GetScope<IUnitOfWork>().Set(unitOfWork));
 
-        // Map request to command and call service
-        var command = _mapper.ToCommand(request);
-        var result = await service.[MethodName]Async(command, cancellationToken);
+        // Map the request and call the service
+        var query = mapper.ToQuery(body);
+        var result = await service.[Operation]Async(query, cancellationToken);
 
-        // Handle result with pattern matching
-        return result.Match(
-            error => _problemDetailsFactory.CreateProblemResult(error, context.TraceIdentifier),
-            () => TypedResults.Ok(new [Response]()));
+        // Return the mapped value or the problem
+        return problemDetailsFactory.MatchToOk(result, mapper.ToResponse, context.TraceIdentifier);
     }
 }
 ```
 
 **Important Endpoint Conventions:**
-- Use `ApiCarterModule` base class for automatic API versioning
-- Override `PathPrefix` property to specify the base path (required)
-- Inject `IScopeAccessor` for scoped dependency management
-- Inject `IProblemDetailsFactory` for standardized error responses
-- Inject `ContractsMapper` for mapping between DTOs and commands/queries
-- Inject application services (e.g., `IUserService`) directly via `[FromServices]`
+- Use the `ApiCarterModule` base class. It maps all routes of the module in one group under `api`
+- Override `BasePath` with the segments of the path after `api` (required), for example `["users", "manage"]`
+- Define the segments in the routes class of the Contracts project, for example `Routes`
+- Make handlers `public static`, so that tests can call them
+- Inject every service as a parameter of the handler with `[FromServices]`:
+  - `IScopeAccessor` for scoped dependency management
+  - `IProblemDetailsFactory` for standardized error responses
+  - `ContractsMapper` for mapping between DTOs and commands/queries
+  - application services, for example `IUserService`
 - Use `WithValidationOf<T>()` (not `WithValidation<T>()`) for validation
 - Return typed results: `Results<Ok<TResponse>, ProblemHttpResult>`
 - Always include `CancellationToken` parameter with `default` value
@@ -3288,43 +3247,37 @@ internal sealed class [Module]Service(
 Use Mapperly for compile-time DTO mapping:
 
 ```csharp
-namespace HomeInventory.Contracts.[Module];
+namespace HomeInventory.Web.[Module];
 
 [Mapper]
-public static partial class [Module]Mapper
+public partial class ContractsMapper
 {
-    // Domain to DTO
-    public static partial [Response] ToResponse(this [Entity] entity);
+    // Request to command
+    public partial [Operation]Command ToCommand([Operation]Request contract);
 
-    // DTO to Domain (if needed)
-    public static partial [Entity] ToDomain(this [Request] request);
+    // Result to response
+    public partial [Operation]Response ToResponse([Operation]Result model);
 
-    // Collection mapping
-    public static partial IEnumerable<[Response]> ToResponses(
-        this IEnumerable<[Entity]> entities);
-
-    // With custom mapping logic
-    [MapProperty(nameof([Entity].Property), nameof([Response].MappedProperty))]
-    public static partial [Response] ToResponseWithCustomMapping(this [Entity] entity);
+    // Conversion that Mapperly uses for members of these types
+    private static Email ToModel(string email) => new(email);
 }
 ```
 
 **Mapper Conventions:**
-- Place mappers in `HomeInventory.Contracts.[Module]` namespace
-- Use `[Mapper]` attribute on static partial classes
-- Methods must be `public static partial`
-- Use extension methods for better fluent API
-- Name mapper classes as `[Module]Mapper` (e.g., `UserManagementMapper`)
-- Mapperly generates implementation at compile-time
+- Name the mapper between DTOs and commands, queries or results `ContractsMapper`. Place it in the Web project of the module
+- Name the mapper between an aggregate and its database model `[Entity]Mapper`. Place it in the Infrastructure project of the module
+- Use the `[Mapper]` attribute on a partial class and make its mapping methods `public partial`
+- Register the mapper in the module of its project and inject it. Choose its lifetime as described in [How to choose the lifetime of a service](../docs/service-lifetime.md)
+- Mapperly generates the implementation at compile time
 
 ### API Versioning
 
-API versioning is **not used** (Asp.Versioning packages were removed). `ApiCarterModule` only maps a route group at `PathPrefix`; OpenAPI is served by `Microsoft.AspNetCore.OpenApi` (`AddOpenApi`/`MapOpenApi`) and Scalar.
+API versioning is **not used** (Asp.Versioning packages were removed). `ApiCarterModule` only maps a route group at `api` and the segments of `BasePath`; OpenAPI is served by `Microsoft.AspNetCore.OpenApi` (`AddOpenApi`/`MapOpenApi`) and Scalar.
 
 ```csharp
 public sealed class MyCarterModule : ApiCarterModule
 {
-    protected override string PathPrefix => "/api/resource";
+    protected override IEnumerable<string> BasePath => ["resource"];
 
     protected override void AddRoutes(RouteGroupBuilder group)
     {
@@ -3375,20 +3328,22 @@ The project uses a custom **Scope Accessor** pattern for managing scoped depende
 **Setting Scope (in Endpoints):**
 ```csharp
 // In Carter module endpoint handler
-private async Task<Results<Ok<Response>, ProblemHttpResult>> HandleAsync(
+public static async Task<Results<Ok<Response>, ProblemHttpResult>> HandleAsync(
     [FromBody] Request request,
     [FromServices] IUserService userService,
     [FromServices] IUserRepository repository,
     [FromServices] IUnitOfWork unitOfWork,
+    [FromServices] IScopeAccessor scopeAccessor,
+    [FromServices] ContractsMapper mapper,
     HttpContext context,
     CancellationToken cancellationToken = default)
 {
     // Set scoped context before calling service
     using var scopes = new CompositeDisposable(
-        _scopeAccessor.GetScope<IUserRepository>().Set(repository),
-        _scopeAccessor.GetScope<IUnitOfWork>().Set(unitOfWork));
+        scopeAccessor.GetScope<IUserRepository>().Set(repository),
+        scopeAccessor.GetScope<IUnitOfWork>().Set(unitOfWork));
 
-    var command = _mapper.ToCommand(request);
+    var command = mapper.ToCommand(request);
     var result = await userService.RegisterAsync(command, cancellationToken);
 
     // Handle result...
@@ -3450,21 +3405,20 @@ When creating a new feature module (e.g., "Inventory"):
    HomeInventory.Web.Inventory/
    ```
 
-2. **Create module registration class** in each layer (e.g., `InventoryModule.cs`)
+2. **Create a module registration class** in each project that registers services. Its name starts with the layer (e.g., `ApplicationInventoryModule`)
 
 3. **Register module** in `ApplicationModules.cs`:
    ```csharp
-   public static class ApplicationModules
+   internal static class ApplicationModules
    {
-       public static IReadOnlyCollection<Type> GetModuleTypes() =>
-       [
-           typeof(CoreModule),
-           typeof(LoggingModule),
-           typeof(DatabaseModule),
-           typeof(UserManagementModule),
-           typeof(InventoryModule), // Add new module here
-           // Modules are loaded in dependency order
-       ];
+       public static IReadOnlyCollection<IModule> Instance { get; } = new ModulesCollection
+       {
+           new DomainModule(),
+           // ... other modules
+           new ApplicationInventoryModule(), // Add the new modules here
+           new InfrastructureInventoryModule(),
+           new WebInventoryModule(),
+       };
    }
    ```
 
@@ -5049,71 +5003,53 @@ The project uses multiple analyzers to enforce code quality:
 ---
 
 ## Common Patterns to Follow
-4. **AwesomeAssertions.Analyzers** - Test assertion quality
-5. **EditorConfig** - Enforces consistent coding style (see `.editorconfig`)
-
-**Key EditorConfig Rules:**
-- File-scoped namespaces required
-- UTF-8 encoding with LF line endings
-- Expression-bodied members preferred
-- Pattern matching preferred over traditional checks
-- Static local functions/anonymous functions preferred when possible
-
-## Common Patterns to Follow
 
 **Last Updated:** November 2025
 
 ### Options Pattern
 ```csharp
-public sealed class [Feature]Options : IOptions
+internal sealed class [Feature]Options : IOptions
 {
-    public static SectionPath SectionPath => new("[Feature]");
+    public static SectionPath Section { get; } = nameof([Feature]Options);
     // Properties
 }
 
 // Validator
-public sealed class [Feature]OptionsValidator : FluentOptionsValidator<[Feature]Options>
+internal sealed class [Feature]OptionsValidator : AbstractValidator<[Feature]Options>
 {
     // Validation rules
 }
 ```
 
-### Mapper Pattern
-```csharp
-[Mapper]
-public static partial class [Feature]Mapper
-{
-    public static partial [Destination] Map([Source] source);
-}
-```
-
 ### Module Pattern
 ```csharp
-public sealed class [Module]Module : IModule
+public sealed class [Layer][Module]Module : BaseModule
 {
-    public IReadOnlyCollection<Type> Dependencies { get; } = [];
+    public [Layer][Module]Module() => DependsOn<[Other]Module>(); // Only if the module needs another one
 
-    public IFeatureFlag Flag => FeatureFlags.Enabled; // Or create custom flag
-
-    public async Task AddServicesAsync(IModuleServicesContext context, CancellationToken cancellationToken)
+    public override async Task AddServicesAsync(IModuleServicesContext context, CancellationToken cancellationToken = default)
     {
+        await base.AddServicesAsync(context, cancellationToken);
+
         // Service registration, here for a service that keeps nothing and is cheap to create
         context.Services.AddTransient<IMyService, MyService>();
     }
 
-    public async Task BuildAppAsync(IModuleBuildContext context, CancellationToken cancellationToken)
+    public override async Task BuildAppAsync(IModuleBuildContext context, CancellationToken cancellationToken = default)
     {
+        await base.BuildAppAsync(context, cancellationToken);
+
         // Middleware and endpoint configuration
     }
 }
 ```
 
 **Module System:**
-- Modules define `Dependencies` to ensure correct load order
-- Use `IFeatureFlag` to enable/disable modules
-- Register in `ApplicationModules.cs` in proper order
+- A module declares the modules it needs with `DependsOn<TModule>()`. The load order comes from these declarations, not from the order in `ApplicationModules.cs`
+- Override `Flag` to enable or disable a module. A module is enabled by default
+- Add the module to `ApplicationModules.cs`
 - Modules can access `IServiceCollection`, `IConfiguration`, and `IMetricsBuilder` in `AddServicesAsync`
-- Modules can access `WebApplication` in `BuildAppAsync`
+- Modules can access `IApplicationBuilder` and `IEndpointRouteBuilder` in `BuildAppAsync`
 
 ### Test Patterns Quick Reference
 
@@ -5302,7 +5238,7 @@ When reviewing code or providing feedback on pull requests, check for these crit
 
 **✅ Check For:**
 - Inherits from `ApiCarterModule`
-- `PathPrefix` property defined
+- `BasePath` property defined
 - Validation with `.WithValidationOf<T>()`
 - Proper status codes (200, 201, 400, 404, 500)
 - OpenAPI documentation attributes
@@ -5315,7 +5251,6 @@ When reviewing code or providing feedback on pull requests, check for these crit
 - Direct use of `CarterModule` (should use `ApiCarterModule`)
 - Missing validation
 - Wrong HTTP methods (POST for queries, GET for commands)
-- Missing API versioning
 - Business logic in endpoint handler
 - Direct repository access (should use services)
 
@@ -5863,7 +5798,6 @@ This section provides a comprehensive analysis of structural, organizational, an
 14. ✅ Evolution examples - Failed Code Edits enhanced with investigation process (November 28, 2025)
 
 **Progress Notes (November 28, 2025):**
-- Created comprehensive improvement plan document (`docs/INSTRUCTIONS_IMPROVEMENT_PLAN.md`)
 - ✅ **Phase 1 (P1) completed** - All critical improvements implemented
   - P1-1: Testing Quick Reference table
   - P1-2: Terminal Commands reorganization
