@@ -8,11 +8,11 @@
 Background:
     Given That today's date is 05/25/2023
     And Registered users
-        | Email               | Password |
-        | Alice@someorg.email | Pa$$w0rd |
-        | Bob@someorg.email   | Pa$$w1rd |
+        | Email                      | Password |
+        | Causal.User@someorg.email  | Pa$$w0rd |
+        | Another.User@someorg.email | Pa$$w1rd |
 
 @WI1875
 Scenario: Log in as a registered user
-    When User "Alice@someorg.email" logs in as "Alice"
+    When User "Causal.User@someorg.email" logs in as "Alice"
     Then User "Alice" should get an access token
