@@ -20,7 +20,7 @@ public sealed class JobLogTests
 
         var actual = sut.ReadOutput(Step());
 
-        actual.TakeLast(10).Should().Equal("first", "last");
+        actual.Lines.Select(static line => line.Text).Should().Equal("first", "last");
     }
 
     [Fact]
@@ -36,7 +36,7 @@ public sealed class JobLogTests
 
         var actual = sut.ReadOutput(Step());
 
-        actual.TakeLast(10).Should().Equal("first", "", "same step");
+        actual.Lines.Select(static line => line.Text).Should().Equal("first", "", "same step");
     }
 
     [Fact]
@@ -52,7 +52,7 @@ public sealed class JobLogTests
 
         var actual = sut.ReadOutput(Step());
 
-        actual.TakeLast(10).Should().Equal("output");
+        actual.Lines.Select(static line => line.Text).Should().Equal("output");
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public sealed class JobLogTests
 
         var actual = sut.ReadOutput(Step());
 
-        actual.TakeLast(10).Should().Equal("output", "Error: Process completed with exit code 1.");
+        actual.Lines.Select(static line => line.Text).Should().Equal("output", "Error: Process completed with exit code 1.");
     }
 
     [Fact]
@@ -84,7 +84,7 @@ public sealed class JobLogTests
 
         var actual = sut.ReadOutput(Step());
 
-        actual.TakeLast(10).Should().Equal("output");
+        actual.Lines.Select(static line => line.Text).Should().Equal("output");
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public sealed class JobLogTests
 
         var actual = sut.ReadOutput(Step());
 
-        actual.TakeLast(10).Should().Equal("build.yml: error");
+        actual.Lines.Select(static line => line.Text).Should().Equal("build.yml: error");
     }
 
     private static JobStep Step() => new("Test", "failure", _time, _time.AddSeconds(2));
