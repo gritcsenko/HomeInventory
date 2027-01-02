@@ -14,5 +14,5 @@ Background:
 
 @WI1875
 Scenario: Log in as a registered user
-    When User "Causal.User@someorg.email" logs in
-    Then User should get an access token
+    When User "Causal.User@someorg.email" logs in as "Alice"
+    Then User "Alice" should get an access token
