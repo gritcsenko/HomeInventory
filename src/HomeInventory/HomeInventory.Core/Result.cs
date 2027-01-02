@@ -32,6 +32,14 @@ public readonly union Result<T>(T, Error) : IEquatable<Result<T>>
         };
 
     [Pure]
+    public Result<TResult> SelectMany<TResult>(Func<T, Result<TResult>> selector) =>
+        this.IsSuccess(out var success, out var error) switch
+        {
+            true => selector(success),
+            false => error,
+        };
+
+    [Pure]
     public TResult Match<TResult>(Func<T, TResult> onSuccess, Func<Error, TResult> onError) =>
         this.IsSuccess(out var success, out var error) switch
         {
@@ -41,6 +49,14 @@ public readonly union Result<T>(T, Error) : IEquatable<Result<T>>
 
     [Pure]
     public async Task<Result<TResult>> SelectAsync<TResult>(Func<T, Task<TResult>> selector) =>
+        this.IsSuccess(out var success, out var error) switch
+        {
+            true => await selector(success),
+            false => error,
+        };
+
+    [Pure]
+    public async Task<Result<TResult>> SelectManyAsync<TResult>(Func<T, Task<Result<TResult>>> selector) =>
         this.IsSuccess(out var success, out var error) switch
         {
             true => await selector(success),
