@@ -8,10 +8,12 @@ using HomeInventory.Domain.Primitives.Errors;
 using HomeInventory.Domain.StorageManagement.Errors;
 using HomeInventory.Domain.StorageManagement.Persistence;
 using HomeInventory.Domain.StorageManagement.ValueObjects;
+using HomeInventory.Domain.ValueObjects;
 using HomeInventory.Web.Framework;
 using HomeInventory.Web.Framework.Infrastructure;
 using HomeInventory.Web.StorageManagement;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Routing.Patterns;
@@ -130,9 +132,10 @@ public sealed class AreaModuleTests() : BaseApiModuleTests<AreaModuleTestContext
         await Given
             .HttpContext(out var contextVar)
             .New<StorageAreaId>(out var idVar)
-            .New<PutProductRequest>(out var requestVar)
-            .SubstituteFor(out IVariable<IStorageAreaService> areaServiceVar, idVar, requestVar, (s, id, r) =>
-                s.PutProductAsync(new(id, new(r.Product), r.Amount, r.Unit), Cancellation.Token).Returns(None.Default))
+            .New<ProductAmount>(out var productVar)
+            .Request(out var requestVar, productVar)
+            .SubstituteFor(out IVariable<IStorageAreaService> areaServiceVar, idVar, productVar, (s, id, p) =>
+                s.PutProductAsync(new(id, p.Product, p.Amount), Cancellation.Token).Returns(None.Default))
             .InitializeHostAsync();
 
         var then = await When
@@ -148,10 +151,11 @@ public sealed class AreaModuleTests() : BaseApiModuleTests<AreaModuleTestContext
         await Given
             .HttpContext(out var contextVar)
             .New<StorageAreaId>(out var idVar)
-            .New<PutProductRequest>(out var requestVar)
+            .New<ProductAmount>(out var productVar)
+            .Request(out var requestVar, productVar)
             .New<DuplicateProductError>(out var errorVar)
-            .SubstituteFor(out IVariable<IStorageAreaService> areaServiceVar, idVar, requestVar, errorVar, (s, id, r, e) =>
-                s.PutProductAsync(new(id, new(r.Product), r.Amount, r.Unit), Cancellation.Token).Returns(e))
+            .SubstituteFor(out IVariable<IStorageAreaService> areaServiceVar, idVar, productVar, errorVar, (s, id, p, e) =>
+                s.PutProductAsync(new(id, p.Product, p.Amount), Cancellation.Token).Returns(e))
             .InitializeHostAsync();
 
         var then = await When
@@ -162,6 +166,31 @@ public sealed class AreaModuleTests() : BaseApiModuleTests<AreaModuleTestContext
                 actual.Result.Should().BeOfType<ProblemHttpResult>()
                     .Which.ProblemDetails.Should().Match(x => x.Title == error.GetType().Name)
                     .And.Match(x => x.Detail == error.Message));
+    }
+
+    [Theory]
+    [InlineData(1, "Unknown")]
+    [InlineData(1, nameof(AmountUnit.Kelvin))]
+    [InlineData(1, nameof(AmountUnit.Celsius))]
+    [InlineData(0.5, nameof(AmountUnit.Piece))]
+    public async Task PutProductAsync_OnInvalidAmount_ReturnsErrorWithoutCallingService(decimal amount, string unit)
+    {
+        await Given
+            .HttpContext(out var contextVar)
+            .New<StorageAreaId>(out var idVar)
+            .New<Product>(out var productVar)
+            .New(out var requestVar, productVar, product => new PutProductRequest(product.Name, amount, unit))
+            .SubstituteFor<IStorageAreaService>(out var areaServiceVar)
+            .InitializeHostAsync();
+
+        var then = await When
+            .InvokedAsync(areaServiceVar, idVar, requestVar, contextVar, static (areaService, id, body, context, ct) => AreaCarterModule.PutProductAsync(id.Value, body, areaService, context.RequestServices.GetRequiredService<IStorageAreaRepository>(), context.RequestServices.GetRequiredService<IUnitOfWork>(), context, context.RequestServices.GetRequiredService<IScopeAccessor>(), context.RequestServices.GetRequiredService<IProblemDetailsFactory>(), context.RequestServices.GetRequiredService<ContractsMapper>(), ct));
+
+        then
+            .Result(static actual =>
+                actual.Result.Should().BeOfType<ProblemHttpResult>()
+                    .Which.StatusCode.Should().Be(StatusCodes.Status400BadRequest))
+            .Ensure(areaServiceVar, static areaService => areaService.ReceivedCalls().Should().BeEmpty());
     }
 
     private static void EnsureEndpoint(RouteEndpoint endpoint, AreaCarterModule module, RoutePattern pattern, HttpMethod method)

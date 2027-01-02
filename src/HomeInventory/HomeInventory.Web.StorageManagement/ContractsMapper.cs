@@ -9,9 +9,13 @@ using Riok.Mapperly.Abstractions;
 namespace HomeInventory.Web.StorageManagement;
 
 [Mapper]
-public partial class ContractsMapper
+public partial class ContractsMapper(IAmountFactory amountFactory)
 {
-    public partial PutProductCommand ToCommand(PutProductRequest contract, Ulid areaId);
+    private readonly IAmountFactory _amountFactory = amountFactory;
+
+    public Result<PutProductCommand> ToCommand(PutProductRequest contract, Ulid areaId) =>
+        ToAmount(contract)
+            .Select(amount => new PutProductCommand(new(areaId), new(contract.Product), amount));
 
     public IEnumerable<AreaResponse> ToResponse(AreasResult model) => model.Areas.Select(ToResponse);
 
@@ -26,9 +30,11 @@ public partial class ContractsMapper
     [MapProperty(nameof(@ProductAmount.Amount.Unit.Name), nameof(AreaProductResponse.Unit))]
     private partial AreaProductResponse ToResponse(ProductAmount model);
 
+    private Result<Amount> ToAmount(PutProductRequest contract) =>
+        AmountUnit.TryParse(contract.Unit)
+            .Where(static unit => unit.Measurement != MeasurementType.Temperature)
+            .Select(unit => _amountFactory.Create(contract.Amount, unit))
+            .ErrorIfNone(() => new ValidationError($"{contract.Unit} is not a unit for products", contract.Unit));
+
     private static string ToContract(StorageAreaName name) => name.Value;
-
-    private static StorageAreaId ToModel(Ulid id) => new(id);
-
-    private static Product ToProduct(string name) => new(name);
 }

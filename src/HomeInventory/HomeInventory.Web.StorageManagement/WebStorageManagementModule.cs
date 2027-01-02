@@ -1,4 +1,5 @@
 using Carter;
+using HomeInventory.Domain;
 using HomeInventory.Modules.Interfaces;
 using HomeInventory.Web.Authorization.Dynamic;
 using HomeInventory.Web.ErrorHandling;
@@ -11,6 +12,7 @@ public sealed class WebStorageManagementModule : BaseModuleWithCarter
 {
     public WebStorageManagementModule()
     {
+        DependsOn<DomainModule>();
         DependsOn<DynamicWebAuthorizationModule>();
         DependsOn<WebErrorHandlingModule>();
     }

@@ -8,14 +8,12 @@ using HomeInventory.Domain.Primitives.Ids;
 using HomeInventory.Domain.StorageManagement.Aggregates;
 using HomeInventory.Domain.StorageManagement.Persistence;
 using HomeInventory.Domain.StorageManagement.ValueObjects;
-using HomeInventory.Domain.ValueObjects;
 
 namespace HomeInventory.Application.StorageManagement;
 
-internal sealed class StorageAreaService(IScopeAccessor scopeAccessor, IAmountFactory amountFactory, TimeProvider timeProvider, IIdSupplier<Ulid> eventIdSupplier) : IStorageAreaService
+internal sealed class StorageAreaService(IScopeAccessor scopeAccessor, TimeProvider timeProvider, IIdSupplier<Ulid> eventIdSupplier) : IStorageAreaService
 {
     private readonly IScopeAccessor _scopeAccessor = scopeAccessor;
-    private readonly IAmountFactory _amountFactory = amountFactory;
     private readonly TimeProvider _timeProvider = timeProvider;
     private readonly IIdSupplier<Ulid> _eventIdSupplier = eventIdSupplier;
 
@@ -34,18 +32,13 @@ internal sealed class StorageAreaService(IScopeAccessor scopeAccessor, IAmountFa
 
     public async Task<Result<None>> PutProductAsync(PutProductCommand command, CancellationToken cancellationToken = default)
     {
-        if (!CreateAmount(command).IsSuccess(out var amount, out var amountError))
-        {
-            return amountError;
-        }
-
         var result = await FindAreaAsync(command.AreaId, cancellationToken);
         if (!result.IsSuccess(out var area, out var areaError))
         {
             return areaError;
         }
 
-        if (area.Add(_eventIdSupplier, _timeProvider, command.Product, amount).IsSome(out var productError))
+        if (area.Add(_eventIdSupplier, _timeProvider, command.Product, command.Amount).IsSome(out var productError))
         {
             return productError;
         }
@@ -53,12 +46,6 @@ internal sealed class StorageAreaService(IScopeAccessor scopeAccessor, IAmountFa
         await SaveAsync(area, cancellationToken);
         return None.Default;
     }
-
-    private Result<Amount> CreateAmount(PutProductCommand command) =>
-        AmountUnit.TryParse(command.Unit)
-            .Where(static unit => unit.Measurement != MeasurementType.Temperature)
-            .Select(unit => _amountFactory.Create(command.Amount, unit))
-            .ErrorIfNone(() => new ValidationError($"{command.Unit} is not a unit for products", command.Unit));
 
     private async Task<Result<StorageArea>> FindAreaAsync(StorageAreaId id, CancellationToken cancellationToken)
     {

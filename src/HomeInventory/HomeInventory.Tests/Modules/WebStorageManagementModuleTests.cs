@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using HomeInventory.Domain;
 using HomeInventory.Web.Authorization.Dynamic;
 using HomeInventory.Web.ErrorHandling;
 using HomeInventory.Web.Framework;
@@ -19,7 +20,7 @@ public sealed class WebStorageManagementModuleTests() : BaseModuleTest<WebStorag
             .Invoked(sutVar, static sut => sut.Dependencies);
 
         then
-            .Result(static actual => actual.Should().BeEquivalentTo([typeof(WebCarterSupportModule), typeof(DynamicWebAuthorizationModule), typeof(WebErrorHandlingModule)]));
+            .Result(static actual => actual.Should().BeEquivalentTo([typeof(WebCarterSupportModule), typeof(DomainModule), typeof(DynamicWebAuthorizationModule), typeof(WebErrorHandlingModule)]));
     }
 
     protected override void EnsureRegistered(IServiceCollection services) =>

@@ -65,7 +65,10 @@ public sealed class AreaCarterModule : ApiCarterModule
             scopeAccessor.GetScope<IStorageAreaRepository>().Set(areaRepository),
             scopeAccessor.GetScope<IUnitOfWork>().Set(unitOfWork));
 
-        var result = await areaService.PutProductAsync(mapper.ToCommand(body, areaId), cancellationToken);
+        var result = await mapper.ToCommand(body, areaId)
+            .MatchAsync(
+                command => areaService.PutProductAsync(command, cancellationToken),
+                static error => error);
         return result.Match<Results<NoContent, ProblemHttpResult>>(
             static _ => TypedResults.NoContent(),
             error => TypedResults.Problem(problemDetailsFactory.ConvertToProblem([error], context.TraceIdentifier)));

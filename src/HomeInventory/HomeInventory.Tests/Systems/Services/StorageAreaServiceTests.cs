@@ -119,61 +119,6 @@ public sealed class StorageAreaServiceTests() : BaseTest<StorageAreaServiceTests
             .Result(productVar, static (actual, product) => actual.Should().BeFailure().Which.Should().Be(new DuplicateProductError(product.Product)))
             .Ensure(unitOfWorkVar, static unitOfWork => unitOfWork.ReceivedCalls().Should().BeEmpty());
     }
-
-    [Fact]
-    public async Task PutProductAsync_Should_ReturnError_WhenUnitIsUnknown()
-    {
-        Given
-            .New<StorageArea>(out var areaVar)
-            .New<PutProductCommand>(out var commandVar)
-            .UnitOfWork(out var unitOfWorkVar)
-            .Sut(out var sutVar, areaVar);
-
-        var then = await When
-            .InvokedAsync(sutVar, commandVar, static (sut, command, t) => sut.PutProductAsync(command, t));
-
-        then
-            .Result(commandVar, static (actual, command) => actual.Should().BeFailure().Which.Should().BeOfType<ValidationError>().Which.Value.Should().Be(command.Unit))
-            .Ensure(unitOfWorkVar, static unitOfWork => unitOfWork.ReceivedCalls().Should().BeEmpty());
-    }
-
-    [Theory]
-    [InlineData(nameof(AmountUnit.Kelvin))]
-    [InlineData(nameof(AmountUnit.Celsius))]
-    public async Task PutProductAsync_Should_ReturnError_WhenUnitMeasuresTemperature(string unit)
-    {
-        Given
-            .New<StorageArea>(out var areaVar)
-            .New<Product>(out var productVar)
-            .New(out var commandVar, areaVar, productVar, (area, product) => new PutProductCommand(area.Id, product, 1M, unit))
-            .UnitOfWork(out var unitOfWorkVar)
-            .Sut(out var sutVar, areaVar);
-
-        var then = await When
-            .InvokedAsync(sutVar, commandVar, static (sut, command, t) => sut.PutProductAsync(command, t));
-
-        then
-            .Result(actual => actual.Should().BeFailure().Which.Should().BeOfType<ValidationError>().Which.Value.Should().Be(unit))
-            .Ensure(unitOfWorkVar, static unitOfWork => unitOfWork.ReceivedCalls().Should().BeEmpty());
-    }
-
-    [Fact]
-    public async Task PutProductAsync_Should_ReturnError_WhenAmountDoesNotFitUnit()
-    {
-        Given
-            .New<StorageArea>(out var areaVar)
-            .New<Product>(out var productVar)
-            .New(out var commandVar, areaVar, productVar, static (area, product) => new PutProductCommand(area.Id, product, 0.5M, AmountUnit.Piece.Name))
-            .UnitOfWork(out var unitOfWorkVar)
-            .Sut(out var sutVar, areaVar);
-
-        var then = await When
-            .InvokedAsync(sutVar, commandVar, static (sut, command, t) => sut.PutProductAsync(command, t));
-
-        then
-            .Result(static actual => actual.Should().BeFailure().Which.Should().BeOfType<ValidationError>())
-            .Ensure(unitOfWorkVar, static unitOfWork => unitOfWork.ReceivedCalls().Should().BeEmpty());
-    }
 }
 
 public sealed class StorageAreaServiceTestsGivenContext : GivenContext<StorageAreaServiceTestsGivenContext>
@@ -191,7 +136,7 @@ public sealed class StorageAreaServiceTestsGivenContext : GivenContext<StorageAr
     }
 
     public StorageAreaServiceTestsGivenContext Command(out IVariable<PutProductCommand> command, IVariable<StorageArea> area, IVariable<ProductAmount> product) =>
-        New(out command, area, product, static (a, p) => new(a.Id, p.Product, p.Amount.Value, p.Amount.Unit.Name));
+        New(out command, area, product, static (a, p) => new(a.Id, p.Product, p.Amount));
 
     public StorageAreaServiceTestsGivenContext Repository(out IVariable<IStorageAreaRepository> repository) =>
         New(out repository, () => _repository);
@@ -205,6 +150,6 @@ public sealed class StorageAreaServiceTestsGivenContext : GivenContext<StorageAr
             _repository.GetAllAsync().Returns(new[] { a }.ToAsyncEnumerable());
             _repository.FindByIdAsync(Arg.Any<StorageAreaId>(), Cancellation.Token).Returns(None.Default);
             _repository.FindByIdAsync(a.Id, Cancellation.Token).Returns(a);
-            return new(_scopeAccessor, new AmountFactory(), DateTime, IdSuppliers.Ulid);
+            return new(_scopeAccessor, DateTime, IdSuppliers.Ulid);
         });
 }

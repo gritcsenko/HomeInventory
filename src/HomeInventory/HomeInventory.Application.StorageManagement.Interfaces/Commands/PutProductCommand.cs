@@ -7,5 +7,4 @@ namespace HomeInventory.Application.StorageManagement.Interfaces.Commands;
 public sealed record PutProductCommand(
     StorageAreaId AreaId,
     Product Product,
-    decimal Amount,
-    string Unit) : ICommand;
+    Amount Amount) : ICommand;
