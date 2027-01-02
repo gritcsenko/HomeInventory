@@ -11,7 +11,7 @@ public class JwtBearerOptionsSetupTests : BaseTest
     public void Configure_Should_SetupOptions()
     {
         var jwtOptions = Fixture.Create<JwtOptions>();
-        var sut = new JwtBearerOptionsSetup(Options.Create(jwtOptions));
+        var sut = new JwtBearerOptionsSetup(Options.Create(jwtOptions), DateTime);
         var bearerOptions = new JwtBearerOptions();
 
         sut.Configure(JwtBearerDefaults.AuthenticationScheme, bearerOptions);
@@ -33,7 +33,7 @@ public class JwtBearerOptionsSetupTests : BaseTest
     [Fact]
     public void Configure_Should_KeepOptions_OfAnotherScheme()
     {
-        var sut = new JwtBearerOptionsSetup(Options.Create(Fixture.Create<JwtOptions>()));
+        var sut = new JwtBearerOptionsSetup(Options.Create(Fixture.Create<JwtOptions>()), DateTime);
         var bearerOptions = new JwtBearerOptions();
         var expected = bearerOptions.TokenValidationParameters;
 
@@ -45,7 +45,7 @@ public class JwtBearerOptionsSetupTests : BaseTest
     [Fact]
     public void Configure_Should_KeepOptions_WithoutScheme()
     {
-        var sut = new JwtBearerOptionsSetup(Options.Create(Fixture.Create<JwtOptions>()));
+        var sut = new JwtBearerOptionsSetup(Options.Create(Fixture.Create<JwtOptions>()), DateTime);
         var bearerOptions = new JwtBearerOptions();
         var expected = bearerOptions.TokenValidationParameters;
 

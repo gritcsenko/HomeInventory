@@ -4,9 +4,10 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace HomeInventory.Web.UserManagement.Configuration;
 
-internal class JwtBearerOptionsSetup(IOptions<JwtOptions> optionsAccessor) : IConfigureNamedOptions<JwtBearerOptions>
+internal class JwtBearerOptionsSetup(IOptions<JwtOptions> optionsAccessor, TimeProvider timeProvider) : IConfigureNamedOptions<JwtBearerOptions>
 {
     private readonly JwtOptions _jwtOptions = optionsAccessor.Value;
+    private readonly TimeProvider _timeProvider = timeProvider;
 
     public void Configure(JwtBearerOptions options) => Configure(Options.DefaultName, options);
 
@@ -21,6 +22,7 @@ internal class JwtBearerOptionsSetup(IOptions<JwtOptions> optionsAccessor) : ICo
     private TokenValidationParameters CreateTokenValidationParameters() => new()
     {
         ValidateLifetime = true,
+        LifetimeValidator = IsLifetimeValid,
 
         ValidateIssuer = true,
         ValidIssuers = [_jwtOptions.Issuer],
@@ -35,4 +37,14 @@ internal class JwtBearerOptionsSetup(IOptions<JwtOptions> optionsAccessor) : ICo
 
         ClockSkew = _jwtOptions.ClockSkew,
     };
+
+    private bool IsLifetimeValid(DateTime? notBefore, DateTime? expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
+    {
+        var utcNow = _timeProvider.GetUtcNow().UtcDateTime;
+        var earliestEnd = utcNow.Subtract(validationParameters.ClockSkew);
+        var latestStart = utcNow.Add(validationParameters.ClockSkew);
+        return expires is { } end
+            && end >= earliestEnd
+            && (notBefore is not { } start || (start <= latestStart && start <= end));
+    }
 }
