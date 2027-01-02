@@ -28,7 +28,7 @@ public sealed class SubstituteExtensionsTests() : BaseTest<SubstituteExtensionsT
             .Caught(sutVar, static sut => sut.ReceivedNoCalls());
 
         then
-            .Exception<XunitException>(static exception => exception.Which.Message.Should().Contain("ReceivedCalls() to be empty"));
+            .Exception<XunitException>(static exception => exception.Which.Message.Should().Contain("to be empty, but found"));
     }
 }
 
