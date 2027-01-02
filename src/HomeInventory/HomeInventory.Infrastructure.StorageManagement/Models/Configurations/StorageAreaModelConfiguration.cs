@@ -8,9 +8,7 @@ internal sealed class StorageAreaModelConfiguration : IEntityTypeConfiguration<S
 {
     public void Configure(EntityTypeBuilder<StorageAreaModel> builder)
     {
-        builder.HasKey(static x => x.Id);
-        builder.Property(static x => x.Id)
-            .HasIdConversion();
+        builder.HasId(static x => x.Id);
 
         builder.Property(static x => x.Name)
             .IsRequired();
