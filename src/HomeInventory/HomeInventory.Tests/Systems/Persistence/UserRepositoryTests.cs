@@ -45,7 +45,7 @@ public class UserRepositoryTests() : BaseTest<UserRepositoryTestsGivenContext>(s
     }
 
     [Fact]
-    public async Task HasAsync_Should_ReturnTrue_WhenUserAdded()
+    public async Task IsUserHasEmailAsync_Should_ReturnTrue_WhenUserAdded()
     {
         await Given
             .New<User>(out var userVar)
@@ -61,7 +61,7 @@ public class UserRepositoryTests() : BaseTest<UserRepositoryTestsGivenContext>(s
     }
 
     [Fact]
-    public async Task FindFirstOrNotFoundAsync_Should_ReturnCorrectUser_WhenUserAdded()
+    public async Task FindFirstByEmailUserOptionalAsync_Should_ReturnCorrectUser_WhenUserAdded()
     {
         await Given
             .New<User>(out var userVar)

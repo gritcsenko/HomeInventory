@@ -1,10 +1,10 @@
 namespace HomeInventory.Tests.Domain;
 
 [UnitTest]
-public class FixedDateTimeServiceTests : BaseTest
+public class FixedTimeProviderTests : BaseTest
 {
     [Fact]
-    public void UtcNow_ShouldReturnSuppliedTime()
+    public void GetUtcNow_ShouldReturnSuppliedTime()
     {
         var expected = DateTime.GetUtcNow();
         var sut = new FixedTimeProvider(DateTime);
@@ -15,7 +15,7 @@ public class FixedDateTimeServiceTests : BaseTest
     }
 
     [Fact]
-    public void UtcNow_ShouldReturnSuppliedTimeInUTC()
+    public void GetUtcNow_ShouldReturnSuppliedTimeInUTC()
     {
         var expected = DateTime.GetUtcNow();
         var sut = new FixedTimeProvider(DateTime);
@@ -28,7 +28,7 @@ public class FixedDateTimeServiceTests : BaseTest
     }
 
     [Fact]
-    public void UtcNow_ShouldReturnSuppliedTimeFromOther()
+    public void GetUtcNow_ShouldReturnSuppliedTimeFromOther()
     {
         var expected = DateTime.GetUtcNow();
         var other = new FixedTimeProvider(DateTime);
