@@ -6,9 +6,9 @@ using HomeInventory.Tests.Domain.ValueObjects;
 namespace HomeInventory.Tests.Systems.Persistence;
 
 [UnitTest]
-public class AmountValueObjectConverterTests : IAsyncLifetime
+public class AmountObjectConverterTests : IAsyncLifetime
 {
-    private readonly InternalAmountValueObjectConverterTests _test = new();
+    private readonly InternalAmountObjectConverterTests _test = new();
 
     public async ValueTask DisposeAsync()
     {
@@ -22,7 +22,7 @@ public class AmountValueObjectConverterTests : IAsyncLifetime
     public void TryConvert() => _test.TryConvert();
 }
 
-internal class InternalAmountValueObjectConverterTests() : BaseTest<AmountValueObjectConverterTestsGivenContext>(static t => new(t))
+internal class InternalAmountObjectConverterTests() : BaseTest<AmountObjectConverterTestsGivenContext>(static t => new(t))
 {
     public void TryConvert()
     {
@@ -41,9 +41,9 @@ internal class InternalAmountValueObjectConverterTests() : BaseTest<AmountValueO
     }
 }
 
-internal sealed class AmountValueObjectConverterTestsGivenContext : GivenContext<AmountValueObjectConverterTestsGivenContext, AmountObjectConverter, IAmountFactory>
+internal sealed class AmountObjectConverterTestsGivenContext : GivenContext<AmountObjectConverterTestsGivenContext, AmountObjectConverter, IAmountFactory>
 {
-    public AmountValueObjectConverterTestsGivenContext(BaseTest test)
+    public AmountObjectConverterTestsGivenContext(BaseTest test)
         : base(test) =>
         Customize<AmountUnitCustomization>()
             .Customize<AmountModelCustomization>()

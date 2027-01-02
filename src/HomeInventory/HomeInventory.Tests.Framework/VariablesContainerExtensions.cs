@@ -2,18 +2,18 @@ using Range = System.Range;
 
 namespace HomeInventory.Tests.Framework;
 
-public static class VariablesCollectionExtensions
+public static class VariablesContainerExtensions
 {
-    extension(VariablesContainer collection)
+    extension(VariablesContainer container)
     {
         public PropertyValue<T> Get<T>(IIndexedVariable<T> variable) =>
-            collection.TryGet(variable)
+            container.TryGet(variable)
                 .ThrowIfNone(() => new InvalidOperationException($"Failed to get {variable.Name} of type {typeof(T)} at index {variable.Index}"));
 
         public IEnumerable<T> GetMany<T>(IVariable<T> variable) =>
-            collection.GetMany(variable, ..);
+            container.GetMany(variable, ..);
 
         public IEnumerable<T> GetMany<T>(IVariable<T> variable, Range range) =>
-            collection.GetAll(variable).ToArray()[range];
+            container.GetAll(variable).ToArray()[range];
     }
 }

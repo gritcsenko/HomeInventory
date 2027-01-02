@@ -11,11 +11,11 @@ public static class ServiceCollectionExtensions
             where T : class =>
             services.AddSubstitute<T>(out var _);
 
-        public IServiceCollection AddSubstitute<T>(out T substutute)
+        public IServiceCollection AddSubstitute<T>(out T substitute)
             where T : class
         {
-            substutute = Substitute.For<T>();
-            return services.AddSingleton(substutute);
+            substitute = Substitute.For<T>();
+            return services.AddSingleton(substitute);
         }
 
         public IServiceCollection AddOptions<T>(T options)

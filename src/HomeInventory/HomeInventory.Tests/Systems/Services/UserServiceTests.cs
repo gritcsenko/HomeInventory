@@ -48,7 +48,7 @@ public class UserServiceTests : BaseTest
 
         await SaveUserAsync(_user);
         _tokenGenerator.GenerateTokenAsync(_user, Cancellation.Token).Returns(token);
-        _hasher.VarifyHashAsync(query.Password, _user.PasswordHash, Cancellation.Token).Returns(true);
+        _hasher.VerifyHashAsync(query.Password, _user.PasswordHash, Cancellation.Token).Returns(true);
 
         var sut = CreateSut();
 
