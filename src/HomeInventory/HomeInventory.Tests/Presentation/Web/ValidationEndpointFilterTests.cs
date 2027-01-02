@@ -68,7 +68,7 @@ public sealed class ValidationEndpointFilterTests() : BaseTest<ValidationEndpoin
 
         then
             .Result(resultVar, static (actual, expected) => actual.Should().BeSameAs(expected))
-            .Ensure(validatorVar, validationContextVar, tokenVar, static (v, ctx, ct) => v.Received(1).ValidateAsync(ctx, ct));
+            .EnsureThat(validatorVar, validationContextVar, tokenVar, static (v, ctx, ct) => v.Received(1).ValidateAsync(ctx, ct));
     }
 
     [Fact]
@@ -111,6 +111,6 @@ public sealed class ValidationEndpointFilterTests() : BaseTest<ValidationEndpoin
 
         then
             .Result(detailsVar, static (actual, expected) => actual.Should().BeOfType<ProblemHttpResult>().Which.ProblemDetails.Should().BeSameAs(expected))
-            .Ensure(validatorVar, validationContextVar, tokenVar, static (v, ctx, ct) => v.Received(1).ValidateAsync(ctx, ct));
+            .EnsureThat(validatorVar, validationContextVar, tokenVar, static (v, ctx, ct) => v.Received(1).ValidateAsync(ctx, ct));
     }
 }

@@ -25,7 +25,7 @@ public sealed class DynamicAuthorizationHandlerTests() : BaseTest<DynamicAuthori
             .InvokedAsync(sutVar, contextVar, static (sut, context, _) => sut.HandleAsync(context));
 
         then
-            .Ensure(contextVar, static context =>
+            .EnsureThat(contextVar, static context =>
             {
                 context.HasFailed.Should().BeTrue();
                 context.FailureReasons.Should().ContainSingle()
@@ -46,7 +46,7 @@ public sealed class DynamicAuthorizationHandlerTests() : BaseTest<DynamicAuthori
             .InvokedAsync(sutVar, contextVar, static (sut, context, _) => sut.HandleAsync(context));
 
         then
-            .Ensure(contextVar, static context =>
+            .EnsureThat(contextVar, static context =>
             {
                 context.HasFailed.Should().BeTrue();
                 context.FailureReasons.Should().ContainSingle()
@@ -68,7 +68,7 @@ public sealed class DynamicAuthorizationHandlerTests() : BaseTest<DynamicAuthori
             .InvokedAsync(sutVar, contextVar, static (sut, context, _) => sut.HandleAsync(context));
 
         then
-            .Ensure(contextVar, static context =>
+            .EnsureThat(contextVar, static context =>
             {
                 context.HasFailed.Should().BeTrue();
                 context.FailureReasons.Should().ContainSingle()
@@ -91,7 +91,7 @@ public sealed class DynamicAuthorizationHandlerTests() : BaseTest<DynamicAuthori
             .InvokedAsync(sutVar, contextVar, static (sut, context, _) => sut.HandleAsync(context));
 
         then
-            .Ensure(contextVar, idVar, static (context, id) =>
+            .EnsureThat(contextVar, idVar, static (context, id) =>
             {
                 context.HasFailed.Should().BeTrue();
                 context.FailureReasons.Should().ContainSingle()
@@ -114,7 +114,7 @@ public sealed class DynamicAuthorizationHandlerTests() : BaseTest<DynamicAuthori
             .InvokedAsync(sutVar, contextVar, static (sut, context, _) => sut.HandleAsync(context));
 
         then
-            .Ensure(contextVar, static context =>
+            .EnsureThat(contextVar, static context =>
             {
                 context.HasFailed.Should().BeTrue();
                 context.FailureReasons.Should().ContainSingle()
@@ -138,7 +138,7 @@ public sealed class DynamicAuthorizationHandlerTests() : BaseTest<DynamicAuthori
             .InvokedAsync(sutVar, contextVar, static (sut, context, _) => sut.HandleAsync(context));
 
         then
-            .Ensure(contextVar, static context =>
+            .EnsureThat(contextVar, static context =>
             {
                 context.HasFailed.Should().BeTrue();
                 context.FailureReasons.Should().ContainSingle()
@@ -163,7 +163,7 @@ public sealed class DynamicAuthorizationHandlerTests() : BaseTest<DynamicAuthori
             .InvokedAsync(sutVar, contextVar, static (sut, context, _) => sut.HandleAsync(context));
 
         then
-            .Ensure(contextVar, static context =>
+            .EnsureThat(contextVar, static context =>
             {
                 context.HasFailed.Should().BeTrue();
                 context.FailureReasons.Should().ContainSingle()
@@ -188,7 +188,7 @@ public sealed class DynamicAuthorizationHandlerTests() : BaseTest<DynamicAuthori
             .InvokedAsync(sutVar, contextVar, static (sut, context, _) => sut.HandleAsync(context));
 
         then
-            .Ensure(contextVar, requirementVar, static (context, requirement) =>
+            .EnsureThat(contextVar, requirementVar, static (context, requirement) =>
             {
                 context.HasSucceeded.Should().BeTrue();
                 context.PendingRequirements.Should().NotContain(requirement);

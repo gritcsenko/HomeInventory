@@ -31,7 +31,7 @@ public class AuthenticationCarterModuleTests() : BaseApiModuleTests<Authenticati
             .Invoked(sutVar, routeBuilderVar, static (sut, routeBuilder) => sut.AddRoutes(routeBuilder));
 
         then
-            .Ensure(sutVar, dataSourcesVar, static (module, dataSources) =>
+            .EnsureThat(sutVar, dataSourcesVar, static (module, dataSources) =>
                 dataSources.Should().ContainSingle()
                     .Which.Endpoints.OfType<RouteEndpoint>().Should().ContainSingle()
                     .Which.Should().HaveRoutePattern(module.GroupPrefix, RoutePatternFactory.Parse("login"))
