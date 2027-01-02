@@ -9,6 +9,7 @@ using HomeInventory.Domain.StorageManagement.Errors;
 using HomeInventory.Domain.StorageManagement.Persistence;
 using HomeInventory.Domain.StorageManagement.ValueObjects;
 using HomeInventory.Domain.ValueObjects;
+using HomeInventory.Web.Authorization.Dynamic;
 using HomeInventory.Web.Framework;
 using HomeInventory.Web.Framework.Infrastructure;
 using HomeInventory.Web.StorageManagement;
@@ -21,7 +22,7 @@ using Microsoft.AspNetCore.Routing.Patterns;
 namespace HomeInventory.Tests.Systems.Modules;
 
 [UnitTest]
-public sealed class AreaModuleTests() : BaseApiModuleTests<AreaModuleTestContext>(static t => new(t))
+public sealed class AreaCarterModuleTests() : BaseApiModuleTests<AreaCarterModuleTestContext>(static t => new(t))
 {
     [Fact]
     public async Task AddRoutes_ShouldRegister()
@@ -198,7 +199,7 @@ public sealed class AreaModuleTests() : BaseApiModuleTests<AreaModuleTestContext
 
         metadata
             .And.Subject.GetMetadata<AuthorizeAttribute>().Should().NotBeNull()
-            .And.Subject.Policy.Should().Be("Dynamic");
+            .And.Subject.Policy.Should().Be(AuthorizationPolicyNames.Dynamic);
 
         metadata
             .And.Subject.GetMetadata<HttpMethodMetadata>().Should().NotBeNull()
