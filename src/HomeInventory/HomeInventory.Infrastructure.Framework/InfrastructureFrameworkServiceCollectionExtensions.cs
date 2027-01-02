@@ -10,10 +10,10 @@ public static class InfrastructureFrameworkServiceCollectionExtensions
     {
         public IServiceCollection AddOutboxSupportFor<TEvent>()
             where TEvent : class, IDomainEvent =>
-            services.AddSingleton<IJsonDerivedTypeInfo>(static _ => new DomainEventJsonTypeInfo(typeof(TEvent)));
+            services.AddTransient<IJsonDerivedTypeInfo>(static _ => new DomainEventJsonTypeInfo(typeof(TEvent)));
 
         public IServiceCollection AddApplier<TApplier>()
             where TApplier : class, IDatabaseConfigurationApplier =>
-            services.AddScoped<IDatabaseConfigurationApplier, TApplier>();
+            services.AddTransient<IDatabaseConfigurationApplier, TApplier>();
     }
 }

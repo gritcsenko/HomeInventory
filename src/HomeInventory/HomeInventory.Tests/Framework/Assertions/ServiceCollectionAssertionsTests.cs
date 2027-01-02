@@ -6,6 +6,22 @@ namespace HomeInventory.Tests.Framework.Assertions;
 public class ServiceCollectionAssertionsTests() : BaseTest<ServiceCollectionAssertionsTestsGivenContext>(static t => new(t))
 {
     [Fact]
+    public void ContainSingleTransient_ShouldPass_WhenServiceHasSeveralImplementations()
+    {
+        Given
+            .New(out var servicesVar, static () => new ServiceCollection()
+                .AddTransient<IService, FirstService>()
+                .AddTransient<IService, SecondService>())
+            .Sut(out var sutVar, servicesVar);
+
+        var then = When
+            .Invoked(sutVar, static sut => sut.ContainSingleTransient<IService, SecondService>());
+
+        then
+            .Result(static actual => actual.Which.ImplementationType.Should().Be<SecondService>());
+    }
+
+    [Fact]
     public void ContainSingleScoped_ShouldPass_WhenServiceHasSeveralImplementations()
     {
         Given
@@ -50,6 +66,22 @@ public class ServiceCollectionAssertionsTests() : BaseTest<ServiceCollectionAsse
 
         then
             .Exception<XunitException>(static ex => ex.Which.Message.Should().Contain(nameof(FirstService)));
+    }
+
+    [Fact]
+    public void ContainSingleton_ShouldPass_WhenServiceIsRegisteredTwice()
+    {
+        Given
+            .New(out var servicesVar, static () => new ServiceCollection()
+                .AddSingleton<IService, FirstService>()
+                .AddSingleton<IService, SecondService>())
+            .Sut(out var sutVar, servicesVar);
+
+        var then = When
+            .Invoked(sutVar, static sut => sut.ContainSingleton<IService>());
+
+        then
+            .Result(sutVar, static (actual, sut) => actual.And.Subject.Should().BeSameAs(sut.Subject));
     }
 
     [Fact]

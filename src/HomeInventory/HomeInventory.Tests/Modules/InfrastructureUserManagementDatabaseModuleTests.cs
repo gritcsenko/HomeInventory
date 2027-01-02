@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using HomeInventory.Domain.UserManagement.Persistence;
 using HomeInventory.Infrastructure.Framework.Models.Configuration;
 using HomeInventory.Infrastructure.UserManagement;
+using HomeInventory.Infrastructure.UserManagement.Models;
 
 namespace HomeInventory.Tests.Modules;
 
@@ -9,6 +10,7 @@ namespace HomeInventory.Tests.Modules;
 public class InfrastructureUserManagementDatabaseModuleTests() : BaseModuleTest<InfrastructureUserManagementDatabaseModule>(static () => new())
 {
     protected override void EnsureRegistered(IServiceCollection services) =>
-        services.Should().ContainSingleScoped<IUserRepository>()
-            .And.ContainSingleScoped<IDatabaseConfigurationApplier>();
+        services.Should().ContainSingleTransient<IUserRepository>()
+            .And.ContainSingleTransient<IDatabaseConfigurationApplier>()
+            .And.ContainSingleTransient<UserMapper>();
 }

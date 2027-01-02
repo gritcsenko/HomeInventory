@@ -22,13 +22,13 @@ public sealed class WebErrorHandlingModule : BaseModule
         await base.AddServicesAsync(context, cancellationToken);
 
         context.Services
-            .AddSingleton(ErrorMappingBuilder.CreateDefault())
-            .AddSingleton(static sp => sp.GetRequiredService<ErrorMappingBuilder>().Build())
+            .AddTransient(static _ => ErrorMappingBuilder.CreateDefault())
+            .AddTransient(static sp => sp.GetRequiredService<ErrorMappingBuilder>().Build())
             .AddTransient<HomeInventoryProblemDetailsFactory>()
             .AddTransient<ProblemDetailsFactory>(static sp => sp.GetRequiredService<HomeInventoryProblemDetailsFactory>())
             .AddTransient<IProblemDetailsFactory>(static sp => sp.GetRequiredService<HomeInventoryProblemDetailsFactory>())
             .AddScoped<ICorrelationIdContainer, CorrelationIdContainer>()
-            .AddScoped<CorrelationIdMiddleware>()
+            .AddTransient<CorrelationIdMiddleware>()
             .Configure<RouteHandlerOptions>(static o => o.ThrowOnBadRequest = true)
             .Configure<JsonOptions>(static o =>
             {

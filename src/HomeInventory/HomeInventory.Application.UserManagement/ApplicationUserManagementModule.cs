@@ -10,6 +10,6 @@ public sealed class ApplicationUserManagementModule : BaseModule
     {
         await base.AddServicesAsync(context, cancellationToken);
 
-        context.Services.AddScoped<IUserService, UserService>();
+        context.Services.AddTransient<IUserService, UserService>();
     }
 }
