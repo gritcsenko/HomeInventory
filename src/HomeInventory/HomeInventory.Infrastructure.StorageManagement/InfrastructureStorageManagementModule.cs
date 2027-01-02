@@ -22,8 +22,8 @@ public sealed class InfrastructureStorageManagementModule : BaseModule
 
         context.Services
             .AddScoped<IStorageAreaRepository, StorageAreaRepository>()
-            .AddDatabaseConfigurationApplier<ProductAmountModelConfigurationApplier>()
-            .AddDatabaseConfigurationApplier<StorageAreaModelConfigurationApplier>()
+            .AddApplier<ProductAmountModelConfigurationApplier>()
+            .AddApplier<StorageAreaModelConfigurationApplier>()
             .AddScoped<StorageAreaMapper>()
             .AddOutboxSupportFor<ProductAddedDomainEvent>()
             .AddOutboxSupportFor<ProductRemovedDomainEvent>();

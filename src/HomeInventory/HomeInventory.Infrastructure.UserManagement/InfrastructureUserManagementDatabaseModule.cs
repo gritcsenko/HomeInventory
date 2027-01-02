@@ -23,7 +23,7 @@ public sealed class InfrastructureUserManagementDatabaseModule : BaseModule
 
         context.Services
             .AddScoped<IUserRepository, UserRepository>()
-            .AddDatabaseConfigurationApplier<UserModelDatabaseConfigurationApplier>()
+            .AddApplier<UserModelDatabaseConfigurationApplier>()
             .AddScoped<UserMapper>();
     }
 }

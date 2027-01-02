@@ -28,13 +28,13 @@ public sealed class InfrastructureFrameworkServiceCollectionExtensionsTests() : 
     }
 
     [Fact]
-    public void AddDatabaseConfigurationApplier_Should_RegisterApplier()
+    public void AddApplier_Should_RegisterApplier()
     {
         Given
             .Sut(out var sutVar);
 
         var then = When
-            .Invoked(sutVar, static sut => sut.AddDatabaseConfigurationApplier<StorageAreaModelConfigurationApplier>());
+            .Invoked(sutVar, static sut => sut.AddApplier<StorageAreaModelConfigurationApplier>());
 
         then
             .Result(static actual =>

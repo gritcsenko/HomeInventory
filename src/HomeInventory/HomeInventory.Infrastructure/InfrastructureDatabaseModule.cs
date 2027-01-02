@@ -23,7 +23,7 @@ public sealed class InfrastructureDatabaseModule : BaseModule
 
         context.Services
             .AddScoped<IEventsPersistenceService, EventsPersistenceService>()
-            .AddDatabaseConfigurationApplier<OutboxDatabaseConfigurationApplier>()
+            .AddApplier<OutboxDatabaseConfigurationApplier>()
             .AddScoped<AmountObjectConverter>()
             .AddScoped<PolymorphicDomainEventTypeResolver>()
             .AddScoped<PublishDomainEventsInterceptor>()
