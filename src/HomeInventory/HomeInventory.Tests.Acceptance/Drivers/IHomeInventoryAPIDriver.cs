@@ -1,3 +1,5 @@
+using HomeInventory.Domain.ValueObjects;
+
 namespace HomeInventory.Tests.Acceptance.Drivers;
 
 internal interface IHomeInventoryApiDriver : IApiDriver
@@ -11,4 +13,6 @@ internal interface IHomeInventoryApiDriver : IApiDriver
     void SetToday(DateOnly today);
 
     Task AddAreasAsync(IEnumerable<string> names, CancellationToken cancellationToken);
+
+    Task<IEnumerable<ProductAmount>> GetProductsAsync(string areaName, CancellationToken cancellationToken);
 }

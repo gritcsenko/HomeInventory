@@ -16,13 +16,13 @@ Background:
         | Fridge |
         | Pantry |
     And Registered users
-        | Email                     | Password |
-        | Causal.User@someorg.email | Pa$$w0rd |
+        | Name | Email                   | Password |
+        | Anna | Anna.User@someorg.email | Pa$$w0rd |
 
 @WI32
 Scenario: Get areas
-    Given User "Causal.User@someorg.email" is logged in
-    When User gets all available areas
+    Given User "Anna" is logged in
+    When User "Anna" gets all available areas
     Then List of areas should contain
         | Area   |
         | Fridge |

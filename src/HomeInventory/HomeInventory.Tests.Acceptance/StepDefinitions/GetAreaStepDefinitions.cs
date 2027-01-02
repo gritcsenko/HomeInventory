@@ -1,5 +1,4 @@
 using System.Globalization;
-using HomeInventory.Contracts;
 using HomeInventory.Contracts.StorageManagement;
 using HomeInventory.Tests.Acceptance.Drivers;
 using HomeInventory.Tests.Acceptance.Support;
@@ -14,7 +13,6 @@ internal sealed class GetAreaStepDefinitions(ScenarioContext context, IHomeInven
     {
         public const string Products = nameof(Products);
         public const string Areas = nameof(Areas);
-        public const string Login = nameof(Login);
     }
 
     private readonly ScenarioContext _context = context;
@@ -28,11 +26,10 @@ internal sealed class GetAreaStepDefinitions(ScenarioContext context, IHomeInven
     [Given("Following areas")]
     public async Task GivenFollowingAreas(DataTable table) => await _apiDriver.AddAreasAsync(GetNames(table), _cancellation.Token);
 
-    [When("User gets all available areas")]
-    public async Task WhenUserGetsAllAvailableAreas()
+    [When($"User {Patterns.QuotedName} gets all available areas")]
+    public async Task WhenUserGetsAllAvailableAreas(string user)
     {
-        var login = _context.Get<LoginResponse>(Keys.Login);
-        var areas = await _apiDriver.Area.GetAllAsync(login.Token, _cancellation.Token);
+        var areas = await _apiDriver.Area.GetAllAsync(_context.GetToken(user), _cancellation.Token);
         _context.SetAll(areas, Keys.Areas);
     }
 

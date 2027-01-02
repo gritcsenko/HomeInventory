@@ -8,21 +8,21 @@
 Background:
     Given That today's date is 01/01/2027
     And Registered users
-        | Email                      | Password |
-        | Causal.User@someorg.email  | Pa$$w0rd |
-        | Another.User@someorg.email | Pa$$w1rd |
+        | Name    | Email                      | Password |
+        | Anna    | Anna.User@someorg.email    | Pa$$w0rd |
+        | Another | Another.User@someorg.email | Pa$$w1rd |
     And Area "Fridge" is empty
 
 @WI32
 Scenario: Put a product into an area
-    Given User "Causal.User@someorg.email" is logged in
-    When User puts 1 gallon of "Milk" into "Fridge"
+    Given User "Anna" is logged in
+    When User "Anna" puts 1 gallon of "Milk" into "Fridge"
     Then "Fridge" should contain 1 gallon of "Milk"
 
 @WI32
 Scenario: See a product that another user put into an area
-    Given User "Another.User@someorg.email" is logged in
-    And User has put 1 gallon of "Milk" into "Fridge"
-    And User "Causal.User@someorg.email" is logged in
-    When User looks into "Fridge"
-    Then User should see 1 gallon of "Milk"
+    Given User "Anna" is logged in
+    And User "Another" is logged in
+    And User "Another" has put 1 gallon of "Milk" into "Fridge"
+    When User "Anna" looks into "Fridge"
+    Then User "Anna" should see 1 gallon of "Milk"

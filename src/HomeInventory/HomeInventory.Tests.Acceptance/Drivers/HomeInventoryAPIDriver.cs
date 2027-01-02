@@ -3,6 +3,7 @@ using HomeInventory.Domain.Primitives;
 using HomeInventory.Domain.Primitives.Ids;
 using HomeInventory.Domain.StorageManagement.Aggregates;
 using HomeInventory.Domain.StorageManagement.Persistence;
+using HomeInventory.Domain.ValueObjects;
 using HomeInventory.Infrastructure.Persistence;
 using HomeInventory.Tests.Framework;
 using Microsoft.Extensions.DependencyInjection;
@@ -47,6 +48,15 @@ internal sealed class HomeInventoryApiDriver : ApiFactory<Api.AppBuilder>, IHome
         }
 
         await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<IEnumerable<ProductAmount>> GetProductsAsync(string areaName, CancellationToken cancellationToken)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var area = await scope.ServiceProvider.GetRequiredService<IStorageAreaRepository>()
+            .GetAllAsync()
+            .SingleAsync(a => a.Name.Value == areaName, cancellationToken);
+        return area.Products;
     }
 
     protected override IHost CreateHost(IHostBuilder builder)
