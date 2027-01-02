@@ -1,5 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using HomeInventory.Web.UserManagement;
+using HomeInventory.Web.UserManagement.Configuration;
+using Microsoft.Extensions.Options;
 
 namespace HomeInventory.Tests.Modules;
 
@@ -8,5 +10,6 @@ public class WebUserManagementModuleTests() : BaseModuleTest<WebUserManagementMo
 {
     protected override void EnsureRegistered(IServiceCollection services) =>
         services.Should()
-            .ContainSingleTransient<ContractsMapper>();
+            .ContainSingleTransient<ContractsMapper>()
+            .And.ContainSingleTransient<IValidateOptions<JwtOptions>>();
 }
