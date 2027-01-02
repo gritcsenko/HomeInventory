@@ -41,8 +41,10 @@ internal class JwtBearerOptionsSetup(IOptions<JwtOptions> optionsAccessor, TimeP
     private bool IsLifetimeValid(DateTime? notBefore, DateTime? expires, SecurityToken securityToken, TokenValidationParameters validationParameters)
     {
         var utcNow = _timeProvider.GetUtcNow().UtcDateTime;
-        var isStarted = notBefore is null || notBefore <= utcNow.Add(validationParameters.ClockSkew);
-        var isExpired = expires is null || expires < utcNow.Subtract(validationParameters.ClockSkew);
-        return isStarted && !isExpired && !(notBefore > expires);
+        var earliestEnd = utcNow.Subtract(validationParameters.ClockSkew);
+        var latestStart = utcNow.Add(validationParameters.ClockSkew);
+        return expires is { } end
+            && end >= earliestEnd
+            && (notBefore is not { } start || (start <= latestStart && start <= end));
     }
 }
