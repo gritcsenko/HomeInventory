@@ -66,6 +66,26 @@ public sealed class StorageAreaTests() : BaseTest<StorageAreaTestsGivenContext>(
             .Ensure(sutVar, static sut => sut.GetDomainEvents().Should().BeEmpty());
     }
 
+    [Theory]
+    [InlineData(nameof(AmountUnit.Kelvin))]
+    [InlineData(nameof(AmountUnit.Celsius))]
+    public void Add_Should_ReturnError_WhenAmountIsTemperature(string unit)
+    {
+        Given
+            .New<Product>(out var productVar)
+            .New(out var amountVar, () => new Amount(1M, AmountUnit.Parse(unit)))
+            .Sut(out var sutVar)
+            .New(out var expectedVar, sutVar, static sut => sut.Products.ToArray());
+
+        var then = When
+            .Invoked(sutVar, productVar, amountVar, (sut, product, amount) => sut.Add(IdSuppliers.Ulid, DateTime, product, amount));
+
+        then
+            .Result(amountVar, static (actual, amount) => actual.Should().BeSome().Which.Should().BeOfType<ValidationError>().Which.Value.Should().Be(amount))
+            .Ensure(sutVar, expectedVar, static (sut, expected) => sut.Products.Should().Equal(expected))
+            .Ensure(sutVar, static sut => sut.GetDomainEvents().Should().BeEmpty());
+    }
+
     [Fact]
     public void Remove_Should_RemoveProduct()
     {

@@ -1,6 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Net;
-using HomeInventory.Contracts;
 using HomeInventory.Contracts.UserManagement;
 using HomeInventory.Tests.Framework.Http;
 using HomeInventory.Web.Authorization.Dynamic;
@@ -23,7 +22,7 @@ public sealed class AccessTokenTests : BaseTest
     public async Task Api_AcceptsToken_OfLoggedInUser()
     {
         using var sut = _appFactory.CreateClient();
-        var token = await LogInAsync(sut);
+        var token = await sut.LogInAsync(Fixture.Create<RegisterRequest>(), Cancellation.Token);
 
         using var response = await sut.Request(ApiRoutes.Permissions).WithOAuthBearerToken(token).GetAsync(Cancellation.Token);
 
@@ -34,7 +33,7 @@ public sealed class AccessTokenTests : BaseTest
     public async Task Api_ReturnsReadPermission_ToLoggedInUser()
     {
         using var sut = _appFactory.CreateClient();
-        var token = await LogInAsync(sut);
+        var token = await sut.LogInAsync(Fixture.Create<RegisterRequest>(), Cancellation.Token);
 
         var permissions = await sut.Request(ApiRoutes.Permissions).WithOAuthBearerToken(token).GetAsync(Cancellation.Token).ReceiveJson<IEnumerable<string>>(Cancellation.Token);
 
@@ -57,20 +56,10 @@ public sealed class AccessTokenTests : BaseTest
         await using var anotherFactory = new ApiFactory<Api.AppBuilder>();
         using var anotherClient = anotherFactory.CreateClient();
         using var sut = _appFactory.CreateClient();
-        var token = await LogInAsync(anotherClient);
+        var token = await anotherClient.LogInAsync(Fixture.Create<RegisterRequest>(), Cancellation.Token);
 
         using var response = await sut.Request(ApiRoutes.Permissions).WithOAuthBearerToken(token).AllowAnyHttpStatus().GetAsync(Cancellation.Token);
 
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
-    }
-
-    private async Task<string> LogInAsync(HttpClient client)
-    {
-        var user = Fixture.Create<RegisterRequest>();
-        using var registered = await client.Request(ApiRoutes.Register).PostJsonAsync(user, Cancellation.Token);
-        var body = await client.Request(ApiRoutes.LogIn)
-            .PostJsonAsync(new LoginRequest(user.Email, user.Password), Cancellation.Token)
-            .ReceiveJson<LoginResponse>(Cancellation.Token);
-        return body.Token;
     }
 }

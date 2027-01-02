@@ -170,8 +170,6 @@ public sealed class AreaModuleTests() : BaseApiModuleTests<AreaModuleTestContext
 
     [Theory]
     [InlineData(1, "Unknown")]
-    [InlineData(1, nameof(AmountUnit.Kelvin))]
-    [InlineData(1, nameof(AmountUnit.Celsius))]
     [InlineData(0.5, nameof(AmountUnit.Piece))]
     public async Task PutProductAsync_OnInvalidAmount_ReturnsErrorWithoutCallingService(decimal amount, string unit)
     {

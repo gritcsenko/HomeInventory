@@ -32,9 +32,8 @@ public partial class ContractsMapper(IAmountFactory amountFactory)
 
     private Result<Amount> ToAmount(PutProductRequest contract) =>
         AmountUnit.TryParse(contract.Unit)
-            .Where(static unit => unit.Measurement != MeasurementType.Temperature)
             .Select(unit => _amountFactory.Create(contract.Amount, unit))
-            .ErrorIfNone(() => new ValidationError($"{contract.Unit} is not a unit for products", contract.Unit));
+            .ErrorIfNone(() => new ValidationError($"{contract.Unit} is not a known unit", contract.Unit));
 
     private static string ToContract(StorageAreaName name) => name.Value;
 }

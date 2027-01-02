@@ -20,8 +20,13 @@ public class StorageArea(StorageAreaId id) : AggregateRoot<StorageArea, StorageA
         init => _products = [.. value];
     }
 
-    public Optional<DuplicateProductError> Add(IIdSupplier<Ulid> supplier, TimeProvider timeProvider, Product item, Amount amount)
+    public Optional<Error> Add(IIdSupplier<Ulid> supplier, TimeProvider timeProvider, Product item, Amount amount)
     {
+        if (amount.Unit.Measurement == MeasurementType.Temperature)
+        {
+            return new ValidationError($"{item.Name} cannot be stored in {amount.Unit.Name}", amount);
+        }
+
         if (_products.Exists(x => x.Product == item))
         {
             return new DuplicateProductError(item);

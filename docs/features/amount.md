@@ -29,7 +29,7 @@ Because every change is kept, the total can also be calculated later. When the w
 
 Each unit measures one kind of thing: pieces, length, area, volume or weight. Units of the same kind can always be converted, and the conversion is the same for every product.
 
-A temperature is never an amount. Temperatures cannot be added up or consumed, so "1 kelvin of milk" is refused.
+A temperature cannot be stored. Temperatures cannot be added up or consumed, so a storage area refuses "1 kelvin of milk".
 
 ## Units of different kinds
 
