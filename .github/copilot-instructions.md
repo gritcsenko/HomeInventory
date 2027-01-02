@@ -2328,11 +2328,11 @@ public sealed class [Module]Module : IModule
     {
         var services = context.Services;
 
-        // Application services (internal implementations, public interfaces)
-        services.AddScoped<I[Module]Service, [Module]Service>();
+        // Application services (internal implementations, public interfaces): keep nothing, cheap to create
+        services.AddTransient<I[Module]Service, [Module]Service>();
 
-        // Repositories (infrastructure)
-        services.AddScoped<I[Entity]Repository, [Entity]Repository>();
+        // Repositories (infrastructure): keep nothing, cheap to create
+        services.AddTransient<I[Entity]Repository, [Entity]Repository>();
 
         // Mappers (static partial classes, no registration needed)
         // Mapperly generates implementations at compile-time
@@ -2353,10 +2353,7 @@ public sealed class Contracts[Module]ValidatorsModule : BaseModuleWithCarter
 }
 ```
 
-3. **Service lifetimes**:
-   - **Scoped**: Most services, repositories, DbContext
-   - **Singleton**: Mappers (static), caching services, configuration
-   - **Transient**: Stateless utilities, validators
+3. **Service lifetimes**: follow the steps in [How to choose the lifetime of a service](../docs/service-lifetime.md). Choose the lifetime from what the service does, not from how a similar service is registered.
 
 4. **Constructor injection** (preferred):
 
@@ -2483,7 +2480,7 @@ internal sealed class [Entity]Repository(IDatabaseContext context, ISpecificatio
 }
 ```
 
-Register it in the database module of the feature with `AddScoped<I[Entity]Repository, [Entity]Repository>()`. That module depends on `InfrastructureSpecificationModule`, which registers the `ISpecificationEvaluator`.
+Register it in the database module of the feature with `AddTransient<I[Entity]Repository, [Entity]Repository>()`. The repository keeps nothing itself: the database context keeps the entities. That module depends on `InfrastructureSpecificationModule`, which registers the `ISpecificationEvaluator`.
 
 4. **Use repository in services** via scope accessor:
 
@@ -5105,8 +5102,8 @@ public sealed class [Module]Module : IModule
 
     public async Task AddServicesAsync(IModuleServicesContext context, CancellationToken cancellationToken)
     {
-        // Service registration
-        context.Services.AddScoped<IMyService, MyService>();
+        // Service registration, here for a service that keeps nothing and is cheap to create
+        context.Services.AddTransient<IMyService, MyService>();
     }
 
     public async Task BuildAppAsync(IModuleBuildContext context, CancellationToken cancellationToken)
@@ -5204,7 +5201,8 @@ When reviewing code or providing feedback on pull requests, check for these crit
 - Infrastructure code in domain layer
 - Direct database calls in application layer
 - Tight coupling between modules
-- Static dependencies or singletons for stateful services
+- Static dependencies
+- Service lifetimes that differ from the steps in [How to choose the lifetime of a service](../docs/service-lifetime.md)
 
 ### Code Quality Review
 
