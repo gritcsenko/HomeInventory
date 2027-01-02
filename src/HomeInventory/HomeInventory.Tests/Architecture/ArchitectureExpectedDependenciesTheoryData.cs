@@ -34,6 +34,7 @@ public sealed class ArchitectureExpectedDependenciesTheoryData : TheoryData<stri
             contractsUserManagement,
             AssemblyReferences.WebFramework,
             AssemblyReferences.Core,
+            modulesInterfaces,
         ]);
         Add(AssemblyReferences.Logging,
         [
@@ -44,6 +45,7 @@ public sealed class ArchitectureExpectedDependenciesTheoryData : TheoryData<stri
         [
             contracts,
             AssemblyReferences.WebFramework,
+            modulesInterfaces,
         ]);
         Add(AssemblyReferences.DomainPrimitives,
         [
@@ -170,7 +172,7 @@ public sealed class ArchitectureExpectedDependenciesTheoryData : TheoryData<stri
             AssemblyReferences.DomainPrimitives,
             AssemblyReferences.Core,
             modulesInterfaces,
-        ]);
+        ], "HealthChecks", "Scalar");
 
         Add(AssemblyReferences.Api,
         [
