@@ -44,7 +44,7 @@ If the service breaks one of these rules, that is a [conflict](#when-the-answers
 
 ## Step 4: Check who receives the service
 
-Look at each class that has the service as a constructor parameter, and apply step 3 to that class. If you make a service scoped, a singleton that uses it is now in [conflict](#when-the-answers-conflict).
+Look at each class that has the service as a constructor parameter, and apply step 3 to that class. If you make a service scoped, a singleton that uses it is now in [conflict](#when-the-answers-conflict). Then the lifetime of that singleton can change too.
 
 ## Step 5: Check the demands of the lifetime
 
@@ -63,7 +63,16 @@ The application does not find the other mistakes on this page. Look for them in 
 
 ## When the answers conflict
 
-A conflict shows that the design has to change. Do not pick a lifetime that only makes the error go away: the service would then lose data or share data it must not share.
+A conflict shows that something has to change: the lifetime of one of the services, or the design. Do not pick a lifetime that only makes the error go away: the service would then lose data or share data it must not share.
+
+**First check both services.** A conflict is between two services, and either of them can have the wrong lifetime. Do steps 1 and 2 for the other service too, even if it was registered long ago. For example, a singleton needs a scoped service:
+
+- The scoped service keeps nothing of the request. Steps 1 and 2 give it another lifetime, and the conflict is gone.
+- The singleton keeps nothing and is cheap to create. Step 2 makes it transient, and the conflict is gone.
+
+Changing the lifetime of a service can cause a conflict with the services that it receives or that receive it. Do steps 3 and 4 for it, and continue until no conflict is left.
+
+**If both lifetimes are right, change the design:**
 
 | Conflict | Change |
 |:---|:---|
@@ -73,9 +82,10 @@ A conflict shows that the design has to change. Do not pick a lifetime that only
 | A service that keeps nothing is a singleton only because it is expensive to create, and it needs a scoped service | Move the expensive part into its own singleton. The rest is then cheap to create, so step 2 applies to it. |
 | A singleton is not safe to use from several threads | Make its state safe to share, or stop sharing it. |
 | A transient service has to be disposed of | Create it with a factory, and let the code that uses it dispose of it. |
-| An existing registration differs from the answer of these steps | Change the registration. That it exists is no reason to keep it. |
 
 After the change, start again with step 1 for each service that you changed.
+
+An existing registration is no reason to keep a lifetime. If it differs from the answer of these steps, change it.
 
 ## Examples
 
