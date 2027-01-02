@@ -20,7 +20,7 @@ public class StorageArea(StorageAreaId id) : AggregateRoot<StorageArea, StorageA
         init => _products = [.. value];
     }
 
-    public Optional<Error> Add(IIdSupplier<Ulid> supplier, TimeProvider timeProvider, Product item, Amount amount)
+    public Result<None> Add(IIdSupplier<Ulid> supplier, TimeProvider timeProvider, Product item, Amount amount)
     {
         if (amount.Unit.Measurement == MeasurementType.Temperature)
         {
@@ -37,7 +37,7 @@ public class StorageArea(StorageAreaId id) : AggregateRoot<StorageArea, StorageA
         return None.Default;
     }
 
-    public Optional<NotFoundError> Remove(IIdSupplier<Ulid> supplier, TimeProvider timeProvider, Product item)
+    public Result<None> Remove(IIdSupplier<Ulid> supplier, TimeProvider timeProvider, Product item)
     {
         if (_products.RemoveAll(x => x.Product == item) == 0)
         {
