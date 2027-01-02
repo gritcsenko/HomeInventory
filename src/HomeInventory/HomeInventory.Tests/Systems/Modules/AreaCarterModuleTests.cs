@@ -57,7 +57,7 @@ public sealed class AreaCarterModuleTests() : BaseApiModuleTests<AreaCarterModul
             .InitializeHostAsync();
 
         var then = await When
-            .InvokedAsync(areaServiceVar, contextVar, static (areaService, context, ct) => AreaCarterModule.GetAllAsync(areaService, context.RequestServices.GetRequiredService<IStorageAreaRepository>(), context, context.RequestServices.GetRequiredService<IProblemDetailsFactory>(), context.RequestServices.GetRequiredService<IScopeAccessor>(), context.RequestServices.GetRequiredService<ContractsMapper>(), ct));
+            .InvokedAsync(areaServiceVar, contextVar, GetAllAsync);
 
         then
             .Result(areasVar, static (actual, expected) =>
@@ -77,7 +77,7 @@ public sealed class AreaCarterModuleTests() : BaseApiModuleTests<AreaCarterModul
             .InitializeHostAsync();
 
         var then = await When
-            .InvokedAsync(areaServiceVar, contextVar, static (areaService, context, ct) => AreaCarterModule.GetAllAsync(areaService, context.RequestServices.GetRequiredService<IStorageAreaRepository>(), context, context.RequestServices.GetRequiredService<IProblemDetailsFactory>(), context.RequestServices.GetRequiredService<IScopeAccessor>(), context.RequestServices.GetRequiredService<ContractsMapper>(), ct));
+            .InvokedAsync(areaServiceVar, contextVar, GetAllAsync);
 
         then
             .Result(errorVar, static (actual, error) =>
@@ -98,7 +98,7 @@ public sealed class AreaCarterModuleTests() : BaseApiModuleTests<AreaCarterModul
             .InitializeHostAsync();
 
         var then = await When
-            .InvokedAsync(areaServiceVar, idVar, contextVar, static (areaService, id, context, ct) => AreaCarterModule.GetProductsAsync(id.Value, areaService, context.RequestServices.GetRequiredService<IStorageAreaRepository>(), context, context.RequestServices.GetRequiredService<IProblemDetailsFactory>(), context.RequestServices.GetRequiredService<IScopeAccessor>(), context.RequestServices.GetRequiredService<ContractsMapper>(), ct));
+            .InvokedAsync(areaServiceVar, idVar, contextVar, GetProductsAsync);
 
         then
             .Result(productsVar, static (actual, expected) =>
@@ -118,7 +118,7 @@ public sealed class AreaCarterModuleTests() : BaseApiModuleTests<AreaCarterModul
             .InitializeHostAsync();
 
         var then = await When
-            .InvokedAsync(areaServiceVar, idVar, contextVar, static (areaService, id, context, ct) => AreaCarterModule.GetProductsAsync(id.Value, areaService, context.RequestServices.GetRequiredService<IStorageAreaRepository>(), context, context.RequestServices.GetRequiredService<IProblemDetailsFactory>(), context.RequestServices.GetRequiredService<IScopeAccessor>(), context.RequestServices.GetRequiredService<ContractsMapper>(), ct));
+            .InvokedAsync(areaServiceVar, idVar, contextVar, GetProductsAsync);
 
         then
             .Result(errorVar, static (actual, error) =>
@@ -140,7 +140,7 @@ public sealed class AreaCarterModuleTests() : BaseApiModuleTests<AreaCarterModul
             .InitializeHostAsync();
 
         var then = await When
-            .InvokedAsync(areaServiceVar, idVar, requestVar, contextVar, static (areaService, id, body, context, ct) => AreaCarterModule.PutProductAsync(id.Value, body, areaService, context.RequestServices.GetRequiredService<IStorageAreaRepository>(), context.RequestServices.GetRequiredService<IUnitOfWork>(), context, context.RequestServices.GetRequiredService<IScopeAccessor>(), context.RequestServices.GetRequiredService<IProblemDetailsFactory>(), context.RequestServices.GetRequiredService<ContractsMapper>(), ct));
+            .InvokedAsync(areaServiceVar, idVar, requestVar, contextVar, PutProductAsync);
 
         then
             .Result(static actual => actual.Result.Should().BeOfType<NoContent>());
@@ -160,7 +160,7 @@ public sealed class AreaCarterModuleTests() : BaseApiModuleTests<AreaCarterModul
             .InitializeHostAsync();
 
         var then = await When
-            .InvokedAsync(areaServiceVar, idVar, requestVar, contextVar, static (areaService, id, body, context, ct) => AreaCarterModule.PutProductAsync(id.Value, body, areaService, context.RequestServices.GetRequiredService<IStorageAreaRepository>(), context.RequestServices.GetRequiredService<IUnitOfWork>(), context, context.RequestServices.GetRequiredService<IScopeAccessor>(), context.RequestServices.GetRequiredService<IProblemDetailsFactory>(), context.RequestServices.GetRequiredService<ContractsMapper>(), ct));
+            .InvokedAsync(areaServiceVar, idVar, requestVar, contextVar, PutProductAsync);
 
         then
             .Result(errorVar, static (actual, error) =>
@@ -183,7 +183,7 @@ public sealed class AreaCarterModuleTests() : BaseApiModuleTests<AreaCarterModul
             .InitializeHostAsync();
 
         var then = await When
-            .InvokedAsync(areaServiceVar, idVar, requestVar, contextVar, static (areaService, id, body, context, ct) => AreaCarterModule.PutProductAsync(id.Value, body, areaService, context.RequestServices.GetRequiredService<IStorageAreaRepository>(), context.RequestServices.GetRequiredService<IUnitOfWork>(), context, context.RequestServices.GetRequiredService<IScopeAccessor>(), context.RequestServices.GetRequiredService<IProblemDetailsFactory>(), context.RequestServices.GetRequiredService<ContractsMapper>(), ct));
+            .InvokedAsync(areaServiceVar, idVar, requestVar, contextVar, PutProductAsync);
 
         then
             .Result(static actual =>
@@ -205,4 +205,38 @@ public sealed class AreaCarterModuleTests() : BaseApiModuleTests<AreaCarterModul
             .And.Subject.GetMetadata<HttpMethodMetadata>().Should().NotBeNull()
             .And.Subject.HttpMethods.Should().Contain(method.Method);
     }
+
+    private static Task<Results<Ok<IEnumerable<AreaResponse>>, ProblemHttpResult>> GetAllAsync(IStorageAreaService areaService, HttpContext context, CancellationToken cancellationToken) =>
+        AreaCarterModule.GetAllAsync(
+            areaService,
+            context.RequestServices.GetRequiredService<IStorageAreaRepository>(),
+            context,
+            context.RequestServices.GetRequiredService<IProblemDetailsFactory>(),
+            context.RequestServices.GetRequiredService<IScopeAccessor>(),
+            context.RequestServices.GetRequiredService<ContractsMapper>(),
+            cancellationToken);
+
+    private static Task<Results<Ok<IEnumerable<AreaProductResponse>>, ProblemHttpResult>> GetProductsAsync(IStorageAreaService areaService, StorageAreaId id, HttpContext context, CancellationToken cancellationToken) =>
+        AreaCarterModule.GetProductsAsync(
+            id.Value,
+            areaService,
+            context.RequestServices.GetRequiredService<IStorageAreaRepository>(),
+            context,
+            context.RequestServices.GetRequiredService<IProblemDetailsFactory>(),
+            context.RequestServices.GetRequiredService<IScopeAccessor>(),
+            context.RequestServices.GetRequiredService<ContractsMapper>(),
+            cancellationToken);
+
+    private static Task<Results<NoContent, ProblemHttpResult>> PutProductAsync(IStorageAreaService areaService, StorageAreaId id, PutProductRequest body, HttpContext context, CancellationToken cancellationToken) =>
+        AreaCarterModule.PutProductAsync(
+            id.Value,
+            body,
+            areaService,
+            context.RequestServices.GetRequiredService<IStorageAreaRepository>(),
+            context.RequestServices.GetRequiredService<IUnitOfWork>(),
+            context,
+            context.RequestServices.GetRequiredService<IScopeAccessor>(),
+            context.RequestServices.GetRequiredService<IProblemDetailsFactory>(),
+            context.RequestServices.GetRequiredService<ContractsMapper>(),
+            cancellationToken);
 }
