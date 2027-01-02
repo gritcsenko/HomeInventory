@@ -15,7 +15,7 @@ namespace HomeInventory.Tests.Systems.Persistence;
 public class OutboxMessageConfigurationTests() : BaseTest<OutboxMessageConfigurationTestsGivenContext>(static t => new(t))
 {
     [Fact]
-    public void UserModel_Should_HavePrimaryKey()
+    public void OutboxMessage_Should_HavePrimaryKey()
     {
         Given
             .New<ModelBuilder>(out var builderVar, static () => new())
@@ -36,7 +36,7 @@ public class OutboxMessageConfigurationTests() : BaseTest<OutboxMessageConfigura
     }
 
     [Fact]
-    public void UserModel_Should_HaveContentConfigured()
+    public void OutboxMessage_Should_HaveContentConfigured()
     {
         Given
             .New<User>(out var userVar)

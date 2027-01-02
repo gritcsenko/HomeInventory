@@ -6,7 +6,7 @@ public sealed class ScopeTests
     private readonly ScopeAccessor _scopeAccessor = new(new ScopeContainer(new ScopeFactory()));
 
     [Fact]
-    public void Get_ShouldReturnNull_WhenNothingIsSet()
+    public void Get_ShouldReturnNone_WhenNothingIsSet()
     {
         var sut = _scopeAccessor.GetScope<GetNullContext>();
 
@@ -28,7 +28,7 @@ public sealed class ScopeTests
     }
 
     [Fact]
-    public void Get_ShouldReturnNull_WhenResetIsCalled()
+    public void Get_ShouldReturnNone_WhenResetIsCalled()
     {
         var sut = _scopeAccessor.GetScope<ResetContext>();
         sut.Set(new());
@@ -40,7 +40,7 @@ public sealed class ScopeTests
     }
 
     [Fact]
-    public void Get_ShouldReturnNull_WhenSetAndDisposed()
+    public void Get_ShouldReturnNone_WhenSetAndDisposed()
     {
         var sut = _scopeAccessor.GetScope<SetNullDisposedContext>();
         var token = sut.Set(new());

@@ -16,7 +16,7 @@ using Microsoft.AspNetCore.Routing.Patterns;
 namespace HomeInventory.Tests.Systems.Modules;
 
 [UnitTest]
-public class UserManagementModuleTests() : BaseApiModuleTests<UserManagementModuleTestContext>(static t => new(t))
+public class UserManagementCarterModuleTests() : BaseApiModuleTests<UserManagementCarterModuleTestContext>(static t => new(t))
 {
     [Fact]
     public async Task AddRoutes_ShouldRegister()
@@ -47,9 +47,6 @@ public class UserManagementModuleTests() : BaseApiModuleTests<UserManagementModu
         await Given
             .New<RegisterRequest>(out var registerRequestVar)
             .New<UserIdResult>(out var userIdResultVar)
-            // .Map<RegisterRequest>(out var registerRequestVar).To<RegisterCommand>(out var registerCommandVar)
-            // .Map(registerRequestVar).To<UserIdQuery>(out var userIdQueryVar)
-            // .Map<UserIdResult>(out var userIdResultVar).To<RegisterResponse>(out var registerResponseVar)
             .SubstituteFor(out IVariable<IUserService> userServiceVar, registerRequestVar, userIdResultVar, (s, r, u) =>
             {
                 s.RegisterAsync(Arg.Is<RegisterCommand>(c => c != null && c.Email.Value == r.Email && c.Password == r.Password), Cancellation.Token).Returns(None.Default);

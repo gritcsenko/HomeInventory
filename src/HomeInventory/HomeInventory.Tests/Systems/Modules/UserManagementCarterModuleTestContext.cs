@@ -1,12 +1,11 @@
 using HomeInventory.Domain.Primitives;
 using HomeInventory.Domain.UserManagement.Persistence;
-using HomeInventory.Web;
-using HomeInventory.Web.Modules;
+using HomeInventory.Web.UserManagement;
 using Microsoft.Extensions.Configuration;
 
 namespace HomeInventory.Tests.Systems.Modules;
 
-public sealed class AuthenticationModuleTestContext(BaseTest test) : BaseApiModuleGivenTestContext<AuthenticationModuleTestContext, AuthenticationCarterModule>(test)
+public sealed class UserManagementCarterModuleTestContext(BaseTest test) : BaseApiModuleGivenTestContext<UserManagementCarterModuleTestContext, UserManagementCarterModule>(test)
 {
     protected override void AddServices(IServiceCollection services, IConfiguration configuration)
     {
