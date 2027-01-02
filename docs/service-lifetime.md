@@ -65,13 +65,19 @@ The application does not find the other mistakes on this page. Look for them in 
 
 A conflict shows that something has to change: the lifetime of one service, the lifetimes of both, or the design. Do not pick a lifetime that only makes the error go away: the service would then lose data or share data it must not share.
 
-**First check both services.** A conflict is between two services, and one or both can have the wrong lifetime. Do steps 1 and 2 for each of them, even if it was registered long ago. For example, a singleton needs a scoped service:
+A conflict has one of two causes:
 
-- The scoped service keeps nothing of the request. Steps 1 and 2 give it another lifetime, and the conflict is gone.
-- The singleton keeps nothing and is cheap to create. Step 2 makes it transient, and the conflict is gone.
-- Both are wrong. The singleton keeps data of one request, so step 1 makes it scoped. The scoped service keeps nothing and is cheap to create, so step 2 makes it transient.
+- **A service changed.** Its lifetime was right, but it now keeps other data or receives another service. This happens even if everyone follows the steps.
+- **A service was registered without these steps.** Its lifetime was wrong from the start.
 
-Changing the lifetime of a service can cause a conflict with the services that it receives or that receive it. Do steps 3 and 4 for it, and continue until no conflict is left.
+**First check both services.** A conflict is between two services, and the lifetime of one or both can change. Do steps 1 and 2 for each of them. Then do steps 3 and 4 for each service whose lifetime changes, and continue until no conflict is left.
+
+Example of a change that affects both services:
+
+1. A service that formats messages keeps nothing and is cheap to create, so it is transient. A report service receives it. The report service keeps nothing but is expensive to create, because it compiles its templates, so it is a singleton. Both lifetimes are right.
+2. The formatter now also keeps the ID of the request. Step 1 makes it scoped.
+3. Step 4 finds the conflict: the report service is a singleton and can no longer receive the formatter.
+4. The compiled templates move into their own singleton. The report service is now cheap to create, so step 2 makes it transient, and it can receive the formatter.
 
 **If both lifetimes are right, change the design:**
 
