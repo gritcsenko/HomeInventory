@@ -11,6 +11,7 @@ internal sealed class UserLoginStepDefinitions(ScenarioContext context, IHomeInv
 {
     private static class Keys
     {
+        public const string RegisteredUsers = nameof(RegisteredUsers);
         public const string Login = nameof(Login);
     }
 
@@ -27,7 +28,7 @@ internal sealed class UserLoginStepDefinitions(ScenarioContext context, IHomeInv
             await _apiDriver.UserManagement.RegisterAsync(request, _cancellation.Token);
         }
 
-        _context.SetRegisteredUsers(requests);
+        _context.SetAll(requests, Keys.RegisteredUsers);
     }
 
     [Given($"User {Patterns.QuotedName} is logged in")]
@@ -45,7 +46,8 @@ internal sealed class UserLoginStepDefinitions(ScenarioContext context, IHomeInv
 
     private async Task LogInAsync(string email)
     {
-        var response = await _apiDriver.Authentication.LoginAsync(_context.GetLoginRequest(email), _cancellation.Token);
+        var user = _context.GetAll<RegisterRequest>(Keys.RegisteredUsers).Single(u => u.Email == email);
+        var response = await _apiDriver.Authentication.LoginAsync(new(user.Email, user.Password), _cancellation.Token);
         _context.Set(response, Keys.Login);
     }
 
