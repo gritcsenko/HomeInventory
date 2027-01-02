@@ -42,7 +42,7 @@ public class ModuleBuildContextTests() : BaseTest<ModuleBuildContextTestsGivenCo
             .Invoked(sutVar, unfinishedVar, nextVar, static (sut, unfinished, next) => sut.BuildAppAsync([unfinished, next]));
 
         then
-            .EnsureThat(nextVar, static next => next.DidNotReceiveWithAnyArgs().BuildAppAsync(null!));
+            .EnsureThat(nextVar, static next => next.ReceivedNoCalls());
     }
 
     [Fact]
@@ -64,6 +64,6 @@ public class ModuleBuildContextTests() : BaseTest<ModuleBuildContextTestsGivenCo
             });
 
         then
-            .EnsureThat(nextVar, static next => next.ReceivedWithAnyArgs(1).BuildAppAsync(null!));
+            .EnsureThat(nextVar, sutVar, static (next, sut) => next.Received(1).BuildAppAsync(sut));
     }
 }

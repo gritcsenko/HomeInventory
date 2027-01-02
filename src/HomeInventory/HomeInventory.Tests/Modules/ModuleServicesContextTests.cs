@@ -63,7 +63,7 @@ public sealed class ModuleServicesContextTests() : BaseTest<ModuleServicesContex
             .Invoked(sutVar, static sut => sut.AddServicesAsync());
 
         then
-            .EnsureThat(nextVar, static next => next.DidNotReceiveWithAnyArgs().AddServicesAsync(null!));
+            .EnsureThat(nextVar, static next => next.ReceivedNoCalls());
     }
 
     [Fact]
@@ -84,7 +84,7 @@ public sealed class ModuleServicesContextTests() : BaseTest<ModuleServicesContex
             });
 
         then
-            .EnsureThat(nextVar, static next => next.ReceivedWithAnyArgs(1).AddServicesAsync(null!));
+            .EnsureThat(nextVar, sutVar, static (next, sut) => next.Received(1).AddServicesAsync(sut));
     }
 }
 
