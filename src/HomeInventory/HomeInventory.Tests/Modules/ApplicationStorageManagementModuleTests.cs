@@ -22,5 +22,5 @@ public sealed class ApplicationStorageManagementModuleTests() : BaseModuleTest<A
     }
 
     protected override void EnsureRegistered(IServiceCollection services) =>
-        services.Should().ContainSingleScoped<IStorageAreaService>();
+        services.Should().ContainSingleTransient<IStorageAreaService>();
 }

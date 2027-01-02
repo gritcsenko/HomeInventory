@@ -24,5 +24,5 @@ public sealed class WebStorageManagementModuleTests() : BaseModuleTest<WebStorag
     }
 
     protected override void EnsureRegistered(IServiceCollection services) =>
-        services.Should().ContainSingleSingleton<ContractsMapper>();
+        services.Should().ContainSingleTransient<ContractsMapper>();
 }

@@ -26,9 +26,9 @@ public sealed class InfrastructureStorageManagementModuleTests() : BaseModuleTes
     }
 
     protected override void EnsureRegistered(IServiceCollection services) =>
-        services.Should().ContainSingleScoped<IStorageAreaRepository>()
+        services.Should().ContainSingleTransient<IStorageAreaRepository>()
             .And.ContainSingleTransient<IDatabaseConfigurationApplier, ProductAmountModelConfigurationApplier>()
             .And.ContainSingleTransient<IDatabaseConfigurationApplier, StorageAreaModelConfigurationApplier>()
-            .And.ContainSingleScoped<StorageAreaMapper>()
+            .And.ContainSingleTransient<StorageAreaMapper>()
             .And.ContainTransient<IJsonDerivedTypeInfo>();
 }

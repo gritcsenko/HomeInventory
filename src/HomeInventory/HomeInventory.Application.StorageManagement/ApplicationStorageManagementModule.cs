@@ -13,6 +13,6 @@ public sealed class ApplicationStorageManagementModule : BaseModule
     {
         await base.AddServicesAsync(context, cancellationToken);
 
-        context.Services.AddScoped<IStorageAreaService, StorageAreaService>();
+        context.Services.AddTransient<IStorageAreaService, StorageAreaService>();
     }
 }

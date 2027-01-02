@@ -23,6 +23,6 @@ public sealed class WebStorageManagementModule : BaseModuleWithCarter
     {
         await base.AddServicesAsync(context, cancellationToken);
 
-        context.Services.AddSingleton<ContractsMapper>();
+        context.Services.AddTransient<ContractsMapper>();
     }
 }

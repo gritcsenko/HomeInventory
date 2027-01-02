@@ -30,7 +30,7 @@ public class InfrastructureDatabaseModuleTests() : BaseModuleTest<Infrastructure
     protected override void EnsureRegistered(IServiceCollection services) =>
         services.Should().ContainSingleTransient<IEventsPersistenceService>()
             .And.ContainSingleTransient<IDatabaseConfigurationApplier, OutboxDatabaseConfigurationApplier>()
-            .And.ContainSingleScoped<AmountObjectConverter>()
+            .And.ContainSingleTransient<AmountObjectConverter>()
             .And.ContainSingleScoped<IDatabaseContext>()
             .And.ContainSingleScoped<IUnitOfWork>()
             .And.ContainSingleScoped<PolymorphicDomainEventTypeResolver>()

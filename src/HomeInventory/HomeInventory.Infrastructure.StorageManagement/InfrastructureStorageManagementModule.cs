@@ -21,10 +21,10 @@ public sealed class InfrastructureStorageManagementModule : BaseModule
         await base.AddServicesAsync(context, cancellationToken);
 
         context.Services
-            .AddScoped<IStorageAreaRepository, StorageAreaRepository>()
+            .AddTransient<IStorageAreaRepository, StorageAreaRepository>()
             .AddApplier<ProductAmountModelConfigurationApplier>()
             .AddApplier<StorageAreaModelConfigurationApplier>()
-            .AddScoped<StorageAreaMapper>()
+            .AddTransient<StorageAreaMapper>()
             .AddOutboxSupportFor<ProductAddedDomainEvent>()
             .AddOutboxSupportFor<ProductRemovedDomainEvent>();
     }
