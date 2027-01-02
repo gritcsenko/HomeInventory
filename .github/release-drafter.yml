@@ -23,7 +23,7 @@ categories:
   - title: "🐛 Bug Fixes"
     exclusive: true
     when:
-      label: "bug"
+      label: "bugfix"
   - title: "🔥 Removed and Simplified"
     exclusive: true
     when:
@@ -124,7 +124,7 @@ autolabeler:
       - "src/HomeInventory/.config/**/*"
       - "src/HomeInventory/HomeInventory.Tests*/**/*"
   # Fixes and removals stop here, so they do not count as new features.
-  - label: "bug"
+  - label: "bugfix"
     stop-on-match: true
     branch:
       - "/^(bug)?fix\\//"
