@@ -508,6 +508,38 @@ public sealed class ResultTests
     }
 
     [Fact]
+    public async Task SelectManyAsync_ShouldReturnInner_WhenSuccess()
+    {
+        var actual = await _success.SelectManyAsync(static x => Task.FromResult((Result<string>)x.ToString()));
+
+        actual.Should().BeSuccess().Which.Should().Be(_value.ToString());
+    }
+
+    [Fact]
+    public async Task SelectManyAsync_ShouldReturnInnerError_WhenSelectorFails()
+    {
+        var actual = await _success.SelectManyAsync(static _ => Task.FromResult((Result<string>)_error));
+
+        actual.Should().BeFailure().Which.Should().BeSameAs(_error);
+    }
+
+    [Fact]
+    public async Task SelectManyAsync_ShouldKeepError_WhenFail()
+    {
+        var invoked = false;
+
+        var actual = await _fail.SelectManyAsync(x =>
+        {
+            invoked = true;
+            return Task.FromResult((Result<string>)x.ToString());
+        });
+
+        using var scope = new AssertionScope();
+        actual.Should().BeFailure().Which.Should().BeSameAs(_error);
+        invoked.Should().BeFalse();
+    }
+
+    [Fact]
     public async Task SelectManyAsync_ShouldReturnInner_WhenTaskOfSuccess()
     {
         var actual = await Task.FromResult(_success).SelectManyAsync(static x => (Result<string>)x.ToString());
