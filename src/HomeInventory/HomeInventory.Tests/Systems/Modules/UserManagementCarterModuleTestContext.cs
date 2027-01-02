@@ -1,5 +1,3 @@
-using HomeInventory.Domain.Primitives;
-using HomeInventory.Domain.UserManagement.Persistence;
 using HomeInventory.Web.UserManagement;
 using Microsoft.Extensions.Configuration;
 
@@ -11,8 +9,6 @@ public sealed class UserManagementCarterModuleTestContext(BaseTest test) : BaseA
     {
         base.AddServices(services, configuration);
         services
-            .AddScoped<ContractsMapper>()
-            .AddSubstitute<IUserRepository>()
-            .AddSubstitute<IUnitOfWork>();
+            .AddScoped<ContractsMapper>();
     }
 }

@@ -4,9 +4,7 @@ using HomeInventory.Application.UserManagement.Interfaces;
 using HomeInventory.Application.UserManagement.Interfaces.Commands;
 using HomeInventory.Application.UserManagement.Interfaces.Queries;
 using HomeInventory.Contracts.UserManagement;
-using HomeInventory.Domain.Primitives;
 using HomeInventory.Domain.UserManagement.Errors;
-using HomeInventory.Domain.UserManagement.Persistence;
 using HomeInventory.Web.Framework.Infrastructure;
 using HomeInventory.Web.UserManagement;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -54,11 +52,16 @@ public class UserManagementCarterModuleTests() : BaseApiModuleTests<UserManageme
             })
             .InitializeHostAsync();
         Given
-            .HttpContext(out var contextVar)
-            .Sut(out var sutVar);
+            .HttpContext(out var contextVar);
 
         var then = await When
-            .InvokedAsync(sutVar, registerRequestVar, userServiceVar, contextVar, static (_, body, userService, context, ct) => UserManagementCarterModule.RegisterAsync(body, userService, context.RequestServices.GetRequiredService<IUserRepository>(), context.RequestServices.GetRequiredService<IUnitOfWork>(), context, context.RequestServices.GetRequiredService<IScopeAccessor>(), context.RequestServices.GetRequiredService<IProblemDetailsFactory>(), context.RequestServices.GetRequiredService<ContractsMapper>(), ct));
+            .InvokedAsync(userServiceVar, registerRequestVar, contextVar, static (userService, body, context, ct) => UserManagementCarterModule.RegisterAsync(
+                body,
+                userService,
+                context,
+                context.RequestServices.GetRequiredService<IProblemDetailsFactory>(),
+                context.RequestServices.GetRequiredService<ContractsMapper>(),
+                ct));
 
         then
             .Result(userIdResultVar, static (actual, expected) =>
@@ -75,11 +78,16 @@ public class UserManagementCarterModuleTests() : BaseApiModuleTests<UserManageme
             .SubstituteFor(out IVariable<IUserService> userServiceVar, registerRequestVar, errorVar, (s, r, e) => s.RegisterAsync(Arg.Is<RegisterCommand>(c => c != null && c.Email.Value == r.Email && c.Password == r.Password), Cancellation.Token).Returns(e))
             .InitializeHostAsync();
         Given
-            .HttpContext(out var contextVar)
-            .Sut(out var sutVar);
+            .HttpContext(out var contextVar);
 
         var then = await When
-            .InvokedAsync(sutVar, registerRequestVar, userServiceVar, contextVar, static (_, body, userService, context, ct) => UserManagementCarterModule.RegisterAsync(body, userService, context.RequestServices.GetRequiredService<IUserRepository>(), context.RequestServices.GetRequiredService<IUnitOfWork>(), context, context.RequestServices.GetRequiredService<IScopeAccessor>(), context.RequestServices.GetRequiredService<IProblemDetailsFactory>(), context.RequestServices.GetRequiredService<ContractsMapper>(), ct));
+            .InvokedAsync(userServiceVar, registerRequestVar, contextVar, static (userService, body, context, ct) => UserManagementCarterModule.RegisterAsync(
+                body,
+                userService,
+                context,
+                context.RequestServices.GetRequiredService<IProblemDetailsFactory>(),
+                context.RequestServices.GetRequiredService<ContractsMapper>(),
+                ct));
 
         then
             .Result(errorVar, (actual, error) =>

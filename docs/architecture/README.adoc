@@ -210,7 +210,7 @@ To add a module:
 
 === Sharing the unit of work
 
-An endpoint shares the repository and the unit of work with the service through link:../../src/HomeInventory/HomeInventory.Core/IScopeAccessor.cs[`IScopeAccessor`].
+A service receives its repositories and the unit of work in its constructor. They share one database context for each request, so the unit of work saves all changes of the request together.
 
 === Error handling
 

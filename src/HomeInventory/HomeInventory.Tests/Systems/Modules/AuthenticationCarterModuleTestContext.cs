@@ -1,5 +1,3 @@
-using HomeInventory.Domain.Primitives;
-using HomeInventory.Domain.UserManagement.Persistence;
 using HomeInventory.Web;
 using HomeInventory.Web.Modules;
 using Microsoft.Extensions.Configuration;
@@ -12,8 +10,6 @@ public sealed class AuthenticationCarterModuleTestContext(BaseTest test) : BaseA
     {
         base.AddServices(services, configuration);
         services
-            .AddScoped<ContractsMapper>()
-            .AddSubstitute<IUserRepository>()
-            .AddSubstitute<IUnitOfWork>();
+            .AddScoped<ContractsMapper>();
     }
 }

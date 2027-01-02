@@ -26,7 +26,7 @@ Repeat the steps whenever the inside of a service changes in one of these ways, 
 | Singleton | One instance for the whole application |
 | Scoped | One instance for each scope |
 | Transient | A new instance each time a service is needed |
-| Scope | The time in which scoped services live. Each request has its own scope. Code can also create one, for example for work in the background. The "Scope Accessor" pattern of this project is something else: it passes a service from an endpoint to the methods that it calls. |
+| Scope | The time in which scoped services live. Each request has its own scope. Code can also create one, for example for work in the background. The "Scope Accessor" pattern of this project is something else: it passes an object to code further down in the same call. |
 | Container | The part of .NET that creates the registered services and disposes of them |
 | Factory method | A method that you register to create a service, instead of letting the container call the constructor |
 | State | Data that the service keeps between two calls and that can change |

@@ -3,9 +3,7 @@ using HomeInventory.Application.Framework.Messaging;
 using HomeInventory.Application.UserManagement.Interfaces;
 using HomeInventory.Application.UserManagement.Interfaces.Queries;
 using HomeInventory.Contracts;
-using HomeInventory.Domain.Primitives;
 using HomeInventory.Domain.Errors;
-using HomeInventory.Domain.UserManagement.Persistence;
 using HomeInventory.Web;
 using HomeInventory.Web.Framework.Infrastructure;
 using HomeInventory.Web.Modules;
@@ -51,11 +49,16 @@ public class AuthenticationCarterModuleTests() : BaseApiModuleTests<Authenticati
             .SubstituteFor(out IVariable<IUserService> userServiceVar, loginRequestVar, authenticateResultVar, (s, l, r) =>
                 s.AuthenticateAsync(Arg.Is<AuthenticateQuery>(q => q != null && q.Email.Value == l.Email && q.Password == l.Password), Cancellation.Token)
                     .Returns(QueryResult.From(r)))
-            .Sut(out var sutVar)
             .InitializeHostAsync();
 
         var then = await When
-            .InvokedAsync(sutVar, loginRequestVar, userServiceVar, contextVar, static (_, body, userService, context, ct) => AuthenticationCarterModule.LoginAsync(body, userService, context.RequestServices.GetRequiredService<IUserRepository>(), context.RequestServices.GetRequiredService<IUnitOfWork>(), context, context.RequestServices.GetRequiredService<IProblemDetailsFactory>(), context.RequestServices.GetRequiredService<IScopeAccessor>(), context.RequestServices.GetRequiredService<ContractsMapper>(), ct));
+            .InvokedAsync(userServiceVar, loginRequestVar, contextVar, static (userService, body, context, ct) => AuthenticationCarterModule.LoginAsync(
+                body,
+                userService,
+                context,
+                context.RequestServices.GetRequiredService<IProblemDetailsFactory>(),
+                context.RequestServices.GetRequiredService<ContractsMapper>(),
+                ct));
 
         then
             .Result(authenticateResultVar, static (actual, expected) =>
@@ -74,11 +77,16 @@ public class AuthenticationCarterModuleTests() : BaseApiModuleTests<Authenticati
             .SubstituteFor(out IVariable<IUserService> userServiceVar, loginRequestVar, errorVar, (s, l, e) =>
                 s.AuthenticateAsync(Arg.Is<AuthenticateQuery>(q => q != null && q.Email.Value == l.Email && q.Password == l.Password), Cancellation.Token)
                     .Returns(QueryResult.From<AuthenticateResult>(e)))
-            .Sut(out var sutVar)
             .InitializeHostAsync();
 
         var then = await When
-            .InvokedAsync(sutVar, loginRequestVar, userServiceVar, contextVar, static (_, body, userService, context, ct) => AuthenticationCarterModule.LoginAsync(body, userService, context.RequestServices.GetRequiredService<IUserRepository>(), context.RequestServices.GetRequiredService<IUnitOfWork>(), context, context.RequestServices.GetRequiredService<IProblemDetailsFactory>(), context.RequestServices.GetRequiredService<IScopeAccessor>(), context.RequestServices.GetRequiredService<ContractsMapper>(), ct));
+            .InvokedAsync(userServiceVar, loginRequestVar, contextVar, static (userService, body, context, ct) => AuthenticationCarterModule.LoginAsync(
+                body,
+                userService,
+                context,
+                context.RequestServices.GetRequiredService<IProblemDetailsFactory>(),
+                context.RequestServices.GetRequiredService<ContractsMapper>(),
+                ct));
 
         then
             .Result(errorVar, (actual, error) =>
