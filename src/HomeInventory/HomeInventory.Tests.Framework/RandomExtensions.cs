@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 
 namespace HomeInventory.Tests.Framework;
 
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Security", "CA5394:Do not use insecure randomness", Justification = "By dedign")]
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Security", "CA5394:Do not use insecure randomness", Justification = "By design")]
 public static class RandomExtensions
 {
     extension(Random random)
