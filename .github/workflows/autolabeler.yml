@@ -23,3 +23,23 @@ jobs:
     steps:
       - name: "Label Pull Request"
         uses: release-drafter/release-drafter/autolabeler@a8c0645c9a394340fc4c35b945a4c5d227fd82da # v8.1.0
+
+  report-failure:
+    name: "Report failure"
+    needs: label
+    # Pull requests from forks get a read-only token, so comments cannot be added.
+    if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
+    permissions:
+      actions: read
+      checks: read
+      contents: read
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: "Report failure"
+        uses: $/.github/actions/report-failure
