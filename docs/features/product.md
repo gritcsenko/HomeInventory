@@ -15,5 +15,6 @@ Whether "milk" and "Milk" are the same product is an open question in [#32](http
 | Information | Where it belongs | Reason |
 | :--- | :--- | :--- |
 | Amount | [Storage area](storage-areas.md) | The fridge and the pantry can have different amounts of milk |
+| Density, such as the weight of 1 meter of cable | Stored separately for each product name, see [Amount](amount.md) | "Milk" with a known density is the same product as "Milk" without one |
 | Buy date and expiration date | [Package](package.md) | Two jugs of milk can have different dates |
 | Bar code | [Package](package.md) | A jug and a carton of milk have different [bar codes](bar-code.md) |
