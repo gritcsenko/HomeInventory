@@ -1,0 +1,50 @@
+name: Report failure
+description: Explain in a comment of the pull request why jobs of this workflow failed. Remove the comment when all jobs passed.
+
+runs:
+  using: composite
+  steps:
+    - name: Find failed jobs
+      id: jobs
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      # A job that runs out of time is cancelled. This action does not run when the whole workflow is cancelled.
+      run: |
+        mkdir "$RUNNER_TEMP/failure"
+        gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" --jq '.jobs[]' \
+          | jq --slurp 'map(select(.conclusion == ("failure", "timed_out", "cancelled")))' > "$RUNNER_TEMP/failure/jobs.json"
+        echo "count=$(jq length "$RUNNER_TEMP/failure/jobs.json")" >> "$GITHUB_OUTPUT"
+    - name: Install .NET SDK
+      if: steps.jobs.outputs.count != '0'
+      uses: $/.github/actions/setup-dotnet
+    - name: Describe failure
+      if: steps.jobs.outputs.count != '0'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      # A job without a failed step can have no log. The annotations tell why it failed.
+      run: |
+        cd "$RUNNER_TEMP/failure"
+        for id in $(jq '.[].id' jobs.json); do
+          gh api "repos/$GITHUB_REPOSITORY/check-runs/$id/annotations?per_page=100" > "$id.json"
+          touch "$id.log"
+        done
+        for id in $(jq '.[] | select(any(.steps[]; .conclusion == "failure")) | .id' jobs.json); do
+          curl --fail --silent --show-error --location --header "Authorization: Bearer $GH_TOKEN" --output "$id.log" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/jobs/$id/logs"
+        done
+        cd "$GITHUB_WORKSPACE"
+        dotnet run --file .github/scripts/failure-report.cs -- "$GITHUB_WORKFLOW" "$RUNNER_TEMP/failure/jobs.json" "$RUNNER_TEMP/failure" "$RUNNER_TEMP/failure/report.md"
+    - name: Add comment
+      if: steps.jobs.outputs.count != '0'
+      uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe # v4.0.2
+      with:
+        header: Failure of ${{ github.workflow }}
+        recreate: true
+        path: ${{ runner.temp }}/failure/report.md
+    - name: Remove comment
+      if: steps.jobs.outputs.count == '0'
+      uses: marocchino/sticky-pull-request-comment@c3e6139e1aa911ef0265c0fbefdcf036f68acdfe # v4.0.2
+      with:
+        header: Failure of ${{ github.workflow }}
+        delete: true

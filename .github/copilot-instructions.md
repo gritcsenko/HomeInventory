@@ -2218,7 +2218,7 @@ HomeInventory.Tests.Acceptance
 - **HomeInventory.Core** - Shared primitives and utilities
 - **HomeInventory.Modules** - Module registration and orchestration
 - **HomeInventory.Tests[.Type]** - Testing projects (Unit, Integration, Acceptance)
-- **HomeInventory.Scripts** (`.github/scripts`) - C# scripts that the build runs to create the charts, the coverage comment and the architecture page of the website. Every script compiles all files of `Reports`, so use a package that only one script needs in the file of that script
+- **HomeInventory.Scripts** (`.github/scripts`) - C# scripts that the build runs to create the charts, the comments in pull requests and the architecture page of the website. Every script compiles all files of `Reports`, so use a package that only one script needs in the file of that script
 
 ### Key Architectural Patterns
 

@@ -25,3 +25,23 @@ jobs:
           persist-credentials: false
       - name: "Run zizmor"
         uses: zizmorcore/zizmor-action@1e39f8d373aa54ec2f761ee0c382a90848d21b38 # v0.10.0
+
+  report-failure:
+    name: "Report failure"
+    needs: zizmor
+    # Pull requests from forks get a read-only token, so comments cannot be added.
+    if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
+    permissions:
+      actions: read
+      checks: read
+      contents: read
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: "Report failure"
+        uses: $/.github/actions/report-failure
