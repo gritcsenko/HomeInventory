@@ -33,7 +33,7 @@ public class InfrastructureDatabaseModuleTests() : BaseModuleTest<Infrastructure
             .And.ContainSingleTransient<AmountObjectConverter>()
             .And.ContainSingleScoped<IDatabaseContext>()
             .And.ContainSingleScoped<IUnitOfWork>()
-            .And.ContainSingleScoped<PolymorphicDomainEventTypeResolver>()
+            .And.ContainSingleTransient<PolymorphicDomainEventTypeResolver>()
             .And.ContainSingleTransient<PublishDomainEventsInterceptor>()
             .And.ContainSingleScoped<DatabaseContext>();
 }
