@@ -1,7 +1,7 @@
 using HomeInventory.Domain.StorageManagement.Events;
 using HomeInventory.Infrastructure.Framework;
 using HomeInventory.Infrastructure.Framework.Models.Configuration;
-using HomeInventory.Infrastructure.StorageManagement.Models.Configurations;
+using HomeInventory.Infrastructure.UserManagement.Models.Configurations;
 
 namespace HomeInventory.Tests.DependencyInjection;
 
@@ -34,11 +34,11 @@ public sealed class InfrastructureFrameworkServiceCollectionExtensionsTests() : 
             .Sut(out var sutVar);
 
         var then = When
-            .Invoked(sutVar, static sut => sut.AddApplier<StorageAreaModelConfigurationApplier>());
+            .Invoked(sutVar, static sut => sut.AddApplier<UserModelDatabaseConfigurationApplier>());
 
         then
             .Result(static actual =>
-                actual.Should().ContainSingleTransient<IDatabaseConfigurationApplier, StorageAreaModelConfigurationApplier>());
+                actual.Should().ContainSingleTransient<IDatabaseConfigurationApplier, UserModelDatabaseConfigurationApplier>());
     }
 }
 
