@@ -33,14 +33,10 @@ internal sealed class StorageAreaService(IScopeAccessor scopeAccessor, TimeProvi
     public async Task<Result<None>> PutProductAsync(PutProductCommand command, CancellationToken cancellationToken = default)
     {
         var result = await FindAreaAsync(command.AreaId, cancellationToken);
-        if (!result.IsSuccess(out var area, out var areaError))
+        if (!result.IsSuccess(out var area, out var error)
+            || area.Add(_eventIdSupplier, _timeProvider, command.Product, command.Amount).IsFailure(out error))
         {
-            return areaError;
-        }
-
-        if (area.Add(_eventIdSupplier, _timeProvider, command.Product, command.Amount).IsFailure(out var productError))
-        {
-            return productError;
+            return error;
         }
 
         await SaveAsync(area, cancellationToken);
