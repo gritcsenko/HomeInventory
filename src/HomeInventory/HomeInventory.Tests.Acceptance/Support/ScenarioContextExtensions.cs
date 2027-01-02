@@ -1,3 +1,5 @@
+using HomeInventory.Contracts;
+
 namespace HomeInventory.Tests.Acceptance.Support;
 
 internal static class ScenarioContextExtensions
@@ -12,5 +14,13 @@ internal static class ScenarioContextExtensions
 
         public IEnumerable<T> GetAll<T>(string key) =>
             context.Get<T[]>(key);
+
+        public void SetLogin(string alias, LoginResponse login) =>
+            context.Set(login, GetLoginKey(alias));
+
+        public string GetToken(string alias) =>
+            context.Get<LoginResponse>(GetLoginKey(alias)).Token;
     }
+
+    private static string GetLoginKey(string alias) => $"Login {alias}";
 }
