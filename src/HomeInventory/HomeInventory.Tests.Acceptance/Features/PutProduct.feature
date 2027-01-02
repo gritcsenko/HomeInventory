@@ -21,7 +21,7 @@ Scenario: Put a product into an area
 
 @WI32
 Scenario: See a product that another user put into an area
-    Given User "Causal.User@someorg.email" has put 1 gallon of "Milk" into "Fridge"
-    And User "Another.User@someorg.email" is logged in
+    Given User "Causal.User@someorg.email" is logged in
+    And User "Another.User@someorg.email" has put 1 gallon of "Milk" into "Fridge"
     When User looks into "Fridge"
     Then User should see 1 gallon of "Milk"
