@@ -476,6 +476,94 @@ public sealed class ResultTests
     }
 
     [Fact]
+    public void SelectMany_ShouldReturnInner_WhenSuccess()
+    {
+        var actual = _success.SelectMany(static x => (Result<string>)x.ToString());
+
+        actual.Should().BeSuccess().Which.Should().Be(_value.ToString());
+    }
+
+    [Fact]
+    public void SelectMany_ShouldReturnInnerError_WhenInnerIsFail()
+    {
+        var actual = _success.SelectMany(static _ => (Result<string>)_error);
+
+        actual.Should().BeFailure().Which.Should().BeSameAs(_error);
+    }
+
+    [Fact]
+    public void SelectMany_ShouldKeepError_WhenFail()
+    {
+        var invoked = false;
+
+        var actual = _fail.SelectMany(x =>
+        {
+            invoked = true;
+            return (Result<string>)x.ToString();
+        });
+
+        using var scope = new AssertionScope();
+        actual.Should().BeFailure().Which.Should().BeSameAs(_error);
+        invoked.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task SelectManyAsync_ShouldReturnInner_WhenTaskOfSuccess()
+    {
+        var actual = await Task.FromResult(_success).SelectManyAsync(static x => (Result<string>)x.ToString());
+
+        actual.Should().BeSuccess().Which.Should().Be(_value.ToString());
+    }
+
+    [Fact]
+    public async Task SelectManyAsync_ShouldReturnInnerError_WhenInnerIsFail()
+    {
+        var actual = await Task.FromResult(_success).SelectManyAsync(static _ => (Result<string>)_error);
+
+        actual.Should().BeFailure().Which.Should().BeSameAs(_error);
+    }
+
+    [Fact]
+    public async Task SelectManyAsync_ShouldKeepError_WhenTaskOfFail()
+    {
+        var invoked = false;
+
+        var actual = await Task.FromResult(_fail).SelectManyAsync(x =>
+        {
+            invoked = true;
+            return (Result<string>)x.ToString();
+        });
+
+        using var scope = new AssertionScope();
+        actual.Should().BeFailure().Which.Should().BeSameAs(_error);
+        invoked.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task SelectAsync_ShouldProject_WhenTaskOfSuccess()
+    {
+        var actual = await Task.FromResult(_success).SelectAsync(static x => Task.FromResult(x.ToString()));
+
+        actual.Should().BeSuccess().Which.Should().Be(_value.ToString());
+    }
+
+    [Fact]
+    public async Task SelectAsync_ShouldKeepError_WhenTaskOfFail()
+    {
+        var invoked = false;
+
+        var actual = await Task.FromResult(_fail).SelectAsync(x =>
+        {
+            invoked = true;
+            return Task.FromResult(x.ToString());
+        });
+
+        using var scope = new AssertionScope();
+        actual.Should().BeFailure().Which.Should().BeSameAs(_error);
+        invoked.Should().BeFalse();
+    }
+
+    [Fact]
     public async Task MatchAsync_ShouldUseOnSuccess_WhenSuccess()
     {
         var actual = await _success.MatchAsync(static x => Task.FromResult(x.ToString()), static e => e.Message);
