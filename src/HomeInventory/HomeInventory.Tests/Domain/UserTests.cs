@@ -18,7 +18,7 @@ public sealed class UserTests() : BaseTest<UserTestsGivenContext>(static t => ne
             .Invoked(sutVar, sut => sut.OnUserCreated(IdSuppliers.Ulid, DateTime));
 
         then
-            .Ensure(sutVar, sut =>
+            .EnsureThat(sutVar, sut =>
             {
                 var domainEvent = sut.GetDomainEvents().Should().ContainSingle()
                     .Which.Should().BeOfType<UserCreatedDomainEvent>().Subject;

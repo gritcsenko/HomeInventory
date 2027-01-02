@@ -22,7 +22,7 @@ public abstract class BaseModuleTest<TGiven, TSut>(Func<BaseModuleTest<TGiven, T
             .Invoked(sutVar, servicesVar, configurationVar, metricsVar, featureManagerVar, (sut, services, configuration, metrics, featureManager) => sut.AddServicesAsync(new ModuleServicesContext(services, configuration, metrics, featureManager, GetModules())));
 
         then
-            .Ensure(servicesVar, services =>
+            .EnsureThat(servicesVar, services =>
             {
                 services.Should().NotBeNullOrEmpty();
                 EnsureRegistered(services);
