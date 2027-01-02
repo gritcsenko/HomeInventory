@@ -15,13 +15,13 @@ Background:
 
 @WI32
 Scenario: Put a product into an area
-    When User "Causal.User@someorg.email" logs in
-    And User puts 1 gallon of "Milk" into "Fridge"
+    Given User "Causal.User@someorg.email" is logged in
+    When User puts 1 gallon of "Milk" into "Fridge"
     Then "Fridge" should contain 1 gallon of "Milk"
 
 @WI32
 Scenario: See a product that another user put into an area
-    Given User "Causal.User@someorg.email" logs in
-    And User puts 1 gallon of "Milk" into "Fridge"
-    When User "Another.User@someorg.email" logs in
-    Then "Fridge" should contain 1 gallon of "Milk"
+    Given User "Causal.User@someorg.email" has put 1 gallon of "Milk" into "Fridge"
+    And User "Another.User@someorg.email" is logged in
+    When User looks into "Fridge"
+    Then User should see 1 gallon of "Milk"

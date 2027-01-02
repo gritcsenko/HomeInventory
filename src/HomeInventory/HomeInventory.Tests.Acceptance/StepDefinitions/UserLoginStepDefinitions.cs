@@ -11,7 +11,6 @@ internal sealed class UserLoginStepDefinitions(ScenarioContext context, IHomeInv
 {
     private static class Keys
     {
-        public const string RegisteredUsers = nameof(RegisteredUsers);
         public const string Login = nameof(Login);
     }
 
@@ -28,23 +27,26 @@ internal sealed class UserLoginStepDefinitions(ScenarioContext context, IHomeInv
             await _apiDriver.UserManagement.RegisterAsync(request, _cancellation.Token);
         }
 
-        _context.SetAll(requests, Keys.RegisteredUsers);
+        _context.SetRegisteredUsers(requests);
     }
 
-    [Given(@$"User {Patterns.QuotedName} logs in")]
-    [When(@$"User {Patterns.QuotedName} logs in")]
-    public async Task WhenUserLogsIn(string email)
-    {
-        var user = _context.GetAll<RegisterRequest>(Keys.RegisteredUsers).Single(u => u.Email == email);
-        var response = await _apiDriver.Authentication.LoginAsync(new(user.Email, user.Password), _cancellation.Token);
-        _context.Set(response, Keys.Login);
-    }
+    [Given($"User {Patterns.QuotedName} is logged in")]
+    public async Task GivenUserIsLoggedIn(string email) => await LogInAsync(email);
+
+    [When($"User {Patterns.QuotedName} logs in")]
+    public async Task WhenUserLogsIn(string email) => await LogInAsync(email);
 
     [Then(@"User should get an access token")]
     public void ThenUserShouldGetAnAccessToken()
     {
         var response = _context.Get<LoginResponse>(Keys.Login);
         response.Token.Should().NotBeEmpty();
+    }
+
+    private async Task LogInAsync(string email)
+    {
+        var response = await _apiDriver.Authentication.LoginAsync(_context.GetLoginRequest(email), _cancellation.Token);
+        _context.Set(response, Keys.Login);
     }
 
     private static RegisterRequest CreateRegisterRequest(DataTableRow row) => new(row["Email"], row["Password"]);
