@@ -67,14 +67,34 @@ Cannot consume scoped service '…' from singleton '…'.
 
 The application does not find the other mistakes on this page. Look for them in the code review.
 
+## When one interface has several implementations
+
+An interface has no lifetime. Each implementation has its own, so do the steps for each of them. Two implementations of the same interface can have different lifetimes.
+
+The class that receives the interface does not know which implementation it gets. What counts in steps 3 and 4 depends on how it receives them:
+
+| The class receives | What counts |
+|:---|:---|
+| All implementations, as a collection | Every implementation. A single scoped one is enough for a conflict with a singleton. |
+| One implementation, and several are registered | The implementation that was registered last, because .NET provides that one. |
+| One implementation, chosen by a key | The implementation with that key. |
+
+- **A new implementation can cause a conflict** in a class that nobody changed. Do step 4 for the new implementation before you register it.
+- **The error names the interface**, not the implementation. Look at the lifetime of each implementation to find the cause.
+- **Do not give all implementations the same lifetime to solve a conflict.** Solve it for the implementation that causes it, as described in the next section.
+- **A method that registers implementations** should not set one lifetime for all of them, unless the steps give the same answer for each.
+
+Example: a singleton receives all checks for a new password as a collection. The check for the length keeps nothing and is transient. A new check compares the password with the data of the current request and is scoped. The singleton is now in conflict, although neither it nor the first check changed.
+
 ## When the answers conflict
 
 A conflict shows that something has to change: the lifetime of one service, the lifetimes of both, or the design. Do not pick a lifetime that only makes the error go away: the service would then lose data or share data it must not share.
 
-A conflict has one of two causes:
+A conflict has one of three causes:
 
 - **A service changed inside.** Its lifetime was right, but one of the changes listed at the top of this page made it wrong. This happens even if everyone follows the steps.
 - **A service was registered without these steps.** Its lifetime was wrong from the start.
+- **An implementation was added** to an [interface that has several](#when-one-interface-has-several-implementations). All lifetimes can be right, but a class that receives the interface now also gets a service with another lifetime.
 
 **First check both services.** A conflict is between two services, and the lifetime of one or both can change. Do steps 1 and 2 for each of them. Then do steps 3 and 4 for each service whose lifetime changes, and continue until no conflict is left.
 
