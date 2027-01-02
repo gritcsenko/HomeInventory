@@ -1,6 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
 using HomeInventory.Domain;
-using HomeInventory.Domain.Persistence;
 using HomeInventory.Domain.Primitives;
 using HomeInventory.Infrastructure;
 using HomeInventory.Infrastructure.Framework;
@@ -25,20 +24,15 @@ public class InfrastructureDatabaseModuleTests() : BaseModuleTest<Infrastructure
             .Invoked(sutVar, static sut => sut.Dependencies);
 
         then
-            .Result(static actual => actual.Should().BeEquivalentTo([typeof(DomainModule), typeof(InfrastructureSpecificationModule)]));
+            .Result(static actual => actual.Should().BeEquivalentTo([typeof(DomainModule)]));
     }
 
     protected override void EnsureRegistered(IServiceCollection services) =>
         services.Should().ContainSingleScoped<IEventsPersistenceService>()
-            .And.ContainSingleScoped<IStorageAreaRepository>()
             .And.ContainSingleScoped<IDatabaseConfigurationApplier, OutboxDatabaseConfigurationApplier>()
-            .And.ContainSingleScoped<IDatabaseConfigurationApplier, ProductAmountModelConfigurationApplier>()
-            .And.ContainSingleScoped<IDatabaseConfigurationApplier, StorageAreaModelConfigurationApplier>()
             .And.ContainSingleScoped<AmountObjectConverter>()
-            .And.ContainSingleScoped<StorageAreaMapper>()
             .And.ContainSingleScoped<IDatabaseContext>()
             .And.ContainSingleScoped<IUnitOfWork>()
-            .And.ContainSingleton<IJsonDerivedTypeInfo>()
             .And.ContainSingleScoped<PolymorphicDomainEventTypeResolver>()
             .And.ContainSingleScoped<PublishDomainEventsInterceptor>()
             .And.ContainSingleScoped<DatabaseContext>();

@@ -1,8 +1,9 @@
-using HomeInventory.Domain.Aggregates;
-using HomeInventory.Domain.Errors;
-using HomeInventory.Domain.Events;
 using HomeInventory.Domain.Primitives.Errors;
 using HomeInventory.Domain.Primitives.Ids;
+using HomeInventory.Domain.StorageManagement.Aggregates;
+using HomeInventory.Domain.StorageManagement.Errors;
+using HomeInventory.Domain.StorageManagement.Events;
+using HomeInventory.Domain.StorageManagement.ValueObjects;
 using HomeInventory.Domain.ValueObjects;
 
 namespace HomeInventory.Tests.Domain;

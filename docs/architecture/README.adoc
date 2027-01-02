@@ -21,23 +21,23 @@ All projects are in link:../../src/HomeInventory[src/HomeInventory]. This docume
 |Starts the application and lists its modules
 
 |Presentation
-|`Web`, `Web.Framework`, `Web.UserManagement`
+|`Web`, `Web.Framework`, `Web.StorageManagement`, `Web.UserManagement`
 |HTTP endpoints, authentication, authorization, error responses, health checks, OpenAPI
 
 |Contracts
-|`Contracts`, `Contracts.UserManagement`, `Contracts.Validations`, `Contracts.UserManagement.Validators`
+|`Contracts`, `Contracts.StorageManagement`, `Contracts.UserManagement`, `Contracts.Validations`, `Contracts.StorageManagement.Validators`, `Contracts.UserManagement.Validators`
 |Requests and responses of the API and their validators
 
 |Application
-|`Application`, `Application.Framework`, `Application.UserManagement`, `Application.UserManagement.Interfaces`
+|`Application`, `Application.Framework`, `Application.StorageManagement`, `Application.StorageManagement.Interfaces`, `Application.UserManagement`, `Application.UserManagement.Interfaces`
 |Use cases, commands and queries
 
 |Domain
-|`Domain`, `Domain.Primitives`, `Domain.UserManagement`
+|`Domain`, `Domain.Primitives`, `Domain.StorageManagement`, `Domain.UserManagement`
 |Aggregates, entities, value objects, domain events and repository interfaces
 
 |Infrastructure
-|`Infrastructure`, `Infrastructure.Framework`, `Infrastructure.UserManagement`
+|`Infrastructure`, `Infrastructure.Framework`, `Infrastructure.StorageManagement`, `Infrastructure.UserManagement`
 |Database, repositories, outbox and password hashing
 
 |Logging
@@ -53,6 +53,8 @@ All projects are in link:../../src/HomeInventory[src/HomeInventory]. This docume
 |Types without domain knowledge, such as `Optional`, `Result` and `DirectedAcyclicGraph`
 |===
 
+A concept that any feature can need, such as a product or an amount with its unit, belongs to `Domain`. No feature then has to depend on another feature to use it.
+
 === Project dependencies
 
 An arrow points from a project to a project that it references. The diagram omits the test projects and the references that also follow from a longer path.
@@ -63,41 +65,56 @@ graph TD
     Api["Api"]
     Application["Application"]
     ApplicationFramework["Application.Framework"]
+    ApplicationStorageManagement["Application.StorageManagement"]
+    ApplicationStorageManagementInterfaces["Application.StorageManagement.Interfaces"]
     ApplicationUserManagement["Application.UserManagement"]
     ApplicationUserManagementInterfaces["Application.UserManagement.Interfaces"]
     Contracts["Contracts"]
+    ContractsStorageManagement["Contracts.StorageManagement"]
+    ContractsStorageManagementValidators["Contracts.StorageManagement.Validators"]
     ContractsUserManagement["Contracts.UserManagement"]
     ContractsUserManagementValidators["Contracts.UserManagement.Validators"]
     ContractsValidations["Contracts.Validations"]
     Core["Core"]
     Domain["Domain"]
     DomainPrimitives["Domain.Primitives"]
+    DomainStorageManagement["Domain.StorageManagement"]
     DomainUserManagement["Domain.UserManagement"]
     Infrastructure["Infrastructure"]
     InfrastructureFramework["Infrastructure.Framework"]
+    InfrastructureStorageManagement["Infrastructure.StorageManagement"]
     InfrastructureUserManagement["Infrastructure.UserManagement"]
     Logging["Logging"]
     Modules["Modules"]
     ModulesInterfaces["Modules.Interfaces"]
     Web["Web"]
     WebFramework["Web.Framework"]
+    WebStorageManagement["Web.StorageManagement"]
     WebUserManagement["Web.UserManagement"]
+    Api --> ApplicationStorageManagement
     Api --> ApplicationUserManagement
+    Api --> ContractsStorageManagementValidators
     Api --> ContractsUserManagementValidators
     Api --> ContractsValidations
+    Api --> InfrastructureStorageManagement
     Api --> InfrastructureUserManagement
     Api --> Logging
     Api --> Modules
-    Api --> Web
+    Api --> WebStorageManagement
     Api --> WebUserManagement
     Application --> ApplicationUserManagementInterfaces
     Application --> Domain
     ApplicationFramework --> DomainPrimitives
     ApplicationFramework --> ModulesInterfaces
+    ApplicationStorageManagement --> ApplicationStorageManagementInterfaces
+    ApplicationStorageManagementInterfaces --> ApplicationFramework
+    ApplicationStorageManagementInterfaces --> DomainStorageManagement
     ApplicationUserManagement --> ApplicationUserManagementInterfaces
     ApplicationUserManagement --> Domain
     ApplicationUserManagementInterfaces --> ApplicationFramework
     ApplicationUserManagementInterfaces --> DomainUserManagement
+    ContractsStorageManagementValidators --> ContractsStorageManagement
+    ContractsStorageManagementValidators --> WebFramework
     ContractsUserManagementValidators --> ContractsUserManagement
     ContractsUserManagementValidators --> WebFramework
     ContractsValidations --> Contracts
@@ -105,10 +122,13 @@ graph TD
     Domain --> DomainPrimitives
     Domain --> ModulesInterfaces
     DomainPrimitives --> Core
+    DomainStorageManagement --> Domain
     DomainUserManagement --> DomainPrimitives
     Infrastructure --> Application
     Infrastructure --> InfrastructureFramework
     InfrastructureFramework --> DomainPrimitives
+    InfrastructureStorageManagement --> DomainStorageManagement
+    InfrastructureStorageManagement --> Infrastructure
     InfrastructureUserManagement --> Infrastructure
     Logging --> Core
     Modules --> Core
@@ -117,6 +137,9 @@ graph TD
     Web --> Contracts
     Web --> WebFramework
     WebFramework --> ApplicationFramework
+    WebStorageManagement --> ApplicationStorageManagementInterfaces
+    WebStorageManagement --> ContractsStorageManagement
+    WebStorageManagement --> Web
     WebUserManagement --> ApplicationUserManagementInterfaces
     WebUserManagement --> ContractsUserManagement
     WebUserManagement --> WebFramework

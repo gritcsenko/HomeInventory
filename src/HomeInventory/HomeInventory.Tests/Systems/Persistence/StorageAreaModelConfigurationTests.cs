@@ -1,5 +1,5 @@
-using HomeInventory.Infrastructure.Persistence.Models;
-using HomeInventory.Infrastructure.Persistence.Models.Configurations;
+using HomeInventory.Infrastructure.StorageManagement.Models;
+using HomeInventory.Infrastructure.StorageManagement.Models.Configurations;
 using Microsoft.EntityFrameworkCore;
 
 namespace HomeInventory.Tests.Systems.Persistence;

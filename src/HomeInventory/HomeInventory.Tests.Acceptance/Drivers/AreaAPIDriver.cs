@@ -1,4 +1,4 @@
-using HomeInventory.Contracts;
+using HomeInventory.Contracts.StorageManagement;
 using HomeInventory.Tests.Framework.Http;
 
 namespace HomeInventory.Tests.Acceptance.Drivers;

@@ -20,7 +20,6 @@ public class ArchitectureTests
     public void Should_NotHaveBadDependencies(string name, string[] allowed) =>
         Types()
             .That().ResideInAssembly(AssemblyReferences.References[name].Assembly)
-            .And().DoNotHaveNameEndingWith("Module")
             .And().DoNotHaveNameEndingWith("Modules")
             .And().DoNotHaveNameEndingWith("Mappings")
             .And().DoNotHaveNameEndingWith("HealthCheck")

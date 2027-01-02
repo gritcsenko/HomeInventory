@@ -1,4 +1,4 @@
-using HomeInventory.Domain.Events;
+using HomeInventory.Domain.StorageManagement.Events;
 using HomeInventory.Infrastructure.Framework;
 
 namespace HomeInventory.Tests.DependencyInjection;

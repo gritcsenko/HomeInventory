@@ -1,7 +1,6 @@
-using HomeInventory.Domain.Aggregates;
+using HomeInventory.Domain.StorageManagement.Aggregates;
 using HomeInventory.Domain.ValueObjects;
-using HomeInventory.Infrastructure.Persistence.Mapping;
-using HomeInventory.Infrastructure.Persistence.Models;
+using HomeInventory.Infrastructure.StorageManagement.Models;
 using HomeInventory.Tests.Domain;
 using HomeInventory.Tests.Systems.Persistence;
 
@@ -25,7 +24,7 @@ public sealed class StorageAreaMapperTests() : BaseTest<StorageAreaMapperTestsGi
             {
                 actual.Id.Should().Be(area.Id);
                 actual.Name.Should().Be(area.Name.Value);
-                actual.Products.Select(static m => (m.ProductName, m.Value, m.UnitName)).Should().Equal(area.Products.Select(static p => (p.Product.Name, p.Amount.Value, p.Amount.Unit.Name)));
+                actual.Products.Select(static m => (m.ProductName, m.Amount.Value, m.Amount.UnitName)).Should().Equal(area.Products.Select(static p => (p.Product.Name, p.Amount.Value, p.Amount.Unit.Name)));
             });
     }
 
@@ -45,7 +44,7 @@ public sealed class StorageAreaMapperTests() : BaseTest<StorageAreaMapperTestsGi
             {
                 actual.Should().BeSameAs(existing);
                 actual.Name.Should().Be(area.Name.Value);
-                actual.Products.Select(static m => (m.ProductName, m.Value, m.UnitName)).Should().Equal(area.Products.Select(static p => (p.Product.Name, p.Amount.Value, p.Amount.Unit.Name)));
+                actual.Products.Select(static m => (m.ProductName, m.Amount.Value, m.Amount.UnitName)).Should().Equal(area.Products.Select(static p => (p.Product.Name, p.Amount.Value, p.Amount.Unit.Name)));
             });
     }
 
@@ -81,7 +80,7 @@ public sealed class StorageAreaMapperTests() : BaseTest<StorageAreaMapperTestsGi
                 var area = actual.Should().ContainSingle().Subject;
                 area.Id.Should().Be(model.Id);
                 area.Name.Value.Should().Be(model.Name);
-                area.Products.Select(static p => (p.Product.Name, p.Amount.Value, p.Amount.Unit.Name)).Should().Equal(model.Products.Select(static m => (m.ProductName, m.Value, m.UnitName)));
+                area.Products.Select(static p => (p.Product.Name, p.Amount.Value, p.Amount.Unit.Name)).Should().Equal(model.Products.Select(static m => (m.ProductName, m.Amount.Value, m.Amount.UnitName)));
                 area.GetDomainEvents().Should().BeEmpty();
             });
     }
@@ -92,7 +91,7 @@ public sealed class StorageAreaMapperTestsGivenContext : GivenContext<StorageAre
     public StorageAreaMapperTestsGivenContext(BaseTest test)
         : base(test) =>
         Customize<StorageAreaCustomization>()
-            .Customize<ProductAmountModelCustomization>();
+            .Customize<AmountModelCustomization>();
 
     internal StorageAreaMapperTestsGivenContext Sut(out IVariable<StorageAreaMapper> sut) => New(out sut, static () => new(new(new AmountFactory())));
 

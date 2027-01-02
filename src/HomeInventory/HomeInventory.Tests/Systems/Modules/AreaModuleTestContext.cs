@@ -1,8 +1,7 @@
-using HomeInventory.Domain.Persistence;
 using HomeInventory.Domain.Primitives;
+using HomeInventory.Domain.StorageManagement.Persistence;
 using HomeInventory.Tests.Domain;
-using HomeInventory.Web;
-using HomeInventory.Web.Modules;
+using HomeInventory.Web.StorageManagement;
 using Microsoft.Extensions.Configuration;
 
 namespace HomeInventory.Tests.Systems.Modules;

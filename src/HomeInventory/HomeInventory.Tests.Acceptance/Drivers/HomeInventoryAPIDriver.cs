@@ -1,8 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
-using HomeInventory.Domain.Aggregates;
-using HomeInventory.Domain.Persistence;
 using HomeInventory.Domain.Primitives;
 using HomeInventory.Domain.Primitives.Ids;
+using HomeInventory.Domain.StorageManagement.Aggregates;
+using HomeInventory.Domain.StorageManagement.Persistence;
 using HomeInventory.Infrastructure.Persistence;
 using HomeInventory.Tests.Framework;
 using Microsoft.Extensions.DependencyInjection;

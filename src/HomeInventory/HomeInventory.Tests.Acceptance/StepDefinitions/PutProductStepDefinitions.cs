@@ -1,5 +1,6 @@
 using System.Globalization;
 using HomeInventory.Contracts;
+using HomeInventory.Contracts.StorageManagement;
 using HomeInventory.Tests.Acceptance.Drivers;
 using HomeInventory.Tests.Acceptance.Support;
 using HomeInventory.Tests.Framework;

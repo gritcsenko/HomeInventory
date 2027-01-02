@@ -1,10 +1,11 @@
-using HomeInventory.Domain.Aggregates;
-using HomeInventory.Domain.Events;
 using HomeInventory.Domain.Primitives;
 using HomeInventory.Domain.Primitives.Ids;
+using HomeInventory.Domain.StorageManagement.Aggregates;
+using HomeInventory.Domain.StorageManagement.Events;
 using HomeInventory.Domain.ValueObjects;
 using HomeInventory.Infrastructure;
 using HomeInventory.Infrastructure.Persistence.Models.Configurations;
+using HomeInventory.Infrastructure.StorageManagement;
 using HomeInventory.Modules;
 using HomeInventory.Tests.Domain;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
@@ -68,6 +69,7 @@ public sealed class ProductEventsStorageTestsGivenContext : GivenContext<Product
     {
         var context = new ModuleServicesContext(_services, new ConfigurationBuilder().Build(), Substitute.For<IMetricsBuilder>(), Substitute.For<IFeatureManager>(), []);
         await new InfrastructureDatabaseModule().AddServicesAsync(context, Cancellation.Token);
+        await new InfrastructureStorageManagementModule().AddServicesAsync(context, Cancellation.Token);
     }
 
     public ProductEventsStorageTestsGivenContext ProductAdded(out IVariable<IDomainEvent> domainEvent, IVariable<StorageArea> area, IVariable<Product> product) =>

@@ -1,9 +1,11 @@
 using System.Runtime.CompilerServices;
 using Ardalis.Specification.EntityFrameworkCore;
-using HomeInventory.Domain.Aggregates;
+using HomeInventory.Domain.StorageManagement.Aggregates;
+using HomeInventory.Domain.StorageManagement.ValueObjects;
 using HomeInventory.Domain.ValueObjects;
 using HomeInventory.Infrastructure.Framework;
 using HomeInventory.Infrastructure.Persistence;
+using HomeInventory.Infrastructure.StorageManagement;
 using HomeInventory.Tests.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;

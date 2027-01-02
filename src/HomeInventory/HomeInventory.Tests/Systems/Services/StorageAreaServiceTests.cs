@@ -1,11 +1,12 @@
-using HomeInventory.Application;
-using HomeInventory.Application.Commands;
-using HomeInventory.Domain.Aggregates;
-using HomeInventory.Domain.Errors;
-using HomeInventory.Domain.Persistence;
+using HomeInventory.Application.StorageManagement;
+using HomeInventory.Application.StorageManagement.Interfaces.Commands;
 using HomeInventory.Domain.Primitives;
 using HomeInventory.Domain.Primitives.Errors;
 using HomeInventory.Domain.Primitives.Ids;
+using HomeInventory.Domain.StorageManagement.Aggregates;
+using HomeInventory.Domain.StorageManagement.Errors;
+using HomeInventory.Domain.StorageManagement.Persistence;
+using HomeInventory.Domain.StorageManagement.ValueObjects;
 using HomeInventory.Domain.ValueObjects;
 using HomeInventory.Tests.Domain;
 

@@ -1,6 +1,4 @@
 using HomeInventory.Domain;
-using HomeInventory.Domain.Events;
-using HomeInventory.Domain.Persistence;
 using HomeInventory.Domain.Primitives;
 using HomeInventory.Infrastructure.Framework;
 using HomeInventory.Infrastructure.Framework.Models.Configuration;
@@ -18,11 +16,7 @@ namespace HomeInventory.Infrastructure;
 
 public sealed class InfrastructureDatabaseModule : BaseModule
 {
-    public InfrastructureDatabaseModule()
-    {
-        DependsOn<DomainModule>();
-        DependsOn<InfrastructureSpecificationModule>();
-    }
+    public InfrastructureDatabaseModule() => DependsOn<DomainModule>();
 
     public override async Task AddServicesAsync(IModuleServicesContext context, CancellationToken cancellationToken = default)
     {
@@ -30,14 +24,8 @@ public sealed class InfrastructureDatabaseModule : BaseModule
 
         context.Services
             .AddScoped<IEventsPersistenceService, EventsPersistenceService>()
-            .AddScoped<IStorageAreaRepository, StorageAreaRepository>()
             .AddScoped<IDatabaseConfigurationApplier, OutboxDatabaseConfigurationApplier>()
-            .AddScoped<IDatabaseConfigurationApplier, ProductAmountModelConfigurationApplier>()
-            .AddScoped<IDatabaseConfigurationApplier, StorageAreaModelConfigurationApplier>()
             .AddScoped<AmountObjectConverter>()
-            .AddScoped<StorageAreaMapper>()
-            .AddOutboxSupportFor<ProductAddedDomainEvent>()
-            .AddOutboxSupportFor<ProductRemovedDomainEvent>()
             .AddScoped<PolymorphicDomainEventTypeResolver>()
             .AddScoped<PublishDomainEventsInterceptor>()
             .AddDbContext<DatabaseContext>(static (sp, builder) =>

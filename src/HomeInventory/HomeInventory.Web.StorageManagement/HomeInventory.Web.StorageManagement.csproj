@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);AD0001</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\HomeInventory.Application.StorageManagement.Interfaces\HomeInventory.Application.StorageManagement.Interfaces.csproj" />
+    <ProjectReference Include="..\HomeInventory.Contracts.StorageManagement\HomeInventory.Contracts.StorageManagement.csproj" />
+    <ProjectReference Include="..\HomeInventory.Web.Framework\HomeInventory.Web.Framework.csproj" />
+    <ProjectReference Include="..\HomeInventory.Web\HomeInventory.Web.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <AssemblyAttribute Include="Microsoft.AspNetCore.Mvc.ApiControllerAttribute" />
+  </ItemGroup>
+</Project>

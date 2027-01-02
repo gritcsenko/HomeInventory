@@ -28,12 +28,21 @@ public sealed class ArchitectureExpectedDependenciesTheoryData : TheoryData<stri
         var applicationUserManagement = AssemblyReferences.ApplicationUserManagement;
 
         Add(AssemblyReferences.Core, []);
+        Add(AssemblyReferences.ContractsStorageManagement, []);
         Add(contractsUserManagement, []);
+        Add(AssemblyReferences.ContractsStorageManagementValidators,
+        [
+            AssemblyReferences.ContractsStorageManagement,
+            AssemblyReferences.WebFramework,
+            AssemblyReferences.Core,
+            modulesInterfaces,
+        ]);
         Add(contractsUserManagementValidators,
         [
             contractsUserManagement,
             AssemblyReferences.WebFramework,
             AssemblyReferences.Core,
+            modulesInterfaces,
         ]);
         Add(AssemblyReferences.Logging,
         [
@@ -44,6 +53,7 @@ public sealed class ArchitectureExpectedDependenciesTheoryData : TheoryData<stri
         [
             contracts,
             AssemblyReferences.WebFramework,
+            modulesInterfaces,
         ]);
         Add(AssemblyReferences.DomainPrimitives,
         [
@@ -62,6 +72,19 @@ public sealed class ArchitectureExpectedDependenciesTheoryData : TheoryData<stri
             AssemblyReferences.DomainPrimitives,
             AssemblyReferences.Core,
             modules,
+            modulesInterfaces,
+        ]);
+        Add(AssemblyReferences.WebStorageManagement,
+        [
+            AssemblyReferences.ApplicationStorageManagementInterfaces,
+            AssemblyReferences.ApplicationFramework,
+            AssemblyReferences.ContractsStorageManagement,
+            AssemblyReferences.Web,
+            AssemblyReferences.WebFramework,
+            AssemblyReferences.DomainStorageManagement,
+            AssemblyReferences.Domain,
+            AssemblyReferences.DomainPrimitives,
+            AssemblyReferences.Core,
             modulesInterfaces,
         ]);
         Add(AssemblyReferences.WebUserManagement,
@@ -91,12 +114,30 @@ public sealed class ArchitectureExpectedDependenciesTheoryData : TheoryData<stri
             AssemblyReferences.Core,
             modulesInterfaces,
         ]);
+        Add(AssemblyReferences.ApplicationStorageManagementInterfaces,
+        [
+            AssemblyReferences.ApplicationFramework,
+            AssemblyReferences.DomainStorageManagement,
+            AssemblyReferences.Domain,
+            AssemblyReferences.DomainPrimitives,
+            AssemblyReferences.Core,
+        ]);
         Add(AssemblyReferences.ApplicationUserManagementInterfaces,
         [
             AssemblyReferences.ApplicationFramework,
             AssemblyReferences.DomainUserManagement,
             AssemblyReferences.DomainPrimitives,
             AssemblyReferences.Core,
+        ]);
+        Add(AssemblyReferences.ApplicationStorageManagement,
+        [
+            AssemblyReferences.ApplicationStorageManagementInterfaces,
+            AssemblyReferences.ApplicationFramework,
+            AssemblyReferences.DomainStorageManagement,
+            AssemblyReferences.Domain,
+            AssemblyReferences.DomainPrimitives,
+            AssemblyReferences.Core,
+            modulesInterfaces,
         ]);
         Add(applicationUserManagement,
         [
@@ -108,6 +149,12 @@ public sealed class ArchitectureExpectedDependenciesTheoryData : TheoryData<stri
             AssemblyReferences.Core,
             modulesInterfaces,
         ]);
+        Add(AssemblyReferences.DomainStorageManagement,
+        [
+            AssemblyReferences.Domain,
+            AssemblyReferences.DomainPrimitives,
+            AssemblyReferences.Core,
+        ]);
         Add(AssemblyReferences.DomainUserManagement,
         [
             AssemblyReferences.DomainPrimitives,
@@ -117,6 +164,16 @@ public sealed class ArchitectureExpectedDependenciesTheoryData : TheoryData<stri
         [
             AssemblyReferences.DomainPrimitives,
             AssemblyReferences.Core,
+        ]);
+        Add(AssemblyReferences.InfrastructureStorageManagement,
+        [
+            AssemblyReferences.InfrastructureFramework,
+            AssemblyReferences.Infrastructure,
+            AssemblyReferences.DomainStorageManagement,
+            AssemblyReferences.Domain,
+            AssemblyReferences.DomainPrimitives,
+            AssemblyReferences.Core,
+            modulesInterfaces,
         ]);
         Add(AssemblyReferences.InfrastructureUserManagement,
         [
@@ -155,16 +212,19 @@ public sealed class ArchitectureExpectedDependenciesTheoryData : TheoryData<stri
             AssemblyReferences.DomainPrimitives,
             AssemblyReferences.Core,
             modulesInterfaces,
-        ]);
+        ], "HealthChecks", "Scalar");
 
         Add(AssemblyReferences.Api,
         [
             AssemblyReferences.Application,
             AssemblyReferences.Web,
             AssemblyReferences.Infrastructure,
+            AssemblyReferences.WebStorageManagement,
             AssemblyReferences.WebUserManagement,
+            AssemblyReferences.ApplicationStorageManagement,
             applicationUserManagement,
             AssemblyReferences.WebFramework,
+            AssemblyReferences.ContractsStorageManagementValidators,
             contractsUserManagementValidators,
             AssemblyReferences.ContractValidations,
             AssemblyReferences.Domain,

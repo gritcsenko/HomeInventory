@@ -1,6 +1,6 @@
 using FluentValidation.TestHelper;
-using HomeInventory.Contracts;
-using HomeInventory.Contracts.Validations;
+using HomeInventory.Contracts.StorageManagement;
+using HomeInventory.Contracts.StorageManagement.Validators;
 
 namespace HomeInventory.Tests.Validation;
 
