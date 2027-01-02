@@ -59,8 +59,7 @@ internal sealed class UserService(IAuthenticationTokenGenerator tokenGenerator, 
         }
 
         using var scope = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled);
-        var validated = await CreateUserAsync(command, cancellationToken);
-        return await validated
+        return await CreateUserAsync(command, cancellationToken)
             .SelectAsync(async user =>
             {
                 user.OnUserCreated(_eventIdSupplier, _timeProvider);
