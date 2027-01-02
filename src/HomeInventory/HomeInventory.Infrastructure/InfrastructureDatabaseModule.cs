@@ -1,6 +1,5 @@
 using HomeInventory.Domain.Primitives;
 using HomeInventory.Infrastructure.Framework;
-using HomeInventory.Infrastructure.Framework.Models.Configuration;
 using HomeInventory.Infrastructure.Persistence;
 using HomeInventory.Infrastructure.Persistence.Models.Configurations;
 using HomeInventory.Infrastructure.Persistence.Models.Interceptors;
@@ -20,8 +19,8 @@ public sealed class InfrastructureDatabaseModule : BaseModule
 
         context.Services
             .AddTransient<IEventsPersistenceService, EventsPersistenceService>()
-            .AddTransient<IDatabaseConfigurationApplier, OutboxDatabaseConfigurationApplier>()
-            .AddScoped<PolymorphicDomainEventTypeResolver>()
+            .AddApplier<OutboxDatabaseConfigurationApplier>()
+            .AddTransient<PolymorphicDomainEventTypeResolver>()
             .AddTransient<PublishDomainEventsInterceptor>()
             .AddDbContext<DatabaseContext>(static (sp, builder) =>
             {

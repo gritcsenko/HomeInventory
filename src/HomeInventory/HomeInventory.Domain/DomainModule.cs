@@ -13,7 +13,7 @@ public sealed class DomainModule : BaseModule
         await base.AddServicesAsync(context, cancellationToken);
 
         context.Services
-            .AddSingleton(IdSuppliers.Ulid)
+            .AddTransient(static _ => IdSuppliers.Ulid)
             .AddTransient<IScopeFactory, ScopeFactory>()
             .AddSingleton<IScopeContainer, ScopeContainer>()
             .AddTransient<IScopeAccessor, ScopeAccessor>()

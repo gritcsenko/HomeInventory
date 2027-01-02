@@ -9,7 +9,7 @@ namespace HomeInventory.Tests.Modules;
 public sealed class DomainModuleTests() : BaseModuleTest<DomainModule>(static () => new())
 {
     protected override void EnsureRegistered(IServiceCollection services) =>
-        services.Should().ContainSingleSingleton<IIdSupplier<Ulid>>()
+        services.Should().ContainSingleTransient<IIdSupplier<Ulid>>()
             .And.ContainSingleTransient<IScopeFactory>()
             .And.ContainSingleSingleton<IScopeContainer>()
             .And.ContainSingleTransient<IScopeAccessor>()
