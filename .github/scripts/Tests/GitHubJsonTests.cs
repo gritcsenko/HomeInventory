@@ -69,4 +69,25 @@ public sealed class GitHubJsonTests
         actual.Should().ContainSingle().Which.Commits.Should().BeEquivalentTo(
             [new Commit(_time, new(1), new([new("Ann", new("ann", new("https://example.com/ann"))), new("Bob", User: null)]))]);
     }
+
+    [Fact]
+    public void WorkflowJobs_Should_ReadResponse()
+    {
+        const string json = """[{"id":1,"name":"Unit tests","html_url":"https://example.com/job/1","steps":[{"name":"Test","conclusion":"failure","started_at":"2026-12-29T10:00:00Z","completed_at":"2026-12-29T10:01:00Z"},{"name":"Next","conclusion":null,"started_at":null,"completed_at":null}]}]""";
+
+        var actual = JsonSerializer.Deserialize(json, GitHubJson.Default.WorkflowJobArray);
+
+        actual.Should().ContainSingle().Which.Should().BeEquivalentTo(
+            new WorkflowJob(1, "Unit tests", new("https://example.com/job/1"), [new("Test", "failure", _time, _time.AddMinutes(1)), new("Next", Conclusion: null, StartedAt: null, CompletedAt: null)]));
+    }
+
+    [Fact]
+    public void Annotations_Should_ReadResponse()
+    {
+        const string json = """[{"path":"src/Error.cs","start_line":6,"annotation_level":"failure","message":"Wrong."}]""";
+
+        var actual = JsonSerializer.Deserialize(json, GitHubJson.Default.AnnotationArray);
+
+        actual.Should().Equal(new Annotation("src/Error.cs", 6, "failure", "Wrong."));
+    }
 }

@@ -613,3 +613,23 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  report-failure:
+    name: "Report failure"
+    needs: [build, format-test, unit-test, intergration-test, acceptance-test, container-test, build-site]
+    # Pull requests from forks get a read-only token, so comments cannot be added.
+    if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
+    permissions:
+      actions: read
+      checks: read
+      contents: read
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: "Report failure"
+        uses: $/.github/actions/report-failure

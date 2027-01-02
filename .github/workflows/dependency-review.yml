@@ -22,3 +22,23 @@ jobs:
           # ([String]). Representing a path to a configuration file local to the repository or in an external repository.
           # Possible values: An absolute path to a local file or an external file.
           config-file: "./.github/dependency-review-config.yml"
+
+  report-failure:
+    name: "Report failure"
+    needs: dependency-review
+    # Pull requests from forks get a read-only token, so comments cannot be added.
+    if: ${{ !cancelled() && github.event.pull_request.head.repo.full_name == github.repository }}
+    permissions:
+      actions: read
+      checks: read
+      contents: read
+      pull-requests: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: "Report failure"
+        uses: $/.github/actions/report-failure

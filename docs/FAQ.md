@@ -1,6 +1,6 @@
 # Frequently asked questions
 
-This page is for developers. It explains how to build, run and test the application, what to check before a pull request, and how to change the charts and the coverage comment.
+This page is for developers. It explains how to build, run and test the application, what to check before a pull request, and how to change the charts and the comments in pull requests.
 
 ## How do I build this?
 
@@ -55,7 +55,7 @@ Then open the API reference at <http://localhost:8080/scalar>. The second comman
 
 ## How do I run the tests?
 
-Run the commands in `src/HomeInventory`. To run all tests, including the tests of the [scripts](#how-do-i-change-the-charts-and-the-coverage-comment):
+Run the commands in `src/HomeInventory`. To run all tests, including the tests of the [scripts](#how-do-i-change-the-charts-and-the-comments-in-pull-requests):
 
 ```bash
 dotnet test
@@ -136,9 +136,9 @@ The coverage files are in `TestResults`. The build compares the coverage with `m
 
 The [contribution guidelines](../.github/CONTRIBUTING.md) describe the other steps.
 
-## How do I change the charts and the coverage comment?
+## How do I change the charts and the comments in pull requests?
 
-C# scripts in [.github/scripts](../.github/scripts) draw the activity, build history and code coverage charts of the [main README](../README.md), write the comment with the coverage changes of a pull request, and convert the [architecture page](architecture/README.adoc) for the website. The [build](../.github/workflows/build.yml) runs them. It fails the unit test check of a pull request if the total line, branch or method coverage is lower than in `main`. It also fails the unit test check of every build if the total line coverage is below 60%. Each script starts with a comment that describes its arguments. The logic is in `Reports` and its tests are in `Tests`.
+C# scripts in [.github/scripts](../.github/scripts) draw the activity, build history and code coverage charts of the [main README](../README.md), write the comments with the coverage changes and with the failed jobs of a pull request, and convert the [architecture page](architecture/README.adoc) for the website. The [build](../.github/workflows/build.yml) runs them. The other workflows for pull requests run only the script that describes the failed jobs. The build fails the unit test check of a pull request if the total line, branch or method coverage is lower than in `main`. It also fails the unit test check of every build if the total line coverage is below 60%. Each script starts with a comment that describes its arguments. The logic is in `Reports` and its tests are in `Tests`.
 
 To edit and test them in an IDE, open the solution and use the `HomeInventory.Scripts` project. To run the tests without an IDE:
 
